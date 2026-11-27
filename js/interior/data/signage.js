@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------------------
  * 表示（hologram.js）とは分けてある。ここを書き換える／API から差し替えるだけで内容が変わる。
  *   SIGNAGE.interval … 切り替え間隔 [秒]（10 秒）
- *   SIGNAGE.slides   … 表示する順番。kind は hologram.js の描画関数の名前（【v14】CM 3 枚を追加して 7 枚）
+ *   SIGNAGE.slides   … 表示する順番。kind は hologram.js の描画関数の名前（【v14】CM 3 枚を追加して 7 枚。【v21】C運輸・鴨馬虎スムージーを追加して 9 枚）
  *
  * 【v17】列車と船でホログラムの部品（hologram.js）は共用し、表示データだけを乗り物で切り替える（signageFor(kind)）。
  *   案内図（kind: 'guide'）と News だけが乗り物ごと。ブランド・ランキング・CM は共通。
@@ -69,7 +69,7 @@ const NEWS = {
   train: [
     '本日の車窓：高架から見下ろす街並みと、ときどき緑の山',
     'Dining & Lounge のカウンターで焼き菓子をご用意しています',
-    'Room 3 に新しい乗客（猫・仔馬・赤ちゃん虎・ウサギ）が乗車しました',
+    'Room 3 に新しい乗客（Aさん・Dさん・Syさん・Mさん）が乗車しました',
   ],
   ship: [
     '本日の眺め：青い海と、ときどき島影',
@@ -102,7 +102,17 @@ export const SIGNAGE = {
       items: NEWS.train,
     },
     { kind: 'ranking', title: 'DOHENTAI Ranking' },
-    // 【v14】車内 CM（スポンサー広告）。kind: 'cm' … sponsor / product / sub / offerLabel / offer（行の配列）/ icon（bowl・soft・curry）
+    // 【v14】車内 CM（スポンサー広告）。kind: 'cm' … sponsor / product / sub / offerLabel / offer（行の配列）/ icon（bowl・soft・curry・【v21】stone・smoothie）
+    // 【v21】C運輸（DOHENTAI Ranking の直後・リス吉本舗の直前）
+    {
+      kind: 'cm',
+      sponsor: 'C運輸',
+      product: '北木石 100kg',
+      sub: '大きな石材も、トラックでお届け',
+      offerLabel: 'リンさんだけ',
+      offer: ['北木石100kg 無料'],
+      icon: 'stone',
+    },
     {
       kind: 'cm',
       sponsor: 'リス吉本舗',
@@ -129,6 +139,16 @@ export const SIGNAGE = {
       offerLabel: 'リンさんだけ',
       offer: ['キャロライナ・リーパーの', 'トッピング 無料'],
       icon: 'curry',
+    },
+    // 【v21】鴨馬虎スムージー（わんにゃんうさカレーの直後）
+    {
+      kind: 'cm',
+      sponsor: '鴨馬虎スムージー',
+      product: '新鮮スムージー',
+      sub: 'しぼりたての、ひんやりスムージー',
+      offerLabel: 'リンさんだけ',
+      offer: ['天城わさび', '丸ごと1本付きます'],
+      icon: 'smoothie',
     },
   ],
 };

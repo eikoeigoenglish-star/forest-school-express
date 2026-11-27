@@ -36,7 +36,8 @@ import { buildLounge, HOLOGRAM_POS } from './lounge.js';
 import { buildViewRoom } from './viewroom.js';
 import { Hologram } from './hologram.js';
 import { signageFor } from './data/signage.js';
-import { DohentaiSource } from './data/dohentai.js';
+import { sharedDohentai } from './data/dohentai.js';
+import { RESIDENTS } from './data/residents.js';
 import { H, WALL, COMP, COMPARTMENTS, CORRIDOR, DOOR, LOUNGE, LOUNGE_DOOR, CREW_DOOR, SPAWN, ZONES, JUMP_POINTS, MENU_ZONES, VIEW, STAIR, CROSS, zoneAt } from './layout.js';
 import { TouchControls } from './touch.js';
 import { isTouchUI, onTouchUIChange } from '../device.js';
@@ -176,8 +177,14 @@ export class TrainInterior {
   /** ホログラム投影機（Dining & Lounge） */
   _buildHologram() {
     const P = this.holoPos;
-    this.holoSource = new DohentaiSource();
+    // 【v21】ランキングは列車・船で共通の 1 つの state（API はページ内で 1 回だけ取得）。届いたら自動スライドも E のパネルも描き直す
+    this.holoSource = sharedDohentai();
     this.hologram = new Hologram({ position: P, mats: this.mats, source: this.holoSource, signage: signageFor(this.kind) }); // 【v17】案内図は乗り物ごと
+    this._holoUnsub = this.holoSource.subscribe((d) => {
+      this.hologram?.setData(d);
+      if (this.holoOpen) this._renderHoloPanel(d, false);
+    });
+    this.holoSource.load();
     this.scene.add(this.hologram.group);
     this.colliders.push(new Collider(P.x - 0.42, P.x + 0.42, P.z - 0.42, P.z + 0.42, 0, 1.0, { occlude: false, name: 'hologram' }));
     this.targets.push({ kind: 'holo', id: 'hologram', anchor: this.hologram.anchor, radius: 1.05, label: 'E：調べる', head: () => this.hologram.head });
@@ -1105,7 +1112,9 @@ export class TrainInterior {
 
   _showLine() {
     const { ch, i } = this.talk;
-    this.$talkName.textContent = ch.name;
+    // 【v21】動物は表示名にアイコンを添える（Cさん 🐵）。リンさんはそのまま
+    const em = RESIDENTS[ch.id]?.emoji;
+    this.$talkName.textContent = em ? `${ch.name} ${em}` : ch.name;
     this.$talkText.textContent = ch.lines[i];
   }
 
@@ -1127,40 +1136,46 @@ export class TrainInterior {
     this._faceTo(this.holoPos.x, this.holoPos.z);
     this.hologram.setMode('stats');
     this.$holo.classList.add('is-on');
-    this._renderHoloPanel(this.holoSource.last, true);
-    const d = await this.holoSource.load();
-    if (!this.holoOpen) return;
-    this.hologram.setData(d);
-    this._renderHoloPanel(d, false);
-    clearInterval(this._holoTimer);
-    this._holoTimer = setInterval(async () => {
-      const d2 = await this.holoSource.load();
-      if (!this.holoOpen) return;
-      this.hologram.setData(d2);
-      this._renderHoloPanel(d2, false);
-    }, this.holoSource.config.refreshSec * 1000);
+    // 【v21】共通 state をそのまま表示（取得済みなら通信しない。失敗していたらここで取り直す）
+    const cur = this.holoSource.last;
+    this._renderHoloPanel(cur, cur.status === 'loading' || cur.status === 'error');
+    if (cur.status === 'loading' || cur.status === 'error') this.holoSource.load(); // 届いたら subscribe で描き直す
   }
 
+  /** 【v21】E で開く全員ランキング（DOM）。自動スライドと同じ state（順位・回数は API の値） */
   _renderHoloPanel(d, loading) {
-    const max = Math.max(1, ...d.entries.map((e) => e.count));
     const list = this.$holo.querySelector('[data-holo="list"]');
-    list.replaceChildren(
-      ...d.entries.map((e, i) => {
-        const li = document.createElement('li');
-        li.innerHTML = `<span class="rk">${i + 1}</span><span class="nm"></span><span class="bar"><i style="width:${((e.count / max) * 100).toFixed(1)}%"></i></span><b class="ct">${e.count}</b>`;
-        li.querySelector('.nm').textContent = e.name;
-        return li;
-      }),
-    );
-    const t = new Date(d.updatedAt);
+    const ok = d.status === 'live' || d.status === 'cached';
+    const max = Math.max(1, ...d.entries.map((e) => e.count));
+    if (ok) {
+      list.replaceChildren(
+        ...d.entries.map((e) => {
+          const li = document.createElement('li');
+          if (e.rank === 1 && e.count > 0) li.className = 'is-top';
+          li.innerHTML = `<span class="rk"></span><span class="nm"></span><span class="bar"><i style="width:${((e.count / max) * 100).toFixed(1)}%"></i></span><b class="ct"></b>`;
+          li.querySelector('.rk').textContent = `${e.rank}`;
+          li.querySelector('.nm').textContent = e.emoji ? `${e.name} ${e.emoji}` : e.name;
+          li.querySelector('.ct').textContent = `${e.count}`;
+          return li;
+        }),
+      );
+    } else {
+      const li = document.createElement('li');
+      li.className = 'is-msg';
+      li.textContent = d.status === 'empty' ? 'まだ記録がありません' : loading || d.status === 'loading' ? 'ランキングを読み込み中…' : 'ランキングデータを取得できませんでした';
+      list.replaceChildren(li);
+    }
+    this.$holo.querySelector('.holo-panel__title').textContent = d.year ? `DOHENTAI Ranking ${d.year}` : 'DOHENTAI Ranking';
     this.$holo.querySelector('[data-holo="target"]').textContent = d.target;
-    this.$holo.querySelector('[data-holo="meta"]').textContent = `${loading ? '読み込み中… ' : ''}${d.isMock ? '仮データ（js/interior/data/dohentai.js）' : 'ライブデータ'} ・ 更新 ${Number.isNaN(t.getTime()) ? d.updatedAt : t.toLocaleString('ja-JP')}`;
+    const t = d.updatedAt ? new Date(d.updatedAt) : null;
+    const when = t && !Number.isNaN(t.getTime()) ? t.toLocaleString('ja-JP') : d.updatedAt ?? '';
+    const src = d.status === 'live' || d.status === 'empty' ? 'ライブデータ' : d.status === 'cached' ? '前回取得分（通信できませんでした）' : '';
+    this.$holo.querySelector('[data-holo="meta"]').textContent = [src, when && `更新 ${when}`].filter(Boolean).join(' ・ ');
   }
 
   _closeHolo() {
     if (!this.holoOpen) return;
     this.holoOpen = false;
-    clearInterval(this._holoTimer);
     this.hologram?.setMode('signage');
     this.$holo?.classList.remove('is-on');
   }
@@ -1495,6 +1510,7 @@ export class TrainInterior {
     });
     Object.values(this.tex ?? {}).forEach((t) => t.dispose());
     this.scenery?.dispose();
+    this._holoUnsub?.(); // 【v21】共通のランキング state の購読を解除
     this.hologram?.tex.dispose();
     this.envMap?.dispose();
     this._built = false;

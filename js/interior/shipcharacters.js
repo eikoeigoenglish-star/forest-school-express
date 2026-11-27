@@ -4,7 +4,7 @@
  * GLB・大きさ・色・テクスチャの縮小などは列車の定義（characters.js の ROOM_CHARACTERS）をそのまま使い、
  * 船の部屋の席（seat）とセリフだけをここで決める（同じデータを二重に定義しない）。
  *   Room 1：リンさん（列車の Room 1 と同じベンチの寸法・同じひざ掛け blanket.js）
- *   Room 2：赤ちゃん猿・リス　　Room 3：犬・猫・ウサギ　　Room 4：アヒル・仔馬（ベッドの上で伏せる）・赤ちゃん虎
+ *   Room 2：Cさん（猿）・Sさん（リス）　　Room 3：Yさん（犬）・Aさん（猫）・Mさん（ウサギ）　　Room 4：Hさん（アヒル）・Dさん（仔馬。ベッドの上で伏せる）・Syさん（虎）
  * 動物はそれぞれ自分のベッドの上（掛け布団の上面 y = 0.52）に座る。
  */
 import { ROOM_CHARACTERS } from './characters.js';
@@ -51,8 +51,7 @@ export const SHIP_CHARACTERS = {
   },
   room3: {
     dog: {
-      ...T.room2.dog,
-      name: '犬',
+      ...T.room2.dog, // 【v21】表示名は列車と同じ（RESIDENTS.dog.name = Yさん）。v20 までの name: '犬' の上書きは削除
       seat: onBed('room3', ...mid(CAB.bedA, 0.62), 3.0, 1.4),
       lines: ['ワン！ 船の上でも見張り番はまかせて。', 'デッキのいちばん後ろ、波が白くなってるんだよ。'],
     },

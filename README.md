@@ -2690,7 +2690,7 @@ models/characters/*.glb   赤ちゃん猿・リス・アヒル・柴犬
 - 大テーブルの横（右舷の窓際・通路の邪魔にならない位置）。木の胴 + 深緑の帯 + 真鍮の輪 + 葉の紋章、上面のレンズからミント色のやわらかい像。
 - **通常モード**：サイネージとして **10 秒ごと**に切り替え（FOREST SCHOOL EXPRESS / 車内案内 / News / DOHENTAI Ranking）。内容は `js/interior/data/signage.js`。
 - **E：調べる** → 像が「ド変態カウンター」に切り替わり、画面に情報 UI（各動物がリンさんへ「ド変態」と言った回数）。E / Esc で戻る。
-- データは表示と分離（`js/interior/data/dohentai.js`）。今は仮データ。`DOHENTAI_CONFIG.endpoint` に GAS / Google Sheets の URL を入れると実データを表示（`{ entries: [{ id, name, count }] }`・`{ rows: [[名前, 回数], ...] }`・`[[名前, 回数], ...]` のいずれも可。失敗時は仮データ）。
+- データは表示と分離（`js/interior/data/dohentai.js`）。【v21】仮データは廃止し、DHT API（進捗と同じ GAS endpoint・同じ 1 回の通信、`js/progress.js` の `loadDhtApi()`）の `ranking[]` を表示。自動スライドと E のパネルは同じ共通 state（`sharedDohentai().last`）。失敗時は前回成功値（localStorage）→ それも無ければ「ランキングデータを取得できませんでした」。詳細は `REPORT.md`。
 
 ### 21.4 車窓・照明の 4 時間帯（`js/interior/looks.js` の `ROOM_LOOKS`）
 

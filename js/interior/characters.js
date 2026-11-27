@@ -20,6 +20,7 @@ import { COMPARTMENTS, BENCH } from './layout.js';
 import { lapBlanketGeometry } from './blanket.js';
 import { applyQuadPose, filterIdle, bodyMinY, poseTail } from './quadpose.js';
 import { isTouchUI } from '../device.js';
+import { RESIDENTS } from './data/residents.js'; // 【v21】表示名（Cさん など）。内部 ID・GLB はそのまま
 
 const SEAT_Y = BENCH.seatTop;
 /** リンさんの席（個室の中心からの x・窓からの z）。x は背もたれの手前、z はクッション（0.92 / 1.8）の間 */
@@ -75,7 +76,7 @@ export const ROOM_CHARACTERS = {
   },
   room2: {
     monkey: {
-      name: '赤ちゃん猿',
+      name: RESIDENTS.monkey.name, // 【v21】旧表示名：赤ちゃん猿
       model: 'models/characters/monkey.glb',
       height: 0.5,
       color: '#b07a4f',
@@ -83,7 +84,7 @@ export const ROOM_CHARACTERS = {
       lines: ['やあ、葉っぱくん！ FOREST SCHOOL EXPRESS へようこそ。', 'この列車、窓から見える木がたくさんで楽しいんだ。', '（仮のセリフです。characters.js の lines で差し替えできます）'],
     },
     squirrel: {
-      name: 'リス',
+      name: RESIDENTS.squirrel.name, // 【v21】旧表示名：リス
       model: 'models/characters/squirrel.glb',
       height: 0.46,
       color: '#c08a52',
@@ -91,7 +92,7 @@ export const ROOM_CHARACTERS = {
       lines: ['どんぐり、ひとつ食べる？', '窓際の席、いちばん景色がいいんだよ。'],
     },
     duck: {
-      name: 'アヒル',
+      name: RESIDENTS.duck.name, // 【v21】旧表示名：アヒル
       model: 'models/characters/duck.glb',
       height: 0.48,
       color: '#f2ead2',
@@ -99,7 +100,7 @@ export const ROOM_CHARACTERS = {
       lines: ['ガァ！ 次の駅はどこかなあ。', '青いスカーフ、似合ってる？'],
     },
     dog: {
-      name: '柴犬',
+      name: RESIDENTS.dog.name, // 【v21】旧表示名：柴犬
       model: 'models/characters/dog.glb',
       height: 0.58,
       color: '#d99a52',
@@ -115,7 +116,7 @@ export const ROOM_CHARACTERS = {
   //   turnLimit … 話しかけたとき体ごと向きを変える角度の上限 [rad]（ソファーの背・本棚へめり込まない）
   room3: {
     cat: {
-      name: '猫',
+      name: RESIDENTS.cat.name, // 【v21】旧表示名：猫
       model: 'models/characters/hachiware_cat.glb',
       height: 0.46,
       color: '#3a3a3a',
@@ -125,7 +126,7 @@ export const ROOM_CHARACTERS = {
       lines: ['にゃあ。窓の外、ずっと見ていられるにゃ。', 'このソファー、日なたでぽかぽかするんだよ。'],
     },
     pony: {
-      name: '仔馬',
+      name: RESIDENTS.pony.name, // 【v21】旧表示名：仔馬
       model: 'models/characters/kouma.glb',
       pose: 'foalRest', // 床に伏せる（座ったポーズ）。ソファーには乗らない
       standHeight: 0.9, // 立ったときの高さ（伏せると約 0.55 m）
@@ -140,7 +141,7 @@ export const ROOM_CHARACTERS = {
       lines: ['ヒヒン。ぼくは体が大きいから、床でのんびりしてるんだ。', '本棚の絵本、あとで読んでくれる？'],
     },
     tiger: {
-      name: '赤ちゃん虎',
+      name: RESIDENTS.tiger.name, // 【v21】旧表示名：赤ちゃん虎
       model: 'models/characters/baby_tiger.glb',
       height: 0.52,
       color: '#e09a4a',
@@ -150,7 +151,7 @@ export const ROOM_CHARACTERS = {
       lines: ['がおー（小声）', 'しましま、かっこいいでしょ？'],
     },
     rabbit: {
-      name: 'ウサギ',
+      name: RESIDENTS.rabbit.name, // 【v21】旧表示名：ウサギ
       model: 'models/characters/rabbit.glb',
       height: 0.46,
       color: '#efe0cc',

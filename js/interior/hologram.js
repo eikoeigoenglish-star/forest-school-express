@@ -7,6 +7,8 @@
  * モード
  *   signage … 街のサイネージのように SIGNAGE.interval（10 秒）ごとに内容を切り替える（data/signage.js）
  *   stats   … E で切り替え。各動物がリンさんへ「ド変態」と言った回数（data/dohentai.js）
+ *   【v21】ランキング（自動スライド・stats）は data/dohentai.js の共通 state（DHT API の ranking）だけを描く。
+ *          順位は API の rank、名前・アイコンは data/residents.js（Cさん 🐵 …）。取得前・失敗時は数値を描かず文言だけ。
  *
  * 表示（このファイル）とデータ（data/*）は分離。描画は Canvas → CanvasTexture（加算合成の板 1 枚）。
  */
@@ -415,9 +417,40 @@ export class Hologram {
     });
   }
 
+  /** 【v21】順位・回数が出せる状態か（live / cached）。それ以外は文言（0 件を本物のランキングとして描かない） */
+  _rankOk() {
+    return this.data.status === 'live' || this.data.status === 'cached';
+  }
+
+  _rankMsg(g, y) {
+    const st = this.data.status;
+    const msg = st === 'empty' ? 'まだ記録がありません' : st === 'loading' ? 'ランキングを読み込み中…' : 'ランキングデータを取得できませんでした';
+    g.textAlign = 'center';
+    g.font = this._font(700, 20);
+    g.fillStyle = MINT;
+    g.fillText(msg, CW / 2, y);
+  }
+
+  _rankSub(prefix) {
+    return `${prefix}${this.data.status === 'cached' ? '（前回取得分）' : ''}`;
+  }
+
   _slide_ranking(g, s) {
-    this._title(g, s.title, `各動物が${this.data.target}へ「ド変態」と言った回数${this.data.isMock ? '（仮）' : ''}`);
-    this._bars(g, this.data.entries.slice(0, 3), 130, 52, true);
+    const d = this.data;
+    this._title(g, d.year ? `${s.title} ${d.year}` : s.title, this._rankSub(`各動物が${d.target}へ「ド変態」と言った回数`));
+    if (this._rankOk()) {
+      const top = d.entries.slice(0, 3);
+      this._bars(g, top, 130, 52, true, Math.max(1, ...d.entries.map((r) => r.count)));
+      // 3 位と同率の人がまだいれば一言（例：ほか 同率2位 2名）
+      const last = top[top.length - 1];
+      const more = last ? d.entries.slice(3).filter((r) => r.rank === last.rank && r.count > 0).length : 0;
+      if (more) {
+        g.textAlign = 'left';
+        g.font = this._font(500, 12);
+        g.fillStyle = AQUA;
+        g.fillText(`ほか 同率${last.rank}位 ${more}名`, 34, CH - 44);
+      }
+    } else this._rankMsg(g, 200);
     g.textAlign = 'right';
     g.font = this._font(500, 12);
     g.fillStyle = AQUA;
@@ -549,6 +582,133 @@ export class Hologram {
       g.moveTo(0, -42);
       g.quadraticCurveTo(4, -52, -2, -58);
       g.stroke();
+    } else if (kind === 'stone') {
+      // 【v21】C運輸：トラックの荷台に大きな石材（北木石）+ 金の「100kg」
+      g.beginPath();
+      g.rect(-60, 10, 80, 30); // 荷台
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.moveTo(20, 40);
+      g.lineTo(20, 14);
+      g.lineTo(40, 14);
+      g.lineTo(54, 28);
+      g.lineTo(54, 40);
+      g.closePath(); // 運転席
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.moveTo(26, 19);
+      g.lineTo(38, 19);
+      g.lineTo(46, 27);
+      g.lineTo(26, 27);
+      g.closePath(); // 窓
+      g.stroke();
+      for (const wx of [-38, 36]) {
+        g.beginPath();
+        g.arc(wx, 46, 9, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(18,52,48,0.9)';
+        g.fill();
+        g.stroke();
+        g.beginPath();
+        g.arc(wx, 46, 3, 0, Math.PI * 2);
+        g.stroke();
+      }
+      g.fillStyle = 'rgba(166,243,226,0.16)';
+      // 石材（荷台からはみ出す大きな塊）
+      g.beginPath();
+      g.moveTo(-54, 10);
+      g.lineTo(-50, -26);
+      g.lineTo(-30, -40);
+      g.lineTo(2, -36);
+      g.lineTo(14, -18);
+      g.lineTo(12, 10);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(-30, -40);
+      g.lineTo(-24, -22);
+      g.lineTo(14, -18);
+      g.moveTo(-24, -22);
+      g.lineTo(-30, 10);
+      g.stroke();
+      g.fillStyle = GOLD;
+      g.font = `700 14px ui-monospace, Menlo, monospace`;
+      g.textAlign = 'center';
+      g.fillText('100kg', -20, 2);
+      // 走っている線
+      g.strokeStyle = AQUA;
+      g.lineWidth = 2;
+      for (const [yy, l] of [[18, 16], [30, 22]]) {
+        g.beginPath();
+        g.moveTo(-68, yy);
+        g.lineTo(-68 - l, yy);
+        g.stroke();
+      }
+    } else if (kind === 'smoothie') {
+      // 【v21】鴨馬虎スムージー：ふた付きカップ + ストロー + 天城わさび 1 本（葉付き）
+      g.beginPath();
+      g.moveTo(-30, -10);
+      g.lineTo(30, -10);
+      g.lineTo(21, 52);
+      g.lineTo(-21, 52);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.ellipse(0, -10, 33, 13, 0, Math.PI, 0); // ふた（ドーム）
+      g.lineTo(-33, -10);
+      g.stroke();
+      g.strokeStyle = AQUA;
+      g.beginPath();
+      g.moveTo(-26, 10);
+      g.bezierCurveTo(-14, 4, -4, 16, 6, 10);
+      g.bezierCurveTo(14, 5, 20, 13, 26, 9);
+      g.stroke(); // 中身の波
+      g.strokeStyle = GOLD;
+      g.beginPath();
+      g.moveTo(4, -20);
+      g.lineTo(14, -56);
+      g.lineTo(28, -56);
+      g.stroke(); // ストロー
+      // わさび（カップの右に立てかける）
+      g.save();
+      g.translate(42, 24);
+      g.rotate(0.24);
+      g.strokeStyle = MINT;
+      g.fillStyle = 'rgba(166,243,226,0.22)';
+      g.beginPath();
+      g.moveTo(-9, -26);
+      g.bezierCurveTo(-12, 0, -8, 24, 0, 38);
+      g.bezierCurveTo(8, 24, 12, 0, 9, -26);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.lineWidth = 1.2;
+      for (const yy of [-14, -2, 10, 22]) {
+        g.beginPath();
+        g.moveTo(-8, yy);
+        g.lineTo(8, yy + 2);
+        g.stroke();
+      }
+      g.lineWidth = 2.2;
+      for (const [a, l] of [[-0.45, 26], [0, 32], [0.45, 24]]) {
+        g.save();
+        g.translate(0, -26);
+        g.rotate(a);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(0, -l);
+        g.stroke();
+        g.beginPath();
+        g.ellipse(0, -l - 7, 8, 7, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.restore();
+      }
+      g.restore();
     } else {
       // カレー皿（ごはんの丘 + ルウ + スプーン）
       g.beginPath();
@@ -584,26 +744,34 @@ export class Hologram {
   }
 
   _drawStats(g) {
-    this._title(g, 'ド変態カウンター', `${this.data.target}への「ド変態」の回数${this.data.isMock ? '（仮データ）' : ''}`);
-    this._bars(g, this.data.entries, 122, 26, false);
+    const d = this.data;
+    this._title(g, 'ド変態カウンター', this._rankSub(`${d.target}への「ド変態」の回数${d.year ? `（${d.year}）` : ''}`));
+    if (!this._rankOk()) return this._rankMsg(g, 210);
+    const n = d.entries.length;
+    this._bars(g, d.entries, 122, Math.min(26, (CH - 44 - 122) / Math.max(1, n)), false);
   }
 
-  _bars(g, rows, y0, step, big) {
-    const max = Math.max(1, ...rows.map((r) => r.count));
-    const labelW = big ? 150 : 120;
+  /** 【v21】順位は API の rank（同率あり）。1 位（同率も）は金。ラベル幅は実際の文字幅に合わせる */
+  _bars(g, rows, y0, step, big, maxCount) {
+    const max = maxCount ?? Math.max(1, ...rows.map((r) => r.count));
+    const px = big ? 18 : Math.max(11, Math.min(14, Math.round(step * 0.56)));
+    const label = (r) => `${big ? `${r.rank}位` : `${r.rank}.`} ${r.name}${r.emoji ? ` ${r.emoji}` : ''}`;
+    g.font = this._font(700, px);
+    const labelW = Math.max(big ? 150 : 120, ...rows.map((r) => g.measureText(label(r)).width + 14));
     rows.forEach((r, i) => {
       const y = y0 + i * step;
+      const top = r.rank === 1 && r.count > 0;
       g.textAlign = 'left';
-      g.font = this._font(700, big ? 18 : 14);
-      g.fillStyle = i === 0 ? GOLD : MINT;
-      g.fillText(`${i + 1}. ${r.name}`, 34, y + (big ? 20 : 15));
+      g.font = this._font(700, px);
+      g.fillStyle = top ? GOLD : MINT;
+      g.fillText(label(r), 34, y + px + 2);
       const bw = (CW - 34 - labelW - 80) * (r.count / max);
-      g.fillStyle = i === 0 ? 'rgba(243,213,140,0.55)' : 'rgba(166,243,226,0.4)';
-      g.fillRect(34 + labelW, y + 4, bw, big ? 22 : 15);
+      g.fillStyle = top ? 'rgba(243,213,140,0.55)' : 'rgba(166,243,226,0.4)';
+      g.fillRect(34 + labelW, y + 4, bw, big ? 22 : Math.max(8, px + 1));
       g.textAlign = 'right';
-      g.fillStyle = i === 0 ? GOLD : MINT;
-      g.font = `700 ${big ? 18 : 14}px ui-monospace, Menlo, monospace`;
-      g.fillText(`${r.count}`, CW - 34, y + (big ? 20 : 15));
+      g.fillStyle = top ? GOLD : MINT;
+      g.font = `700 ${px}px ui-monospace, Menlo, monospace`;
+      g.fillText(`${r.count}`, CW - 34, y + px + 2);
     });
   }
 

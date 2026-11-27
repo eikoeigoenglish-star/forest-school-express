@@ -96,29 +96,48 @@ function viaJsonp(url, ms) {
 }
 
 /**
+ * 【v21】DHT API の生 JSON を取得する（fetch → 失敗時 JSONP）。ページ内で 1 回だけ通信し、結果（Promise）を共有する。
+ *   進捗（loadProgress）と DOHENTAI Ranking（interior/data/dohentai.js）の両方がここを読む → 同じ endpoint を二重に取りに行かない。
+ *   ?api=… で URL、?apiMode=fetch|jsonp|auto で取得方式を上書きできる（v7 から同じ）。
+ *   失敗した Promise はキャッシュしない（次に呼ばれたときに取り直す）。
+ * @returns {Promise<{ raw:any, source:'fetch'|'jsonp' }>}
+ */
+let apiPromise = null;
+export function loadDhtApi({ url = PROGRESS_API_URL, mode = 'auto', timeoutMs = 12000 } = {}) {
+  if (apiPromise) return apiPromise;
+  const q = new URLSearchParams(location.search);
+  url = q.get('api') || url;
+  mode = q.get('apiMode') || mode;
+  apiPromise = (async () => {
+    if (mode !== 'jsonp') {
+      try {
+        return { raw: await viaFetch(url, timeoutMs), source: 'fetch' };
+      } catch (e) {
+        if (mode === 'fetch') throw e;
+        console.info('[progress] fetch で取得できなかったため JSONP に切り替えます:', e.message);
+      }
+    }
+    return { raw: await viaJsonp(url, timeoutMs), source: 'jsonp' };
+  })();
+  apiPromise.catch(() => {
+    apiPromise = null;
+  });
+  return apiPromise;
+}
+
+/**
  * 進捗を取得する。
  * @returns {Promise<{ progress:object, raw:any, source:'fetch'|'jsonp'|'url' }>}
  */
-export async function loadProgress({ url = PROGRESS_API_URL, mode = 'auto', timeoutMs = 12000 } = {}) {
+export async function loadProgress(opts = {}) {
   const q = new URLSearchParams(location.search);
-  // 確認用：?km=…&prev=…（API を呼ばない）
+  // 確認用：?km=…&prev=…（進捗は API を呼ばない。ランキングは dohentai.js が loadDhtApi で別に取りに行く）
   if (q.has('km')) {
     const raw = { progress: { currentKm: q.get('km'), previousProgressKm: q.get('prev') ?? undefined } };
     return { progress: parseProgress(raw), raw, source: 'url' };
   }
-  url = q.get('api') || url;
-  mode = q.get('apiMode') || mode;
-  if (mode !== 'jsonp') {
-    try {
-      const raw = await viaFetch(url, timeoutMs);
-      return { progress: parseProgress(raw), raw, source: 'fetch' };
-    } catch (e) {
-      if (mode === 'fetch') throw e;
-      console.info('[progress] fetch で取得できなかったため JSONP に切り替えます:', e.message);
-    }
-  }
-  const raw = await viaJsonp(url, timeoutMs);
-  return { progress: parseProgress(raw), raw, source: 'jsonp' };
+  const { raw, source } = await loadDhtApi(opts);
+  return { progress: parseProgress(raw), raw, source };
 }
 
 /* ---------------------------------------------------------------------- */
