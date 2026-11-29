@@ -1,0 +1,633 @@
+{
+ "phase": "4C",
+ "formula": "speed = stance × timeScale（stance：timeScale 1 で接地中の足が体に対して後ろへ動く速さ、runtime scale）",
+ "walkers": {
+  "C": {
+   "residentId": "monkey",
+   "glb": "models/characters/monkey.glb",
+   "walkClip": "Walk",
+   "walkRootMotion": "in-place（腰の揺れ 1.4 cm・正味 0）",
+   "WALK_TUNING": {
+    "timeScale": 1.2,
+    "stance": 0.1686,
+    "speed": 0.202
+   },
+   "runtimeMeasured": {
+    "walkDuration": 1,
+    "cycleAtTimeScale": 0.833,
+    "contactEffectors": {
+     "Toes_L": {
+      "minY": 0,
+      "lift": 0.0298,
+      "strideZ": 0.101,
+      "contactFrac": 0.75,
+      "contactStartPhase": [
+       0.93
+      ],
+      "stanceSpeed": 0.1686
+     },
+     "Toes_R": {
+      "minY": 0,
+      "lift": 0.0298,
+      "strideZ": 0.101,
+      "contactFrac": 0.75,
+      "contactStartPhase": [
+       0.43
+      ],
+      "stanceSpeed": 0.1686
+     }
+    },
+    "stanceSpeedMedian": 0.169,
+    "walkGroundRange": null
+   },
+   "reportKnown": {
+    "source": "Phase 4C 実測（この表の runtime）",
+    "phase4bPlaceholder": {
+     "timeScale": 1.2,
+     "stance": 0.168,
+     "speed": 0.2
+    }
+   },
+   "footSlipRuntimePhase4BCriterion": {
+    "median": 0.0004,
+    "p75": 0.0026,
+    "byProbe": [
+     {
+      "probe": "train_1130",
+      "n": 16262,
+      "median": 0.0004,
+      "p75": 0.0006,
+      "p95": 0.2828,
+      "speed": 0.202
+     },
+     {
+      "probe": "ship_1030",
+      "n": 13587,
+      "median": 0.0004,
+      "p75": 0.0026,
+      "p95": 0.2981,
+      "speed": 0.202
+     }
+    ]
+   },
+   "bodyExtentRuntime": {
+    "maxR": 0.251,
+    "hx": 0.191,
+    "hz": 0.193,
+    "alongHalf": 0.16,
+    "acrossHalf": 0.171
+   }
+  },
+  "S": {
+   "residentId": "squirrel",
+   "glb": "models/characters/squirrel.glb",
+   "walkClip": "Walk",
+   "walkRootMotion": "in-place（腰の揺れ 0.8 cm・正味 0）",
+   "WALK_TUNING": {
+    "timeScale": 1.2,
+    "stance": 0.112,
+    "speed": 0.134
+   },
+   "runtimeMeasured": {
+    "walkDuration": 0.6,
+    "cycleAtTimeScale": 0.5,
+    "contactEffectors": {
+     "Toes_L": {
+      "minY": 0,
+      "lift": 0.0193,
+      "strideZ": 0.0363,
+      "contactFrac": 0.82,
+      "contactStartPhase": [
+       0.867
+      ],
+      "stanceSpeed": 0.1103
+     },
+     "Toes_R": {
+      "minY": 0,
+      "lift": 0.0189,
+      "strideZ": 0.0363,
+      "contactFrac": 0.828,
+      "contactStartPhase": [
+       0.367
+      ],
+      "stanceSpeed": 0.1103
+     }
+    },
+    "stanceSpeedMedian": 0.11,
+    "walkGroundRange": null
+   },
+   "reportKnown": {
+    "source": "Phase 4B WALK_TUNING / REPORT_PHASE4B.md",
+    "timeScale": 1.2,
+    "stance": 0.112,
+    "speed": 0.134
+   },
+   "footSlipRuntimePhase4BCriterion": {
+    "median": 0.0013,
+    "p75": 0.0566,
+    "byProbe": [
+     {
+      "probe": "train_0530",
+      "n": 15521,
+      "median": 0.0013,
+      "p75": 0.0112,
+      "p95": 0.1679,
+      "speed": 0.134
+     },
+     {
+      "probe": "train_1530",
+      "n": 15521,
+      "median": 0.0013,
+      "p75": 0.0112,
+      "p95": 0.1679,
+      "speed": 0.134
+     },
+     {
+      "probe": "ship_1530",
+      "n": 13555,
+      "median": 0.0013,
+      "p75": 0.0566,
+      "p95": 0.2398,
+      "speed": 0.134
+     },
+     {
+      "probe": "ship_1630",
+      "n": 13396,
+      "median": 0.0013,
+      "p75": 0.0463,
+      "p95": 0.2426,
+      "speed": 0.134
+     }
+    ]
+   },
+   "bodyExtentRuntime": {
+    "maxR": 0.366,
+    "hx": 0.305,
+    "hz": 0.306,
+    "alongHalf": 0.292,
+    "acrossHalf": 0.187
+   }
+  },
+  "H": {
+   "residentId": "duck",
+   "glb": "models/characters/duck.glb",
+   "walkClip": "Walk",
+   "walkRootMotion": "in-place（腰の揺れ 2.4 cm・正味 0）",
+   "WALK_TUNING": {
+    "timeScale": 1.2,
+    "stance": 0.1008,
+    "speed": 0.121
+   },
+   "runtimeMeasured": {
+    "walkDuration": 0.7,
+    "cycleAtTimeScale": 0.583,
+    "contactEffectors": {
+     "Toes_L": {
+      "minY": 0,
+      "lift": 0.019,
+      "strideZ": 0.0403,
+      "contactFrac": 0.836,
+      "contactStartPhase": [
+       0.875
+      ],
+      "stanceSpeed": 0.1008
+     },
+     "Toes_R": {
+      "minY": 0.0002,
+      "lift": 0.019,
+      "strideZ": 0.0406,
+      "contactFrac": 0.836,
+      "contactStartPhase": [
+       0.375
+      ],
+      "stanceSpeed": 0.1008
+     }
+    },
+    "stanceSpeedMedian": 0.101,
+    "walkGroundRange": null
+   },
+   "reportKnown": {
+    "source": "Phase 4C 実測（この表の runtime）",
+    "phase4bPlaceholder": {
+     "timeScale": 1.2,
+     "stance": 0.1,
+     "speed": 0.12
+    }
+   },
+   "footSlipRuntimePhase4BCriterion": {
+    "median": 0.0003,
+    "p75": 0.0287,
+    "byProbe": [
+     {
+      "probe": "train_2030",
+      "n": 16760,
+      "median": 0.0003,
+      "p75": 0.0224,
+      "p95": 0.2102,
+      "speed": 0.121
+     },
+     {
+      "probe": "ship_2030",
+      "n": 14075,
+      "median": 0.0003,
+      "p75": 0.0287,
+      "p95": 0.2186,
+      "speed": 0.121
+     }
+    ]
+   },
+   "bodyExtentRuntime": {
+    "maxR": 0.263,
+    "hx": 0.218,
+    "hz": 0.218,
+    "alongHalf": 0.218,
+    "acrossHalf": 0.148
+   }
+  },
+  "Y": {
+   "residentId": "dog",
+   "glb": "models/characters/dog.glb",
+   "walkClip": "Walk",
+   "walkRootMotion": "in-place（腰の揺れ 0.8 cm・正味 0）",
+   "WALK_TUNING": {
+    "timeScale": 1.2,
+    "stance": 0.178,
+    "speed": 0.213
+   },
+   "runtimeMeasured": {
+    "walkDuration": 1.0667,
+    "cycleAtTimeScale": 0.889,
+    "contactEffectors": {
+     "HindToe.L": {
+      "minY": 0,
+      "lift": 0.0651,
+      "strideZ": 0.1394,
+      "contactFrac": 0.445,
+      "contactStartPhase": [
+       0.961
+      ],
+      "stanceSpeed": 0.2047
+     },
+     "HindToe.R": {
+      "minY": 0,
+      "lift": 0.0651,
+      "strideZ": 0.1394,
+      "contactFrac": 0.445,
+      "contactStartPhase": [
+       0.461
+      ],
+      "stanceSpeed": 0.2099
+     }
+    },
+    "stanceSpeedMedian": 0.21,
+    "walkGroundRange": null
+   },
+   "reportKnown": {
+    "source": "Phase 4B WALK_TUNING / REPORT_PHASE4B.md",
+    "timeScale": 1.2,
+    "stance": 0.178,
+    "speed": 0.213,
+    "footSlidePhase4BCriterion": 0.045
+   },
+   "footSlipRuntimePhase4BCriterion": {
+    "median": 0.0464,
+    "p75": 0.1085,
+    "byProbe": [
+     {
+      "probe": "train_0830",
+      "n": 12858,
+      "median": 0.045,
+      "p75": 0.0852,
+      "p95": 0.9212,
+      "speed": 0.213
+     },
+     {
+      "probe": "ship_0830",
+      "n": 10738,
+      "median": 0.0464,
+      "p75": 0.1085,
+      "p95": 0.9272,
+      "speed": 0.213
+     }
+    ]
+   },
+   "bodyExtentRuntime": {
+    "maxR": 0.39,
+    "hx": 0.345,
+    "hz": 0.346,
+    "alongHalf": 0.345,
+    "acrossHalf": 0.142
+   }
+  },
+  "A": {
+   "residentId": "cat",
+   "glb": "models/characters/hachiware_cat.glb",
+   "walkClip": "Walk",
+   "walkRootMotion": "in-place（腰の揺れ 0.4 cm・正味 0）",
+   "WALK_TUNING": {
+    "timeScale": 1.2,
+    "stance": 0.131,
+    "speed": 0.157
+   },
+   "runtimeMeasured": {
+    "walkDuration": 1.0667,
+    "cycleAtTimeScale": 0.889,
+    "contactEffectors": {
+     "toe_L": {
+      "minY": 0,
+      "lift": 0.022,
+      "strideZ": 0.092,
+      "contactFrac": 0.844,
+      "contactStartPhase": [
+       0.883
+      ],
+      "stanceSpeed": 0.1319
+     },
+     "toe_R": {
+      "minY": 0,
+      "lift": 0.0208,
+      "strideZ": 0.0973,
+      "contactFrac": 0.844,
+      "contactStartPhase": [
+       0.383
+      ],
+      "stanceSpeed": 0.1319
+     }
+    },
+    "stanceSpeedMedian": 0.132,
+    "walkGroundRange": null
+   },
+   "reportKnown": {
+    "source": "REPORT_A_WALK_RETARGET.md §9,11,13,22–23",
+    "timeScale": 1.2,
+    "stance": 0.131,
+    "speed": 0.157,
+    "walkDuration": 1.0667,
+    "rootMotion": "in-place",
+    "footSlidePhase4BCriterion": 0.002,
+    "perFootSlipMedianMmPerS": {
+     "FL": 15.5,
+     "FR": 12.3,
+     "HL": 1.6,
+     "HR": 1.6
+    }
+   },
+   "footSlipRuntimePhase4BCriterion": {
+    "median": 0.0017,
+    "p75": 0.0095,
+    "byProbe": [
+     {
+      "probe": "train_0630",
+      "n": 18099,
+      "median": 0.0017,
+      "p75": 0.0021,
+      "p95": 0.4808,
+      "speed": 0.157
+     },
+     {
+      "probe": "train_1730",
+      "n": 18098,
+      "median": 0.0017,
+      "p75": 0.0021,
+      "p95": 0.4808,
+      "speed": 0.157
+     },
+     {
+      "probe": "ship_0530",
+      "n": 15111,
+      "median": 0.0017,
+      "p75": 0.0093,
+      "p95": 0.4854,
+      "speed": 0.157
+     },
+     {
+      "probe": "ship_0630",
+      "n": 15097,
+      "median": 0.0017,
+      "p75": 0.0095,
+      "p95": 0.4857,
+      "speed": 0.157
+     },
+     {
+      "probe": "ship_1730",
+      "n": 15111,
+      "median": 0.0017,
+      "p75": 0.0093,
+      "p95": 0.4854,
+      "speed": 0.157
+     }
+    ]
+   },
+   "bodyExtentRuntime": {
+    "maxR": 0.396,
+    "hx": 0.33,
+    "hz": 0.326,
+    "alongHalf": 0.33,
+    "acrossHalf": 0.178
+   }
+  },
+  "Sy": {
+   "residentId": "tiger",
+   "glb": "models/characters/baby_tiger.glb",
+   "walkClip": "Walk",
+   "walkRootMotion": "in-place（腰の揺れ 0.0 cm・正味 0）",
+   "WALK_TUNING": {
+    "timeScale": 1.2,
+    "stance": 0.156,
+    "speed": 0.187
+   },
+   "runtimeMeasured": {
+    "walkDuration": 1.0667,
+    "cycleAtTimeScale": 0.889,
+    "contactEffectors": {
+     "toes_L": {
+      "minY": 0.0001,
+      "lift": 0.0278,
+      "strideZ": 0.1053,
+      "contactFrac": 0.781,
+      "contactStartPhase": [
+       0.898
+      ],
+      "stanceSpeed": 0.1556
+     },
+     "toes_R": {
+      "minY": 0,
+      "lift": 0.0301,
+      "strideZ": 0.1248,
+      "contactFrac": 0.75,
+      "contactStartPhase": [
+       0.406
+      ],
+      "stanceSpeed": 0.1557
+     }
+    },
+    "stanceSpeedMedian": 0.156,
+    "walkGroundRange": null
+   },
+   "reportKnown": {
+    "source": "REPORT_SY_WALK_RETARGET.md §8,10,12,18–20",
+    "timeScale": 1.2,
+    "stance": 0.1556,
+    "speed": 0.187,
+    "walkDuration": 1.0667,
+    "rootMotion": "in-place",
+    "footSlidePhase4BCriterion": 0.002,
+    "perFootSlipMedianMmPerS": {
+     "FL": 9.5,
+     "FR": 12.3,
+     "HL": 1.9,
+     "HR": 1.9
+    }
+   },
+   "footSlipRuntimePhase4BCriterion": {
+    "median": 0.0021,
+    "p75": 0.0093,
+    "byProbe": [
+     {
+      "probe": "train_0230",
+      "n": 17016,
+      "median": 0.0021,
+      "p75": 0.0027,
+      "p95": 0.3265,
+      "speed": 0.187
+     },
+     {
+      "probe": "train_2230",
+      "n": 17016,
+      "median": 0.0021,
+      "p75": 0.0027,
+      "p95": 0.3265,
+      "speed": 0.187
+     },
+     {
+      "probe": "ship_0230",
+      "n": 14179,
+      "median": 0.0021,
+      "p75": 0.0093,
+      "p95": 0.3401,
+      "speed": 0.187
+     },
+     {
+      "probe": "ship_2230",
+      "n": 14180,
+      "median": 0.0021,
+      "p75": 0.0091,
+      "p95": 0.3405,
+      "speed": 0.187
+     }
+    ]
+   },
+   "bodyExtentRuntime": {
+    "maxR": 0.369,
+    "hx": 0.334,
+    "hz": 0.334,
+    "alongHalf": 0.334,
+    "acrossHalf": 0.138
+   }
+  },
+  "M": {
+   "residentId": "rabbit",
+   "glb": "models/characters/rabbit.glb",
+   "walkClip": "Walk",
+   "walkRootMotion": "in-place（腰の揺れ 0.0 cm・正味 0）",
+   "WALK_TUNING": {
+    "timeScale": 1.2,
+    "stance": 0.0863,
+    "speed": 0.104
+   },
+   "runtimeMeasured": {
+    "walkDuration": 1.0667,
+    "cycleAtTimeScale": 0.889,
+    "contactEffectors": {
+     "hind_toes_L": {
+      "minY": 0,
+      "lift": 0.0141,
+      "strideZ": 0.0577,
+      "contactFrac": 1,
+      "contactStartPhase": [],
+      "stanceSpeed": 0.0862
+     },
+     "hind_toes_R": {
+      "minY": 0,
+      "lift": 0.0141,
+      "strideZ": 0.0577,
+      "contactFrac": 1,
+      "contactStartPhase": [],
+      "stanceSpeed": 0.0862
+     }
+    },
+    "stanceSpeedMedian": 0.086,
+    "walkGroundRange": null
+   },
+   "reportKnown": {
+    "source": "REPORT_M_WALK_RETARGET.md §13,15,17,27–28",
+    "timeScale": 1.2,
+    "stance": 0.0863,
+    "speed": 0.104,
+    "walkDuration": 1.0667,
+    "rootMotion": "in-place",
+    "footSlidePhase4BCriterion": 0,
+    "perFootSlipMedianMmPerS": {
+     "all": 0.4
+    }
+   },
+   "footSlipRuntimePhase4BCriterion": {
+    "median": 0.0004,
+    "p75": 0.0182,
+    "byProbe": [
+     {
+      "probe": "train_1030",
+      "n": 18728,
+      "median": 0.0004,
+      "p75": 0.0028,
+      "p95": 0.4151,
+      "speed": 0.104
+     },
+     {
+      "probe": "train_1630",
+      "n": 18728,
+      "median": 0.0004,
+      "p75": 0.0028,
+      "p95": 0.4151,
+      "speed": 0.104
+     },
+     {
+      "probe": "ship_0530",
+      "n": 15701,
+      "median": 0.0004,
+      "p75": 0.0181,
+      "p95": 0.4241,
+      "speed": 0.104
+     },
+     {
+      "probe": "ship_0630",
+      "n": 15641,
+      "median": 0.0004,
+      "p75": 0.0174,
+      "p95": 0.4222,
+      "speed": 0.104
+     },
+     {
+      "probe": "ship_1630",
+      "n": 15700,
+      "median": 0.0004,
+      "p75": 0.0182,
+      "p95": 0.4241,
+      "speed": 0.104
+     }
+    ]
+   },
+   "bodyExtentRuntime": {
+    "maxR": 0.275,
+    "hx": 0.238,
+    "hz": 0.238,
+    "alongHalf": 0.238,
+    "acrossHalf": 0.132
+   }
+  }
+ },
+ "nonWalkers": {
+  "D": "WALK_TUNING なし（車内で歩かない）",
+  "Rin": "WALK_TUNING なし"
+ }
+}

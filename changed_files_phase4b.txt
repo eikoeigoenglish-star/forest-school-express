@@ -1,0 +1,14 @@
+# Phase 4B: existing AnimationClip inventory + waypoint patrol in Train Corridor / Ship Aft Observation Deck (Phase 4A -> Phase 4B)
+A js/interior/residentmovement.js
+A js/interior/data/residentanimations.js   (generated: node tools/emit_resident_animations.mjs)
+A tools/glb_anim_inventory.mjs
+A tools/emit_resident_animations.mjs
+M js/interior/characters.js
+M js/interior/train.js
+M js/interior/residentplacement.js
+M js/scheduledebug.js
+A tests/residentmovement.test.mjs
+A tests/qa_phase4b_browser.py
+A REPORT_PHASE4B.md
+A changed_files_phase4b.txt
+A qa/phase4b/ (animation_inventory.json, inventory_static.json, movement_mapping.json, phase4b_qa_results.json, unit_test_results.txt, screenshots, logs, regression_phase4a/, regression_phase3/)

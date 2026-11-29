@@ -12,6 +12,7 @@
  *   roomN ⇔ roomNb（ガラス）・roomN ⇔ corridor（引き戸が開いているときだけ）
  *   lounge ⇔ aft（ガラス戸）・lounge ⇔ corridor（引き戸が開いているときだけ）
  *   → Room 1 にいて扉が閉まっていれば、Room 4 の仔馬・アヒル・赤ちゃん虎は描画もアニメーションの更新もしない
+ * 【Phase 3】Lock 中の船室（roomaccess.js）は、外にいる限り roomN ⇔ corridor をたどらない（バルコニー roomNb は roomN からしかたどれない）
  */
 import * as THREE from 'three';
 import { TrainInterior } from './train.js';
@@ -238,7 +239,7 @@ export class ShipInterior extends TrainInterior {
       else if (id === 'corridor') {
         // 廊下から View Room はアーチ越しに見える。後ろ（+X・ラウンジの方）を向いているときは見えないので描かない
         if (front || this.player.pos.x < SCORR.x0 + 1.5) visit('viewroom');
-        for (const c of CABINS) if (open(`${c.id}-door`)) visit(c.id);
+        for (const c of CABINS) if (this._portalOpen(c.id)) visit(c.id); // 【Phase 3】Lock 中の船室（とバルコニー）は外からたどらない
         if (open('lounge-door')) visit('lounge');
       } else if (id === 'lounge') {
         visit('aft');
@@ -253,7 +254,8 @@ export class ShipInterior extends TrainInterior {
     if (this.off.has('cull')) for (const id of Object.keys(this.sections)) vis.add(id);
     else {
       visit(this.zone.id);
-      visit(this.zoneAt(this.camera.position.x, this.camera.position.z).id);
+      const camZone = this.zoneAt(this.camera.position.x, this.camera.position.z).id;
+      if (!this.access?.isLockedOut(camZone)) visit(camZone); // 【Phase 3】外にいるのにカメラだけ Lock 中の船室・バルコニーに掛かっても描かない
     }
     vis.delete('shell');
     this._portal = null;
@@ -265,7 +267,7 @@ export class ShipInterior extends TrainInterior {
     for (const d of this.doors) d.mesh.visible = d.adj.some((a) => vis.has(a));
     for (const c of Object.values(this.characters)) {
       const kindOff = c.def.kind === 'human' ? off.has('rin') : off.has('animals');
-      c.group.visible = vis.has(c.roomId) && !kindOff && !off.has('chars');
+      c.group.visible = !c.unplaced && vis.has(c.roomId) && !kindOff && !off.has('chars'); // 【Phase 4A】roomId = いま置かれている区画
     }
     this.hologram.group.visible = vis.has('lounge') && !off.has('holo');
     const S = ['viewroom', 'vrbalc', 'lounge', 'aft', 'room1', 'room1b', 'room2', 'room2b'].some((id) => vis.has(id));

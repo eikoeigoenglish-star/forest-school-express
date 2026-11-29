@@ -7,7 +7,7 @@
  *     kind     … 'animal'（SitIdle などのクリップで座る） / 'human'（骨を回して座らせる。リンさん）
  *     height   … animal：座った姿勢での高さ [m]。human：使わない（モデルの実寸）
  *     seat     … seatAt(部屋, 'L'|'R', 'window'|'center'|'aisle') で座席の位置と向き
- *     lines    … 会話（E で 1 行ずつ）
+ *     lines    … 【Phase 4A】使わない（会話は schedule のいまの state.dialogue。RoomCharacter.lines）
  *   実行中の差し替え：DHT.interior.setCharacterModel('cat', 'models/characters/cat.glb')
  *
  * 向き：facing = 正面の方位角（0 = -Z = 車窓、+π/2 = -X、-π/2 = +X）。glTF の前（+Z）を正面にする。
@@ -178,8 +178,14 @@ export class RoomCharacter {
     this.roomId = roomId;
     this.group = new THREE.Group();
     this.group.name = `char-${id}`;
-    this.group.position.set(def.seat.x, def.seat.y, def.seat.z);
-    this.facing = def.seat.facing ?? def.facing ?? 0;
+    // 【Phase 4A】homeSeat = 自分の部屋の既存の席（表の seat）。seat = いま置かれている場所（ResidentPlacer が placeAt で変える）
+    this.homeSeat = Object.freeze({ ...def.seat, facing: def.seat.facing ?? def.facing ?? 0 });
+    this.homeRoomId = roomId;
+    this.seat = { ...this.homeSeat };
+    this.schedule = null; // 【Phase 4A】いまの schedule state（会話は state.dialogue）
+    this.unplaced = false; // 【Phase 4A】置き場所が決まらない（未知の location など）→ 非表示
+    this.group.position.set(this.seat.x, this.seat.y, this.seat.z);
+    this.facing = this.seat.facing;
     this.group.rotation.y = this.facing;
     this.body = null;
     this.isPlaceholder = true;
@@ -193,19 +199,36 @@ export class RoomCharacter {
   get name() {
     return this.def.name;
   }
+  /**
+   * 【Phase 4A】会話は schedule のいまの state.dialogue（Phase 2 の TSV のセリフ）。同じセリフをここに書かない。
+   *   sleeping（dialogue = null）・state が無いときは空配列（train.js は会話を開かず「眠っています」を出す）
+   */
   get lines() {
-    return this.def.lines ?? ['……'];
+    const d = this.schedule?.dialogue;
+    return typeof d === 'string' && d.length ? [d] : [];
+  }
+  get sleeping() {
+    return !!this.schedule && !this.lines.length;
+  }
+
+  /** 【Phase 4A】置き場所へ瞬時に移す（{ x, y, z, facing }）。scale・姿勢・AnimationMixer はそのまま */
+  placeAt(seat) {
+    this.seat = { x: seat.x, y: seat.y, z: seat.z, facing: seat.facing ?? 0 };
+    this.group.position.set(seat.x, seat.y, seat.z);
+    this.facing = this.seat.facing;
+    this.group.rotation.y = this.facing;
+    this._head && (this._head.yaw = 0);
   }
   get anchor() {
     // 座っている人は膝の前あたり（ベンチの手前）を「話しかける位置」にする
     const k = this.def.talkAhead ?? 0;
-    return new THREE.Vector3(this.def.seat.x - Math.sin(this.facing) * k, 0, this.def.seat.z - Math.cos(this.facing) * k);
+    return new THREE.Vector3(this.seat.x - Math.sin(this.facing) * k, 0, this.seat.z - Math.cos(this.facing) * k);
   }
   get promptY() {
     return this.def.promptY ?? (this.def.height ?? 0.5) + 0.22;
   }
   get headWorld() {
-    return new THREE.Vector3(this.def.seat.x, this.def.seat.y + this.promptY, this.def.seat.z);
+    return new THREE.Vector3(this.seat.x, this.seat.y + this.promptY, this.seat.z);
   }
   /** 話すとき体ごと向きを変えるか（人は首だけ） */
   get turnsBody() {
@@ -271,9 +294,14 @@ export class RoomCharacter {
     const quad = this.def.pose; // 【v14】クリップに無い姿勢（仔馬の伏せ）は骨を回して付ける（quadpose.js）
     let body = pick(this.def.clips ?? ['SitIdle', 'Sit', 'Idle', 'idle']) ?? clips[0];
     if (body && quad) body = filterIdle(body); // 脚・しっぽは姿勢のまま、首・頭・耳だけ idle で動かす
+    // 【Phase 4B】GLB の AnimationClip を読み込み時に一度だけ記録（毎フレーム名前で探さない）
+    this.clips = Object.fromEntries(clips.map((c) => [c.name, c]));
     if (body) {
       const mixer = new THREE.AnimationMixer(root);
-      mixer.clipAction(body).play();
+      const idle = mixer.clipAction(body);
+      idle.play();
+      // 【Phase 4B】mixer は今までどおり 1 つ（RoomCharacter.update だけが update する）。歩きは同じ mixer の別 action
+      this.anim = { mixer, root, idle, idleClip: body.name, walk: null, walkClip: null, walking: false, restOffset: null, walkOffset: null };
       const blink = pick(['Expr_Blink', 'blink']);
       if (blink && blink !== body) {
         const act = mixer.clipAction(blink);
@@ -310,6 +338,93 @@ export class RoomCharacter {
       yawed.position.set(-c.x, -bb.min.y - 0.01, -c.z);
     }
     if (this.def.offset) yawed.position.add(new THREE.Vector3(...this.def.offset));
+    this._yawed = yawed;
+    if (this.anim) this.anim.restOffset = yawed.position.clone();
+  }
+
+  /**
+   * 【Phase 4B】既存の歩きクリップ（residentanimations.js で GLB から確認した名前）を使えるようにする。
+   *   クリップを新しく作らない。歩いている間の接地（足の裏 = 床）・体の中心は、そのクリップを 1 周サンプリングして測る
+   *   （大きさは変えない。座り姿勢の idle で決めた scale のまま）。戻り値：使えるか
+   */
+  prepareWalk(clipName, timeScale = 1) {
+    const a = this.anim;
+    if (!a || !clipName) return false;
+    if (a.walk) return true;
+    const clip = this.clips?.[clipName];
+    if (!clip) return false;
+    const holder = this.body;
+    const yawed = this._yawed;
+    // 同じ骨を別の一時 mixer で 1 周サンプリング → 終わったら本来の mixer の姿勢へ戻す
+    const tmp = new THREE.AnimationMixer(a.root);
+    const t = tmp.clipAction(clip);
+    t.play();
+    const inv = new THREE.Matrix4();
+    const box = new THREE.Box3();
+    const mins = [];
+    const N = 24;
+    for (let k = 0; k < N; k++) {
+      tmp.setTime((clip.duration * k) / N);
+      holder.updateMatrixWorld(true);
+      inv.copy(holder.matrixWorld).invert();
+      const b = new THREE.Box3().setFromObject(yawed, true).applyMatrix4(inv);
+      mins.push(b.min.y);
+      if (k === 0) box.copy(b);
+      else box.union(b);
+    }
+    // 接地：1 周の各コマの「いちばん低い点」の最低と最高の中間を床に（柴犬の Walk は前足の先が 1 周の中で約 5 cm 上下する clip なので、
+    //   最も低いコマに合わせると他のコマで浮き、最も高いコマに合わせると沈む。中間なら沈み・浮きとも約 2.5 cm 以内。リスはほぼ一定）
+    mins.sort((x, y) => x - y);
+    const groundY = (mins[0] + mins[N - 1]) / 2;
+    t.stop();
+    tmp.uncacheRoot(a.root);
+    a.mixer.update(0);
+    const c = box.getCenter(new THREE.Vector3());
+    a.walkOffset = a.restOffset.clone().add(new THREE.Vector3(-c.x, -groundY, -c.z));
+    a.walkGroundRange = [mins[0] - groundY, mins[N - 1] - groundY]; // QA：接地の上下（沈み / 浮き）
+    a.walk = a.mixer.clipAction(clip);
+    a.walk.timeScale = timeScale;
+    a.walkClip = clip.name;
+    a.walkTimeScale = timeScale;
+    a.walkBox = { w: box.max.x - box.min.x, h: box.max.y - box.min.y, d: box.max.z - box.min.z };
+    holder.updateMatrixWorld(true);
+    return true;
+  }
+
+  /** 【Phase 4B】idle ↔ walk（同じ mixer の 2 つの action。fade > 0 なら短くクロスフェード、0 なら瞬間。両方が同時に 100 % にならない） */
+  setWalking(on, fade = 0.25) {
+    const a = this.anim;
+    if (!a || !a.walk || a.walking === !!on) return;
+    a.walking = !!on;
+    const [from, to] = on ? [a.idle, a.walk] : [a.walk, a.idle];
+    if (!(fade > 0)) {
+      // 瞬間の切り替え（schedule の境目は Phase 4A の瞬間配置と同時なので、混ぜる必要がない。見えない間も重みが確定する）
+      from.stop();
+      to.reset();
+      to.setEffectiveWeight(1);
+      to.play();
+      if (on) a.walk.timeScale = a.walkTimeScale;
+      return;
+    }
+    to.reset();
+    to.setEffectiveWeight(1);
+    to.fadeIn(fade).play();
+    from.fadeOut(fade);
+    if (on) a.walk.timeScale = a.walkTimeScale;
+  }
+
+  /** 【Phase 4B】歩きの再生速度（曲がり角・折り返しで少し落とす。極端な値にはしない） */
+  setWalkRate(k) {
+    const a = this.anim;
+    if (a?.walk) a.walk.timeScale = a.walkTimeScale * k;
+  }
+
+  /** 【Phase 4B】Debug：いま主に再生している clip */
+  get currentClip() {
+    const a = this.anim;
+    if (!a) return null;
+    if (a.walk && a.walking) return a.walkClip;
+    return a.idleClip;
   }
 
   /**
@@ -378,7 +493,7 @@ export class RoomCharacter {
       const hipY = (bone('upper_leg.L').getWorldPosition(new THREE.Vector3()).y + bone('upper_leg.R').getWorldPosition(new THREE.Vector3()).y) / 2;
       const kneeY = bone('lower_leg.L')?.getWorldPosition(new THREE.Vector3()).y ?? hipY;
       const low = new THREE.Box3().setFromObject(holder, true).min.y; // スキニング後の形で測る
-      const floorGap = low - hipY + HIP_ABOVE_SEAT + (this.def.seat.y ?? 0) - 0.006; // 正 = 足が床から浮いている
+      const floorGap = low - hipY + HIP_ABOVE_SEAT + (this.homeSeat.y ?? 0) - 0.006; // 正 = 足が床から浮いている
       const thigh = Math.hypot(1, slope, 0.05) * Math.max(0.2, (hipY - kneeY) / slope);
       const sin1 = Math.min(0.3, slope / Math.hypot(1, slope) + floorGap / thigh);
       slope = THREE.MathUtils.clamp(Math.tan(Math.asin(Math.max(0, sin1))), 0, 0.32);
@@ -504,6 +619,12 @@ export class RoomCharacter {
         }
       }
       u.mixer?.update(dt);
+      // 【Phase 4B】歩き ↔ idle のクロスフェード中は、接地の位置（体の中心・足の裏）も重みで補間
+      const a = this.anim;
+      if (a?.walk && this._yawed) {
+        const w = a.walk.isRunning() ? a.walk.getEffectiveWeight() : 0; // stop() した action は重みが残るので isRunning で見る
+        this._yawed.position.lerpVectors(a.restOffset, a.walkOffset, w);
+      }
       if (this.def.kind === 'human') this.body.position.y = Math.sin(t * 1.6) * 0.003; // 呼吸
     }
     this.bubble.position.y = this.promptY - 0.02 + Math.sin(t * 2.4) * 0.015;

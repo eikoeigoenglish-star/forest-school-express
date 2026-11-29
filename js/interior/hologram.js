@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { cylinder, trs, PartBin } from './kit.js';
 import { SIGNAGE } from './data/signage.js';
+import { getScheduleTime } from '../scheduleclock.js'; // 【Phase 2】ホログラムの時計 = schedule clock
 
 const MINT = '#a6f3e2';
 const AQUA = '#8fdcff';
@@ -255,10 +256,10 @@ export class Hologram {
     g.font = this._font(500, 17);
     g.fillStyle = AQUA;
     g.fillText(s.sub, CW / 2, 262);
-    const d = new Date();
+    // 【Phase 2】時計は住人スケジュールと同じ schedule clock（?time=HHMM で固定・無ければ JST）。timeMode とは独立
     g.font = `700 18px ui-monospace, Menlo, monospace`;
     g.fillStyle = GOLD;
-    g.fillText(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, CW / 2, 292);
+    g.fillText(getScheduleTime().label, CW / 2, 292);
   }
 
   /**

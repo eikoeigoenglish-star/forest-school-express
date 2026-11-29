@@ -1,0 +1,11 @@
+# Schedule revision (approved Train / Ship resident timetable) on top of Phase 4B
+M data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv   (source of truth: 103 -> 109 rows)
+M data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv    (source of truth: 102 -> 106 rows)
+M js/interior/data/residentschedule.js   (generated: node tools/build_resident_schedule.mjs; --check OK)
+M js/interior/residentplacement.js       (C/H static placement in Train Corridor / Ship Aft: reuse existing slots corr-b, corr-c, bench-s1, bench-p1)
+M tests/residentschedule.test.mjs        (assertions updated to the new timetable)
+M tests/residentmovement.test.mjs        (assertions updated to the new timetable)
+M tests/residentplacement.test.mjs       (assertions updated to the new timetable)
+A REPORT_SCHEDULE_REVISION.md
+A changed_files_schedule_revision.txt
+A qa/schedule_revision/   (schedule_validation.json, movement_occupancy_by_minute.csv, lock_intervals_after_revision.csv, browser/)

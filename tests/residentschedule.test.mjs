@@ -1,0 +1,294 @@
+// Phase 2 / 2.5: 住人スケジュール（列車・船の TSV → data → resolver）のテスト。実行：node --test tests/*.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildScheduleFromTsv, renderModule, readTsvs, OUT_PATH, VEHICLE_CONFIG } from '../tools/build_resident_schedule.mjs';
+import * as R from '../js/residentschedule.js';
+import { RESIDENT_SCHEDULES } from '../js/interior/data/residentschedule.js';
+import { parseHHMM, createScheduleClock } from '../js/scheduleclock.js';
+
+const TSV = readTsvs();
+const RAW = Object.fromEntries(Object.entries(TSV).map(([v, text]) => [v, text.split('\n').slice(1).filter((l) => l.trim()).map((l, i) => {
+  const [name, span, place, dialogue, note, lock] = l.split('\t');
+  return { row: i + 2, name, span, place, dialogue, note, lock };
+})]));
+const m = (hhmm) => parseHHMM(hhmm);
+const at = (code, hhmm, v) => R.getResidentState(code, m(hhmm), v);
+const VEH = ['train', 'ship'];
+const VALID = Object.fromEntries(VEH.map((v) => [v, R.validateResidentSchedule({ vehicle: v })]));
+
+test('generated data module is in sync with BOTH TSVs (single source of truth, drift check)', () => {
+  assert.equal(readFileSync(OUT_PATH, 'utf8'), renderModule(TSV));
+  assert.deepEqual(Object.keys(RESIDENT_SCHEDULES), ['train', 'ship']);
+  // 【schedule 改定】列車 103 → 109 行（C・S・H・A・M の分割、D の移動）、船 102 → 106 行（C・H の分割、S・D の移動）
+  assert.equal(R.SCHEDULE_SOURCES.train.rows, 109);
+  assert.equal(R.SCHEDULE_SOURCES.ship.rows, 106);
+  assert.equal(RAW.train.length, 109);
+  assert.equal(RAW.ship.length, 106);
+  assert.throws(() => renderModule({ train: TSV.train }), /missing TSV for ship/, 'never generate only one vehicle');
+});
+
+test('every TSV row is preserved verbatim on both vehicles (name / time / place+(Lock) / dialogue / note / Lock)', () => {
+  for (const v of VEH) {
+    const byRow = new Map();
+    for (const id of R.RESIDENT_IDS) for (let t = 0; t < 1440; t++) { const s = R.getResidentState(id, t, v); byRow.set(s.row, s); }
+    assert.equal(byRow.size, RAW[v].length, `${v}: every row reachable`);
+    for (const r of RAW[v]) {
+      const s = byRow.get(r.row);
+      const tag = `${v} row ${r.row}`;
+      assert.equal(s.vehicle, v, tag);
+      assert.equal(s.displayName, r.name, `${tag} name`);
+      assert.equal(s.span.replace('–', '<=t<'), r.span, `${tag} span`);
+      assert.equal(s.location + (s.locked ? '(Lock)' : ''), r.place, `${tag} place`);
+      assert.equal(s.locked ? 'TRUE' : 'FALSE', r.lock, `${tag} Lock`);
+      assert.equal(s.dialogue ?? '-', r.dialogue, `${tag} dialogue`);
+      assert.equal(s.note ?? '', r.note, `${tag} note`);
+      assert.equal(s.sleeping, r.dialogue === '-', `${tag} sleeping`);
+    }
+  }
+});
+
+test('coverage: train 12,960 + ship 12,960 = 25,920 resolutions, exactly one match, gap 0, overlap 0', () => {
+  let total = 0;
+  for (const v of VEH) {
+    const x = VALID[v];
+    total += x.checked;
+    assert.equal(x.checked, 12960, v);
+    assert.deepEqual(x.gaps, [], `${v} gaps`);
+    assert.deepEqual(x.overlaps, [], `${v} overlaps`);
+    assert.deepEqual(x.mismatches, [], `${v} table vs inTimeRange`);
+    assert.ok(x.ok, v);
+  }
+  assert.equal(total, 25920);
+});
+
+test('max occupancy per location <= 4 on both vehicles', () => {
+  for (const v of VEH) {
+    assert.deepEqual(VALID[v].overCapacity, [], v);
+    assert.ok(VALID[v].maxOccupancy <= 4, `${v} max ${VALID[v].maxOccupancy}`);
+    assert.equal(Object.values(R.getLocationOccupancy(750, v)).reduce((a, b) => a + b), 9);
+  }
+});
+
+test('Room Lock rule (occupied AND all sleeping) == TSV Lock for every minute and room; empty rooms never lock', () => {
+  for (const v of VEH) {
+    assert.deepEqual(VALID[v].lockMismatches, [], `${v} lock mismatches`);
+    assert.deepEqual(VALID[v].lockOutsideRoom, [], `${v} Lock outside rooms`);
+    for (let t = 0; t < 1440; t++) for (const r of R.getAllRoomStates(t, v)) {
+      assert.equal(r.locked, r.occupants.length > 0 && r.sleepingOccupants.length === r.occupants.length);
+      assert.equal(r.locked, r.tsvLocked, `${v} ${r.roomId} ${t}`);
+      if (!r.occupants.length) assert.equal(r.locked, false);
+    }
+  }
+  // 独立した実装：生 TSV の行だけから導いた Lock とも一致
+  for (const v of VEH) {
+    const rows = RAW[v].map((r) => { const s = r.span.match(/(\d\d):(\d\d)<=t<(\d\d):(\d\d)/); return { ...r, a: +s[1] * 60 + +s[2], b: +s[3] * 60 + +s[4], loc: r.place.replace('(Lock)', '') }; });
+    for (let t = 0; t < 1440; t++) for (const room of VEHICLE_CONFIG[v].rooms) {
+      const occ = rows.filter((r) => r.loc === room && r.a <= t && t < r.b);
+      const derived = occ.length > 0 && occ.every((r) => r.dialogue === '-');
+      for (const r of occ) assert.equal(r.lock === 'TRUE', derived, `${v} ${room} ${t} row ${r.row}`);
+    }
+  }
+});
+
+test('Lock times match the spec (train §10 / ship §11), including nap locks', () => {
+  assert.deepEqual(VALID.train.lockTimes, {
+    Room1: ['00:00–05:00'],
+    Room2: ['00:00–05:00', '23:00–24:00'],
+    Room3: ['00:00–05:00', '08:00–12:00', '15:00–16:00'],
+  });
+  assert.deepEqual(VALID.ship.lockTimes, {
+    Room1: ['00:00–05:00'],
+    Room2: ['00:00–05:00', '21:00–24:00'],
+    Room3: ['00:00–06:00', '08:00–10:00', '13:00–17:00'],
+    Room4: ['00:00–05:00', '08:00–12:00', '15:00–16:00'],
+  });
+});
+
+test('room assignment: train Room1-3 (no Room4 / no Aft deck), ship Room1-4 + Aft Observation Deck (no Corridor)', () => {
+  assert.deepEqual(R.getVehicleRooms('train'), ['Room1', 'Room2', 'Room3']);
+  assert.deepEqual(R.getVehicleRooms('ship'), ['Room1', 'Room2', 'Room3', 'Room4']);
+  const homes = (v) => {
+    const h = {};
+    for (const s of R.getAllResidentStates(m('0230'), v)) if (s.location.startsWith('Room')) (h[s.location] ??= []).push(s.code);
+    return h;
+  };
+  assert.deepEqual(homes('train'), { Room1: ['Rin'], Room2: ['C', 'S', 'H', 'Y'], Room3: ['A', 'D', 'M'] }); // Sy は 02:30 Corridor
+  assert.deepEqual(homes('ship'), { Room1: ['Rin'], Room2: ['C', 'S'], Room3: ['Y', 'A', 'M'], Room4: ['H', 'D'] }); // Sy は 02:30 Aft deck
+  assert.equal(at('Sy', '0900', 'train').location, 'Room3');
+  assert.equal(at('Sy', '0900', 'ship').location, 'Room4');
+  for (let t = 0; t < 1440; t++) {
+    for (const s of R.getAllResidentStates(t, 'train')) assert.ok(!['Room4', 'Aft Observation Deck'].includes(s.location));
+    for (const s of R.getAllResidentStates(t, 'ship')) assert.notEqual(s.location, 'Corridor');
+  }
+  assert.equal(at('Sy', '0230', 'ship').location, 'Aft Observation Deck');
+  assert.equal(at('Sy', '0230', 'train').location, 'Corridor');
+  assert.equal(R.getRoomState('Room4', 510, 'train'), null);
+  assert.deepEqual(R.getResidentsInLocation('Room4', 510, 'train'), []);
+  assert.deepEqual(R.getResidentsInLocation('Room4', 510, 'ship').map((s) => s.residentId), ['tiger']);
+  assert.equal(R.getLocationState('Aft Observation Deck', 510, 'train'), null);
+  // 【schedule 改定】Dさんは車内で歩かない（08:00–11:00 は Dining & Lounge で資格勉強）→ 08:30 の甲板は Yさんだけ
+  assert.deepEqual(R.getResidentsInLocation('Aft Observation Deck', 510, 'ship').map((s) => s.code), ['Y']);
+  assert.equal(R.getResidentState('D', 510, 'ship').location, 'Dining & Lounge');
+  assert.equal(R.getResidentState('D', 510, 'train').location, 'Dining & Lounge');
+});
+
+test('08:30 — train Room3 LOCK (A, Sy) / ship Room3 LOCK (A) + Room4 LOCK (Sy)', () => {
+  const tr = R.getRoomState('Room3', m('0830'), 'train');
+  assert.deepEqual({ locked: tr.locked, occupants: tr.occupants, sleepingOccupants: tr.sleepingOccupants }, { locked: true, occupants: ['cat', 'tiger'], sleepingOccupants: ['cat', 'tiger'] });
+  const s3 = R.getRoomState('Room3', m('0830'), 'ship');
+  const s4 = R.getRoomState('Room4', m('0830'), 'ship');
+  assert.deepEqual([s3.locked, s3.occupants], [true, ['cat']]);
+  assert.deepEqual([s4.locked, s4.occupants], [true, ['tiger']]);
+  for (const v of VEH) assert.deepEqual(R.getAllRoomStates(m('0830'), v).filter((r) => r.locked).map((r) => r.roomId), v === 'train' ? ['Room3'] : ['Room3', 'Room4']);
+});
+
+test('15:30 — train Room3 LOCK (A, Sy, M) / ship Room3 LOCK (A, M) + Room4 LOCK (H, Sy)', () => {
+  assert.deepEqual(R.getRoomState('Room3', m('1530'), 'train').occupants, ['cat', 'tiger', 'rabbit']);
+  assert.equal(R.getRoomState('Room3', m('1530'), 'train').locked, true);
+  assert.equal(R.getRoomState('Room2', m('1530'), 'train').locked, false, 'train Room2: H asleep but C awake');
+  assert.deepEqual(R.getRoomState('Room3', m('1530'), 'ship').occupants, ['cat', 'rabbit']);
+  assert.deepEqual(R.getRoomState('Room4', m('1530'), 'ship').occupants, ['duck', 'tiger']);
+  assert.equal(R.getRoomState('Room3', m('1530'), 'ship').locked, true);
+  assert.equal(R.getRoomState('Room4', m('1530'), 'ship').locked, true);
+});
+
+test('21:30 — train Room2 OPEN (H, Y awake) / ship Room2 LOCK (C, S asleep)', () => {
+  const tr = R.getRoomState('Room2', m('2130'), 'train');
+  assert.equal(tr.locked, false);
+  assert.deepEqual(tr.occupants, ['monkey', 'squirrel', 'duck', 'dog']);
+  assert.deepEqual(tr.sleepingOccupants, ['monkey', 'squirrel']);
+  const sh = R.getRoomState('Room2', m('2130'), 'ship');
+  assert.equal(sh.locked, true);
+  assert.deepEqual(sh.occupants, ['monkey', 'squirrel']);
+  assert.equal(at('C', '2130', 'train').locked, false);
+  assert.equal(at('C', '2130', 'ship').locked, true);
+});
+
+test('23:30 — Room2 LOCK on both; ship Room3 OPEN (A, M awake) and Room4 OPEN (D awake, Sy on Aft deck)', () => {
+  assert.deepEqual(R.getRoomState('Room2', m('2330'), 'train').occupants, ['monkey', 'squirrel', 'duck', 'dog']);
+  assert.equal(R.getRoomState('Room2', m('2330'), 'train').locked, true);
+  assert.deepEqual(R.getRoomState('Room2', m('2330'), 'ship').occupants, ['monkey', 'squirrel']);
+  assert.equal(R.getRoomState('Room2', m('2330'), 'ship').locked, true);
+  const s3 = R.getRoomState('Room3', m('2330'), 'ship');
+  assert.deepEqual([s3.locked, s3.occupants, s3.sleepingOccupants], [false, ['dog', 'cat', 'rabbit'], ['dog']]);
+  const s4 = R.getRoomState('Room4', m('2330'), 'ship');
+  assert.deepEqual([s4.locked, s4.occupants, s4.sleepingOccupants], [false, ['duck', 'pony'], ['duck']]);
+  assert.equal(at('Sy', '2330', 'ship').location, 'Aft Observation Deck');
+  assert.equal(R.getRoomState('Room3', m('2330'), 'train').locked, false);
+});
+
+test('boundaries: half-open intervals on both vehicles', () => {
+  const pairs = [['0459', '0500'], ['0559', '0600'], ['0659', '0700'], ['1159', '1200'], ['1259', '1300'], ['1759', '1800'], ['1859', '1900'], ['2059', '2100'], ['2259', '2300'], ['2359', '0000']];
+  for (const v of VEH) for (const [b, a] of pairs) for (const id of R.RESIDENT_IDS) for (const hhmm of [b, a]) {
+    const found = R.findMatchingStates(id, m(hhmm), v);
+    assert.equal(found.length, 1, `${v} ${id} ${hhmm}`);
+    assert.ok(found[0].startMinutes <= m(hhmm) && m(hhmm) < found[0].endMinutes);
+  }
+  // Lock 境界：船 Room2 は 21:00 から、列車 Room2 は 23:00 から
+  assert.equal(R.getRoomState('Room2', m('2059'), 'ship').locked, false);
+  assert.equal(R.getRoomState('Room2', m('2100'), 'ship').locked, true);
+  assert.equal(R.getRoomState('Room2', m('2259'), 'train').locked, false);
+  assert.equal(R.getRoomState('Room2', m('2300'), 'train').locked, true);
+  assert.equal(R.getRoomState('Room3', m('0559'), 'ship').locked, true);
+  assert.equal(R.getRoomState('Room3', m('0600'), 'ship').locked, false);
+  assert.equal(R.getRoomState('Room3', m('1159'), 'train').locked, true);
+  assert.equal(R.getRoomState('Room3', m('1200'), 'train').locked, false);
+});
+
+test('special events (12:30 red smoke / 18:30 green smoke) on both vehicles, exact lines', () => {
+  const star = '⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️';
+  assert.deepEqual([...star].map((c) => c.codePointAt(0).toString(16)), ['2b50', 'fe0f', '15ea', '15dd', '157c', '15f4', '144e', '4e05', '15e9', '49', '2b50', 'fe0f']);
+  for (const v of VEH) {
+    assert.deepEqual(R.getResidentsInLocation('Dining & Lounge', 750, v).map((s) => s.code), ['Rin', 'C', 'S'], v);
+    assert.deepEqual(R.getResidentsInLocation('Dining & Lounge', m('1830'), v).map((s) => s.code), ['Rin', 'H'], v);
+    assert.equal(at('Rin', '1230', v).dialogue, 'ちょ、ちょっと待ってください。赤い煙が出ていますけど……！？');
+    // 新しい TSV では「！ 」の後ろが半角スペース（Phase 2 の TSV は全角スペース U+3000）。TSV どおり保持
+    assert.equal(at('C', '1230', v).dialogue, `${star}先生、これ食べてみて！ 赤い煙はサービスだよ！`);
+    assert.equal(at('S', '1230', v).dialogue, 'リン師匠、遠慮はいりません。赤い煙が出ているだけですから。');
+    assert.equal(at('Rin', '1830', v).dialogue, '今度は緑色ですか！？ これ、本当に食べ物なんですよね……？');
+    assert.equal(at('H', '1830', v).dialogue, 'リン先生、今夜はこちらをどうぞ。緑の煙が出ていますが、味は保証します。');
+    assert.ok(at('C', '0800', v).dialogue.includes(`${star}先生`));
+    assert.ok(at('C', '0800', v).dialogue.includes('岡山'));
+    assert.ok(at('S', '0630', v).dialogue.includes('ドングリ'));
+    assert.ok(at('S', '1100', v).dialogue.includes('博物館'));
+    assert.equal(at('H', '0800', v).note, '日本史好き');
+    assert.equal(at('Y', '1100', v).note, '書道');
+    assert.ok(at('A', '2100', v).dialogue.includes('飛行機'));
+    assert.ok(at('D', '1900', v).dialogue.includes('資格'));
+    assert.ok(at('Sy', '1700', v).dialogue.includes('料理'));
+    assert.ok(at('M', '0730', v).dialogue.includes('ニンジン'));
+    assert.ok(at('M', '2000', v).dialogue.includes('お城'));
+  }
+  assert.equal(at('Sy', '0230', 'ship').dialogue, 'この時間なら甲板も空いています。少し歩いてきます。');
+  assert.equal(at('Sy', '0230', 'train').dialogue, 'この時間なら廊下も空いています。少し歩いてきます。');
+});
+
+test('vehicle selection: explicit train/ship, invalid → null (never silently train), omitted → provider context', () => {
+  assert.equal(R.getResidentState('S', 510, 'bus'), null);
+  assert.equal(R.getResidentState('S', 510, 'TRAIN'), null);
+  assert.equal(R.getResidentState('S', 510, null), null);
+  assert.deepEqual(R.getAllResidentStates(510, 'plane'), []);
+  assert.equal(R.getRoomState('Room1', 510, ''), null);
+  // provider 未登録 → 乗り物は未確定 → null
+  R.setVehicleProvider(null);
+  assert.equal(R.getVehicleContext().vehicle, null);
+  assert.equal(R.getResidentState('S', 510), null);
+  // provider 登録 → 省略時はその乗り物
+  let cur = { vehicle: 'ship', source: 'test' };
+  R.setVehicleProvider(() => cur);
+  assert.equal(R.getResidentState('Sy', 510).location, 'Room4');
+  cur = { vehicle: 'train', source: 'test' };
+  assert.equal(R.getResidentState('Sy', 510).location, 'Room3');
+  cur = { vehicle: 'boat', source: 'test' };
+  assert.equal(R.getVehicleContext().vehicle, null, 'provider returning an unknown vehicle → undetermined');
+  R.setVehicleProvider(null);
+});
+
+test('API: shared resident IDs, aliases, invalid minutes, caching per vehicle, no km', () => {
+  assert.deepEqual(R.RESIDENT_IDS, ['rin', 'monkey', 'squirrel', 'duck', 'dog', 'cat', 'pony', 'tiger', 'rabbit']);
+  assert.equal(R.resolveResidentId('S'), 'squirrel');
+  assert.equal(R.resolveResidentId('Sy'), 'tiger');
+  assert.equal(R.resolveResidentId('s'), null);
+  for (const v of VEH) {
+    assert.equal(R.getResidentState('S', 1440, v), null);
+    assert.equal(R.getResidentState('S', -1, v), null);
+    assert.equal(R.getResidentState('S', 12.5, v), null);
+    assert.equal(R.getAllResidentStates(1005, v), R.getAllResidentStates(1005, v), 'cached');
+    assert.deepEqual(R.getAllResidentStates(1005, v).map((x) => x.code), ['Rin', 'C', 'S', 'H', 'Y', 'A', 'D', 'Sy', 'M']);
+    assert.ok(Object.isFrozen(R.getResidentState('S', 1005, v)));
+  }
+  assert.notEqual(R.getAllResidentStates(1005, 'train'), R.getAllResidentStates(1005, 'ship'));
+  const s = R.getResidentState('S', 1005, 'train');
+  // 【schedule 改定】列車の S は 15:00–16:00 Corridor、16:00–17:00 は Room2 で運動後の休憩（16:45 は Room2）
+  assert.deepEqual([s.location, s.startMinutes, s.endMinutes, s.dialogue], ['Room2', 960, 1020, '今日はもう十分歩きました。少し休みます。']);
+  assert.deepEqual([R.getResidentState('S', 930, 'train').location, R.getResidentState('S', 930, 'train').dialogue], ['Corridor', '最近ちょっと運動不足なんです。もう少し往復してきます。']);
+  assert.equal(R.getResidentState('S', 1005, 'ship').location, 'Aft Observation Deck');
+  const c = createScheduleClock({ search: '?time=1645&km=750' }).getScheduleTime();
+  assert.equal(R.getAllResidentStates(c.minutesOfDay, 'ship'), R.getAllResidentStates(1005, 'ship'));
+});
+
+test('sleep / dialogue normalization is explicit (dialogue null ⇔ sleeping)', () => {
+  for (const v of VEH) for (const id of R.RESIDENT_IDS) for (let t = 0; t < 1440; t++) {
+    const s = R.getResidentState(id, t, v);
+    assert.equal(s.dialogue === null, s.sleeping);
+  }
+});
+
+test('generator rejects malformed TSV (incl. Lock rule violations) without fixing data', () => {
+  const tr = TSV.train;
+  const sh = TSV.ship;
+  assert.throws(() => buildScheduleFromTsv(tr.replace('リンさん\t05:00<=t<06:00', 'リンさん\t05:01<=t<06:00'), 'train'), /gap/);
+  assert.throws(() => buildScheduleFromTsv(tr.replace('リンさん\t05:00<=t<06:00', 'リンさん\t04:59<=t<06:00'), 'train'), /overlap/);
+  assert.throws(() => buildScheduleFromTsv(tr, 'bus'), /unknown vehicle/);
+  assert.throws(() => buildScheduleFromTsv(tr.replace('\tCorridor\t', '\tRoom4\t'), 'train'), /not valid for train/);
+  assert.throws(() => buildScheduleFromTsv(sh.replace('\tAft Observation Deck\t', '\tCorridor\t'), 'ship'), /not valid for ship/);
+  assert.throws(() => buildScheduleFromTsv(tr.replace('Mさん', 'Xさん'), 'train'), /unknown character/);
+  // Lock 列と (Lock) 表記の食い違い
+  assert.throws(() => buildScheduleFromTsv(tr.replace('Room1(Lock)\t-\t就寝・入室不可\tTRUE', 'Room1(Lock)\t-\t就寝・入室不可\tFALSE'), 'train'), /disagrees with Lock/);
+  // Lock ルール違反：列車 21:00-23:00 の C を Lock にする（同室の H・Y が起きている）
+  assert.throws(() => buildScheduleFromTsv(tr.replace('Cさん\t21:00<=t<23:00\tRoom2\t-\t睡眠状態\tFALSE', 'Cさん\t21:00<=t<23:00\tRoom2(Lock)\t-\t睡眠状態\tTRUE'), 'train'), /Room Lock rule mismatch/);
+  // Lock ルール違反：全員寝ているのに Lock していない（船 Room2 21:00-23:00）
+  assert.throws(() => buildScheduleFromTsv(sh.replace('Cさん\t21:00<=t<23:00\tRoom2(Lock)\t-\t睡眠状態\tTRUE', 'Cさん\t21:00<=t<23:00\tRoom2\t-\t睡眠状態\tFALSE'), 'ship'), /Room Lock rule mismatch/);
+  assert.throws(() => buildScheduleFromTsv(tr.replace('Lock\n', 'Lck\n'), 'train'), /header/);
+});

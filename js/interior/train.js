@@ -23,12 +23,15 @@
  *   characters.js   住人（ROOM_CHARACTERS）
  *   scenery.js      車窓（4 時間帯・無限スクロール）
  *   looks.js        時間帯の見た目
+ *   roomaccess.js   【Phase 3】Room Lock → 扉・現在地メニュー（Warp）・見える区画（getRoomState が唯一の判定元）
  */
 import * as THREE from 'three';
 import { pushOutCircle, trs, rodX, rodZ, box, Collider } from './kit.js';
 import * as T from './textures.js';
 import { WindowScenery } from './scenery.js';
 import { RoomCharacter, listCharacters } from './characters.js';
+import { ResidentPlacer, RESIDENT_PLACEMENTS } from './residentplacement.js';
+import { ResidentMover, ROUTES } from './residentmovement.js';
 import { resolveRoomLook } from './looks.js';
 import { Builder } from './builder.js';
 import { buildCompartment } from './compartment.js';
@@ -40,6 +43,7 @@ import { sharedDohentai } from './data/dohentai.js';
 import { RESIDENTS } from './data/residents.js';
 import { H, WALL, COMP, COMPARTMENTS, CORRIDOR, DOOR, LOUNGE, LOUNGE_DOOR, CREW_DOOR, SPAWN, ZONES, JUMP_POINTS, MENU_ZONES, VIEW, STAIR, CROSS, zoneAt } from './layout.js';
 import { TouchControls } from './touch.js';
+import { RoomAccess, REASON_TEXT } from './roomaccess.js';
 import { isTouchUI, onTouchUIChange } from '../device.js';
 
 const PLAYER = { radius: 0.15, walk: 1.4, run: 2.4, back: 0.8, turn: 2.2, turnRun: 2.6 };
@@ -190,27 +194,28 @@ export class TrainInterior {
     this.targets.push({ kind: 'holo', id: 'hologram', anchor: this.hologram.anchor, radius: 1.05, label: 'E：調べる', head: () => this.hologram.head });
   }
 
-  /** 住人（characters.js の表。列車 = ROOM_CHARACTERS） */
+  /** 住人（characters.js の表。列車 = ROOM_CHARACTERS）。【Phase 4A】置き場所は ResidentPlacer が schedule から決める */
   _buildCharacters() {
     for (const { id, roomId, def } of listCharacters(this.characterTable)) {
       if (def.enabled === false) continue; // まだ乗っていない
       const c = new RoomCharacter(id, def, roomId);
       this.characters[id] = c;
       this.scene.add(c.group);
-      this.targets.push({ kind: 'char', id, char: c, anchor: c.anchor, radius: def.radius ? 0.75 : 0.95, label: 'E：話しかける', head: () => c.headWorld });
+      // 【Phase 4A】話しかける位置（anchor）は住人と一緒に動かす（_layoutCharacter で毎回コピー）
+      c.target = { kind: 'char', id, char: c, anchor: c.anchor, radius: def.radius ? 0.75 : 0.95, label: 'E：話しかける', head: () => c.headWorld };
+      this.targets.push(c.target);
+      // 体の当たり判定（位置は _layoutCharacter で席に合わせる。住人を移すと一緒に動く）
+      c.colliders = [];
+      const addCol = (kind, y0, y1, block, name) => {
+        const col = new Collider(0, 0, 0, 0, y0, y1, { block, occlude: false, name });
+        col.wall = true; // カメラも体の中へ入れない
+        this.colliders.push(col);
+        c.colliders.push({ kind, col });
+      };
       // 【v13】ソファーに座る人（リンさん）：膝・すね・ひざ掛けの前垂れを葉っぱとカメラがすり抜けないように
       if (def.kind === 'human' && def.pose === 'sit') {
-        const fx = -Math.sin(c.facing);
-        const fz = -Math.cos(c.facing);
-        const boxAhead = (a0, a1, half, y0, y1, block, name) => {
-          const xs = [def.seat.x + fx * a0 - Math.abs(fz) * half, def.seat.x + fx * a1 + Math.abs(fz) * half, def.seat.x + fx * a0 + Math.abs(fz) * half, def.seat.x + fx * a1 - Math.abs(fz) * half];
-          const zs = [def.seat.z + fz * a0 - Math.abs(fx) * half, def.seat.z + fz * a1 + Math.abs(fx) * half, def.seat.z + fz * a0 + Math.abs(fx) * half, def.seat.z + fz * a1 - Math.abs(fx) * half];
-          const col = new Collider(Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), y0, y1, { block, occlude: false, name });
-          col.wall = true; // カメラも体・ひざ掛けの中へ入れない
-          this.colliders.push(col);
-        };
-        boxAhead(0.24, 0.8, 0.27, 0, 0.86, true, `${id}:legs`);
-        boxAhead(-0.22, 0.24, 0.27, 0.45, 1.6, false, `${id}:torso`);
+        addCol('legs', 0, 0.86, true, `${id}:legs`);
+        addCol('torso', 0.45, 1.6, false, `${id}:torso`);
       }
       // ひざ掛けは室内の布と同じく、夕方・夜の「電灯の回り込み光」で明るくする
       if (def.blanket) {
@@ -221,27 +226,148 @@ export class TrainInterior {
         this.fillMats.push(m);
       }
       // 床に立つ人は葉っぱがすり抜けないよう当たり判定を置く
-      if (def.radius) {
-        const r = def.radius;
-        const col = new Collider(def.seat.x - r, def.seat.x + r, def.seat.z - r, def.seat.z + r, 0, 1.7, { occlude: false, name: `${id}:body` });
-        col.wall = true; // カメラも体の中へ入れない
-        this.colliders.push(col);
-      }
+      if (def.radius) addCol('radius', 0, 1.7, true, `${id}:body`);
       // 【v14】床に伏せる動物（仔馬）：体の範囲に当たり判定（葉っぱもカメラも体の中へ入らない）
-      if (def.footprint) {
+      if (def.footprint) addCol('footprint', 0, 0, true, `${id}:body`);
+      this._layoutCharacter(c);
+      // 【Phase 4B】GLB の読み込み後：movement zone で待っていた住人の patrol を始める
+      if (def.model) c.loadModel(def.model).then((ok) => ok && this.mover?.onModelLoaded(c));
+    }
+    // 【Phase 4A】schedule の居場所 → 区画・置き場所（乗車時・分が変わったとき・DHT.debug.setTime のときだけ）
+    this.placer = new ResidentPlacer(this);
+    // 【Phase 4B】movement zone（列車 Corridor / 船 Aft Observation Deck）で、既存の walk clip がある住人だけ waypoint を往復
+    this.mover = new ResidentMover(this);
+  }
+
+  /** 【Phase 4A】住人の当たり判定・話しかける位置を、いまの席（c.seat / c.facing）に合わせる */
+  _layoutCharacter(c) {
+    const def = c.def;
+    const s = c.seat;
+    c.target.anchor.copy(c.anchor);
+    const fx = -Math.sin(c.facing);
+    const fz = -Math.cos(c.facing);
+    for (const { kind, col } of c.colliders) {
+      let x0, x1, z0, z1;
+      if (kind === 'legs' || kind === 'torso') {
+        const [a0, a1, half] = kind === 'legs' ? [0.24, 0.8, 0.27] : [-0.22, 0.24, 0.27];
+        const xs = [s.x + fx * a0 - Math.abs(fz) * half, s.x + fx * a1 + Math.abs(fz) * half, s.x + fx * a0 + Math.abs(fz) * half, s.x + fx * a1 - Math.abs(fz) * half];
+        const zs = [s.z + fz * a0 - Math.abs(fx) * half, s.z + fz * a1 + Math.abs(fx) * half, s.z + fz * a0 + Math.abs(fx) * half, s.z + fz * a1 - Math.abs(fx) * half];
+        [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+      } else if (kind === 'radius') {
+        const r = def.radius;
+        [x0, x1, z0, z1] = [s.x - r, s.x + r, s.z - r, s.z + r];
+      } else {
+        // footprint：前後 = facing の向き、左右 = その直角。回した箱を軸にそろえた箱で包む
         const f = def.footprint;
         const ca = Math.abs(Math.cos(c.facing));
         const sa = Math.abs(Math.sin(c.facing));
-        // 前後 = facing の向き、左右 = その直角。回した箱を軸にそろえた箱で包む
         const ex = sa * f.hx + ca * f.hz;
         const ez = ca * f.hx + sa * f.hz;
-        const y0 = def.seat.y ?? 0;
-        const col = new Collider(def.seat.x - ex, def.seat.x + ex, def.seat.z - ez, def.seat.z + ez, 0, y0 + f.h, { occlude: false, name: `${id}:body` });
-        col.wall = true;
-        this.colliders.push(col);
+        [x0, x1, z0, z1] = [s.x - ex, s.x + ex, s.z - ez, s.z + ez];
+        col.max.y = (s.y ?? 0) + f.h;
       }
-      if (def.model) c.loadModel(def.model);
+      col.min.x = x0;
+      col.max.x = x1;
+      col.min.z = z0;
+      col.max.z = z1;
+      col.box.set(col.min, col.max);
+      col.enabled = !c.unplaced;
     }
+  }
+
+  /**
+   * 【Phase 4A】ResidentPlacer から：住人を置く（seat = { x, y, z, facing }、zone = 区画 ID）。seat が null なら非表示（未知の location）
+   *   zone ownership（c.roomId）を移すので、Phase 3 の culling・mixer 停止がそのまま新しい居場所に従う
+   */
+  _placeResident(c, seat, zone, location = null) {
+    // 会話中に別の場所へ移ったら会話を閉じる（【Phase 4B】同じ movement zone の patrol を続けるだけなら閉じない）
+    if (this.talk?.ch === c && !(c.moving && zone === c.roomId)) this._closeTalk();
+    if (!seat || !zone) {
+      c.unplaced = true;
+      c.group.visible = false;
+      this._layoutCharacter(c);
+      this.mover?.onPlaced(c, null);
+      return;
+    }
+    c.unplaced = false;
+    c.placeAt(seat);
+    c.roomId = zone;
+    this._layoutCharacter(c);
+    // 【Phase 4B】movement zone なら patrol（walk clip があれば）、それ以外は walk を止めて Phase 4A の置き場所のまま
+    this.mover?.onPlaced(c, location);
+  }
+
+  /** 【Phase 4A】置き直した：見える区画（住人の表示・mixer の更新対象）を次の _updateVisibility で作り直す */
+  _onResidentsPlaced() {
+    this.mover?.afterPlaced(); // 【Phase 4C】route の交代（前の住人が route を空けた後に次の住人が歩き始める）
+    this._visKey = null;
+  }
+
+  /** 【Phase 4A】乗車・時刻の変更：Room Lock と住人の置き場所を同じ分で引き直す（DHT.debug.setTime から） */
+  refreshSchedule() {
+    if (!this._built) return;
+    this.access?.refresh();
+    this.placer?.sync();
+    if (this.active) this._updateVisibility();
+  }
+
+  /** 【Phase 4A】Debug / QA：住人ごとの schedule location・実際の区画・置き場所 */
+  residentPlacementSnapshot() {
+    if (!this.placer) return [];
+    // 【Phase 4B】movement（patrol / stationary / static）・再生中の clip・waypoint・速さ
+    const mv = this.mover?.snapshot() ?? {};
+    return this.placer.snapshot().map((p) => ({ ...p, movement: mv[p.id] ?? null, clip: this.characters[p.id]?.currentClip ?? null }));
+  }
+
+  /**
+   * 【Phase 4A】?debug=1 のときだけ：置き場所（公共エリアの slot と各住人の部屋の席）を小さな印（向きの矢印 + 軸）で見せる。
+   *   【Phase 4B】movement zone の waypoint（黄色）も
+   *   DHT.debug.placementMarkers(true / false)。通常表示では作らない（false で破棄）
+   */
+  showPlacementMarkers(on) {
+    if (this._placementMarkers) {
+      this.scene.remove(this._placementMarkers);
+      this._placementMarkers.traverse((o) => {
+        o.geometry?.dispose();
+        o.material?.dispose?.();
+      });
+      this._placementMarkers = null;
+    }
+    if (!on || !/[?&]debug=1\b/.test(location.search)) return false;
+    const g = new THREE.Group();
+    g.name = 'phase4a-placement-markers';
+    const seen = new Set();
+    const add = (p, color) => {
+      const k = `${p.x.toFixed(2)},${p.z.toFixed(2)}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      const m = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 8), new THREE.MeshBasicMaterial({ color, depthTest: false }));
+      m.rotation.set(-Math.PI / 2, 0, 0); // 先端を -Z（facing 0）へ
+      const h = new THREE.Group();
+      h.position.set(p.x, (p.y ?? 0) + 0.02, p.z);
+      h.rotation.y = p.facing ?? 0;
+      h.add(m, new THREE.AxesHelper(0.18));
+      h.renderOrder = 9;
+      g.add(h);
+    };
+    for (const loc of Object.values(RESIDENT_PLACEMENTS[this.kind])) if (loc !== 'home') for (const p of Object.values(loc)) add(p, '#ff3b6b');
+    for (const c of Object.values(this.characters)) add(c.homeSeat, '#3bb4ff');
+    // 【Phase 4B】movement zone の waypoint（黄色の線と点）
+    for (const pts of Object.values(ROUTES[this.kind] ?? {})) { // 【Phase 4C】名前付きの route（共有する住人がいても 1 回だけ描く）
+      const geo = new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x, 0.03, z)));
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#ffd400', depthTest: false }));
+      line.renderOrder = 9;
+      g.add(line);
+      for (const [x, z] of pts) {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffd400', depthTest: false }));
+        dot.position.set(x, 0.03, z);
+        dot.renderOrder = 9;
+        g.add(dot);
+      }
+    }
+    this.scene.add(g);
+    this._placementMarkers = g;
+    return true;
   }
 
   _makeMaterials() {
@@ -671,7 +797,7 @@ export class TrainInterior {
       if (vis.has(id)) return;
       vis.add(id);
       if (id === 'corridor') {
-        for (const c of COMPARTMENTS) if (open(`${c.id}-door`)) visit(c.id);
+        for (const c of COMPARTMENTS) if (this._portalOpen(c.id)) visit(c.id); // 【Phase 3】Lock 中の部屋は外からたどらない
         if (open('lounge-door')) visit('lounge');
         // 【v16】扉の無いアーチと階段の上の手すり壁越しに見える。ただし廊下で後ろ（+X・ラウンジの方）を向いているときは見えないので描かない
         if (this._facingFront || this.player.pos.x < CROSS.x1 + 0.4) visit('viewroom');
@@ -681,7 +807,8 @@ export class TrainInterior {
     if (this.off.has('cull')) for (const id of Object.keys(this.sections)) vis.add(id); // 切り分け用：v12 と同じく全部描く
     else {
       visit(this.zone.id);
-      visit(this.zoneAt(this.camera.position.x, this.camera.position.z).id);
+      const camZone = this.zoneAt(this.camera.position.x, this.camera.position.z).id;
+      if (!this.access?.isLockedOut(camZone)) visit(camZone); // 【Phase 3】外にいるのにカメラだけ Lock 中の部屋に掛かっても描かない
     }
     const key = [...vis].sort().join('+');
     // 個室の中だけが見えているとき：車窓は「その部屋の窓枠」を通して見える範囲だけ（scenery.cull）
@@ -697,7 +824,7 @@ export class TrainInterior {
     for (const d of this.doors) d.mesh.visible = vis.has('corridor') || vis.has(d.id.replace('-door', ''));
     for (const c of Object.values(this.characters)) {
       const kindOff = c.def.kind === 'human' ? off.has('rin') : off.has('animals');
-      c.group.visible = vis.has(c.roomId) && !kindOff && !off.has('chars');
+      c.group.visible = !c.unplaced && vis.has(c.roomId) && !kindOff && !off.has('chars'); // 【Phase 4A】roomId = いま置かれている区画
     }
     this.hologram.group.visible = vis.has('lounge') && !off.has('holo');
     const rooms = COMPARTMENTS.some((c) => vis.has(c.id));
@@ -789,6 +916,11 @@ export class TrainInterior {
     this._camInit = true;
     this.zone = null;
     this._visKey = null;
+    // 【Phase 3】Room Lock（乗るたびに今の時刻で引き直す。kind は船のコンストラクタで決まるのでここで作る）
+    this.access ??= new RoomAccess(this, { onChange: () => this._onRoomAccessChanged() });
+    this.access.refresh(true);
+    // 【Phase 4A】住人を今の時刻の居場所へ（描画の前・update(0) の前に置くので、乗車直後に旧位置は見えない。乗り物ごとに別インスタンス）
+    this.placer.sync(true);
     this.res.base = this.renderer.getPixelRatio();
     this.res.lockUntil = 0;
     this._setResLevel(0);
@@ -906,6 +1038,7 @@ export class TrainInterior {
         const b = e.target.closest('[data-zone]');
         if (!b) return;
         e.stopPropagation();
+        if (b.disabled) return; // 【Phase 3】Lock 中の部屋（disabled）は押しても移動しない
         this._toggleZoneMenu(false);
         this.jumpTo(b.dataset.zone);
         b.blur();
@@ -914,7 +1047,7 @@ export class TrainInterior {
       });
       this.$zoneMenu.addEventListener('keydown', (e) => {
         if (!this.active) return;
-        const items = [...this.$zoneMenu.querySelectorAll('[data-zone]')];
+        const items = [...this.$zoneMenu.querySelectorAll('[data-zone]:not([disabled])')]; // 【Phase 3】Lock 中の項目は飛ばす
         const i = items.indexOf(document.activeElement);
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
@@ -1067,6 +1200,7 @@ export class TrainInterior {
     let char = null; // 【v17】範囲内でいちばん近い住人
     let cd = Infinity;
     for (const t of this.targets) {
+      if (t.kind === 'char' && !t.char.group.visible) continue; // 【Phase 4A】描いていない（別の区画・非表示の）住人には話しかけない
       const d = Math.hypot(t.anchor.x - p.x, t.anchor.z - p.z);
       if (d < t.radius && d < bd) {
         best = t;
@@ -1080,19 +1214,50 @@ export class TrainInterior {
     // 【v17】住人に話しかけられる距離にいるときは、扉の前に立っていない限り「調べる」（シャワー室・トイレの札など）より会話を優先
     //   （船の Room 3 のウサギはトイレの扉のすぐ横のベッドにいて、v16 では近づいても「E：調べる」になっていた）
     if (char && best?.kind === 'future' && bd > 0.25) return char;
+    // 【Phase 3】船室の中では廊下側の扉のすぐ横にシャワー室・トイレの札（kind 'future'。調べるだけ）があり、
+    //   扉の前に立っても札の方が近いため、中から扉を開けられなかった（Warp でしか出られない）。
+    //   札が最寄りでも、葉っぱが向いている方向（±60°）に範囲内の扉があれば扉を優先する（札の方を向けば従来どおり「調べる」）
+    if (best?.kind === 'future') {
+      const fx = -Math.sin(this.player.heading);
+      const fz = -Math.cos(this.player.heading);
+      let door = null;
+      let dd = Infinity;
+      for (const t of this.targets) {
+        if (t.kind !== 'door') continue;
+        const dx = t.anchor.x - p.x;
+        const dz = t.anchor.z - p.z;
+        const d = Math.hypot(dx, dz);
+        if (d < t.radius && d < dd && (dx * fx + dz * fz) / Math.max(d, 1e-6) > 0.5) {
+          door = t;
+          dd = d;
+        }
+      }
+      if (door) return door;
+    }
     return best;
   }
 
   _promptLabel(t) {
-    const s = t.kind === 'door' ? (t.door.target > 0.5 ? 'E：ドアを閉める' : 'E：ドアを開ける') : t.label;
+    const lz = t.kind === 'door' && t.door.target <= 0.5 ? this._lockedOutDoorZone(t.door) : null;
+    // 【Phase 3】Lock 中の部屋の扉：近づいた時点で入れないことが分かる表示（E を押すと理由を出すだけ）
+    if (lz) return `🔒 ${this.access.label(lz)}（${REASON_TEXT[this.access.reason(lz)]}）`;
+    const s = t.kind === 'door' ? (t.door.target > 0.5 ? 'E：ドアを閉める' : 'E：ドアを開ける') : t.kind === 'char' && t.char.sleeping ? '💤 おやすみ中' : t.label;
     return this.touchUI ? s.replace(/^E：/, '') : s; // タッチ端末には E キーが無い（表示そのものをタップ）
   }
 
   _interact() {
     const t = this._nearestTarget();
     if (!t) return;
-    if (t.kind === 'char') this._openTalk(t.char);
-    else if (t.kind === 'door') t.door.target = t.door.target > 0.5 ? 0 : 1;
+    if (t.kind === 'char') {
+      // 【Phase 4A】sleeping（schedule の dialogue = null）：会話を開かない（空の吹き出しを出さない）
+      if (t.char.sleeping || !t.char.lines.length) this._toast(`💤 ${t.char.name}は眠っています`);
+      else this._openTalk(t.char);
+    }
+    else if (t.kind === 'door') {
+      const lz = t.door.target <= 0.5 ? this._lockedOutDoorZone(t.door) : null;
+      if (lz) this._toast(`🔒 ${this.access.label(lz)} は${REASON_TEXT[this.access.reason(lz)]}のため入室できません`); // 【Phase 3】外からは開けない
+      else t.door.target = t.door.target > 0.5 ? 0 : 1;
+    }
     else if (t.kind === 'holo') this._openHolo();
     else if (t.kind === 'future') this._toast(t.note);
   }
@@ -1104,7 +1269,7 @@ export class TrainInterior {
 
   _openTalk(ch) {
     this.talk = { ch, i: 0 };
-    this._faceTo(ch.def.seat.x, ch.def.seat.z);
+    this._faceTo(ch.seat.x, ch.seat.z);
     this.yawOffset = 0;
     this._showLine();
     this.$talk.classList.add('is-on');
@@ -1295,7 +1460,7 @@ export class TrainInterior {
       pos = pivot.clone().addScaledVector(back, this.armLen);
       // 立っている人（リンさん）の近くでは、カメラをスカートの裾より下げない
       for (const c of this.modestChars) {
-        const s = c.def.seat;
+        const s = c.seat;
         if (Math.hypot(pos.x - s.x, pos.z - s.z) < c.def.modestyRadius) pos.y = Math.max(pos.y, c.def.modestyMinY);
       }
       // 丸い天井（ラウンジ）など場所で天井が変わるので念のため
@@ -1377,6 +1542,11 @@ export class TrainInterior {
       if (this.$zone) this.$zone.textContent = zone.label;
       this._placeLamps(zone);
     } else if (zone.id === 'corridor') this._placeLamps(zone);
+    // 【Phase 3】Room Lock：0.5 秒ごとに分の変化だけを見る（変わったら扉・メニュー・見える区画を同じフレームで更新）
+    this.access.tick(dt);
+    // 【Phase 4A】RoomAccess と同じ「分」で住人を置き直す（分が変わらなければ比較だけ。schedule は引かない）
+    if (this.access.minute !== this.placer.minute) this.placer.sync(false, this.access.minute);
+    this._enforceRoomLocks();
     if (!this._freeze) this._updateCamera(dt); // _freeze: QA 用（DHT.interior._freeze = true でカメラを手動に）
     // 【v13】見える区画だけを描く・動かす（閉じた扉の向こうの部屋・住人・反対舷の車窓は止める）
     this._updateVisibility();
@@ -1384,23 +1554,7 @@ export class TrainInterior {
     if (this.off.has('cull')) this.scenery.showAll();
     else if (this.scenery.group.visible) this.scenery.cull(this.camera, this._portal);
     this.hologram.update(dt, this.camera, this.hologram.group.visible);
-    const pp = this.player.pos;
-    for (const c of Object.values(this.characters)) {
-      if (!c.group.visible) continue; // 見えない部屋の住人はアニメーションも止める
-      const talking = this.talk?.ch === c;
-      c.update(dt, c._hl || talking);
-      const toLeaf = Math.atan2(-(pp.x - c.def.seat.x), -(pp.z - c.def.seat.z));
-      if (c.turnsBody) {
-        let want = talking ? toLeaf : c.facing;
-        // 【v14】ソファーの背・本棚へめり込まないよう、向きを変える角度に上限（Room 3 の 4 匹）
-        if (talking && c.def.turnLimit != null) want = c.facing + THREE.MathUtils.clamp(wrapA(toLeaf - c.facing), -c.def.turnLimit, c.def.turnLimit);
-        c.group.rotation.y += wrapA(want - c.group.rotation.y) * damp(5, dt);
-      } else {
-        // 人は首だけ：近くにいる・話しているときは葉っぱの方へ
-        const near = Math.hypot(pp.x - c.def.seat.x, pp.z - c.def.seat.z) < 1.8;
-        c.lookYaw(talking || near ? wrapA(toLeaf - c.facing) : 0, dt);
-      }
-    }
+    this._tickResidents(dt);
     this._updatePrompt();
     const st = this.stats;
     st.frames++;
@@ -1415,6 +1569,32 @@ export class TrainInterior {
         this.$stats.textContent = `${st.fps} fps · ${st.draw} draws · ${(st.tris / 1000).toFixed(0)}k tris · x${pr.toFixed(2)}${this.off.size ? ` · off: ${[...this.off].join(',')}` : ''}`;
       }
       this._adaptResolution(st.fps);
+    }
+  }
+
+  /**
+   * 【Phase 4B】住人の 1 フレーム（update から。QA もこの経路を呼ぶ）：
+   *   waypoint を進める（見えていて歩いている住人だけ）→ 見えている住人の RoomCharacter.update（mixer の update はここだけ）→ 向きの補間
+   */
+  _tickResidents(dt) {
+    // 【Phase 4B】見えていて歩いている住人だけ waypoint を進める（mixer の update は下の c.update の 1 か所だけ）
+    this.mover?.update(dt);
+    const pp = this.player.pos;
+    for (const c of Object.values(this.characters)) {
+      if (!c.group.visible) continue; // 見えない部屋の住人はアニメーションも止める
+      const talking = this.talk?.ch === c;
+      c.update(dt, c._hl || talking);
+      const toLeaf = Math.atan2(-(pp.x - c.seat.x), -(pp.z - c.seat.z));
+      if (c.turnsBody) {
+        let want = talking && !c.moving ? toLeaf : c.facing; // 【Phase 4B】歩いている住人は進む方向を向いたまま（会話中も）
+        // 【v14】ソファーの背・本棚へめり込まないよう、向きを変える角度に上限（Room 3 の 4 匹）
+        if (talking && c.def.turnLimit != null) want = c.facing + THREE.MathUtils.clamp(wrapA(toLeaf - c.facing), -c.def.turnLimit, c.def.turnLimit);
+        c.group.rotation.y += wrapA(want - c.group.rotation.y) * damp(5, dt);
+      } else {
+        // 人は首だけ：近くにいる・話しているときは葉っぱの方へ
+        const near = Math.hypot(pp.x - c.seat.x, pp.z - c.seat.z) < 1.8;
+        c.lookYaw(talking || near ? wrapA(toLeaf - c.facing) : 0, dt);
+      }
     }
   }
 
@@ -1445,6 +1625,11 @@ export class TrainInterior {
   jumpTo(zoneId) {
     const j = this.jumpPoints[zoneId];
     if (!j || !this._built) return false;
+    // 【Phase 3】Lock 中の部屋へは Warp しない（メニューでは disabled。ここは念のための二重の防ぎ）
+    if (this.access?.isLocked(zoneId)) {
+      this._toast(`🔒 ${this.access.label(zoneId)} は${REASON_TEXT[this.access.reason(zoneId)]}のため移動できません`);
+      return false;
+    }
     this._closeTalk();
     this._closeHolo();
     this.overview = false;
@@ -1464,8 +1649,69 @@ export class TrainInterior {
   /** 【v16】現在地メニューの項目（列車：View Room〜Dining & Lounge、船：View Room〜Aft Observation Deck） */
   _renderZoneMenu() {
     if (!this.$zoneMenu) return;
-    this.$zoneMenu.innerHTML = this.menuZones.map((z) => `<li><button type="button" role="menuitem" data-zone="${z.id}">${z.label}</button></li>`).join('');
+    this.$zoneMenu.innerHTML = this.menuZones.map((z) => `<li><button type="button" role="menuitem" data-zone="${z.id}" data-label="${z.label}">${z.label}</button></li>`).join('');
+    this._applyAccessToMenu();
     this._toggleZoneMenu(false);
+  }
+
+  /* ==================================================================== */
+  /* 【Phase 3】Room Lock → 扉・現在地メニュー（Warp）・見える区画                */
+  /* ==================================================================== */
+  /** RoomAccess から：Lock が変わった（分が変わった・乗車した）。扉・メニュー・見える区画をこのフレームで揃える */
+  _onRoomAccessChanged() {
+    this._visKey = null; // 見える区画を次の _updateVisibility で必ず作り直す
+    this._applyAccessToMenu();
+    if (this.player) this._enforceRoomLocks();
+  }
+
+  /** 現在地メニュー：Lock 中の部屋は項目を残したまま 🔒 + disabled（列車 Room 1〜3・船 Room 1〜4。公共エリアは対象外） */
+  _applyAccessToMenu() {
+    if (!this.$zoneMenu || !this.access) return;
+    for (const b of this.$zoneMenu.querySelectorAll('[data-zone]')) {
+      const id = b.dataset.zone;
+      const locked = this.access.isLocked(id);
+      b.disabled = locked;
+      b.setAttribute('aria-disabled', String(locked));
+      b.dataset.locked = String(locked);
+      const text = locked ? `${b.dataset.label} 🔒` : b.dataset.label;
+      if (b.textContent !== text) b.textContent = text;
+      b.title = locked ? `${REASON_TEXT[this.access.reason(id)]}のため移動できません` : '';
+    }
+  }
+
+  /** 扉が Lock 中の部屋（葉っぱは外）と廊下を仕切っているなら、その部屋の区画 ID */
+  _lockedOutDoorZone(d) {
+    const z = this.access?.doorRoomZone(d.id);
+    return z && this.access.isLockedOut(z) ? z : null;
+  }
+
+  /** 部屋の廊下側の扉が開いていて、外からたどってよいか（Lock 中で閉まり終わる直前からは描かない） */
+  _portalOpen(roomZoneId) {
+    const d = this.doorById[`${roomZoneId}-door`];
+    if (!d || d.open <= 0.001) return false;
+    if (this.access?.isLockedOut(roomZoneId) && d.target === 0 && d.open < 0.02) return false;
+    return true;
+  }
+
+  /**
+   * Lock 中の部屋の外にいるとき、開いたままの扉を閉める（再入室させない → 既存の「見える区画」で部屋の描画・住人の更新が止まる）。
+   * 葉っぱが扉の敷居（当たり判定の 0.45 m 以内）にいる間は閉めない（扉で押し出さない）。中にいる間は何もしない（閉じ込めない）
+   */
+  _enforceRoomLocks() {
+    const p = this.player.pos;
+    for (const z of this.access.zoneIds) {
+      const d = this.doorById[`${z}-door`];
+      if (!d || d.target === 0 || !this.access.isLockedOut(z)) continue;
+      const c = d.collider;
+      const dx = Math.max(c.min.x - p.x, 0, p.x - c.max.x);
+      const dz = Math.max(c.min.z - p.z, 0, p.z - c.max.z);
+      if (Math.hypot(dx, dz) > 0.45) d.target = 0;
+    }
+  }
+
+  /** QA / Debug：部屋ごとの Lock・Door・Warp・Zone */
+  roomAccessSnapshot() {
+    return this.access ? this.access.snapshot(this.visible) : [];
   }
 
   /** 【v14】左上の現在地メニューの開閉 */
@@ -1481,7 +1727,7 @@ export class TrainInterior {
         li.classList.toggle('is-here', here);
         li.setAttribute('aria-current', here ? 'location' : 'false');
       }
-      (this.$zoneMenu.querySelector('.is-here') ?? this.$zoneMenu.querySelector('[data-zone]'))?.focus({ preventScroll: true });
+      (this.$zoneMenu.querySelector('.is-here:not([disabled])') ?? this.$zoneMenu.querySelector('[data-zone]:not([disabled])'))?.focus({ preventScroll: true });
     }
   }
 
@@ -1513,6 +1759,11 @@ export class TrainInterior {
     this._holoUnsub?.(); // 【v21】共通のランキング state の購読を解除
     this.hologram?.tex.dispose();
     this.envMap?.dispose();
+    this.showPlacementMarkers(false); // 【Phase 4A】Debug の印
+    this.placer?.dispose();
+    this.placer = null;
+    this.mover?.dispose(); // 【Phase 4B】route / movement state
+    this.mover = null;
     this._built = false;
   }
 }

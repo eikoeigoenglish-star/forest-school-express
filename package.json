@@ -1,0 +1,12 @@
+{
+  "name": "dht-express",
+  "private": true,
+  "type": "module",
+  "description": "DHT EXPRESS（Phase 4D baseline）。依存パッケージなし。ブラウザでは index.html を静的配信で開く",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check:schedule": "node tools/build_resident_schedule.mjs --check",
+    "build:schedule": "node tools/build_resident_schedule.mjs",
+    "build:animations": "node tools/emit_resident_animations.mjs"
+  }
+}

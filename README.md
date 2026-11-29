@@ -1,5 +1,8 @@
 # DHT EXPRESS — 広域3Dステージ（プロトタイプ）
 
+> **現在の正式 baseline（Phase 4D）**：車内の住人の schedule・Room Lock・配置・7 匹の歩行（C/S/H/Y/A/Sy/M）の正式仕様は **[docs/PHASE4C_BASELINE.md](docs/PHASE4C_BASELINE.md)** にまとめてあります（挙動は Phase 4C のまま凍結）。
+> テストは repo のルートで `npm test`（依存なし）。QA の画像・ログは baseline に含めず、`phase4d-qa-artifacts.zip` に分けています。
+
 北緯 **37°40′23″（37.6731°N）以南** の日本（本州南部・四国・九州・南西諸島〜沖縄・先島）を、
 Three.js 上の 1 つの連続した 3D 空間として表示し、**俯瞰（MAP VIEW）** と **一人称の自由飛行（EXPLORE VIEW）** で探索できる Web アプリです。
 

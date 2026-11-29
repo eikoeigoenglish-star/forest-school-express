@@ -428,6 +428,10 @@ body.is-touch .holo-panel__close { min-height: 44px; padding: 0 20px; }
 .room-hud__menu button::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid rgba(201, 163, 90, 0.9); }
 .room-hud__menu button:hover, .room-hud__menu button:focus-visible { background: rgba(63, 107, 69, 0.12); outline: none; }
 .room-hud__menu button[aria-current="location"] { color: var(--fs-green); }
+/* 【Phase 3】Lock 中の部屋（就寝中・お昼寝中）：項目は残したまま押せない */
+.room-hud__menu button:disabled { color: #9b927e; cursor: not-allowed; }
+.room-hud__menu button:disabled::before { border-color: rgba(155, 146, 126, 0.7); background: none; }
+.room-hud__menu button:disabled:hover { background: none; }
 .room-hud__menu button[aria-current="location"]::before { background: var(--fs-green); border-color: var(--fs-green); }
 .room-hud__menu button[aria-current="location"]::after { content: '現在地'; margin-left: auto; padding-left: 12px; font: 700 10px/1 var(--font); letter-spacing: 0.08em; color: #8a7a52; }
 body.is-touch .room-hud__chev { width: 22px; height: 22px; }
@@ -715,3 +719,66 @@ body.is-touch .jp__play.dht-play { min-height: 38px; }
 .room-hud .room-hud__ship { display: none; }
 .room-hud[data-vehicle="ship"] .room-hud__ship { display: block; }
 .room-hud[data-vehicle="ship"] .room-hud__train { display: none; }
+
+/* ---------- Phase 1: SCHEDULE DEBUG（?debug=1 のときだけ。js/scheduledebug.js） ----------
+ * 左端の中ほど（上の VIEW / CAMERA と下の CONTROLS・タッチのスティックの間）に小さく置く（地図のラベルが透けて読みにくくならない濃さ）。
+ * pointer-events: none なので操作の邪魔をしない。車内・船内の HUD（z-index 10）の上、乗車ダイアログ（20）の下。 */
+.sched-debug {
+  position: absolute; left: max(10px, env(safe-area-inset-left)); top: 42%; transform: translateY(-50%); z-index: 15;
+  width: max-content; max-width: min(250px, calc(100vw - 20px)); padding: 6px 9px 7px; border-radius: 8px;
+  background: rgba(8, 14, 24, 0.84); border: 1px solid rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: #e6eef7;
+  font: 600 10px/1.4 var(--mono); pointer-events: none; user-select: none; display: none;
+}
+body.debug .sched-debug:not([hidden]) { display: block; }
+/* 【Phase 3】車内・船内では室内 HUD（z-index 10：現在地メニュー・扉の表示・会話）より下に置く（開いたメニューを隠さない） */
+body.is-interior .sched-debug { z-index: 9; }
+.sched-debug__head { margin: 0 0 3px; font-size: 9px; letter-spacing: 0.16em; color: #9fb0c2; }
+.sched-debug__grid { display: grid; grid-template-columns: auto auto; gap: 0 8px; margin: 0; }
+.sched-debug__grid dt { color: #9fb0c2; }
+.sched-debug__grid dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sched-debug.is-override [data-sched="time"], .sched-debug.is-override [data-sched="override"] { color: #ffc24a; }
+.sched-debug__warn { margin: 3px 0 0; color: #ff9a7a; }
+/* 【Phase 2】住人 9 人（行だけクリックできる。LOCK / SLEEP は文字のタグ：絵文字フォントの無い端末でも読める） */
+.sched-debug__reshead { margin: 4px 0 1px; padding-top: 3px; border-top: 1px solid rgba(255, 255, 255, 0.12); color: #9fb0c2; }
+.sched-debug__residents { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; }
+.sched-debug__resident { display: flex; align-items: center; gap: 5px; padding: 0 3px; margin: 0 -3px; border-radius: 3px; white-space: nowrap; cursor: pointer; pointer-events: auto; }
+.sched-debug__resident:hover, .sched-debug__resident:focus-visible { background: rgba(255, 255, 255, 0.1); outline: none; }
+.sched-debug__resident.is-selected { background: rgba(255, 194, 74, 0.18); }
+.sched-debug__code { flex: 0 0 2.6em; color: #9fb0c2; }
+.sched-debug__tag { padding: 0 3px; border-radius: 3px; font-size: 0.8em; line-height: 1.35; letter-spacing: 0.04em; }
+.sched-debug__tag[hidden] { display: none; }
+.sched-debug__tag--lock { background: rgba(255, 122, 90, 0.25); color: #ffb39f; }
+.sched-debug__tag--sleep { background: rgba(122, 160, 255, 0.25); color: #b9ccff; }
+/* 【Phase 3】室内では Rooms の各部屋をクリックすると Door / Warp / Zone を詳細欄に出す */
+.sched-debug__room[data-access] { cursor: pointer; pointer-events: auto; }
+.sched-debug__room.is-selected { outline: 1px solid #ffc24a; }
+.sched-debug__room[data-zone-state="culled"]::after { content: ' ⊘'; }
+.sched-debug__access { display: block; font-variant-numeric: tabular-nums; }
+/* 【Phase 2.5】部屋ごとの Lock（R1 open 0/1 · R2 LOCK 4/4 …。数字は sleeping / 在室） */
+.sched-debug__rooms { margin: 3px 0 0; display: flex; flex-wrap: wrap; gap: 2px 6px; max-width: 240px; }
+.sched-debug__rooms b { color: #9fb0c2; font-weight: 600; }
+.sched-debug__room { padding: 0 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); white-space: nowrap; }
+.sched-debug__room[data-locked="true"] { background: rgba(255, 122, 90, 0.25); color: #ffb39f; }
+.sched-debug[data-vehicle="ship"] [data-sched="vehicle"] { color: #8fd8ff; }
+.sched-debug[data-vehicle="train"] [data-sched="vehicle"] { color: #b6f0a0; }
+.sched-debug__detail { margin-top: 4px; padding-top: 3px; border-top: 1px solid rgba(255, 255, 255, 0.12); max-width: 230px; white-space: normal; word-break: break-all; }
+.sched-debug__detail b { display: block; font-weight: 600; color: #ffc24a; }
+.sched-debug__dialogue { display: block; font-family: var(--sans, system-ui), sans-serif; font-weight: 500; quotes: "「" "」"; }
+.sched-debug__note { display: block; color: #9fb0c2; font-family: var(--sans, system-ui), sans-serif; font-size: 0.95em; }
+.sched-debug__placement { display: block; margin-top: 2px; color: #9ff0b8; font-size: 0.95em; }
+.sched-debug__placement[data-match="false"] { color: #ff8a8a; }
+#schedule-debug li.is-misplaced { outline: 1px solid #ff6b6b; }
+.sched-debug__hint { color: #6f8196; }
+/* 横向きのスマホなど低い画面：上の CAMERA・車内の現在地プレートの下、左下のスティックより上に収める */
+@media (max-height: 460px) {
+  .sched-debug { top: calc(max(12px, env(safe-area-inset-top)) + 92px); transform: none; padding: 4px 7px 5px; font-size: 9px; line-height: 1.25; }
+  /* 低い画面では Minutes / Visual / View を畳み、Vehicle・時刻・Override・KM を 1 行、住人を 3 列にして左下のスティックに掛からないようにする */
+  .sched-debug [data-sched-row="minutes"], .sched-debug [data-sched-row="visual"], .sched-debug [data-sched-row="view"] { display: none; }
+  .sched-debug { max-width: min(460px, calc(100vw - 20px)); }
+  .sched-debug__grid { grid-template-columns: repeat(8, auto); justify-content: start; }
+  .sched-debug__residents { grid-template-columns: repeat(3, auto); column-gap: 12px; justify-content: start; }
+  .sched-debug__detail { max-width: 440px; }
+  .sched-debug__rooms { max-width: 440px; }
+  .sched-debug__reshead { display: none; } /* 住人の行の上に区切り線だけ残す（1 行ぶん詰める） */
+  .sched-debug__residents { margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+}

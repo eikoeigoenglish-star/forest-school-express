@@ -23,6 +23,10 @@
  *   boarding.js    v11/v12: 列車クリック → 乗車確認 → FOREST SCHOOL EXPRESS の車内（interior/*）⇔ MAP
  *   guide.js       v15: 1 km ごとの現在地（data/routes/locations-1km.json）と「次は / まもなく / ただ今」の駅・港案内
  *   sceneryplan.js v15: 累積 km → 車窓景観 scene（data/scenery/segments.json・presets.json）と境界のクロスフェード
+ *   scheduleclock.js Phase 1: 住人スケジュール用の時刻（?time=HHMM で固定。timeMode とは独立）→ getScheduleTime()
+ *   scheduledebug.js Phase 1: SCHEDULE DEBUG 枠（?debug=1 のときだけ。MAP / Train / Ship で共通）
+ *   residentschedule.js Phase 2: 住人 9 人の時刻別 state（場所・LOCK・SLEEP・セリフ）。3D はまだ動かさない
+ *                     Phase 2.5: 列車・船で別の schedule。乗り物は室内 = boarding.kind、MAP = vehicles.plan.ship.active（既存）
  *
  * シーングラフ
  *   scene
@@ -60,6 +64,9 @@ import { Boarding } from './boarding.js';
 import { isTouchUI } from './device.js';
 import { LocationGuide } from './guide.js';
 import { SceneryPlan } from './sceneryplan.js';
+import * as schedule from './scheduleclock.js';
+import * as residents from './residentschedule.js';
+import { ScheduleDebug } from './scheduledebug.js';
 
 const canvas = document.getElementById('scene');
 
@@ -543,7 +550,45 @@ addEventListener('resize', () => {
 });
 
 // 将来の拡張・デバッグ用ハンドル（コンソールから window.DHT で触れる）
-export const app = { guide, sceneryPlan, renderer, scene, camera, terrain, env, rig, mapCtl, exploreCtl, labels, cities, stations, landmarks, water, journeyLayer, journey: null, route: null, vehicles, follow, beacons, progress: null, tod, boarding, get interior() { return boarding.room; }, get room1() { return boarding.room; }, mode: () => mode, layers: { actors, fx }, geo, presets: CAMERA_PRESETS, setMode, goPreset };
+export const app = { guide, sceneryPlan, renderer, scene, camera, terrain, env, rig, mapCtl, exploreCtl, labels, cities, stations, landmarks, water, journeyLayer, journey: null, route: null, vehicles, follow, beacons, progress: null, tod, boarding, get interior() { return boarding.room; }, get room1() { return boarding.room; }, schedule, residents, scheduleDebug: null, mode: () => mode, layers: { actors, fx }, geo, presets: CAMERA_PRESETS, setMode, goPreset };
 window.DHT = app;
+
+// Phase 2.5: 住人 schedule の「いまの乗り物」。新しい km の閾値は作らず、既存の state を使う
+//   室内：boarding.kind（列車に乗れば train、船に乗れば ship）
+//   MAP ：vehicles.plan.ship.active（既存。今日の累積 km が鹿児島新港 = 列車区間の終点を越えていれば船。VEHICLE VIEW の既定の追跡対象と同じ判定）
+//   plan がまだ無い（乗り物のモデル読み込み前）は未確定（null）
+// 【Phase 3】?debug=1 のときだけ：実行中に schedule clock を変える（例 DHT.debug.setTime('0800')。null で URL の値へ）
+//   Room Lock の切り替わり（部屋の中にいるときに OPEN → LOCK など）を確かめる用。URL・localStorage には書かない
+if (ui.debug) {
+  app.debug = { ...(app.debug ?? {}), setTime: (v) => {
+    const ok = schedule.setScheduleTimeOverride(v);
+    // 【Phase 4A】Room Lock と住人の置き場所を同じ分で引き直す（reload 不要）
+    if (ok && boarding.inRoom) boarding.room?.refreshSchedule?.();
+    return ok;
+  },
+  // 【Phase 4A】置き場所の印（公共エリアの slot = 赤、各住人の部屋の席 = 青）。true / false
+  placementMarkers: (on = true) => (boarding.inRoom ? boarding.room?.showPlacementMarkers?.(on) ?? false : false) };
+}
+
+residents.setVehicleProvider(() => {
+  if (boarding.inRoom) return { vehicle: boarding.kind, source: 'interior' };
+  const plan = vehicles.plan;
+  if (!plan) return { vehicle: null, source: 'MAP: loading' };
+  return { vehicle: plan.ship.active ? 'ship' : 'train', source: 'MAP: journey' };
+});
+
+// Phase 1: SCHEDULE DEBUG（?debug=1 のときだけ。1 秒ごとに変わった値だけ書き換える。render loop には入れない）
+app.scheduleDebug = new ScheduleDebug(document.getElementById('schedule-debug'), {
+  enabled: ui.debug,
+  km: () => app.progress?.progress?.currentKm,
+  kmSource: () => app.progress?.source,
+  timeMode: () => tod.mode,
+  timeModeForced: () => !!tod.forced,
+  view: () => (boarding.inRoom ? (boarding.kind === 'ship' ? 'SHIP interior' : 'TRAIN interior') : `MAP (${mode})`),
+  // 【Phase 3】室内にいるときだけ：部屋ごとの Door / Warp / Zone（interior/roomaccess.js）。MAP には持ち込まない
+  roomAccess: () => (boarding.inRoom ? boarding.room?.roomAccessSnapshot?.() ?? null : null),
+  // 【Phase 4A】室内にいるときだけ：住人ごとの Actual Zone / Placement（residentplacement.js の snapshot）
+  placement: () => (boarding.inRoom ? boarding.room?.residentPlacementSnapshot?.() ?? null : null),
+});
 
 start();
