@@ -21,6 +21,7 @@ import { lapBlanketGeometry } from './blanket.js';
 import { applyQuadPose, filterIdle, bodyMinY, poseTail } from './quadpose.js';
 import { isTouchUI } from '../device.js';
 import { RESIDENTS } from './data/residents.js'; // 【v21】表示名（Cさん など）。内部 ID・GLB はそのまま
+import { SleepVisual, createZzzSprite, findEyeMorphs, isScheduleSleeping, sleepIndicatorHeight } from './sleepvisual.js'; // 【Phase 4E】
 
 const SEAT_Y = BENCH.seatTop;
 /** リンさんの席（個室の中心からの x・窓からの z）。x は背もたれの手前、z はクッション（0.92 / 1.8）の間 */
@@ -182,7 +183,7 @@ export class RoomCharacter {
     this.homeSeat = Object.freeze({ ...def.seat, facing: def.seat.facing ?? def.facing ?? 0 });
     this.homeRoomId = roomId;
     this.seat = { ...this.homeSeat };
-    this.schedule = null; // 【Phase 4A】いまの schedule state（会話は state.dialogue）
+    this._schedule = null; // 【Phase 4A】いまの schedule state（会話は state.dialogue）。【Phase 4E】get / set schedule（setter で sleeping の見た目も更新）
     this.unplaced = false; // 【Phase 4A】置き場所が決まらない（未知の location など）→ 非表示
     this.group.position.set(this.seat.x, this.seat.y, this.seat.z);
     this.facing = this.seat.facing;
@@ -209,6 +210,23 @@ export class RoomCharacter {
   }
   get sleeping() {
     return !!this.schedule && !this.lines.length;
+  }
+
+  /**
+   * 【Phase 4E】schedule state（ResidentPlacer.sync が分の変化・乗車・DHT.debug.setTime で入れる）。
+   *   入れた瞬間に sleeping の見た目（目・Zzz）を切り替える。判定は state.sleeping だけ（Room Lock・timeMode は見ない）
+   */
+  get schedule() {
+    return this._schedule;
+  }
+  set schedule(state) {
+    this._schedule = state ?? null;
+    if (this.sleepVis?.setSleeping(isScheduleSleeping(this._schedule)) && this.bubble) this.bubble.visible = !this.sleepVis.on; // 見えない間も確定
+  }
+  /** 【Phase 4E】QA：sleeping の見た目（schedule の sleeping・目が閉じているか・Zzz が出ているか） */
+  get sleepVisual() {
+    const v = this.sleepVis;
+    return { sleeping: isScheduleSleeping(this._schedule), on: !!v?.on, eyesClosed: !!v?.eyesClosed, eyeMorphs: v?.morphs.length ?? 0, zzz: !!(v?.indicator?.visible && this.group.visible) };
   }
 
   /** 【Phase 4A】置き場所へ瞬時に移す（{ x, y, z, facing }）。scale・姿勢・AnimationMixer はそのまま */
@@ -243,6 +261,10 @@ export class RoomCharacter {
     b.renderOrder = 5;
     this.bubble = b;
     this.group.add(b);
+    // 【Phase 4E】sleeping の Zzz（Group の子 = 位置・culling に追従。collider・interaction target にしない）
+    const z = createZzzSprite(THREE);
+    this.group.add(z);
+    this.sleepVis = new SleepVisual(z, sleepIndicatorHeight(this.def));
   }
 
   setBody(obj, placeholder = true) {
@@ -281,11 +303,34 @@ export class RoomCharacter {
       else this._seatAnimal(holder, yawed, root, gltf.animations ?? []);
       this.setBody(holder, false);
       this.applyTint(this.tint);
+      this._bindSleepVisual(holder, root);
       return true;
     } catch (e) {
       console.warn(`[interior] ${this.def.name} のモデルを読み込めませんでした（仮置きのまま）`, url, e);
       return false;
     }
+  }
+
+  /**
+   * 【Phase 4E】読み込んだ GLB の blink morph を SleepVisual へ渡す（rest = 起きている顔）。Zzz の高さ = 頭のてっぺん + gap
+   *   頭のてっぺん：def.sleepIndicatorHeight があればそれ、無ければ読み込んだ形を測る（D は伏せた高さ、リンさんは座った高さ）
+   */
+  _bindSleepVisual(holder, root) {
+    holder.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(holder.matrixWorld).invert();
+    let h = this.def.sleepIndicatorHeight;
+    if (!Number.isFinite(h)) {
+      const bb = new THREE.Box3().setFromObject(holder, true).applyMatrix4(inv);
+      h = Number.isFinite(bb.max.y) ? bb.max.y + holder.position.y : sleepIndicatorHeight(this.def, this.posedHeight);
+    }
+    // 水平位置：頭の骨（9 人とも GLB に head / Head がある）の真上。伏せた D は頭が体の中心より前にあるため
+    let head = null;
+    root.traverse((o) => {
+      if (!head && o.isBone && /^head$/i.test(o.name)) head = o;
+    });
+    const hp = head ? head.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv) : null;
+    this.sleepVis.setHeight(h, hp ? hp.x : 0, hp ? hp.z : 0);
+    this.sleepVis.bindModel(findEyeMorphs(root), { blink: holder.userData.blink ?? null });
   }
 
   /** 動物：座りのクリップを再生し、ポーズを当てた形を測って座面に置く */
@@ -611,7 +656,8 @@ export class RoomCharacter {
       this.body.userData.ring.material.opacity = highlighted ? 0.85 : 0.35;
     } else {
       const u = this.body.userData;
-      if (u.blink) {
+      if (u.blink && this.sleepVis.blinkAllowed) {
+        // 【Phase 4E】sleeping 中は瞬きを鳴らさない（閉じた目を保持）。起きたら通常の瞬きへ戻る
         u.blinkIn -= dt;
         if (u.blinkIn <= 0) {
           u.blink.reset().play();
@@ -619,6 +665,7 @@ export class RoomCharacter {
         }
       }
       u.mixer?.update(dt);
+      this.sleepVis.afterMixer(); // 【Phase 4E】sleeping：clip が blink の weight を書いても閉じたまま
       // 【Phase 4B】歩き ↔ idle のクロスフェード中は、接地の位置（体の中心・足の裏）も重みで補間
       const a = this.anim;
       if (a?.walk && this._yawed) {
@@ -628,7 +675,9 @@ export class RoomCharacter {
       if (this.def.kind === 'human') this.body.position.y = Math.sin(t * 1.6) * 0.003; // 呼吸
     }
     this.bubble.position.y = this.promptY - 0.02 + Math.sin(t * 2.4) * 0.015;
-    this.bubble.visible = !highlighted;
+    // 【Phase 4E】sleeping 中は「話しかけられる」吹き出しの代わりに Zzz（同じ頭上で重ならないように）
+    this.bubble.visible = !highlighted && !this.sleepVis.on;
+    this.sleepVis.update(dt);
   }
 }
 
