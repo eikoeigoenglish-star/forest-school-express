@@ -1,0 +1,303 @@
+"""Phase 4F-3 browser QA: Branding Cleanup (Tokyo 0 km route label) + baseline smoke.
+Usage: python3 tests/qa_phase4f3_browser.py <after_url> <out_dir> [before=<before_url>] [parts=1,2,3,4,5] [chrome=/usr/bin/google-chrome]
+  1 = Tokyo / 0 km label: day / night x Journey Progress expanded / compact (+ close camera), before vs after:
+      label text, DOM overlap with every visible map label, Journey Progress, HUD panels and the train model (screen bbox),
+      which nearby Tokyo labels are shown (declutter side effects), screenshots
+  2 = Journey State smoke: PRELAUNCH_READY / TRAIN_JOURNEY / SHIP_JOURNEY / JOURNEY_COMPLETE (+ Ship button 1325 / 1326)
+  3 = Sleep Polish smoke (train 13:00, Room 2 OPEN, H sleeping): eyes closed + Zzz visible + drawn; DHT.debug.setTime round trip
+  4 = runtime smoke: MAP / Train interior / Ship interior (runtime errors, NaN in HUD / labels)
+  5 = performance A/B (before vs after, interleaved): MAP 東京都心 preset at km=0 (terrain streaming idle, draws stable) and train 13:00
+      with the camera frozen next to H (Phase 4E perf setup): draw calls / triangles must match, frame ms median (SwiftShader, A/B only)
+Writes <out_dir>/phase4f3_qa_results.json + screenshots. Nothing here changes production code."""
+import asyncio, sys, json, os, statistics
+from playwright.async_api import async_playwright
+
+AFTER, OUT = sys.argv[1], sys.argv[2]
+OPT = dict(a.split('=', 1) for a in sys.argv[3:] if '=' in a)
+BEFORE = OPT.get('before')
+PARTS = OPT.get('parts', '1,2,3,4,5').split(',')
+CHROME = OPT.get('chrome', '/usr/bin/google-chrome')
+ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+os.makedirs(OUT, exist_ok=True)
+PATH = f'{OUT}/phase4f3_qa_results.json'
+R = json.load(open(PATH)) if os.path.exists(PATH) else {}
+for k, d in [('branding', {}), ('journey', {}), ('sleep', {}), ('runtime', {}), ('perf', {}), ('errors', []), ('failures', [])]:
+    R.setdefault(k, d)
+def save(): json.dump(R, open(PATH, 'w'), ensure_ascii=False, indent=1)
+def log(*a): print(*a, flush=True)
+def fail(tag, msg):
+    R['failures'].append(f'{tag}: {msg}'); log('  FAIL', tag, msg)
+def expect(tag, cond, msg):
+    if not cond: fail(tag, msg)
+
+async def load(ctx, base, q, tag, minimized=False):
+    await ctx.add_init_script("try{localStorage.setItem('dht.journeyProgress.minimized', '%s')}catch(e){}" % ('1' if minimized else '0'))
+    pg = await ctx.new_page()
+    errs = R['errors'] if base == AFTER else []
+    pg.on('pageerror', lambda e: errs.append(f'{tag}: pageerror {e}'))
+    pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and 'ERR_' not in m.text and errs.append(f'{tag}: console {m.text}'))
+    await pg.goto(base + q)
+    await pg.wait_for_function("document.getElementById('loading')?.classList.contains('is-done') && window.DHT && window.DHT.vehicles.plan && window.DHT.journeyState", timeout=240000)
+    await pg.wait_for_function("!window.DHT.vehicles.playing", timeout=60000)
+    await pg.evaluate("async () => { window.__THREE = await import('./js/vendor/three.module.js'); }")
+    await pg.wait_for_timeout(1500)
+    return pg
+
+# 見えているラベル（DOM の実寸）・Journey Progress・HUD・列車モデルの画面上の bbox
+LABELS = r"""() => {
+  const T = window.__THREE, app = window.DHT, cam = app.camera, W = innerWidth, H = innerHeight;
+  const rect = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+  const shown = [...document.querySelectorAll('#labels-layer .label')].filter(l => l.style.display !== 'none' && getComputedStyle(l).display !== 'none' && +(l.style.opacity || 1) > 0.05)
+    .map(l => ({ text: l.innerText.replace(/\s+/g, ' ').trim(), cls: l.className, rect: rect(l), opacity: +(l.style.opacity || 1) }));
+  const start = app.labels.items.find(i => i.id === 'dht-start');
+  const startShown = start && start.shown;
+  const startEl = start?.el;
+  const startRect = startShown ? rect(startEl) : null;
+  const panels = {};
+  const jp = document.querySelector('#dht-progress');
+  const slab = jp.classList.contains('is-min') ? jp.querySelector('.jp__mini') : jp.querySelector('.jp__slab');
+  for (const [k, el] of [['journeyProgress', slab], ['top', document.querySelector('.panel--top')], ['presets', document.querySelector('#presets')], ['help', document.querySelector('#help')], ['info', document.querySelector('#info')]]) {
+    if (el && el.getClientRects().length && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden') { const r = rect(el); if (r.w && r.h) panels[k] = r; }
+  }
+  // 列車モデルの画面上の bbox（world の Box3 の 8 頂点を投影）
+  let train = null;
+  const tr = app.vehicles.train;
+  if (tr && tr.visible !== false) {
+    tr.updateMatrixWorld(true);
+    const box = new T.Box3().setFromObject(tr);
+    if (!box.isEmpty()) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, front = 0;
+      for (const cx of [box.min.x, box.max.x]) for (const cy of [box.min.y, box.max.y]) for (const cz of [box.min.z, box.max.z]) {
+        const v = new T.Vector3(cx, cy, cz).project(cam); if (v.z < 1) front++;
+        const sx = (v.x * 0.5 + 0.5) * W, sy = (-v.y * 0.5 + 0.5) * H; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+      if (front === 8) train = { x: x0, y: y0, r: x1, b: y1, w: x1 - x0, h: y1 - y0 };
+    }
+  }
+  const hit = (a, b) => a && b && a.x < b.r - 0.5 && b.x < a.r - 0.5 && a.y < b.b - 0.5 && b.y < a.b - 0.5;
+  const overlapLabels = startRect ? shown.filter(s => !/FOREST SCHOOL EXPRESS|DHT EXPRESS/.test(s.text) && hit(startRect, s.rect)).map(s => s.text) : [];
+  const overlapPanels = startRect ? Object.entries(panels).filter(([k, r]) => hit(startRect, r)).map(([k]) => k) : [];
+  const fs = startEl ? getComputedStyle(startEl).fontSize : null;
+  const smallFs = startEl?.querySelector('small') ? getComputedStyle(startEl.querySelector('small')).fontSize : null;
+  return {
+    startText: startEl ? startEl.innerText.replace(/\n/g, ' / ') : null, startShown, startRect, startFont: fs, startSubFont: smallFs, startColor: startEl ? getComputedStyle(startEl).color : null,
+    startBg: startEl ? getComputedStyle(startEl).backgroundColor : null, startWpxEstimate: start?.wPx ?? null, startDist: start?.dist ?? null,
+    startInViewport: !!(startRect && startRect.x >= 0 && startRect.r <= W && startRect.y >= 0 && startRect.b <= H),
+    overlapLabels, overlapPanels, trainRect: train, overlapTrain: !!(startRect && train && hit(startRect, train)),
+    tokyoShown: shown.filter(s => /東京/.test(s.text)).map(s => s.text),
+    shownCount: shown.length, shownTexts: shown.map(s => s.text),
+    dhtVisible: shown.filter(s => /DHT EXPRESS/i.test(s.text)).length,
+    // ラベル同士の実寸での重なり（全体。declutter は推定幅で行うので、実寸で重なっていないことを確かめる）
+    pairOverlaps: (() => { const o = []; for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) if (hit(shown[i].rect, shown[j].rect)) o.push([shown[i].text, shown[j].text]); return o; })(),
+    nan: /NaN/.test(document.querySelector('#labels-layer').innerText + document.querySelector('#dht-progress').innerText),
+    journey: app.journeyStatus(), vw: W, vh: H,
+  };
+}"""
+
+# 近景カメラ：アプリ自身の goPreset（MAP mode へ切り替えて flyTo）。preset id か、0 km の始点を中心にした臨時 preset
+PRESET = r"""async ([id, dist, polar, az]) => { const app = window.DHT; let p = app.presets.find(x => x.id === id);
+  if (!p) { const m = app.labels.items.find(i => i.id === 'dht-start').meta; p = { id, label: id, lat: m.routeLat ?? m.lat, lon: m.routeLon ?? m.lon, dist, polar, azimuth: az }; }
+  app.goPreset(p); const t0 = performance.now(); await new Promise(r => setTimeout(r, 300));
+  while (app.rig.anim && performance.now() - t0 < 60000) await new Promise(r => setTimeout(r, 200));
+  await new Promise(r => setTimeout(r, 2500)); const c = app.camera.position; return { mode: app.mode(), cam: [c.x, c.y, c.z].map(v => +v.toFixed(2)) }; }"""
+
+async def part1(b):
+    B = R['branding']
+    cases = []
+    for tm in ['day', 'night']:
+        for mini in [False, True]:
+            cases.append((f'{tm}_{"compact" if mini else "expanded"}', f'?date=2027-01-01&km=0&timeMode={tm}', mini, None))
+    for tm in ['day', 'night']:
+        for pid, extra in [('tokyo', None), ('tokyo-center', None), ('start45', (45, 58, 205)), ('start14', (14, 60, 200))]:
+            for mini in ([False, True] if pid in ('tokyo', 'start45') else [False]):
+                cases.append((f'{tm}_{"compact" if mini else "expanded"}_map_{pid}', f'?date=2027-01-01&km=0&timeMode={tm}', mini, (pid, extra)))
+    for name, q, mini, close in cases:
+        for which, base in [('before', BEFORE), ('after', AFTER)]:
+            if not base: continue
+            ctx = await b.new_context(viewport={'width': 1280, 'height': 760})
+            pg = await load(ctx, base, q, f'{which} {name}', mini)
+            if close:
+                pid, extra = close
+                cam = await pg.evaluate(PRESET, [pid, *(extra or (0, 0, 0))])
+                await pg.wait_for_timeout(1000)
+            h = await pg.evaluate(LABELS)
+            f = f'tokyo0km_{name}_{which}.png'
+            await pg.screenshot(path=f'{OUT}/{f}')
+            if h['startRect']:
+                r = h['startRect']; pad = 140
+                clip = {'x': max(0, r['x'] - pad), 'y': max(0, r['y'] - pad), 'width': min(1280 - max(0, r['x'] - pad), r['w'] + 2 * pad), 'height': min(760 - max(0, r['y'] - pad), r['h'] + 2 * pad)}
+                await pg.screenshot(path=f'{OUT}/tokyo0km_{name}_{which}_zoom.png', clip=clip)
+            h['screenshot'] = f
+            if close: h['camera'] = cam
+            B[f'{name}_{which}'] = h
+            log(name, which, h['startText'], 'shown', h['startShown'], 'ovL', h['overlapLabels'], 'ovP', h['overlapPanels'], 'train', h['overlapTrain'], 'tokyo', h['tokyoShown'])
+            if which == 'after':
+                tag = f'branding {name}'
+                expect(tag, h['dhtVisible'] == 0, 'DHT EXPRESS label still visible')
+                if h['startShown']:
+                    expect(tag, h['startText'].startswith('FOREST SCHOOL EXPRESS 0 km'), f'label text {h["startText"]}')
+                    expect(tag, not h['overlapLabels'], f'overlaps labels {h["overlapLabels"]}')
+                    expect(tag, not h['overlapPanels'], f'overlaps HUD {h["overlapPanels"]}')
+                    expect(tag, float(h['startFont'][:-2]) >= 12, f'font {h["startFont"]}')
+                expect(tag, not h['nan'], 'NaN')
+            await ctx.close()
+            save()
+
+async def part2(b):
+    J = R['journey']
+    cases = [('PRELAUNCH_READY', '?date=2026-12-26&timeMode=day'), ('TRAIN_JOURNEY', '?date=2027-01-01&km=1325&timeMode=day'),
+             ('SHIP_JOURNEY', '?date=2027-01-01&km=1326&timeMode=day'), ('JOURNEY_COMPLETE', '?date=2027-01-01&km=2062&timeMode=day'),
+             ('PRELAUNCH_EMPTY', '?date=2026-12-25&timeMode=day')]
+    for want, q in cases:
+        ctx = await b.new_context(viewport={'width': 1280, 'height': 760})
+        pg = await load(ctx, AFTER, q, f'journey {want}')
+        s = await pg.evaluate("""() => { const ship = document.querySelector('.mode[data-vehicle="ship"]'); return { status: window.DHT.journeyStatus(),
+          shipHidden: ship.hidden || getComputedStyle(ship).display === 'none', today: document.querySelector('.dht-hud__today b')?.textContent ?? null,
+          nan: /NaN/.test(document.querySelector('#dht-progress').innerText) }; }""")
+        J[want] = s
+        st = s['status'].get('currentJourneyState')
+        expect(f'journey {want}', st == want, f'state {st}')
+        expect(f'journey {want}', not s['nan'], 'NaN')
+        if want == 'TRAIN_JOURNEY': expect('ship button d=1325', s['shipHidden'], 'Ship visible at 1325')
+        if want == 'SHIP_JOURNEY': expect('ship button d=1326', not s['shipHidden'], 'Ship hidden at 1326')
+        log(want, st, 'shipHidden', s['shipHidden'])
+        await ctx.close()
+    save()
+
+SLEEP = r"""() => { const I = window.DHT.interior, m = window.DHT.schedule.getScheduleTime().minutesOfDay, out = {};
+  const drawn = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  for (const [id, c] of Object.entries(I.characters)) { const s = c.schedule, loc = s?.location ?? null, v = c.sleepVis, z = v.indicator;
+    const room = loc && /^Room\d/.test(loc) ? window.DHT.residents.getRoomState(loc.replace(/\(Lock\)/, ''), m, I.kind) : null;
+    out[id] = { sleeping: s?.sleeping === true, location: loc, roomLocked: room ? room.locked : null, on: v.on, eyesClosed: v.eyesClosed, eyeMorphs: v.morphs.length,
+      zzzFlag: z.visible, zzzDrawn: drawn(z), residentDrawn: drawn(c.group), zzzChildOfGroup: z.parent === c.group, zzzDecorative: !!z.userData.decorative };
+  } return { minute: m, res: out }; }"""
+
+async def enter(pg, kind):
+    await pg.evaluate(f"(async () => {{ const b = window.DHT.boarding; if (b.inRoom && b.kind !== '{kind}') await b.leave(); if (!b.inRoom) {{ b.openDialog('{kind}'); await b.board(); }} }})()")
+    await pg.wait_for_function("window.DHT.boarding.state === 'room'", timeout=120000)
+    await pg.wait_for_function("Object.values(window.DHT.interior.characters).every(c => !c.isPlaceholder || c.unplaced)", timeout=240000)
+    await pg.wait_for_timeout(800)
+
+async def part3(b):
+    S = R['sleep']
+    ctx = await b.new_context(viewport={'width': 1280, 'height': 760})
+    pg = await load(ctx, AFTER, '?date=2027-01-01&km=15&timeMode=day&time=1300&debug=1', 'sleep')
+    await enter(pg, 'train')
+    await pg.evaluate("window.DHT.interior.jumpTo('room2')")
+    await pg.wait_for_timeout(1500)
+    st = await pg.evaluate(SLEEP)
+    h = st['res']['duck']
+    S['train_1300_room2_H'] = h
+    tag = 'sleep train 13:00 Room2 H'
+    expect(tag, h['sleeping'] and h['roomLocked'] is False, f'not sleeping in OPEN room {h}')
+    expect(tag, h['on'] and h['eyesClosed'] and h['zzzFlag'], f'eyes/Zzz {h}')
+    expect(tag, h['residentDrawn'] and h['zzzDrawn'], f'drawn {h}')
+    expect(tag, h['zzzChildOfGroup'] and h['zzzDecorative'], 'Zzz not decorative child of group')
+    for id in ('monkey', 'squirrel'):
+        r = st['res'][id]; expect(f'sleep awake {id}', not r['sleeping'] and not r['eyesClosed'] and not r['zzzFlag'], f'{r}')
+    # Zzz の位置で画面を撮る
+    await pg.evaluate(r"""() => { const I = window.DHT.interior, c = I.characters.duck, g = c.group.position; I._freeze = true;
+      I.camera.position.set(g.x - 1.6, 1.25, g.z + 1.2); I.camera.lookAt(g.x, 0.7, g.z); I._visKey = null; I.update(0); I.render(); }""")
+    await pg.wait_for_timeout(300)
+    await pg.screenshot(path=f'{OUT}/sleep_train_1300_room2_H.png')
+    await pg.evaluate("() => { window.DHT.interior._freeze = false; }")
+    # DHT.debug.setTime の往復（reload なし）
+    seq = []
+    for t, want in [('1159', False), ('1200', True), ('1600', False), ('1300', True)]:
+        await pg.evaluate(f"window.DHT.debug.setTime('{t}')")
+        r = (await pg.evaluate(SLEEP))['res']['duck']
+        seq.append({'t': t, 'want': want, 'on': r['on'], 'eyesClosed': r['eyesClosed'], 'zzz': r['zzzFlag']})
+        expect(f'setTime {t}', r['on'] == want and r['eyesClosed'] == want and r['zzzFlag'] == want, f'{r}')
+    S['debug_setTime_H'] = seq
+    # 全住人：見た目 = schedule（この時刻）
+    mism = [f'{k}: {v}' for k, v in st['res'].items() if v['on'] != v['sleeping'] or v['zzzFlag'] != v['sleeping'] or (v['eyeMorphs'] and v['eyesClosed'] != v['sleeping']) or (v['zzzDrawn'] and not v['residentDrawn'])]
+    S['mismatches_1300'] = mism
+    expect('sleep all residents 13:00', not mism, f'{mism}')
+    log('sleep', h, seq)
+    await ctx.close()
+    save()
+
+NANCHK = r"""() => { const t = [...document.querySelectorAll('.panel, .room-hud, #dht-progress, #labels-layer')].map(e => e.innerText).join(' '); return { nan: /NaN/.test(t), undef: /undefined/.test(t) }; }"""
+
+async def part4(b):
+    T = R['runtime']
+    ctx = await b.new_context(viewport={'width': 1280, 'height': 760})
+    before_err = len(R['errors'])
+    pg = await load(ctx, AFTER, '?date=2027-01-01&km=1500&timeMode=day&time=1030', 'runtime')
+    T['map'] = await pg.evaluate(NANCHK); await pg.screenshot(path=f'{OUT}/smoke_map.png')
+    await enter(pg, 'train'); T['train'] = await pg.evaluate(NANCHK); await pg.screenshot(path=f'{OUT}/smoke_train.png')
+    await enter(pg, 'ship'); T['ship'] = await pg.evaluate(NANCHK); await pg.screenshot(path=f'{OUT}/smoke_ship.png')
+    await pg.evaluate("window.DHT.boarding.leave()")
+    await pg.wait_for_function("window.DHT.boarding.state === 'map'", timeout=30000)
+    await pg.wait_for_timeout(800)
+    T['map_after'] = await pg.evaluate(NANCHK)
+    T['errors'] = R['errors'][before_err:]
+    for k in ('map', 'train', 'ship', 'map_after'): expect(f'runtime {k}', not T[k]['nan'] and not T[k]['undef'], f'{T[k]}')
+    log('runtime', T)
+    await ctx.close(); save()
+
+MAPRUN = r"""([n]) => { const app = window.DHT, r = app.renderer, info = r.info; r.info.autoReset = true; const gl = r.getContext(), px = new Uint8Array(4);
+  const t0 = performance.now(); for (let i = 0; i < n; i++) { app.labels.update(app.camera, innerWidth, innerHeight); r.render(app.scene, app.camera); } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  return { frameMs: (performance.now() - t0) / n, draws: info.render.calls, tris: info.render.triangles }; }"""
+INTRUN = r"""([n]) => { const I = window.DHT.interior, info = I.renderer.info, gl = I.renderer.getContext(), px = new Uint8Array(4);
+  const t0 = performance.now(); for (let i = 0; i < n; i++) { I.update(1 / 60); I.render(); } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  return { frameMs: (performance.now() - t0) / n, draws: info.render.calls, tris: info.render.triangles }; }"""
+
+INTSETUP = r"""() => { const I = window.DHT.interior, c = I.characters.duck, g = c.group.position; I._freeze = false;
+  I.teleport(c.seat.x - Math.sin(c.facing), c.seat.z - Math.cos(c.facing)); I.update(0.016);
+  I._freeze = true; I.camera.position.set(g.x - 2.2, 1.2, 1.5); I.camera.lookAt(g.x, 0.8, g.z); I._visKey = null; I.update(0); }"""
+STABLE = r"""async ([which]) => { const app = window.DHT; let last = null, same = 0;
+  for (let i = 0; i < 120 && same < 4; i++) { await new Promise(r => setTimeout(r, 500));
+    const busy = which === 'map' ? (app.terrain.hiPending?.size ?? 0) : 0;
+    let d; if (which === 'map') { app.renderer.render(app.scene, app.camera); d = app.renderer.info.render.calls + ':' + app.renderer.info.render.triangles; }
+    else { const I = app.interior; I.update(0); I.render(); d = I.renderer.info.render.calls + ':' + I.renderer.info.render.triangles; }
+    if (!busy && d === last) same++; else same = 0; last = d; }
+  return last; }"""
+
+async def part5(b):
+    if not BEFORE: return
+    P = R['perf']
+    for scene, q, kind in [('map_tokyo_center_day', '?date=2027-01-01&km=0&timeMode=day', None), ('train_1300_room2_H', '?date=2027-01-01&km=15&timeMode=day&time=1300&debug=1', 'train')]:
+        pages = {}
+        for tag, base in [('before', BEFORE), ('after', AFTER)]:
+            ctx = await b.new_context(viewport={'width': 960, 'height': 600})
+            pg = await load(ctx, base, q, f'perf {tag}')
+            if kind:
+                await enter(pg, kind); await pg.evaluate(INTSETUP)
+            else:
+                await pg.evaluate(PRESET, ['tokyo-center', 0, 0, 0])
+                await pg.evaluate("() => { window.DHT.mapCtl.disable?.(); }")
+            st = await pg.evaluate(STABLE, ['interior' if kind else 'map'])
+            run = INTRUN if kind else MAPRUN
+            await pg.evaluate(run, [10])
+            pages[tag] = (pg, run, st)
+        rounds = {'before': [], 'after': []}
+        for r in range(5):
+            for tag in (['before', 'after'] if r % 2 == 0 else ['after', 'before']):
+                pg, run, _ = pages[tag]
+                rounds[tag].append(await pg.evaluate(run, [30]))
+        P[scene] = {t: {'frameMsMedian': round(statistics.median(x['frameMs'] for x in v), 3), 'drawsRange': [min(x['draws'] for x in v), max(x['draws'] for x in v)],
+                        'trisRange': [min(x['tris'] for x in v), max(x['tris'] for x in v)], 'staticSnapshot': pages[t][2]} for t, v in rounds.items()}
+        bb, aa = P[scene]['before'], P[scene]['after']
+        P[scene]['frameMsDeltaPct'] = round((aa['frameMsMedian'] - bb['frameMsMedian']) / bb['frameMsMedian'] * 100, 1)
+        log('perf', scene, P[scene])
+        # 静止 snapshot（時間を進めない 1 frame）の draws / tris。interior は一致を要求。MAP は雲・光などの時間変化で ±数 draw 揺れるので範囲の重なりで判定
+        if kind: expect(f'perf {scene}', bb['staticSnapshot'] == aa['staticSnapshot'], f'static snapshot differs {bb["staticSnapshot"]} / {aa["staticSnapshot"]}')
+        d0, d1 = [int(x.split(':')[0]) for x in (bb['staticSnapshot'], aa['staticSnapshot'])]
+        expect(f'perf {scene}', abs(d0 - d1) <= 2, f'draws differ {d0} / {d1}')
+        expect(f'perf {scene}', abs(P[scene]['frameMsDeltaPct']) < 10, f'frame ms {P[scene]["frameMsDeltaPct"]}%')
+        for pg, _, _ in pages.values(): await pg.context.close()
+    save()
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=CHROME, args=ARGS)
+        for n, fn in [('1', part1), ('2', part2), ('3', part3), ('4', part4), ('5', part5)]:
+            if n in PARTS:
+                log('part', n); await fn(b)
+        await b.close()
+    R['summary'] = {'failures': len(R['failures']), 'errors': len(R['errors'])}
+    save()
+    log('summary', R['summary'])
+
+asyncio.run(main())

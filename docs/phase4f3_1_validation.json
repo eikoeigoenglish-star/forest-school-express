@@ -1,0 +1,188 @@
+{
+ "phase": "4F-3.1 Final Polish",
+ "baseline": "forest-school-express-phase4f3-baseline（Phase 4F-3 作業ツリー）",
+ "tokyo_label_text": "FOREST SCHOOL EXPRESS 0 km / 東京 START",
+ "tokyo_label_font_px": {
+  "name": 12,
+  "sub": 10,
+  "changed": false
+ },
+ "tokyo_label_offset": {
+  "method": "CSS translate: calc(-50% - 14px) 0（.label--route-start）+ declutter 幅 wExtra: 176（js/journey.js）",
+  "shift_px_at_1280x760": -128,
+  "label_right_edge": "地点 − 14px"
+ },
+ "tokyo_label_callout_overlap": {
+  "before": 6,
+  "after": 0,
+  "views_with_anchored_callout": 10,
+  "min_dot_gap_px_before": -3,
+  "min_dot_gap_px_after": 10.9,
+  "notch_triangle_overlap_after": 0,
+  "min_notch_gap_px_after": 3.6
+ },
+ "yellow_dot_changed": false,
+ "zoom_views": [
+  "day_compact_overview",
+  "day_compact_start14",
+  "day_compact_tokyo-center",
+  "day_expanded_overview",
+  "day_expanded_start14",
+  "day_expanded_start25",
+  "day_expanded_start45",
+  "day_expanded_start8",
+  "day_expanded_tokyo",
+  "day_expanded_tokyo-center",
+  "night_compact_overview",
+  "night_compact_start14",
+  "night_compact_tokyo-center",
+  "night_expanded_overview",
+  "night_expanded_start14",
+  "night_expanded_start25",
+  "night_expanded_start45",
+  "night_expanded_start8",
+  "night_expanded_tokyo",
+  "night_expanded_tokyo-center"
+ ],
+ "label_pair_overlaps_after": 0,
+ "label_hud_panel_overlaps_after": 0,
+ "browser_title": "FOREST SCHOOL EXPRESS — Stage",
+ "browser_title_verified_in_browser": true,
+ "visible_dht_express_remaining": 0,
+ "dht_route_unchanged": true,
+ "test_total": 131,
+ "test_existing": 128,
+ "test_new": 3,
+ "test_failures": 0,
+ "journey_state_regression": {
+  "PRELAUNCH_READY": "PRELAUNCH_READY",
+  "TRAIN_JOURNEY": "TRAIN_JOURNEY",
+  "SHIP_JOURNEY": "SHIP_JOURNEY",
+  "JOURNEY_COMPLETE": "JOURNEY_COMPLETE",
+  "PRELAUNCH_EMPTY": "PRELAUNCH_EMPTY"
+ },
+ "ship_button": {
+  "d1325_hidden": true,
+  "d1326_visible": true
+ },
+ "sleep_visual_regression": {
+  "browser_train_1300_room2_H": {
+   "sleeping": true,
+   "location": "Room2",
+   "roomLocked": false,
+   "on": true,
+   "eyesClosed": true,
+   "eyeMorphs": 2,
+   "zzzFlag": true,
+   "zzzDrawn": true,
+   "residentDrawn": true,
+   "zzzChildOfGroup": true,
+   "zzzDecorative": true
+  },
+  "debug_setTime": [
+   {
+    "t": "1159",
+    "want": false,
+    "on": false,
+    "eyesClosed": false,
+    "zzz": false
+   },
+   {
+    "t": "1200",
+    "want": true,
+    "on": true,
+    "eyesClosed": true,
+    "zzz": true
+   },
+   {
+    "t": "1600",
+    "want": false,
+    "on": false,
+    "eyesClosed": false,
+    "zzz": false
+   },
+   {
+    "t": "1300",
+    "want": true,
+    "on": true,
+    "eyesClosed": true,
+    "zzz": true
+   }
+  ],
+  "mismatches": 0,
+  "pass": true
+ },
+ "runtime_smoke": {
+  "map": "PASS",
+  "train": "PASS",
+  "ship": "PASS",
+  "map_after": "PASS"
+ },
+ "runtime_errors": 0,
+ "nan_count": 0,
+ "performance": {
+  "map_tokyo_center_day": {
+   "before": {
+    "frameMsMedian": 253.623,
+    "drawsRange": [
+     79,
+     79
+    ],
+    "trisRange": [
+     452791,
+     452791
+    ],
+    "staticSnapshot": "78:452463"
+   },
+   "after": {
+    "frameMsMedian": 254.03,
+    "drawsRange": [
+     78,
+     79
+    ],
+    "trisRange": [
+     452463,
+     452791
+    ],
+    "staticSnapshot": "78:452463"
+   },
+   "frameMsDeltaPct": 0.2
+  },
+  "train_1300_room2_H": {
+   "before": {
+    "frameMsMedian": 473,
+    "drawsRange": [
+     61,
+     61
+    ],
+    "trisRange": [
+     279830,
+     279830
+    ],
+    "staticSnapshot": "60:276218"
+   },
+   "after": {
+    "frameMsMedian": 475.223,
+    "drawsRange": [
+     61,
+     64
+    ],
+    "trisRange": [
+     301034,
+     304586
+    ],
+    "staticSnapshot": "60:276218"
+   },
+   "frameMsDeltaPct": 0.5
+  }
+ },
+ "performance_regression": false,
+ "changed_js": [
+  {
+   "file": "js/journey.js",
+   "lines": "499–500（コメント 1 行 + wExtra: 176）",
+   "reason": "東京 0 km ラベルを左へずらした分、重なり除去の幅を広げる"
+  }
+ ],
+ "journey_state_or_resident_logic_changed": false
+}

@@ -1,0 +1,178 @@
+// 【Phase 4F-4】京都 5 河川（鴨川・桂川・宇治川・木津川・大堰川）の regression（node --test tests/kyoto_rivers_phase4f4.test.mjs）
+//   data/water.json の河川データ・1km 地形チャンク・production code（JS / CSS / HTML）の範囲を検査する。three.js は使わない。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const read = (p, enc = 'utf8') => readFileSync(root + p, enc);
+const md5 = (b) => createHash('md5').update(b).digest('hex');
+const W = JSON.parse(read('data/water.json'));
+const byId = Object.fromEntries(W.rivers.map((r) => [r.id, r]));
+
+// Phase 4F-3.1 baseline の河川（26 本）
+const BASELINE_IDS = ['river-shinano', 'river-tone', 'river-abukuma', 'river-kiso', 'river-tenryu', 'river-agano', 'river-shimanto', 'river-gonokawa',
+  'river-yoshino', 'river-arakawa', 'river-oi', 'river-hii', 'river-naka', 'river-joganji', 'river-jinzu', 'river-sho', 'river-yodo', 'river-kinokawa',
+  'river-nagara', 'river-yahagi', 'river-abe', 'river-fuji', 'river-sakawa', 'river-sagami', 'river-tama', 'river-edo'];
+const TARGET = { 'river-kamo': '鴨川', 'river-ooi-kameoka': '大堰川', 'river-katsura': '桂川', 'river-uji': '宇治川', 'river-kizu': '木津川' };
+
+// 正弦図法（js/geo.js と同じ）
+const KPD = (6371.0088 * Math.PI) / 180;
+const w = ([lat, lon]) => ({ x: (lon - 132.5) * KPD * Math.cos((lat * Math.PI) / 180), z: -(lat - 31) * KPD });
+const dist = (a, b) => Math.hypot(w(a).x - w(b).x, w(a).z - w(b).z);
+const distToLine = (p, pts) => {
+  const P = w(p);
+  let best = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const A = w(pts[i]), B = w(pts[i + 1]);
+    const dx = B.x - A.x, dz = B.z - A.z, L2 = dx * dx + dz * dz || 1e-12;
+    const t = Math.max(0, Math.min(1, ((P.x - A.x) * dx + (P.z - A.z) * dz) / L2));
+    best = Math.min(best, Math.hypot(P.x - A.x - t * dx, P.z - A.z - t * dz));
+  }
+  return best;
+};
+
+test('追加された河川は exactly 5 本（鴨川・桂川・宇治川・木津川・大堰川）。baseline の 26 本は 1 本も消えていない', () => {
+  const added = W.rivers.filter((r) => !BASELINE_IDS.includes(r.id));
+  assert.equal(added.length, 5);
+  assert.deepEqual(Object.fromEntries(added.map((r) => [r.id, r.name])), TARGET);
+  for (const id of BASELINE_IDS) assert.ok(byId[id], `${id} missing`);
+  assert.equal(W.rivers.length, 31);
+});
+
+test('5 つの名前が全部あり、河川名の重複・指定外の新しい河川名・新しいラベル専用項目が無い', () => {
+  const names = W.rivers.map((r) => r.name);
+  for (const n of ['鴨川', '桂川', '宇治川', '木津川', '大堰川']) assert.equal(names.filter((x) => x === n).length, 1, n);
+  assert.equal(new Set(names).size, names.length, '同じ名前の河川が 2 本ある（二重ラベル）');
+  // ラベル専用項目（琵琶湖・富士五湖）は baseline のまま
+  assert.equal(md5(JSON.stringify(W.labels)), 'fca81a53e328548008941b13c6f63969');
+  assert.deepEqual(W.labels.map((l) => l.id), ['lake-biwa', 'lakes-fuji5']);
+  // 河川ラベルは js/water.js の labelItems が河川ごとに作る（140km 未満は 1 か所）→ 新しい河川ラベルは 5 つだけ
+  const newLabels = W.rivers.filter((r) => TARGET[r.id]).flatMap((r) => (r.lengthKm > 140 ? [r.name, r.name] : [r.name]));
+  assert.deepEqual(newLabels.sort(), ['大堰川', '宇治川', '木津川', '桂川', '鴨川'].sort());
+  // 指定外の河川名（scope 外）は 1 つも無い
+  for (const n of ['瀬田川', '保津川', '上桂川', '高野川', '賀茂川', '白川', '琵琶湖疏水', '山科川', '園部川']) assert.ok(!names.includes(n), n);
+  // 宇治川は W05 で「宇治川」の区間だけ（滋賀県境より上流の瀬田川は描かない）
+  for (const [lat, lon] of byId['river-uji'].points) assert.ok(lon <= 135.8594, `宇治川 point in 瀬田川 section ${lat},${lon}`);
+});
+
+test('座標・水面・川幅が有効（京都周辺・NaN / Infinity なし・水面は上流→下流に単調に下がる・陸の下限 9m）', () => {
+  const raw = read('data/water.json');
+  assert.doesNotMatch(raw, /NaN|Infinity|null/);
+  for (const id of Object.keys(TARGET)) {
+    const P = byId[id].points;
+    assert.ok(P.length >= 20, `${id} points ${P.length}`);
+    for (const [lat, lon, h, wd] of P) {
+      for (const v of [lat, lon, h, wd]) assert.ok(Number.isFinite(v), id);
+      assert.ok(lat > 34.7 && lat < 35.2 && lon > 135.45 && lon < 136.1, `${id} out of Kyoto area ${lat},${lon}`);
+      assert.ok(h >= 9 && h < 400, `${id} surface ${h}`);
+      assert.ok(wd >= 0.15 && wd <= 0.34, `${id} width ${wd}`);
+    }
+    for (let i = 1; i < P.length; i++) {
+      assert.ok(P[i][2] <= P[i - 1][2] + 1e-9, `${id} surface rises at ${i}`);
+      assert.ok(dist(P[i - 1], P[i]) > 0.01, `${id} duplicate point ${i}`);
+    }
+    assert.ok(Number.isFinite(byId[id].lengthKm) && byId[id].lengthKm > 15);
+  }
+});
+
+test('川幅は一律ではない：鴨川 < 大堰川 < 桂川 < 宇治川・木津川（合流点での幅）。淀川（三川合流 0.341km）より太くない', () => {
+  const last = (id) => byId[id].points.at(-1)[3];
+  assert.ok(last('river-kamo') < last('river-ooi-kameoka'));
+  assert.ok(last('river-ooi-kameoka') < last('river-katsura'));
+  assert.ok(last('river-katsura') < last('river-uji'));
+  for (const id of Object.keys(TARGET)) assert.ok(last(id) <= 0.341 + 1e-9, id);
+});
+
+test('river geometry：js/water.js と同じリボン（各点で左右に 川幅/2）を作れる。三角形数が正・座標が有限', () => {
+  let tris = 0;
+  for (const id of Object.keys(TARGET)) {
+    const P = byId[id].points.map((p) => ({ ...w(p), hw: p[3] / 2, h: p[2] }));
+    for (let i = 0; i < P.length; i++) {
+      const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
+      const tl = Math.hypot(b.x - a.x, b.z - a.z);
+      assert.ok(tl > 0, id);
+      const mx = -(b.z - a.z) / tl, mz = (b.x - a.x) / tl;
+      for (const v of [P[i].x + mx * P[i].hw, P[i].z + mz * P[i].hw, P[i].x - mx * P[i].hw, P[i].z - mz * P[i].hw, (P[i].h * 3) / 1000]) assert.ok(Number.isFinite(v));
+    }
+    tris += (P.length - 1) * 2;
+  }
+  assert.ok(tris > 400 && tris < 1200, `tris ${tris}`); // 5 本で数百（広域の性能に影響しない量）
+});
+
+test('水系の接続：大堰川 → 桂川（渡月橋で同じ点）、鴨川 → 桂川、桂川・木津川・宇治川 → 三川合流 → 淀川の起点', () => {
+  const R = (id) => byId[id].points;
+  assert.deepEqual(R('river-ooi-kameoka').at(-1).slice(0, 2), R('river-katsura')[0].slice(0, 2));
+  assert.ok(dist(R('river-ooi-kameoka').at(-1), [35.012806, 135.677722]) < 0.1, '大堰川の終点 = 渡月橋');
+  assert.ok(dist(R('river-ooi-kameoka')[0], [35.1475, 135.51694]) < 0.2, '大堰川の始点 = 日吉ダム');
+  assert.ok(distToLine(R('river-kamo').at(-1), R('river-katsura')) < 0.3, '鴨川の終点は桂川の上');
+  const yodo0 = R('river-yodo')[0];
+  assert.deepEqual(R('river-uji').at(-1).slice(0, 2), yodo0.slice(0, 2));
+  assert.deepEqual(R('river-kizu').at(-1).slice(0, 2), yodo0.slice(0, 2));
+  assert.ok(dist(R('river-katsura').at(-1), yodo0) < 1.2, '桂川は三川合流へ');
+  // 合流点で支川の水面は本川より低くない（逆流に見えない）
+  assert.ok(R('river-kamo').at(-1)[2] >= R('river-katsura').at(-1)[2]);
+  assert.ok(R('river-uji').at(-1)[2] >= yodo0[2] && R('river-kizu').at(-1)[2] >= yodo0[2] && R('river-katsura').at(-1)[2] >= yodo0[2]);
+});
+
+test('大堰川と桂川は二重描画しない：桂川（渡月橋より下流）の点は大堰川の線から離れている', () => {
+  const ooi = byId['river-ooi-kameoka'].points, kat = byId['river-katsura'].points;
+  let s = 0;
+  for (let i = 1; i < kat.length; i++) {
+    s += dist(kat[i - 1], kat[i]);
+    if (s > 1.0) assert.ok(distToLine(kat[i], ooi) > 0.5, `桂川 ${i} overlaps 大堰川`);
+  }
+  // 逆向きも：大堰川（渡月橋の 1km 手前まで）の点は桂川の線から離れている
+  let r = 0;
+  for (let i = ooi.length - 2; i >= 0; i--) {
+    r += dist(ooi[i], ooi[i + 1]);
+    if (r > 1.0) assert.ok(distToLine(ooi[i], kat) > 0.5, `大堰川 ${i} overlaps 桂川`);
+  }
+});
+
+test('淀川：三川合流より下流（大阪側）の 17 点は baseline と同一。上流（琵琶湖〜山科の旧経路）だけを宇治川に置き換えた', () => {
+  const y = byId['river-yodo'];
+  assert.equal(md5(JSON.stringify(y.points.slice(1))), 'bfcf808f70b95406d9b057aef1c812e6');
+  assert.equal(y.points.length, 18);
+  assert.deepEqual(y.points[0], [34.88399, 135.68087, 9, 0.341]);
+  for (const p of y.points) assert.ok(p[1] <= 135.681, '淀川に三川合流より上流の点が残っている');
+});
+
+test('他の 25 河川・湖は baseline と同一（大阪・東京・瀬戸内・九州の河川は変えていない）', () => {
+  assert.equal(md5(JSON.stringify(W.rivers.filter((r) => BASELINE_IDS.includes(r.id) && r.id !== 'river-yodo'))), '62d7634c0bfb572554cab3b7863ffb07');
+  assert.equal(md5(JSON.stringify(W.lakes)), '8afc4c4249cfab2321b2f141be4287ed');
+});
+
+test('地形：変更は京都周辺の 1km チャンク 3 つだけ。他の 211 チャンク・詳細パッチ（大阪湾・瀬戸大橋・しまなみ・博多…）・粗地形は baseline と同一', () => {
+  const CH = { 'h_20_5.bin': '0e0aa77d8086a631fbd4a99bb3ad1029', 'h_20_6.bin': 'd5cd3019bff31288dd82103be3e258ff', 'h_21_6.bin': '3f0d16356f0105d796a3f139e5a2a93d' };
+  for (const [f, h] of Object.entries(CH)) assert.equal(md5(readFileSync(root + 'data/terrain/hi/' + f)), h, f);
+  const hi = readdirSync(root + 'data/terrain/hi').sort();
+  assert.equal(hi.length, 214);
+  const h2 = createHash('md5');
+  for (const f of hi) if (!CH[f]) { h2.update(f); h2.update(readFileSync(root + 'data/terrain/hi/' + f)); }
+  assert.equal(h2.digest('hex'), '1b526389f0e9d60f10698322ac644130');
+  const d = createHash('md5');
+  for (const f of readdirSync(root + 'data/terrain/detail').sort()) { d.update(f); d.update(readFileSync(root + 'data/terrain/detail/' + f)); }
+  assert.equal(d.digest('hex'), '65d5a432f186dbcd0ef61a2d9f085323');
+  assert.equal(md5(readFileSync(root + 'data/terrain/coarse.bin')), 'aa9880bf3fad335cdd46e840335f1838');
+  // 1km チャンクの値が有限（Int16）
+  for (const f of Object.keys(CH)) {
+    const a = new Int16Array(readFileSync(root + 'data/terrain/hi/' + f).buffer.slice(0));
+    assert.equal(a.length, 67 * 67);
+  }
+});
+
+test('production code（JS / CSS / HTML）は Phase 4F-3.1 と同一：Journey State・住人・HUD・東京 0 km の branding とブラウザ title は不変', () => {
+  const walk = (d) => readdirSync(root + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]));
+  const files = walk('js').filter((f) => f.endsWith('.js')).sort().concat(['css/style.css', 'index.html']);
+  const h = createHash('md5');
+  for (const f of files) { h.update(f); h.update(readFileSync(root + f)); }
+  assert.equal(h.digest('hex'), '946fa85cf12b0458928f6eca29bd89eb');
+  // 東京 0 km（Phase 4F-3.1）・title・DHT ROUTE も明示的に
+  assert.match(read('js/journey.js'), /name: 'FOREST SCHOOL EXPRESS 0 km'[\s\S]{0,400}wExtra: 176,/);
+  assert.match(read('css/style.css'), /\.label--route-start \{ translate: calc\(-50% - 14px\) 0; \}/);
+  assert.match(read('index.html'), /<title>FOREST SCHOOL EXPRESS — Stage<\/title>/);
+  assert.match(read('js/config.js'), /label: 'DHT ROUTE 全体'/);
+});

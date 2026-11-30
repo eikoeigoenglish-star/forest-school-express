@@ -1,0 +1,279 @@
+{
+ "tool": "tools/kyoto_rivers/build_kyoto_rivers.py",
+ "rivers": [
+  {
+   "id": "river-kamo",
+   "name": "鴨川",
+   "lengthKm": 23.9,
+   "w05LengthKm": 28.5,
+   "points": 45,
+   "start": [
+    35.10654,
+    135.72897
+   ],
+   "end": [
+    34.93109,
+    135.73575
+   ],
+   "surfaceM": [
+    228.2,
+    9.5
+   ],
+   "widthKm": [
+    0.165,
+    0.22
+   ],
+   "w05ElevationM": [
+    305.0,
+    9.0
+   ],
+   "trimHeadKm": 3.22,
+   "trimReason": "源流の狭い谷（1km 格子で表せない）で水面が地形の 10m 以上下になる区間は描かない"
+  },
+  {
+   "id": "river-ooi-kameoka",
+   "name": "大堰川",
+   "lengthKm": 37.0,
+   "w05LengthKm": 37.9,
+   "points": 79,
+   "start": [
+    35.14743,
+    135.51734
+   ],
+   "end": [
+    35.01281,
+    135.67829
+   ],
+   "surfaceM": [
+    195.0,
+    38.9
+   ],
+   "widthKm": [
+    0.254,
+    0.3
+   ],
+   "w05ElevationM": [
+    195.0,
+    38.9
+   ]
+  },
+  {
+   "id": "river-katsura",
+   "name": "桂川",
+   "lengthKm": 18.6,
+   "w05LengthKm": 18.7,
+   "points": 29,
+   "start": [
+    35.01281,
+    135.67829
+   ],
+   "end": [
+    34.89203,
+    135.68656
+   ],
+   "surfaceM": [
+    38.9,
+    9.0
+   ],
+   "widthKm": [
+    0.3,
+    0.32
+   ],
+   "w05ElevationM": [
+    38.9,
+    10.0
+   ]
+  },
+  {
+   "id": "river-uji",
+   "name": "宇治川",
+   "lengthKm": 23.1,
+   "w05LengthKm": 23.4,
+   "points": 39,
+   "start": [
+    34.88622,
+    135.8593
+   ],
+   "end": [
+    34.88399,
+    135.68087
+   ],
+   "surfaceM": [
+    75.0,
+    9.0
+   ],
+   "widthKm": [
+    0.326,
+    0.34
+   ],
+   "w05ElevationM": [
+    75.0,
+    6.0
+   ]
+  },
+  {
+   "id": "river-kizu",
+   "name": "木津川",
+   "lengthKm": 49.9,
+   "w05LengthKm": 50.8,
+   "points": 87,
+   "start": [
+    34.75591,
+    136.0302
+   ],
+   "end": [
+    34.88399,
+    135.68087
+   ],
+   "surfaceM": [
+    98.0,
+    9.0
+   ],
+   "widthKm": [
+    0.265,
+    0.34
+   ],
+   "w05ElevationM": [
+    98.0,
+    6.0
+   ]
+  }
+ ],
+ "yodo": {
+  "pointsBefore": 34,
+  "pointsAfter": 18,
+  "removedUpstreamPoints": 17,
+  "keptPointsUnchanged": true,
+  "newStart": [
+   34.88399,
+   135.68087
+  ],
+  "oldStart": [
+   35.00297,
+   135.88019
+  ],
+  "lengthKmBefore": 58.8,
+  "lengthKmAfter": 35.5
+ },
+ "terrain": {
+  "oldYodoValleyRestore": {
+   "vertices": 40,
+   "raisedMaxM": 290,
+   "raisedMeanM": 99.9,
+   "loweredVertices": 6
+  },
+  "carve": [
+   {
+    "id": "river-kamo",
+    "name": "鴨川",
+    "verticesChanged": 55,
+    "cutMaxM": 276.0,
+    "cutP95M": 177.0
+   },
+   {
+    "id": "river-ooi-kameoka",
+    "name": "大堰川",
+    "verticesChanged": 80,
+    "cutMaxM": 302.0,
+    "cutP95M": 217.0
+   },
+   {
+    "id": "river-katsura",
+    "name": "桂川",
+    "verticesChanged": 34,
+    "cutMaxM": 124.0,
+    "cutP95M": 65.0
+   },
+   {
+    "id": "river-uji",
+    "name": "宇治川",
+    "verticesChanged": 36,
+    "cutMaxM": 337.0,
+    "cutP95M": 248.0
+   },
+   {
+    "id": "river-kizu",
+    "name": "木津川",
+    "verticesChanged": 106,
+    "cutMaxM": 284.0,
+    "cutP95M": 198.0
+   }
+  ],
+  "visibilityPass": {
+   "verticesLowered": 27,
+   "maxLoweredM": 308
+  },
+  "surfaceCheck": [
+   {
+    "id": "river-kamo",
+    "name": "鴨川",
+    "minSurfaceMinusTerrainM": 5.5,
+    "pointsTerrainAboveWater": 0
+   },
+   {
+    "id": "river-ooi-kameoka",
+    "name": "大堰川",
+    "minSurfaceMinusTerrainM": 1.6,
+    "pointsTerrainAboveWater": 0
+   },
+   {
+    "id": "river-katsura",
+    "name": "桂川",
+    "minSurfaceMinusTerrainM": 2.6,
+    "pointsTerrainAboveWater": 0
+   },
+   {
+    "id": "river-uji",
+    "name": "宇治川",
+    "minSurfaceMinusTerrainM": 4.3,
+    "pointsTerrainAboveWater": 0
+   },
+   {
+    "id": "river-kizu",
+    "name": "木津川",
+    "minSurfaceMinusTerrainM": 1.7,
+    "pointsTerrainAboveWater": 0
+   }
+  ],
+  "chunks": [
+   {
+    "chunk": "h_20_5.bin",
+    "verticesChanged": 100,
+    "md5Before": "b6aab242e8bdfebdf6218c1b2288de51",
+    "md5After": "0e0aa77d8086a631fbd4a99bb3ad1029"
+   },
+   {
+    "chunk": "h_20_6.bin",
+    "verticesChanged": 269,
+    "md5Before": "b54311748d8c6c7f9baa54afdcfe0f8e",
+    "md5After": "d5cd3019bff31288dd82103be3e258ff"
+   },
+   {
+    "chunk": "h_21_6.bin",
+    "verticesChanged": 16,
+    "md5Before": "82be4660fd5602b0a98d741e8d8e51b9",
+    "md5After": "3f0d16356f0105d796a3f139e5a2a93d"
+   }
+  ]
+ },
+ "namedCut": {
+  "uji": {
+   "fromPoint": 261,
+   "start": [
+    34.88622,
+    135.859304
+   ],
+   "droppedNames": [
+    "瀬田川"
+   ]
+  }
+ },
+ "addedRivers": [
+  "鴨川",
+  "大堰川",
+  "桂川",
+  "宇治川",
+  "木津川"
+ ],
+ "additionalRivers": []
+}

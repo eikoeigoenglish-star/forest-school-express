@@ -1,0 +1,197 @@
+{
+ "phase": "4F-3 Branding Cleanup & Test Consolidation",
+ "baseline": "forest-school-express-phase4f2-hud-unification.zip",
+ "generated_from": [
+  "phase4f3-qa-artifacts.zip: f3/phase4f3_qa_results.json",
+  "phase4f3-qa-artifacts.zip: f2reg/phase4f2_qa_results.json",
+  "npm test"
+ ],
+ "visible_dht_express_remaining": 0,
+ "visible_dht_express_remaining_note": "画面上（MAP ラベル・HUD・室内 HUD・dialog）の「DHT EXPRESS」は 0。<title>（ブラウザのタブ）は指示により対象外・未変更",
+ "tokyo_0km_branding": {
+  "before": "DHT EXPRESS 0 km / 東京 START",
+  "after": "FOREST SCHOOL EXPRESS 0 km / 東京 START",
+  "layout": "1 行目 name + 2 行目 small（既存の routeend ラベルの 2 段表示のまま。font 12px / sub 10px は Phase 4F-2 と同じ）",
+  "rendered_width_px": {
+   "before": 142,
+   "after": 227
+  },
+  "views_checked_after": 16,
+  "views_label_shown_after": 8,
+  "overlap_with_map_labels": 0,
+  "overlap_with_hud_panels": 0,
+  "label_pair_overlaps_after": 0,
+  "dht_label_visible_after": 0,
+  "known_issue": "Journey Progress の notch 先端の点（.jp__notch::after）がラベル 1 行目の中央に重なる（Phase 4F-2 baseline の DHT EXPRESS 0 km でも同じ位置。HUD / label 配置ロジックは変更禁止のため未対応）"
+ },
+ "browser_title_changed": false,
+ "browser_title_value": "DHT EXPRESS — Stage",
+ "phase4e_original_tests_available": true,
+ "phase4e_original_tests_source": "dht-express-phase4e-sleep-polish.zip の tests/sleepvisual.test.mjs（16 件・md5 70e4e32fa53610ea0fd0113013cad495・無変更で統合）。Phase 4F-2 baseline ZIP には含まれていなかった",
+ "phase4e_original_tests_in_phase4f2_zip": false,
+ "phase4e_equivalent_tests_created": false,
+ "phase4e_supplementary_tests_created": 3,
+ "branding_tests_created": 2,
+ "test_existing": 107,
+ "test_phase4e_original_restored": 16,
+ "test_new": 5,
+ "test_total": 128,
+ "test_failures": 0,
+ "journey_state_regression": {
+  "PRELAUNCH_READY": "PRELAUNCH_READY",
+  "TRAIN_JOURNEY": "TRAIN_JOURNEY",
+  "SHIP_JOURNEY": "SHIP_JOURNEY",
+  "JOURNEY_COMPLETE": "JOURNEY_COMPLETE",
+  "PRELAUNCH_EMPTY": "PRELAUNCH_EMPTY"
+ },
+ "ship_button": {
+  "d1325_hidden": true,
+  "d1326_visible": true
+ },
+ "journey_state_regression_pass": true,
+ "sleep_visual_regression": {
+  "unit": "sleepvisual.test.mjs 16/16 + sleepvisual_phase4f3.test.mjs 3/3 PASS",
+  "browser_train_1300_room2_H": {
+   "sleeping": true,
+   "location": "Room2",
+   "roomLocked": false,
+   "on": true,
+   "eyesClosed": true,
+   "eyeMorphs": 2,
+   "zzzFlag": true,
+   "zzzDrawn": true,
+   "residentDrawn": true,
+   "zzzChildOfGroup": true,
+   "zzzDecorative": true
+  },
+  "browser_debug_setTime": [
+   {
+    "t": "1159",
+    "want": false,
+    "on": false,
+    "eyesClosed": false,
+    "zzz": false
+   },
+   {
+    "t": "1200",
+    "want": true,
+    "on": true,
+    "eyesClosed": true,
+    "zzz": true
+   },
+   {
+    "t": "1600",
+    "want": false,
+    "on": false,
+    "eyesClosed": false,
+    "zzz": false
+   },
+   {
+    "t": "1300",
+    "want": true,
+    "on": true,
+    "eyesClosed": true,
+    "zzz": true
+   }
+  ],
+  "browser_mismatches": 0,
+  "pass": true
+ },
+ "hud_regression": {
+  "phase4f2_browser_qa_parts": "2,5,6",
+  "failures": 0,
+  "errors": 0,
+  "css_index_html_identical_to_phase4f2": true,
+  "hud_phase4f2_unit_tests": "7/7 PASS",
+  "pass": true
+ },
+ "runtime_errors": 0,
+ "nan_count": 0,
+ "runtime_smoke": {
+  "map": "PASS",
+  "train": "PASS",
+  "ship": "PASS",
+  "map_after": "PASS"
+ },
+ "performance": {
+  "map_tokyo_center_day": {
+   "before": {
+    "frameMsMedian": 257.883,
+    "drawsRange": [
+     79,
+     79
+    ],
+    "trisRange": [
+     452791,
+     452791
+    ],
+    "staticSnapshot": "78:452463"
+   },
+   "after": {
+    "frameMsMedian": 259.21,
+    "drawsRange": [
+     78,
+     78
+    ],
+    "trisRange": [
+     452463,
+     452587
+    ],
+    "staticSnapshot": "77:452259"
+   },
+   "frameMsDeltaPct": 0.5
+  },
+  "train_1300_room2_H": {
+   "before": {
+    "frameMsMedian": 469.393,
+    "drawsRange": [
+     61,
+     61
+    ],
+    "trisRange": [
+     279830,
+     279830
+    ],
+    "staticSnapshot": "60:276218"
+   },
+   "after": {
+    "frameMsMedian": 471.623,
+    "drawsRange": [
+     61,
+     64
+    ],
+    "trisRange": [
+     301034,
+     304586
+    ],
+    "staticSnapshot": "60:276218"
+   },
+   "frameMsDeltaPct": 0.5
+  }
+ },
+ "changed_js": [
+  {
+   "file": "js/journey.js",
+   "lines": [
+    497
+   ],
+   "reason": "東京 0 km 経路ラベルの表示文字列のみ"
+  }
+ ],
+ "journey_state_or_resident_logic_changed": false,
+ "senobi_gothic": "未対応（Phase 4F-2 のまま。font asset 追加なし）",
+ "performance_aa_control": {
+  "note": "Phase 4F-2 同士（before vs before）。後から読み込んだページが同じく 1 draw 少ない = 読み込み順の揺れ",
+  "map_tokyo_center_day": {
+   "first": "78:452463",
+   "second": "77:452259",
+   "frameMsDeltaPct": -2.5
+  },
+  "train_1300_room2_H": {
+   "first": "60:276218",
+   "second": "60:276218",
+   "frameMsDeltaPct": 1.9
+  }
+ },
+ "performance_regression": false
+}
