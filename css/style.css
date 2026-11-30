@@ -1,3 +1,57 @@
+/* ======================================================================
+   【Phase 4F-2】FOREST SCHOOL EXPRESS HUD design tokens
+   既存の CSS 値を抽出して共通化（新しい色は作らない。MAP = dark variant、車内・船内 = light variant）
+     dark  : 既存の --hud（左上 mode・左下 CONTROLS）/ --ink / --ink-dim / --accent
+     light : 既存の --fs-ivory / --fs-green / --fs-brass（Train / Ship の現在地プレート）
+   ====================================================================== */
+:root {
+  /* 形（MAP・車内で共通） */
+  --hud-radius-sm: 9px;     /* アイコンボタン・小さなボタン（既存 .mode） */
+  --hud-radius: 12px;       /* 小さな panel（既存 .panel--top） */
+  --hud-radius-lg: 16px;    /* 大きな panel（既存 .room-hud__plate / __talk） */
+  --hud-radius-pill: 999px; /* 文字のボタン（既存 .room-hud__back / .board-btn） */
+  --hud-border-width: 1px;
+  --hud-shadow: 0 4px 16px rgba(10, 14, 20, 0.28);      /* 既存 room-hud の影と同じ柔らかさ（1 層だけ） */
+  --hud-shadow-light: 0 4px 18px rgba(30, 20, 10, 0.25); /* 既存 .room-hud__plate */
+  /* 文字（ラベル = 等幅の大文字・字間あり。既存 .fold__head / .room-hud__plate small をそろえた） */
+  --hud-caps: 700 10px/1.2 var(--mono);
+  --hud-caps-track: 0.16em;
+  /* dark variant（MAP） */
+  --hud-dark-bg: rgba(12, 22, 36, 0.58);        /* = 既存 --hud */
+  --hud-dark-bg-strong: rgba(12, 22, 36, 0.95); /* 同じ色を濃く：Journey Progress / today（3D が透けすぎない） */
+  --hud-dark-border: rgba(255, 255, 255, 0.1);  /* = 既存 --panel-line */
+  --hud-inset-bg: rgba(255, 255, 255, 0.045);
+  --hud-hover: rgba(255, 255, 255, 0.08);       /* = 既存 .mode:hover */
+  --hud-text: #eef3f8;                          /* = 既存 --ink */
+  --hud-text-soft: #cfd9e4;
+  --hud-muted: #9fb0c2;                         /* = 既存 --ink-dim */
+  --hud-accent: #ffc24a;                        /* = 既存 --accent（選択中・主役の強調） */
+  --hud-accent-ink: #1b1405;                    /* = 既存 --accent-ink */
+  --hud-accent-line: rgba(255, 194, 74, 0.7);
+  --hud-danger: #ff9b8a;                        /* = 既存 .loading.is-error */
+  /* light variant（Train / Ship） */
+  --hud-light-bg: rgba(247, 241, 225, 0.94);    /* = 既存 .room-hud__plate */
+  --hud-light-border: rgba(201, 163, 90, 0.75); /* = 既存 .room-hud__back（真鍮） */
+  --hud-forest: #2f5a37;                        /* = 既存 --fs-green */
+  --hud-forest-ink: #23422a;                    /* = 既存 --fs-green-ink */
+  --hud-brass: #c9a35a;                         /* = 既存 --fs-brass（light variant の accent） */
+  /* today 距離の数字（せのびゴシック）。FONT ASSET REQUIRED：フォント未同梱のため現在は fallback。
+     fonts/ に正規のフォントを置き、下の @font-face（"Senobi Gothic"）を有効にすれば差し替わる（REPORT_PHASE4F2 §11–12） */
+  --hud-num-font: "Senobi Gothic", "せのびゴシック", "Avenir Next", "Segoe UI", "Helvetica Neue", var(--font);
+  --hud-num-weight: 800;
+  --hud-num-size: 64px;      /* v15 の Today 34px の約 1.9 倍 */
+  --hud-mini-num-size: 42px; /* v15 の compact today 21px の 2 倍 */
+}
+/* FONT ASSET REQUIRED（Phase 4F-2）：せのびゴシックの正規のフォントファイルを入手したら、
+   fonts/ に置いて次の @font-face のコメントを外す（family 名は --hud-num-font の先頭と同じ "Senobi Gothic"）。
+@font-face {
+  font-family: "Senobi Gothic";
+  src: url("../fonts/SenobiGothic-Bold.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+*/
+
 :root {
   --panel: rgba(12, 22, 36, 0.72);
   --panel-line: rgba(255, 255, 255, 0.1);
@@ -30,14 +84,14 @@ body.mode-explore #scene { cursor: crosshair; }
 .panel__title { font: 600 10px/1 var(--mono); letter-spacing: 0.14em; color: var(--ink-dim); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
 
 /* ---------- v9: 軽い HUD（3D 世界が主役。パネルは小さく、必要なときだけ開く） ---------- */
-:root { --hud: rgba(12, 22, 36, 0.58); --icon-cut: rgba(12, 22, 36, 0.9); }
-.panel { background: var(--hud); }
+:root { --hud: var(--hud-dark-bg); --icon-cut: rgba(12, 22, 36, 0.9); }
+.panel { background: var(--hud); box-shadow: var(--hud-shadow); } /* 【Phase 4F-2】Journey Progress・車内 HUD と同じ 1 層の影 */
 
 /* 左上：アイコンだけのモード切替 */
-.panel--top { top: 12px; left: 12px; padding: 4px; display: flex; align-items: center; gap: 6px; border-radius: 12px; }
+.panel--top { top: 12px; left: 12px; padding: 4px; display: flex; align-items: center; gap: 6px; border-radius: var(--hud-radius); }
 .modes { display: flex; gap: 2px; }
 .mode {
-  appearance: none; border: 0; border-radius: 9px; cursor: pointer; width: 36px; height: 34px; padding: 0;
+  appearance: none; border: 0; border-radius: var(--hud-radius-sm); cursor: pointer; width: 36px; height: 34px; padding: 0;
   display: grid; place-items: center; background: transparent; color: rgba(238, 243, 248, 0.62);
   transition: background 0.15s, color 0.15s;
 }
@@ -46,13 +100,12 @@ body.mode-explore #scene { cursor: crosshair; }
 .mode:hover { color: var(--ink); background: rgba(255, 255, 255, 0.08); }
 .mode.is-active { background: var(--accent); color: var(--accent-ink); --icon-cut: var(--accent); }
 .mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.brand__mark { font: 700 8px/1 var(--mono); letter-spacing: 0.16em; color: rgba(238, 243, 248, 0.4); padding: 0 6px 0 2px; white-space: nowrap; }
 
 /* 折りたたみパネル（CAMERA / CONTROLS） */
-.fold { padding: 0; border-radius: 9px; }
+.fold { padding: 0; border-radius: var(--hud-radius); }
 .fold__head {
   appearance: none; border: 0; background: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
-  font: 600 10px/1 var(--mono); letter-spacing: 0.14em; color: var(--ink-dim); padding: 8px 10px; width: 100%;
+  font: var(--hud-caps); letter-spacing: var(--hud-caps-track); color: var(--ink-dim); padding: 8px 10px; width: 100%;
 }
 .fold__head:hover { color: var(--ink); }
 .fold__arrow { font-size: 8px; letter-spacing: 0; }
@@ -160,7 +213,6 @@ body.mode-explore .crosshair { display: block; }
   /* 小画面：左上アイコン・CAMERA・右上の距離を重ねない。CONTROLS は閉じたまま下に */
   .panel--top { padding: 3px; }
   .mode { width: 32px; height: 30px; }
-  .brand__mark { display: none; }
   .panel--presets { top: 52px; }
   .panel--help { max-width: calc(100vw - 24px); }
   .panel--info { display: none; }
@@ -217,32 +269,35 @@ body.is-interior #scene:active { cursor: grabbing; }
 .room-hud > * { pointer-events: auto; }
 .room-hud__plate {
   position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 10px; padding: 10px 18px 10px 12px;
-  background: rgba(247, 241, 225, 0.94); border-radius: 16px; box-shadow: 0 4px 18px rgba(30, 20, 10, 0.25); user-select: none;
+  background: var(--hud-light-bg); border-radius: var(--hud-radius-lg); box-shadow: var(--hud-shadow-light); user-select: none;
+  border: var(--hud-border-width) solid var(--hud-light-border); /* 【Phase 4F-2】戻るボタン・会話・メニューと同じ真鍮の縁 */
 }
 .room-hud__plate svg { width: 34px; height: 34px; color: var(--fs-green); }
-.room-hud__plate small { display: block; font: 700 9px/1.2 var(--mono); letter-spacing: 0.2em; color: #5b6b52; }
+.room-hud__plate small { display: block; font: var(--hud-caps); letter-spacing: var(--hud-caps-track); color: #5b6b52; } /* 【Phase 4F-2】MAP の caps ラベルと同じ */
 .room-hud__plate b { display: block; font: 700 24px/1.15 var(--fs-serif); color: var(--fs-green-ink); }
 .room-hud__back {
-  position: absolute; top: 18px; right: 16px; appearance: none; cursor: pointer; padding: 10px 18px; border-radius: 999px;
-  background: rgba(247, 241, 225, 0.94); color: var(--fs-green-ink); border: 1px solid rgba(201, 163, 90, 0.75);
-  font: 700 13px/1 var(--font); box-shadow: 0 4px 14px rgba(30, 20, 10, 0.25);
+  position: absolute; top: 18px; right: 16px; appearance: none; cursor: pointer; padding: 10px 18px; border-radius: var(--hud-radius-pill);
+  background: var(--hud-light-bg); color: var(--fs-green-ink); border: var(--hud-border-width) solid var(--hud-light-border);
+  font: 700 13px/1 var(--font); box-shadow: var(--hud-shadow-light);
 }
 .room-hud__back:hover { background: var(--fs-green); color: #fff; border-color: var(--fs-green); }
 .room-hud__back:focus-visible { outline: 2px solid var(--fs-brass); outline-offset: 2px; }
 .room-hud__keys {
   position: absolute; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 14px;
-  border-radius: 999px; background: rgba(20, 26, 20, 0.62); color: #f1ecdc; font: 600 11px/1 var(--font); pointer-events: none;
+  /* 【Phase 4F-2】車内の操作説明 = MAP の CONTROLS と同じ dark variant（同じ地・縁・角丸・kbd） */
+  border-radius: var(--hud-radius); background: var(--hud-dark-bg-strong); border: var(--hud-border-width) solid var(--hud-dark-border);
+  color: var(--hud-text); font: 600 11px/1 var(--font); pointer-events: none;
 }
-.room-hud__keys kbd { display: inline-block; min-width: 18px; padding: 3px 4px; margin-right: 2px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.55); font: 700 10px/1 var(--mono); text-align: center; }
+.room-hud__keys kbd { display: inline-block; min-width: 18px; padding: 3px 4px; margin-right: 2px; border-radius: 4px; border: 0; background: rgba(255, 255, 255, 0.12); color: var(--hud-text); font: 700 10px/1 var(--mono); text-align: center; }
 .room-hud__prompt {
   position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; display: none;
-  padding: 7px 14px; border-radius: 999px; background: rgba(36, 66, 44, 0.92); color: #f6efd8; font: 700 13px/1 var(--font);
-  border: 2px solid rgba(201, 242, 122, 0.85); box-shadow: 0 0 14px rgba(201, 242, 122, 0.45);
+  padding: 7px 14px; border-radius: var(--hud-radius-pill); background: rgba(36, 66, 44, 0.92); color: #f6efd8; font: 700 13px/1 var(--font);
+  border: 2px solid var(--hud-accent-line); box-shadow: var(--hud-shadow); /* 【Phase 4F-2】ネオンの黄緑の光 → 共通の warm accent の縁 */
 }
 .room-hud__prompt.is-on { display: block; }
 .room-hud__talk {
-  position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); display: none; cursor: pointer;
-  padding: 14px 20px 12px; border-radius: 16px; background: rgba(247, 241, 225, 0.97); border: 1px solid rgba(201, 163, 90, 0.8);
+  position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); display: none; cursor: pointer; /* 【Phase 4F-2】64 → 76px：右下の操作説明（2 行）と重ならない（v12 からの 10px の重なりを解消） */
+  padding: 14px 20px 12px; border-radius: var(--hud-radius-lg); background: rgba(247, 241, 225, 0.97); border: var(--hud-border-width) solid var(--hud-light-border);
   box-shadow: 0 10px 30px rgba(20, 14, 6, 0.35);
 }
 .room-hud__talk.is-on { display: block; }
@@ -361,8 +416,8 @@ body.is-touch .room-stick {
 /* 右下：話しかける / 調べる（近づいたときだけ）と、見渡す */
 body.is-touch .room-hud__act {
   display: block; position: absolute; right: var(--sr); bottom: calc(var(--sb) + 8px); min-width: 112px; height: 60px; padding: 0 22px; appearance: none;
-  border-radius: 999px; border: 2px solid rgba(201, 242, 122, 0.9); background: rgba(36, 66, 44, 0.94); color: #f6efd8; font: 700 15px/1 var(--font);
-  box-shadow: 0 0 16px rgba(201, 242, 122, 0.45), 0 6px 16px rgba(20, 14, 6, 0.35); touch-action: manipulation;
+  border-radius: var(--hud-radius-pill); border: 2px solid var(--hud-accent-line); background: rgba(36, 66, 44, 0.94); color: #f6efd8; font: 700 15px/1 var(--font);
+  box-shadow: 0 6px 16px rgba(20, 14, 6, 0.35); touch-action: manipulation;
 }
 body.is-touch .room-hud__act[hidden] { display: none; }
 body.is-touch .room-hud__act:active { background: #3a6d43; transform: scale(0.97); }
@@ -419,7 +474,7 @@ body.is-touch .holo-panel__close { min-height: 44px; padding: 0 20px; }
 .room-hud__zone:focus-visible { outline: 2px solid var(--fs-brass); outline-offset: 3px; }
 .room-hud__menu {
   position: absolute; left: 0; top: calc(100% + 6px); min-width: 100%; box-sizing: border-box; margin: 0; padding: 6px; list-style: none; z-index: 2;
-  background: rgba(247, 241, 225, 0.97); border: 1px solid rgba(201, 163, 90, 0.6); border-radius: 14px; box-shadow: 0 8px 24px rgba(30, 20, 10, 0.3);
+  background: rgba(247, 241, 225, 0.97); border: var(--hud-border-width) solid var(--hud-light-border); border-radius: var(--hud-radius-lg); box-shadow: 0 8px 24px rgba(30, 20, 10, 0.3);
 }
 .room-hud__menu[hidden] { display: none; }
 .room-hud__menu button {
@@ -444,278 +499,182 @@ body.is-touch .room-hud__menu button { min-height: 44px; font-size: 15px; }
 }
 
 /* ======================================================================
-   v15: Journey Progress — 厚みのある半透明アクリルのパネル（MAP 右上）
+   【Phase 4F-2】Journey Progress — MAP dark HUD variant
    ----------------------------------------------------------------------
-   アクリル板の表現（WebGL は使わず HTML/CSS だけ。背景の景色が適度に透ける）
-     本体   乳白〜ごく淡い青の半透明 + backdrop-filter（ぼかし・彩度・明るさ）
-     厚み   下・右へ数 px ずつずらした box-shadow の重ね（板の側面）＋ 外周の青〜シアンのリムライト
-     屈折   内側 6px の面取り（::before）と、左の縁に沿うシアンの屈折光（.jp__edge）
-     反射   上辺のハイライト（inset）と左上からの斜めの映り込み（::after）
-   電光掲示板（.jp__led）は黒〜濃い緑の地に黄緑・アンバーの発光文字。ドットグリッドと走査線はごく薄く。
+   v15 の青白い半透明アクリル（backdrop-filter・シアンのリム・多重の box-shadow・屈折光）を廃止し、
+   左上の mode HUD・左下の CONTROLS と同じ dark HUD（--hud-* トークン）の「読みやすい HUD panel」にした。
+     背景   --hud-dark-bg-strong（ほぼ不透明。3D MAP が透けすぎない。backdrop-filter なし = 軽い）
+     文字   Today の数字が主役（--hud-num-font = せのびゴシックの hook・約 2 倍）→ Yesterday・次は・現在地 → ラベル
+     掲示板 ネオンの電光掲示板をやめ、同じ palette の inset 面（クリーム文字 + 駅・港名は warm amber）
+     ボタン 共通の pill（outline + amber）
+   位置・吹き出しのノッチ（js/progress.js の anchor() が --nx / --na / --nl を書く）・最小化は v15 のまま。
+   DOM・JS は変更していない（値の取得・更新処理もそのまま）。
    ====================================================================== */
 .panel--dht.jp {
-  --jp-w: 318px;
-  --jp-blue: #1e63c4;
-  --jp-blue-deep: #0f4fae;
-  --jp-ink: #2a5d9c;
-  --jp-rim: rgba(84, 200, 255, 0.55);
+  --jp-w: 332px;
   padding: 0; width: var(--jp-w);
-  background: none; border: 0; border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
-  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", var(--font);
-  /* filter は付けない（子の backdrop-filter が背景を拾えなくなるため。影は .jp__slab の box-shadow） */
+  background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  font-family: var(--font); color: var(--hud-text);
 }
 .jp__body { position: relative; }
 .jp__body[hidden] { display: none; }
 .jp__slab {
-  position: relative; isolation: isolate;
-  padding: 10px 14px 12px; border-radius: 22px;
-  background:
-    linear-gradient(168deg, rgba(250, 253, 255, 0.70) 0%, rgba(226, 240, 252, 0.56) 46%, rgba(205, 228, 248, 0.50) 100%);
-  backdrop-filter: blur(14px) saturate(1.35) brightness(1.06);
-  -webkit-backdrop-filter: blur(14px) saturate(1.35) brightness(1.06);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),          /* 上辺のハイライト */
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.6),            /* 左辺 */
-    inset 0 -2px 3px rgba(110, 165, 220, 0.28),          /* 下辺の内側の影 */
-    inset 0 0 22px rgba(170, 215, 255, 0.35),            /* 板の中の青み */
-    calc(var(--sx) * 1px) 1px 0 rgba(214, 234, 252, 0.95),   /* ↓ 板の側面（厚み）。--sx で見える側（奥へ回った側の反対）*/
-    calc(var(--sx) * 2px) 2px 0 rgba(190, 220, 248, 0.92),
-    calc(var(--sx) * 3px) 3px 0 rgba(168, 206, 242, 0.88),
-    calc(var(--sx) * 4px) 4px 0 rgba(150, 194, 236, 0.80),
-    calc(var(--sx) * 5px) 5px 0 rgba(132, 182, 230, 0.66),
-    calc(var(--sx) * 6px) 6px 0 rgba(118, 172, 226, 0.52),
-    calc(var(--sx) * 7px) 7px 1px rgba(105, 165, 224, 0.34),
-    0 0 0 1px var(--jp-rim),                             /* リムライト */
-    0 0 16px rgba(78, 190, 255, 0.42),
-    calc(var(--sx) * 8px) 14px 24px rgba(20, 50, 90, 0.18); /* ごく薄い影 */
+  position: relative;
+  padding: 10px 14px 12px; border-radius: var(--hud-radius-lg);
+  background: var(--hud-dark-bg-strong);
+  border: var(--hud-border-width) solid var(--hud-dark-border);
+  box-shadow: var(--hud-shadow);
 }
-/* 面取り（縁の内側にもう 1 本の光る線 = 厚い板の屈折） */
-.jp__slab::before {
-  content: ""; position: absolute; inset: 5px; border-radius: 17px; pointer-events: none; z-index: -1;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: inset 0 0 0 1px rgba(150, 205, 250, 0.22), inset 0 8px 14px -10px rgba(255, 255, 255, 0.9);
-}
-/* 左上からの映り込み */
-.jp__slab::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
-  background:
-    linear-gradient(112deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.10) 26%, rgba(255, 255, 255, 0) 40%),
-    radial-gradient(120% 60% at 100% 120%, rgba(120, 200, 255, 0.18), rgba(120, 200, 255, 0) 60%);
-}
-/* 左の縁の屈折光（シアン） */
-.jp__edge {
-  position: absolute; left: -1px; top: 16%; bottom: 18%; width: 4px; border-radius: 4px; pointer-events: none;
-  background: linear-gradient(180deg, rgba(120, 225, 255, 0), rgba(120, 225, 255, 0.95) 45%, rgba(170, 240, 255, 0.85) 60%, rgba(120, 225, 255, 0));
-  filter: blur(0.6px); box-shadow: 0 0 10px rgba(90, 210, 255, 0.85);
-}
-/* ヘッダー：—— Journey Progress —— [－] */
-.jp__head { display: flex; align-items: center; gap: 8px; padding: 0 0 2px 4px; }
-.jp__rule { flex: 1; height: 1.5px; border-radius: 1px; background: linear-gradient(90deg, rgba(30, 99, 196, 0), rgba(30, 99, 196, 0.75)); }
-.jp__rule:nth-of-type(2) { background: linear-gradient(90deg, rgba(30, 99, 196, 0.75), rgba(30, 99, 196, 0)); }
-.jp__title { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.2; letter-spacing: 0.06em; color: var(--jp-blue); white-space: nowrap; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); }
-.jp__min {
-  appearance: none; flex: none; cursor: pointer; width: 28px; height: 26px; margin-left: 2px; padding: 0; display: grid; place-items: center;
-  border-radius: 8px; border: 1.5px solid rgba(30, 99, 196, 0.85); color: var(--jp-blue);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(214, 233, 252, 0.7));
-  box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgba(120, 170, 225, 0.6), 0 0 8px rgba(80, 180, 255, 0.35);
-  transition: background 0.15s, box-shadow 0.15s;
-}
-.jp__min svg { width: 18px; height: 18px; display: block; }
-.jp__min:hover { background: #fff; box-shadow: inset 0 1px 0 #fff, 0 0 12px rgba(80, 180, 255, 0.7); }
-.jp__min:focus-visible, .jp__play:focus-visible, .jp__mini:focus-visible { outline: 2px solid #2f8cff; outline-offset: 2px; }
+.jp__edge { display: none; } /* v15 のシアンの屈折光（廃止） */
 
-/* 距離：Yesterday → Today */
-.jp__dist { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; column-gap: 6px; padding: 4px 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.75); box-shadow: 0 1px 0 rgba(120, 170, 225, 0.35); }
+/* ヘッダー：JOURNEY PROGRESS（共通の caps ラベル）＋ 最小化 */
+.jp__head { display: flex; align-items: center; gap: 8px; padding: 0 0 4px 2px; }
+.jp__rule { display: none; }
+.jp__title { flex: 1; margin: 0; font: var(--hud-caps); letter-spacing: var(--hud-caps-track); text-transform: uppercase; color: var(--hud-muted); white-space: nowrap; }
+.jp__min {
+  appearance: none; flex: none; cursor: pointer; width: 28px; height: 24px; padding: 0; display: grid; place-items: center;
+  border-radius: var(--hud-radius-sm); border: 0; color: var(--hud-muted); background: transparent;
+  transition: background 0.15s, color 0.15s;
+}
+.jp__min svg { width: 16px; height: 16px; display: block; }
+.jp__min:hover { color: var(--hud-text); background: var(--hud-hover); }
+.jp__min:focus-visible, .jp__play:focus-visible, .jp__mini:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
+
+/* 距離：Yesterday（従属）→ Today（主役） */
+.jp__dist {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: end; column-gap: 8px;
+  padding: 2px 2px 10px; border-bottom: var(--hud-border-width) solid var(--hud-dark-border);
+}
 .jp__col { display: flex; flex-direction: column; min-width: 0; }
 .jp__col--today { align-items: flex-end; text-align: right; }
-.jp .dht-hud__cap { font-weight: 500; font-size: 12.5px; line-height: 1.15; color: var(--jp-ink); letter-spacing: 0.04em; }
-.jp .dht-hud__cap--today { color: var(--jp-blue); font-weight: 600; }
-.jp .dht-hud__prev, .jp .dht-hud__today { white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
-.jp .dht-hud__prev b { font-weight: 700; font-size: 27px; line-height: 1.05; color: #2f73d0; letter-spacing: -0.01em; }
-.jp .dht-hud__today b { font-weight: 800; font-size: 34px; line-height: 1; color: var(--jp-blue-deep); letter-spacing: -0.02em; }
-.jp .dht-hud__prev small, .jp .dht-hud__today small { font-weight: 600; font-size: 13px; line-height: 1; margin-left: 3px; color: #3a74c4; }
-.jp .dht-hud__today small { font-size: 15px; color: var(--jp-blue-deep); }
-.jp .dht-hud__arrow { color: #1d6fe0; padding-bottom: 6px; filter: drop-shadow(0 0 4px rgba(70, 170, 255, 0.55)); }
-.jp .dht-hud__arrow svg { width: 26px; height: 20px; display: block; }
+.jp .dht-hud__cap { font: var(--hud-caps); letter-spacing: var(--hud-caps-track); text-transform: uppercase; color: var(--hud-muted); margin-bottom: 4px; }
+.jp .dht-hud__cap--today { color: var(--hud-accent); }
+.jp .dht-hud__prev, .jp .dht-hud__today { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jp .dht-hud__prev b { font: 700 20px/1 var(--hud-num-font); color: var(--hud-text-soft); letter-spacing: -0.01em; }
+.jp .dht-hud__prev { padding-bottom: 6px; }
+/* Today の数字：v15 の 34px → 64px（約 1.9 倍。font-size・line-height・letter-spacing だけで、字形は伸ばさない） */
+.jp .dht-hud__today b { font: var(--hud-num-weight) var(--hud-num-size)/0.9 var(--hud-num-font); color: var(--hud-text); letter-spacing: -0.035em; }
+.jp .dht-hud__prev small, .jp .dht-hud__today small { font: 600 11px/1 var(--font); margin-left: 3px; color: var(--hud-muted); letter-spacing: 0.02em; }
+.jp .dht-hud__today small { font-size: 15px; margin-left: 5px; color: var(--hud-text-soft); }
+.jp .dht-hud__arrow { color: var(--hud-accent); padding-bottom: 8px; }
+.jp .dht-hud__arrow svg { width: 22px; height: 17px; display: block; }
 
-/* 電光掲示板 */
+/* 案内（次は / まもなく / ただ今・現在地）：ネオンをやめ、同じ palette の inset 面 */
 .jp__led {
-  --led: #c9f35a; --led-glow: rgba(186, 255, 80, 0.55); --amber: #ffd84a; --amber-glow: rgba(255, 196, 40, 0.55);
-  position: relative; margin: 10px 0 0; padding: 4px 10px; border-radius: 13px; overflow: hidden;
-  background:
-    radial-gradient(130% 120% at 50% 0%, #0b2416 0%, #06170e 55%, #030c07 100%);
-  border: 1.5px solid rgba(110, 222, 255, 0.75);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 12px rgba(80, 200, 255, 0.55), inset 0 2px 8px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  position: relative; margin: 10px 0 0; padding: 2px 10px; border-radius: var(--hud-radius);
+  background: var(--hud-inset-bg); border: var(--hud-border-width) solid var(--hud-dark-border);
 }
-/* ごく薄いドットグリッドと走査線（可読性を優先して弱く） */
-.jp__led::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(circle, rgba(160, 255, 140, 0.075) 0.7px, transparent 1.1px) 0 0 / 3px 3px,
-    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
-}
-/* ガラス面の映り込み */
-.jp__led::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46%; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0));
-}
-.jp__led-row { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; min-height: 34px; }
-.jp__led-row + .jp__led-row { border-top: 1px solid rgba(150, 230, 120, 0.16); }
-.jp__led-icon { flex: none; width: 22px; height: 22px; color: var(--led); filter: drop-shadow(0 0 3px var(--led-glow)); }
-.jp__led-icon svg { width: 22px; height: 22px; display: block; }
+.jp__led-row { display: flex; align-items: center; gap: 9px; min-height: 32px; }
+.jp__led-row + .jp__led-row { border-top: var(--hud-border-width) solid var(--hud-dark-border); }
+.jp__led-icon { flex: none; width: 20px; height: 20px; color: var(--hud-muted); }
+.jp__led-icon svg { width: 20px; height: 20px; display: block; }
 .jp__led .jp__ico-ship { display: none; }
 .jp__led[data-mode="ship"] .jp__ico-rail { display: none; }
 .jp__led[data-mode="ship"] .jp__ico-ship { display: block; }
-.jp__led-sep { flex: none; width: 2px; height: 20px; border-radius: 1px; background: var(--led); opacity: 0.55; box-shadow: 0 0 4px var(--led-glow); }
+.jp__led-sep { display: none; }
 .jp__led-text {
   flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 700 18px/1.25 var(--font); letter-spacing: 0.06em; color: var(--led);
-  text-shadow: 0 0 2px var(--led-glow), 0 0 8px rgba(170, 255, 70, 0.28);
+  font: 700 16px/1.3 var(--font); letter-spacing: 0.03em; color: var(--hud-text);
 }
-.jp__led-ann { margin-right: 0.7em; }
-.jp__led-tgt { color: var(--amber); text-shadow: 0 0 2px var(--amber-glow), 0 0 9px rgba(255, 190, 40, 0.3); }
-.jp__led[data-announce="now"] .jp__led-ann { color: var(--amber); }
-.jp__led[data-announce="soon"] .jp__led-ann { animation: jp-blink 1.6s ease-in-out infinite; }
+.jp__led-ann { margin-right: 0.6em; color: var(--hud-muted); font-weight: 600; font-size: 0.86em; }
+.jp__led-tgt { color: var(--hud-accent); }
+.jp__led[data-announce="now"] .jp__led-ann { color: var(--hud-accent); }
+.jp__led[data-announce="soon"] .jp__led-ann { animation: jp-blink 1.6s ease-in-out infinite; } /* 既存の軽い点滅（v15 のまま） */
 @keyframes jp-blink { 50% { opacity: 0.55; } }
-.jp__led-lab { letter-spacing: 0.02em; }
-.jp__led.is-long .jp__led-text { font-size: 15.5px; letter-spacing: 0.03em; }
+.jp__led-lab { color: var(--hud-muted); font-weight: 600; font-size: 0.86em; letter-spacing: 0.02em; }
+.jp__led-place { color: var(--hud-text); }
+.jp__led.is-long .jp__led-text { font-size: 14px; letter-spacing: 0.02em; }
 
-/* 再生ボタン（アイコンだけ） */
+/* 再生ボタン：共通の pill（outline + amber。hover で塗り） */
 .jp__play.dht-play {
   appearance: none; cursor: pointer; display: grid; place-items: center; margin: 10px auto 0; padding: 0;
-  width: 66px; height: 36px; border-radius: 11px; color: #1d67d8; font: inherit;
-  border: 2px solid #2b7ff0;
-  background: linear-gradient(180deg, #ffffff 0%, #e6f2ff 55%, #cfe4ff 100%);
-  box-shadow: inset 0 1.5px 0 #fff, inset 0 -2px 3px rgba(80, 140, 220, 0.25), 0 2px 0 rgba(110, 165, 230, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 14px rgba(60, 160, 255, 0.55);
-  transition: transform 0.12s, box-shadow 0.15s;
+  width: 64px; height: 30px; border-radius: var(--hud-radius-pill); color: var(--hud-accent); font: inherit;
+  border: var(--hud-border-width) solid var(--hud-accent-line); background: transparent;
+  transition: background 0.15s, color 0.15s;
 }
-.jp__play svg { width: 24px; height: 24px; display: block; filter: drop-shadow(0 0 3px rgba(60, 150, 255, 0.5)); }
-.jp__play:hover { box-shadow: inset 0 1.5px 0 #fff, 0 2px 0 rgba(110, 165, 230, 0.75), 0 0 0 1px #fff, 0 0 20px rgba(60, 160, 255, 0.8); }
+.jp__play svg { width: 18px; height: 18px; display: block; }
+.jp__play:hover { background: var(--hud-accent); color: var(--hud-accent-ink); }
 .jp__play:active { transform: translateY(1px); }
 
-.jp .dht-hud__msg { display: none; margin-top: 6px; font-size: 11px; color: #c0392b; text-align: center; }
+.jp .dht-hud__msg { display: none; margin-top: 6px; font-size: 11px; color: var(--hud-danger); text-align: center; }
 .jp.is-error .dht-hud__msg { display: block; }
-.jp .dht-hud__debug { display: none; margin-top: 6px; font: 600 9.5px/1.35 var(--mono); color: #1f6f3a; letter-spacing: 0.02em; text-align: center; }
+.jp .dht-hud__debug { display: none; margin-top: 6px; font: 600 9.5px/1.35 var(--mono); color: var(--hud-muted); letter-spacing: 0.02em; text-align: center; }
 body.debug .jp .dht-hud__debug { display: block; }
 
-/* 最小化：今日の km と再展開ボタンだけ */
+/* 最小化（右上の compact today HUD）：今日 [数字] km ＋ 再展開。中央と同じ dark HUD・同じ数字の扱い */
 .jp.is-min { width: auto; }
 .jp__mini {
-  appearance: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 6px 7px 6px 13px; margin: 0;
-  border-radius: 14px; color: var(--jp-blue-deep); font-family: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  background: linear-gradient(168deg, rgba(250, 253, 255, 0.74), rgba(210, 231, 250, 0.58));
-  backdrop-filter: blur(12px) saturate(1.3); -webkit-backdrop-filter: blur(12px) saturate(1.3);
-  box-shadow: inset 0 1.5px 0 #fff, 1px 1px 0 rgba(205, 228, 250, 0.95), 2px 2px 0 rgba(176, 210, 244, 0.9), 3px 3px 0 rgba(150, 194, 236, 0.75), 0 0 0 1px var(--jp-rim), 0 0 12px rgba(78, 190, 255, 0.4);
+  appearance: none; cursor: pointer; display: flex; align-items: baseline; gap: 6px; padding: 6px 8px 8px 14px; margin: 0;
+  border-radius: var(--hud-radius); color: var(--hud-text); font-family: var(--font);
+  border: var(--hud-border-width) solid var(--hud-dark-border); background: var(--hud-dark-bg-strong); box-shadow: var(--hud-shadow);
 }
 .jp__mini[hidden] { display: none; }
-.jp__mini-cap { font: 600 12px/1 var(--font); color: var(--jp-ink); letter-spacing: 0.06em; }
-.jp__mini-km { font-weight: 800; font-size: 21px; line-height: 1; font-variant-numeric: tabular-nums; }
-.jp__mini small { font-weight: 600; font-size: 12px; line-height: 1; margin-left: -2px; }
-.jp__mini-btn { display: grid; place-items: center; width: 30px; height: 30px; margin-left: 4px; border-radius: 8px; border: 1.5px solid rgba(30, 99, 196, 0.85); background: linear-gradient(180deg, #fff, #dcecff); box-shadow: inset 0 1px 0 #fff, 0 0 8px rgba(80, 180, 255, 0.4); color: var(--jp-blue); }
-.jp__mini-btn svg { width: 16px; height: 16px; display: block; }
-.jp__mini:hover .jp__mini-btn { box-shadow: inset 0 1px 0 #fff, 0 0 12px rgba(80, 180, 255, 0.75); }
+.jp__mini-cap { font: var(--hud-caps); letter-spacing: var(--hud-caps-track); color: var(--hud-muted); align-self: center; }
+/* v15 の 21px → 42px（2 倍） */
+.jp__mini-km { font: var(--hud-num-weight) var(--hud-mini-num-size)/0.95 var(--hud-num-font); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--hud-text); }
+.jp__mini small { font: 600 13px/1 var(--font); margin-left: -1px; color: var(--hud-text-soft); }
+.jp__mini-btn { align-self: center; display: grid; place-items: center; width: 28px; height: 28px; margin-left: 6px; border-radius: var(--hud-radius-sm); color: var(--hud-muted); transition: background 0.15s, color 0.15s; }
+.jp__mini-btn svg { width: 15px; height: 15px; display: block; }
+.jp__mini:hover .jp__mini-btn { background: var(--hud-hover); color: var(--hud-text); }
 
-/* backdrop-filter の無い環境：少し不透明にして読みやすさを保つ */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .jp__slab, .jp__mini { background: linear-gradient(168deg, rgba(246, 251, 255, 0.92), rgba(214, 234, 252, 0.88)); }
-}
-
-/* 小さな画面：幅に合わせて小さく（景色を大きく遮らない） */
+/* 小さな画面：幅に合わせて小さく（景色を大きく遮らない）。数字の比率（v15 比 約 2 倍）は保つ */
 @media (max-width: 760px) {
-  .panel--dht.jp { --jp-w: min(258px, calc(100vw - 150px)); }
-  .jp__slab { padding: 8px 10px 9px; border-radius: 18px; }
-  .jp__slab::before { border-radius: 14px; inset: 4px; }
-  .jp__title { font-size: 12.5px; }
-  .jp .dht-hud__cap { font-size: 10.5px; }
-  .jp .dht-hud__prev b { font-size: 20px; }
-  .jp .dht-hud__today b { font-size: 25px; }
-  .jp .dht-hud__prev small, .jp .dht-hud__today small { font-size: 11px; }
-  .jp .dht-hud__arrow svg { width: 20px; height: 16px; }
-  .jp__dist { padding: 2px 2px 6px; }
-  .jp__led { margin-top: 7px; padding: 2px 8px; border-radius: 10px; }
-  .jp__led-row { min-height: 27px; gap: 7px; }
-  .jp__led-icon, .jp__led-icon svg { width: 17px; height: 17px; }
-  .jp__led-sep { height: 15px; }
-  .jp__led-text { font-size: 14px; }
-  .jp__led.is-long .jp__led-text { font-size: 12.5px; }
-  .jp__play.dht-play { width: 54px; height: 30px; margin-top: 7px; }
-  .jp__play svg { width: 20px; height: 20px; }
-  .jp__notch { bottom: -12px; width: 20px; height: 13px; }
+  .panel--dht.jp { --jp-w: min(276px, calc(100vw - 132px)); --hud-num-size: 48px; --hud-mini-num-size: 34px; }
+  .jp__slab { padding: 8px 10px 9px; border-radius: var(--hud-radius); }
+  .jp .dht-hud__prev b { font-size: 16px; }
+  .jp .dht-hud__today small { font-size: 12px; }
+  .jp .dht-hud__arrow svg { width: 18px; height: 14px; }
+  .jp__dist { padding: 2px 0 7px; column-gap: 6px; }
+  .jp__led { margin-top: 7px; padding: 1px 8px; }
+  .jp__led-row { min-height: 26px; gap: 7px; }
+  .jp__led-icon, .jp__led-icon svg { width: 16px; height: 16px; }
+  .jp__led-text { font-size: 13.5px; }
+  .jp__led.is-long .jp__led-text { font-size: 12px; }
+  .jp__play.dht-play { width: 54px; height: 28px; margin-top: 7px; }
+  .jp__notch { width: 18px; }
 }
 @media (max-width: 400px) {
-  .panel--dht.jp { --jp-w: min(222px, calc(100vw - 162px)); }
-  .jp__rule { display: none; }
-  .jp__head { justify-content: space-between; }
-  .jp__title { font-size: 11.5px; letter-spacing: 0.03em; }
-  .jp__led-text { font-size: 13px; }
-  .jp__led.is-long .jp__led-text { font-size: 11.5px; }
-  .jp .dht-hud__today b { font-size: 22px; }
-  .jp .dht-hud__prev b { font-size: 17px; }
+  .panel--dht.jp { --jp-w: min(230px, calc(100vw - 150px)); --hud-num-size: 40px; --hud-mini-num-size: 30px; }
+  .jp .dht-hud__prev b { font-size: 14px; }
+  .jp__led-text { font-size: 12.5px; }
+  .jp__led.is-long .jp__led-text { font-size: 11px; }
 }
-/* 横向きの低い画面：さらにコンパクト（再生ボタンを掲示板の横に寄せない代わりに余白を詰める） */
+/* 横向きの低い画面：さらにコンパクト */
 @media (orientation: landscape) and (max-height: 540px) {
-  .panel--dht.jp { --jp-w: 250px; }
+  .panel--dht.jp { --jp-w: 262px; --hud-num-size: 44px; --hud-mini-num-size: 30px; }
   .jp__slab { padding: 6px 10px 7px; }
-  .jp .dht-hud__prev b { font-size: 18px; }
-  .jp .dht-hud__today b { font-size: 23px; }
-  .jp__led-row { min-height: 24px; }
-  .jp__led-text { font-size: 13px; }
-  .jp__led.is-long .jp__led-text { font-size: 12px; }
-  .jp__play.dht-play { height: 26px; margin-top: 5px; }
+  .jp .dht-hud__prev b { font-size: 15px; }
+  .jp__led-row { min-height: 23px; }
+  .jp__led-text { font-size: 12.5px; }
+  .jp__led.is-long .jp__led-text { font-size: 11.5px; }
+  .jp__play.dht-play { height: 24px; margin-top: 5px; }
 }
 /* タッチ端末：最小化・再展開ボタンは指で押せる大きさ（44px 相当の当たり） */
 body.is-touch .jp__min { width: 36px; height: 34px; }
-body.is-touch .jp__head { margin-bottom: 2px; }
-body.is-touch .jp__mini { padding: 6px 6px 6px 13px; min-height: 46px; }
+body.is-touch .jp__mini { padding: 6px 6px 8px 13px; min-height: 46px; }
 body.is-touch .jp__mini-btn { width: 36px; height: 34px; }
 body.is-touch .jp__play.dht-play { min-height: 38px; }
 
 /* ----------------------------------------------------------------------
-   v15: 列車／船に紐づく吹き出し（js/progress.js の anchor() が位置・ノッチ・向きを決める）
-   ・位置：#dht-progress を translate3d で乗り物の少し上へ（右上固定にしない）
-   ・パース：perspective 1200px + rotateX 2° + rotateY ±3〜6°（乗り物の側へ軽く振る）+ skewY 0.6°
-     原点はノッチの付け根（ノッチの先端がずれない）。読みやすさ優先の軽い傾き
-   ・ノッチ：付け根の横位置 --nx、長さ --nl、角度 --na（先端が乗り物の画面座標を指す）
+   列車／船に紐づく吹き出し（js/progress.js の anchor() が位置・ノッチ・向きを決める。v15 のまま）
+   【Phase 4F-2】パース（rotateY / skewY）はやめ、平らな HUD panel にした（--ry は JS が書くが使わない）。
+   ノッチは panel と同じ dark surface の小さな三角。
    ---------------------------------------------------------------------- */
 #dht-progress.jp {
   --nx: 50%; --nl: 16px; --na: 0rad; --ry: 4deg; --sx: -1;
   top: 0; left: 0; right: auto; transform: translate3d(calc(100vw - var(--jp-w) - 12px), 12px, 0);
   will-change: transform; z-index: 3;
 }
-.jp__body {
-  transform-origin: var(--nx) 100%;
-  transform: perspective(1200px) rotateX(2deg) rotateY(var(--ry)) skewY(calc(var(--ry) * -0.12));
-  transform-style: flat;
-  transition: transform 0.35s ease-out;
-}
-#dht-progress.is-flip .jp__body { transform-origin: var(--nx) 0%; transform: perspective(1200px) rotateX(-2deg) rotateY(var(--ry)) skewY(calc(var(--ry) * -0.12)); }
-/* 側面の屈折：奥へ回った側の縁にもう 1 本のシアンの光 */
-.jp__slab { --edge-r: rgba(120, 225, 255, 0.0); }
-#dht-progress.is-anchored .jp__slab::after {
-  background:
-    linear-gradient(112deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.10) 26%, rgba(255, 255, 255, 0) 40%),
-    linear-gradient(calc(90deg * var(--sx)), rgba(120, 225, 255, 0) 92%, rgba(130, 228, 255, 0.35) 98%, rgba(255, 255, 255, 0.55) 100%),
-    radial-gradient(120% 60% at 100% 120%, rgba(120, 200, 255, 0.18), rgba(120, 200, 255, 0) 60%);
-}
-/* ノッチ（同じアクリル + 縁の光）。付け根はパネルに少し重ねる */
 .jp__notch {
-  display: none; position: absolute; left: var(--nx); top: calc(100% - 3px); width: 30px; height: var(--nl); pointer-events: none;
+  display: none; position: absolute; left: var(--nx); top: calc(100% - 1px); width: 22px; height: var(--nl); pointer-events: none;
   transform-origin: 50% 0; transform: translateX(-50%) rotate(var(--na));
-  filter: drop-shadow(calc(var(--sx) * 2px) 2px 0 rgba(130, 182, 232, 0.85)) drop-shadow(0 0 5px rgba(80, 200, 255, 0.75));
 }
-.jp__notch::before, .jp__notch::after { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.jp__notch::before { background: linear-gradient(180deg, rgba(222, 239, 252, 0.92), rgba(186, 220, 248, 0.82) 70%, rgba(150, 215, 255, 0.95)); }
-.jp__notch::after { clip-path: polygon(18% 0, 50% 0, 50% 88%); background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)); }
+.jp__notch::before { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); background: var(--hud-dark-bg-strong); }
+.jp__notch::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--hud-accent); }
 #dht-progress.is-anchored .jp__notch { display: block; }
-#dht-progress.is-flip .jp__notch { top: auto; bottom: calc(100% - 3px); transform-origin: 50% 100%; }
-#dht-progress.is-flip .jp__notch::before, #dht-progress.is-flip .jp__notch::after { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-#dht-progress.is-flip .jp__notch::before { background: linear-gradient(0deg, rgba(222, 239, 252, 0.92), rgba(186, 220, 248, 0.82) 70%, rgba(150, 215, 255, 0.95)); }
-#dht-progress.is-flip .jp__notch::after { clip-path: polygon(50% 12%, 50% 100%, 18% 100%); }
-@media (max-width: 760px) { .jp__notch { width: 22px; } }
-@media (prefers-reduced-motion: reduce) { .jp__body { transition: none; } }
-
+#dht-progress.is-flip .jp__notch { top: auto; bottom: calc(100% - 1px); transform-origin: 50% 100%; }
+#dht-progress.is-flip .jp__notch::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+#dht-progress.is-flip .jp__notch::after { bottom: auto; top: -3px; }
 /* 【v16】船内では HUD の左上のアイコンを船に（列車と HUD を共有） */
 .room-hud .room-hud__ship { display: none; }
 .room-hud[data-vehicle="ship"] .room-hud__ship { display: block; }
