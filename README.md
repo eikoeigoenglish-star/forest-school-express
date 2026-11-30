@@ -3,6 +3,17 @@
 > **現在の正式 baseline（Phase 4D）**：車内の住人の schedule・Room Lock・配置・7 匹の歩行（C/S/H/Y/A/Sy/M）の正式仕様は **[docs/PHASE4C_BASELINE.md](docs/PHASE4C_BASELINE.md)** にまとめてあります（挙動は Phase 4C のまま凍結）。
 > テストは repo のルートで `npm test`（依存なし）。QA の画像・ログは baseline に含めず、`phase4d-qa-artifacts.zip` に分けています。
 
+> **Phase 4F-1（Journey State Control）**：GSS の `today`（日付）と累積 km で、旅程を 5 つの状態に切り替えます（判定は `js/journeystate.js` の `getJourneyState` だけ。詳細は [REPORT_PHASE4F1_JOURNEY_STATE.md](REPORT_PHASE4F1_JOURNEY_STATE.md)）。
+> | 状態 | 条件（日付を距離より優先） | 列車 | 船 |
+> |---|---|---|---|
+> | `PRELAUNCH_EMPTY` | t < 2026-12-26（日付不明もここ） | 0 km・無人・景色静止 | なし（ボタン非表示） |
+> | `PRELAUNCH_READY` | 2026-12-26 ≤ t < 2027-01-01 | 0 km・9 人が自分の部屋で出発待ち（awake・Lock なし・固定セリフ）・景色静止 | なし |
+> | `TRAIN_JOURNEY` | t ≥ 2027-01-01 かつ d ≤ 1325 | Phase 4E のまま | なし |
+> | `SHIP_JOURNEY` | 1326 ≤ d ≤ 2061 | 無人・1325 km で静止 | Phase 4E のまま（景色は進む） |
+> | `JOURNEY_COMPLETE` | d ≥ 2062 | 無人・1325 km で静止 | schedule は継続・景色は 2062 km で静止 |
+>
+> **QA 用の日付 override `?date=YYYY-MM-DD`**（例 `?date=2026-12-26`、`?date=2027-01-01&km=1326`）：GSS の today の代わりにその日付で判定します（実在する暦日の `YYYY-MM-DD` だけ有効。不正な値は console に警告して無視し、GSS の today を使います）。`?km=` と同じく確認専用で、通常の利用では GSS の today を使います。`?km=` だけのときも日付は GSS の today（取れなければ安全側の `PRELAUNCH_EMPTY`）なので、状態の確認は `?date=` と併用してください。`?debug=1` では SCHEDULE DEBUG に Journey / Date / Dist（raw / 列車 / 船）が出て、`DHT.journeyStatus()` で machine-readable に、`DHT.debug.setJourney({ date, km })` で reload なしに切り替えられます。
+
 北緯 **37°40′23″（37.6731°N）以南** の日本（本州南部・四国・九州・南西諸島〜沖縄・先島）を、
 Three.js 上の 1 つの連続した 3D 空間として表示し、**俯瞰（MAP VIEW）** と **一人称の自由飛行（EXPLORE VIEW）** で探索できる Web アプリです。
 

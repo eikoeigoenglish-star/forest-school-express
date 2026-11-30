@@ -42,6 +42,7 @@ body.mode-explore #scene { cursor: crosshair; }
   transition: background 0.15s, color 0.15s;
 }
 .mode svg { width: 24px; height: 24px; display: block; }
+.mode[hidden] { display: none; } /* 【Phase 4F-1】journey state で使えない乗り物（Ship）のボタン */
 .mode:hover { color: var(--ink); background: rgba(255, 255, 255, 0.08); }
 .mode.is-active { background: var(--accent); color: var(--accent-ink); --icon-cut: var(--accent); }
 .mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
