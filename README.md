@@ -12,6 +12,14 @@
 > | `SHIP_JOURNEY` | 1326 ≤ d ≤ 2061 | 無人・1325 km で静止 | Phase 4E のまま（景色は進む） |
 > | `JOURNEY_COMPLETE` | d ≥ 2062 | 無人・1325 km で静止 | schedule は継続・景色は 2062 km で静止 |
 >
+> **Phase 4F-3（Branding Cleanup & Test Consolidation・機能変更なし）**：MAP の東京 0 km 経路ラベルを `FOREST SCHOOL EXPRESS 0 km`（2 行目 `東京 START`）に変更（`js/journey.js` の文字列 1 か所だけ）。`<title>`・内部 id（`dht-start`・`DHT.debug`・TSV ファイル名・package name）と過去の REPORT は変更していません。Phase 4E の original unit test 16 件（`tests/sleepvisual.test.mjs`）を統合し、補助 test（`tests/sleepvisual_phase4f3.test.mjs`・`tests/branding_phase4f3.test.mjs`）を追加。`npm test` = **128 件**（詳細は [REPORT_PHASE4F3_BASELINE_CONSOLIDATION.md](REPORT_PHASE4F3_BASELINE_CONSOLIDATION.md)）。
+
+> **Phase 4F-3.1（Final Polish・機能変更なし）**：東京 0 km ラベルを地点の左へ寄せ、Journey Progress の吹き出しの点と重ならないようにしました（`css/style.css` の `.label--route-start` と `js/journey.js` の `wExtra` だけ。文字・文字サイズ・吹き出しは同じ）。ブラウザ title を `FOREST SCHOOL EXPRESS — Stage` に変更。CAMERA の `DHT ROUTE 全体` は維持。`npm test` = **131 件**（詳細は [REPORT_PHASE4F3_1_FINAL_POLISH.md](REPORT_PHASE4F3_1_FINAL_POLISH.md)）。
+
+> **Phase 4F-4（Kyoto River Fidelity Patch・機能変更なし）**：京都周辺に **鴨川・桂川・宇治川・木津川・大堰川の 5 河川だけ**を追加しました（流路：国土数値情報（河川）W05、`tools/kyoto_rivers/`）。既存の河川の仕組み（`data/water.json` のリボン・1km 地形の河床の掘り下げ・ラベル）をそのまま使い、JS / CSS / HTML は無変更。淀川は三川合流より上流（琵琶湖から山科を通っていた誤った経路）を外して宇治川に置き換え、旧経路の谷を埋め戻しました（大阪側の点は不変）。`npm test` = **142 件**（詳細は [REPORT_PHASE4F4_KYOTO_RIVERS.md](REPORT_PHASE4F4_KYOTO_RIVERS.md)）。
+>
+> 出典：国土数値情報（河川データ）（国土交通省）（https://nlftp.mlit.go.jp/ksj/）を加工して作成
+
 > **QA 用の日付 override `?date=YYYY-MM-DD`**（例 `?date=2026-12-26`、`?date=2027-01-01&km=1326`）：GSS の today の代わりにその日付で判定します（実在する暦日の `YYYY-MM-DD` だけ有効。不正な値は console に警告して無視し、GSS の today を使います）。`?km=` と同じく確認専用で、通常の利用では GSS の today を使います。`?km=` だけのときも日付は GSS の today（取れなければ安全側の `PRELAUNCH_EMPTY`）なので、状態の確認は `?date=` と併用してください。`?debug=1` では SCHEDULE DEBUG に Journey / Date / Dist（raw / 列車 / 船）が出て、`DHT.journeyStatus()` で machine-readable に、`DHT.debug.setJourney({ date, km })` で reload なしに切り替えられます。
 
 北緯 **37°40′23″（37.6731°N）以南** の日本（本州南部・四国・九州・南西諸島〜沖縄・先島）を、
