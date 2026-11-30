@@ -6,6 +6,7 @@
  *            住人の state は「分」か「乗り物」が変わったときだけ引き直す。
  * 【Phase 3】室内では Rooms の各部屋をクリックすると、その部屋の Door（blocked / open）・Warp（disabled / enabled）・
  *            Zone（culled / active / kept (player inside)）を詳細欄に出す（interior/roomaccess.js の snapshot。1 秒ごとに差分だけ反映）。
+ * 【Phase 4F-1】Journey 行（currentJourneyState）・Date 行（GSS today / ?date=）・Dist 行（raw / 列車の effective / 船の effective）。
  * 【Phase 2】住人 9 人の現在地・LOCK・SLEEP（residentschedule.js）。行をクリック（タップ）すると、
  *            その人のいまのセリフ・備考・時間帯・TSV 行番号を下の詳細欄に出す（行にマウスを乗せても title で見える）。
  *            起動時に console.table でも 9 人を出す（いつでも DHT.residents.printResidentStates()）。
@@ -18,9 +19,14 @@
  *     （requestAnimationFrame では何もしない。毎フレーム URL 解析・Date 解析・DOM 再生成をしない）
  */
 import { getScheduleTime, getScheduleOverride } from './scheduleclock.js';
-import { getAllResidentStates, getAllRoomStates, getVehicleContext, printResidentStates, RESIDENT_IDS, RESIDENT_INFO, SCHEDULE_SOURCES } from './residentschedule.js';
+import { getVehicleContext, printResidentStates, RESIDENT_IDS, RESIDENT_INFO, SCHEDULE_SOURCES } from './residentschedule.js';
+// 【Phase 4F-1】住人・部屋は journey override 込み（PRELAUNCH_READY は固定の部屋・awake、無人の乗り物は空）
+import { getJourneyAllResidentStates as getAllResidentStates, getJourneyAllRoomStates as getAllRoomStates, getJourneyResidentMode } from './journeyresidents.js';
 
 const ROWS = [
+  ['journey', 'Journey'], // 【Phase 4F-1】currentJourneyState
+  ['jdate', 'Date'], // 【Phase 4F-1】GSS today（?date= のときは URL）
+  ['jdist', 'Dist raw/T/S'], // 【Phase 4F-1】rawDistance / effectiveTrainDistance / effectiveShipDistance
   ['vehicle', 'Vehicle'],
   ['time', 'Schedule Time'],
   ['override', 'Override'],
@@ -179,7 +185,7 @@ export class ScheduleDebug {
     }
     d.dataset.resident = s.residentId;
     const head = document.createElement('b');
-    head.textContent = `${s.displayName}  ${s.span}  (${s.vehicle} TSV row ${s.row})`;
+    head.textContent = `${s.displayName}  ${s.span}  (${s.vehicle} ${s.journeyOverride ? `journey ${s.journeyOverride}` : `TSV row ${s.row}`})`;
     const dlg = document.createElement('q');
     dlg.className = 'sched-debug__dialogue';
     dlg.textContent = s.dialogue ?? '-';
@@ -225,17 +231,25 @@ export class ScheduleDebug {
     const tm = o.timeMode?.();
     this._set('visual', tm ? `${tm}${o.timeModeForced?.() ? ' (URL)' : ' (auto)'}` : '–');
     this._set('view', o.view?.() ?? '–');
+    // 【Phase 4F-1】Journey State（main.js の app.journeyState。起動時に 1 回決まる）
+    const js = o.journey?.() ?? null;
+    this._set('journey', js ? js.state : 'PENDING');
+    this._set('jdate', js ? `${js.date ?? 'unknown'} (${js.dateSource})` : '–');
+    this._set('jdist', js ? `${js.raw ?? '–'} / ${js.train ?? '–'} / ${js.ship ?? '–'}` : '–');
+    if (js && this.el.dataset.journey !== js.state) this.el.dataset.journey = js.state;
     this.el.classList.toggle('is-override', t.overridden);
     // 【Phase 2.5】いまの乗り物（室内 = boarding.kind / MAP = 既存の vehicles.plan.ship.active。main.js の setVehicleProvider）
     const ctx = getVehicleContext();
     this._set('vehicle', ctx.vehicle ? `${ctx.vehicle.toUpperCase()} (${ctx.source})` : `– (${ctx.source})`);
     if (this.el.dataset.vehicle !== (ctx.vehicle ?? '')) this.el.dataset.vehicle = ctx.vehicle ?? ''; // 同じ値の再代入でも DOM 変更になるので変わったときだけ
-    if (t.minutesOfDay !== this.minute || ctx.vehicle !== this.vehicle) {
+    const jm = ctx.vehicle ? `${ctx.vehicle}:${getJourneyResidentMode(ctx.vehicle)}` : '';
+    if (t.minutesOfDay !== this.minute || ctx.vehicle !== this.vehicle || jm !== this.journeyModeKey) {
+      this.journeyModeKey = jm;
       const vehicleChanged = ctx.vehicle !== this.vehicle;
       this.minute = t.minutesOfDay;
       this.vehicle = ctx.vehicle;
       this._updateResidents(ctx.vehicle ? getAllResidentStates(t.minutesOfDay, ctx.vehicle) : [], vehicleChanged);
-      if (ctx.vehicle && vehicleChanged) printResidentStates(t.minutesOfDay, ctx.vehicle); // 乗り物が決まった・変わったときだけ
+      if (ctx.vehicle && vehicleChanged && getJourneyResidentMode(ctx.vehicle) === 'schedule') printResidentStates(t.minutesOfDay, ctx.vehicle); // 乗り物が決まった・変わったときだけ
       this.accessKey = null; // 部屋の表示を作り直したので Door / Warp / Zone も付け直す
       if (vehicleChanged && this.selectedRoom && !getAllRoomStates(this.minute, ctx.vehicle).some((r) => r.roomId === this.selectedRoom)) this.selectRoom(null);
     }
@@ -269,7 +283,7 @@ export class ScheduleDebug {
         r.loc.textContent = '–';
         r.lock.hidden = r.sleep.hidden = true;
         r.li.dataset.location = '';
-        r.li.title = '';
+        r.li.title = this.vehicle ? 'absent (journey state)' : '';
         continue;
       }
       r.loc.textContent = s.location;

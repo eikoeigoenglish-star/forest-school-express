@@ -286,6 +286,23 @@ export class VehicleSystem {
     return this.plan;
   }
 
+  /**
+   * 【Phase 4F-1】journey state（journeystate.js の deriveJourney の結果）を MAP の列車・船へ。
+   *   船が使えない状態（出発前・列車旅中）は船を出さない（モデル・遠景の札・クリック判定）。
+   *   VEHICLE VIEW の既定の追跡対象（plan.ship.active）は journey state の defaultVehicle と同じにする。
+   *   位置（km）は setProgress（prelaunch は 0 → 0 が渡される）と既存の距離エンジンのまま
+   */
+  applyJourney(j) {
+    this.shipAvailable = !!j?.shipAvailable;
+    if (this.plan) {
+      this.plan.ship.active = j?.defaultVehicle === 'ship';
+      this.plan.ship.docked = !this.plan.ship.active;
+    }
+    if (this.ship) this.ship.visible = !!this.plan && this.shipAvailable;
+    if (this.train) this.train.visible = !!this.plan;
+    if (!this.shipAvailable && this.followOverride === 'ship') this.followOverride = null;
+  }
+
   /** 1 回再生（約 4〜8 秒）。増分 0 km ならその場に静止 */
   play(delay = 0.8) {
     if (!this.plan) return;
@@ -441,6 +458,7 @@ export class VehicleSystem {
   followTarget() {
     if (!this.plan || !this.journey) return null;
     let kind = this.followOverride;
+    if (kind === 'ship' && this.shipAvailable === false) kind = null; // 【Phase 4F-1】
     let u = 0;
     if (!kind) {
       if (this.anim && this.anim.t < this.anim.end) {

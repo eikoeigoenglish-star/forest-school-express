@@ -261,6 +261,7 @@ export class WindowScenery {
     this.cityY = opts.cityY ?? SCENERY.cityY;
     this.offset = 0;
     this.speed = 24;
+    this.frozen = false; // 【Phase 4F-1】true の間は景色を流さない（TrainInterior.setSceneryMoving）
     this.reach = opts.reach ?? 0; // 最後部のパノラマ車窓から見える後方の距離 [m]
     this.front = opts.front ?? 0; // 【v16】View Room の前面展望窓から見える前方の距離 [m]
     this.viaduct = opts.viaduct ?? true; // 【v16】船（ship.js）は高架・架線柱なし
@@ -745,7 +746,9 @@ export class WindowScenery {
   }
 
   update(dt) {
-    this.offset += this.speed * dt * -TRAIN_DIR;
+    // 【Phase 4F-1】frozen：journey state で乗り物が止まっている（出発前の 0 km・列車旅 END 1325 km・船旅 END 2062 km）。
+    //   景色の流れ（offset）だけを止める。時間帯の見た目・航空障害灯の点滅・景観テーマの出し入れはそのまま
+    if (!this.frozen) this.offset += this.speed * dt * -TRAIN_DIR;
     for (const { layer, xc } of this.layers) layer.set(this.offset, xc);
     // 地面：テクスチャのオフセット（+X へ流れる → offset.x を減らす）
     const gt = this.mats.ground.map;

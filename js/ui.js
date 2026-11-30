@@ -33,7 +33,10 @@ export class UI {
       b.addEventListener('click', () => {
         b.blur();
         // 新幹線・船のアイコン → VEHICLE VIEW でその乗り物を追跡
-        if (b.dataset.vehicle) opts.onVehicle?.(b.dataset.vehicle);
+        if (b.dataset.vehicle) {
+          if (b.dataset.vehicle === 'ship' && this.shipAvailable === false) return; // 【Phase 4F-1】
+          opts.onVehicle?.(b.dataset.vehicle);
+        }
         else opts.onMode(b.dataset.mode);
       }),
     );
@@ -131,6 +134,23 @@ export class UI {
     document.body.classList.toggle('mode-map', mode === 'map');
     document.body.classList.toggle('mode-vehicle', mode === 'vehicle'); // v8
     this._paintModes();
+  }
+
+  /**
+   * 【Phase 4F-1】Ship mode button の表示（journey state：SHIP_JOURNEY / JOURNEY_COMPLETE だけ表示）。
+   *   使えない間は disabled ではなく MAP HUD から取り除く（hidden）。見た目（配色・大きさ）は変えない
+   */
+  setShipAvailable(on) {
+    const b = document.querySelector('.mode[data-vehicle="ship"]');
+    this.shipAvailable = !!on;
+    if (b) {
+      b.hidden = !on;
+      b.setAttribute('aria-hidden', String(!on));
+    }
+    if (!on && this.vehicleKind === 'ship') {
+      this.vehicleKind = 'train';
+      this._paintModes();
+    }
   }
 
   /** v9: VEHICLE VIEW で今追っている乗り物（'train' | 'ship'）。左上のアイコンの明るさに反映 */

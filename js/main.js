@@ -27,6 +27,8 @@
  *   scheduledebug.js Phase 1: SCHEDULE DEBUG 枠（?debug=1 のときだけ。MAP / Train / Ship で共通）
  *   residentschedule.js Phase 2: 住人 9 人の時刻別 state（場所・LOCK・SLEEP・セリフ）。3D はまだ動かさない
  *                     Phase 2.5: 列車・船で別の schedule。乗り物は室内 = boarding.kind、MAP = vehicles.plan.ship.active（既存）
+ *   journeystate.js  Phase 4F-1: 日付（GSS today）× 累積 km → journey state（PRELAUNCH_EMPTY / PRELAUNCH_READY /
+ *                     TRAIN_JOURNEY / SHIP_JOURNEY / JOURNEY_COMPLETE）。Train / Ship / resident / 景色 / Ship ボタンはこの結果だけを使う
  *
  * シーングラフ
  *   scene
@@ -55,7 +57,7 @@ import { MapController, ExploreController } from './controls.js';
 import { PlaceLabels } from './labels.js';
 import { UI } from './ui.js';
 import { VehicleSystem } from './vehicles.js';
-import { loadProgress, ProgressHud } from './progress.js';
+import { loadProgress, loadDhtApi, ProgressHud } from './progress.js';
 import { TimeOfDay } from './timeofday.js';
 import { VehicleFollowController } from './vehiclecam.js';
 import { LighthouseBeacons } from './lighthouses.js';
@@ -67,6 +69,8 @@ import { SceneryPlan } from './sceneryplan.js';
 import * as schedule from './scheduleclock.js';
 import * as residents from './residentschedule.js';
 import { ScheduleDebug } from './scheduledebug.js';
+import * as journeyState from './journeystate.js';
+import * as journeyResidents from './journeyresidents.js';
 
 const canvas = document.getElementById('scene');
 
@@ -166,6 +170,9 @@ const boarding = new Boarding({
   timeMode: () => tod.mode, // v12: 車窓・室内照明は morning / day / evening / night に対応（interior/looks.js）
   // v15: 車窓の景観は「いまの累積 km」の scene（timeMode とは独立）。再生中・再生後の列車・船の km
   journeyKm: () => vehicles.liveKm ?? app.progress?.progress?.currentKm ?? 0,
+  // 【Phase 4F-1】乗り物ごとの車窓 km と景色の流れ（journey state から。乗れない乗り物は null）・乗れるか
+  journeyScenery: (kind) => journeyScenery(kind),
+  vehicleAvailable: (kind) => !!(app.journeyState && (kind === 'ship' ? app.journeyState.shipAvailable : app.journeyState.trainAvailable)),
   sceneryPlan: () => (sceneryPlan.ready ? sceneryPlan : null),
   refreshTime: () => tod._check(), // v12: 車内にいる間も 30 秒ごとに時刻から時間帯を判定（MAP の更新は止めたまま）
   suspendMap: () => {
@@ -238,6 +245,7 @@ function setMode(next) {
  */
 function followVehicle(kind) {
   if (rig.animating) return;
+  if (kind === 'ship' && !app.journeyState?.shipAvailable) return; // 【Phase 4F-1】Ship は journey state で使えるときだけ
   vehicles.followOverride = kind;
   ui.setVehicleKind(kind);
   if (mode !== 'vehicle') {
@@ -421,18 +429,26 @@ async function setupVehicles() {
     return;
   }
   const r = await progressPromise;
+  // 【Phase 4F-1】journey state：日付（GSS today。?date= は QA 用）を先に決めてから列車・船・住人へ反映する
+  const dateInfo = await resolveJourneyDate(r);
   let p;
   if (r.error) {
     console.warn('[progress] 進捗 API を取得できませんでした', r.error);
     hud.setError('進捗データを取得できませんでした（0 km 表示）');
     p = { previousKm: 0, currentKm: 0 };
-    vehicles.setProgress(p);
+    const j = deriveAndLog(dateInfo, { km: null, source: 'GSS unavailable (fallback 0 km)' });
+    vehicles.setProgress(journeyState.vehicleProgressFor(j, p));
+    applyJourney(j);
   } else {
     p = r.progress;
-    const plan = vehicles.setProgress(p);
-    hud.setProgress(p, plan, r.source);
+    const j = deriveAndLog(dateInfo, { km: p.currentKm, source: r.source === 'url' ? 'url (?km=)' : `GSS progress.currentKm (${r.source})` });
+    const ep = journeyState.vehicleProgressFor(j, p); // prelaunch は 0 → 0（GSS に正の距離が入っていても進めない）
+    const plan = vehicles.setProgress(ep);
+    applyJourney(j);
+    hud.setProgress(ep, plan, r.source);
     console.info(`[progress] ${r.source.toUpperCase()} 昨日 ${p.previousKm} km（${p.previousFrom}）→ 今日 ${p.currentKm} km`, plan);
-    app.progress = { ...r, plan };
+    app.progress = { ...r, plan, effective: ep };
+    p = ep;
   }
   hud.setLive(vehicles.liveKm ?? p.previousKm);
   // v8: 1 度配置してから VEHICLE VIEW の追跡を始める（初期表示）。
@@ -441,6 +457,103 @@ async function setupVehicles() {
   vehicleReady = true;
   const fly = mode === 'vehicle' ? enterVehicleView() : 0;
   vehicles.play(1.2 + fly);
+}
+
+/* ---------------------------------------------------------------------- */
+/* 【Phase 4F-1】Journey State Control                                      */
+/*   判定は journeystate.js の getJourneyState / deriveJourney だけ。ここでは  */
+/*   その結果を MAP（列車・船・Ship ボタン）・住人（resolver の mode）・室内へ配る */
+/*   （起動時に 1 回。DHT.debug.setJourney でだけ実行中に変わる。毎フレームは何もしない） */
+/* ---------------------------------------------------------------------- */
+const dateOverride = journeyState.parseDateOverride(location.search);
+if (dateOverride.present && !dateOverride.valid) console.warn(`[journey] ?date=${JSON.stringify(dateOverride.raw)} は無効です（YYYY-MM-DD の実在する日付）。無視して GSS の today を使います`);
+else if (dateOverride.valid) console.info(`[journey] ?date=${dateOverride.date}（QA 用の日付 override。GSS の today より優先）`);
+
+/**
+ * 日付（today）を決める。?date=（QA 用・有効なときだけ）＞ GSS の today（同じ API レスポンス）。
+ *   ?km= のとき進捗は API を呼ばないので、today だけ同じ GSS endpoint から取る（loadDhtApi は 1 回だけ通信して共有）。
+ *   取れない・読めないときは null（→ PRELAUNCH_EMPTY。旅を勝手に進めない）
+ */
+async function resolveJourneyDate(r) {
+  if (dateOverride.valid) return { date: dateOverride.date, source: 'url (?date=)' };
+  let raw = r?.raw;
+  let src = r?.source;
+  if (r?.error) return { date: null, source: 'GSS unavailable → unknown (safe: PRELAUNCH_EMPTY)' };
+  if (src === 'url') {
+    try {
+      ({ raw, source: src } = await loadDhtApi());
+    } catch (e) {
+      console.warn('[journey] GSS の today を取得できませんでした（日付不明 → PRELAUNCH_EMPTY）', e);
+      return { date: null, source: 'GSS unavailable → unknown (safe: PRELAUNCH_EMPTY)' };
+    }
+  }
+  const t = journeyState.parseGssToday(raw);
+  if (!t.date) console.warn(`[journey] GSS の today が${t.field ? `読めません（${t.field} = ${JSON.stringify(t.raw)}）` : 'ありません'}。日付不明 → PRELAUNCH_EMPTY`);
+  return { date: t.date, source: t.date ? `GSS ${t.field} (${src})` : `GSS ${t.field ? `${t.field} invalid` : 'today missing'} → unknown (safe: PRELAUNCH_EMPTY)` };
+}
+
+function deriveAndLog(dateInfo, dist) {
+  const j = journeyState.deriveJourney({ date: dateInfo.date, distance: dist.km });
+  app.journeyMeta = { ...app.journeyMeta, date: dateInfo.date, dateSource: dateInfo.source, distance: dist.km, distanceSource: dist.source };
+  console.info(`[journey] ${j.state}  date ${j.date ?? 'unknown'} (${dateInfo.source})  raw ${j.rawDistance ?? '–'} km (${dist.source})  → train ${j.effectiveTrainDistance} km / ship ${j.effectiveShipDistance ?? '–'} km`);
+  return j;
+}
+
+/** 乗り物ごとの車窓（km・流れるか）。乗れない乗り物は null */
+function journeyScenery(kind) {
+  // 「昨日 → 今日」の再生中だけ再生中の km（終わったら journey state の effective distance。経路の端 1325.9 / 2060.9 へ丸めない）
+  return journeyState.vehicleScenery(app.journeyState, kind, vehicles.playing ? vehicles.liveKm : null);
+}
+
+/** journey state を配る（状態が決まった・変わったときだけ） */
+function applyJourney(j) {
+  app.journeyState = j;
+  journeyResidents.setJourneyResidentMode((v) => j.residentMode[v]); // 住人：train / ship ごとに schedule / absent / prelaunch
+  ui.setShipAvailable(j.shipAvailable); // MAP HUD の Ship mode button（使えない間は表示しない）
+  vehicles.applyJourney(j); // MAP の船モデル・既定の追跡対象
+  if (!j.shipAvailable && mode === 'vehicle') ui.setVehicleKind('train');
+  // 室内（作ったことのある列車・船）：住人・Room Lock・景色を引き直す。乗れなくなった乗り物の中にいたら MAP へ戻す
+  for (const [kind, room] of Object.entries(boarding.rooms)) room.applyJourneyState?.(journeyScenery(kind));
+  if (boarding.inRoom && !(boarding.kind === 'ship' ? j.shipAvailable : j.trainAvailable)) boarding.leave();
+  document.body.dataset.journeyState = j.state; // QA（見た目には使わない）
+}
+
+/** 【QA】machine-readable な journey state（DHT.journeyStatus()） */
+function journeyStatus() {
+  const j = app.journeyState;
+  const m = app.journeyMeta;
+  const minute = schedule.getScheduleTime().minutesOfDay;
+  const count = (v) => journeyResidents.getJourneyAllResidentStates(minute, v).length;
+  const placed = (v) => {
+    const room = boarding.rooms[v];
+    if (!room?.placer) return null;
+    const ch = Object.values(room.characters);
+    return { placed: ch.filter((c) => !c.unplaced).length, visible: ch.filter((c) => c.group.visible).length, collidersEnabled: ch.reduce((n, c) => n + c.colliders.filter((x) => x.col.enabled).length, 0), sleeping: ch.filter((c) => !c.unplaced && c.sleeping).length, zzz: ch.filter((c) => c.sleepVisual?.zzz).length, walking: ch.filter((c) => !c.unplaced && c.moving).length };
+  };
+  const shipBtn = document.querySelector('.mode[data-vehicle="ship"]');
+  return {
+    currentJourneyState: j?.state ?? 'PENDING',
+    date: j?.date ?? null,
+    dateSource: m.dateSource,
+    rawDistance: j?.rawDistance ?? null,
+    distanceSource: m.distanceSource,
+    effectiveDistance: j?.effectiveDistance ?? null,
+    effectiveTrainDistance: j?.effectiveTrainDistance ?? null,
+    effectiveShipDistance: j?.effectiveShipDistance ?? null,
+    trainAvailable: !!j?.trainAvailable,
+    shipAvailable: !!j?.shipAvailable,
+    shipButtonVisible: !!shipBtn && !shipBtn.hidden && shipBtn.offsetParent !== null,
+    shipModelVisible: !!vehicles.ship?.visible,
+    trainSceneryMoving: !!j?.trainSceneryMoving,
+    shipSceneryMoving: !!j?.shipSceneryMoving,
+    trainScenery: journeyScenery('train'),
+    shipScenery: journeyScenery('ship'),
+    residentMode: j?.residentMode ?? null,
+    trainResidentCount: count('train'),
+    shipResidentCount: count('ship'),
+    trainInterior: placed('train'),
+    shipInterior: placed('ship'),
+  };
 }
 
 /** v15: 追跡中の乗り物（再生中は動いている方、乗換中は乗換線上）の画面座標 → hud.anchor */
@@ -552,6 +665,10 @@ addEventListener('resize', () => {
 // 将来の拡張・デバッグ用ハンドル（コンソールから window.DHT で触れる）
 export const app = { guide, sceneryPlan, renderer, scene, camera, terrain, env, rig, mapCtl, exploreCtl, labels, cities, stations, landmarks, water, journeyLayer, journey: null, route: null, vehicles, follow, beacons, progress: null, tod, boarding, get interior() { return boarding.room; }, get room1() { return boarding.room; }, schedule, residents, scheduleDebug: null, mode: () => mode, layers: { actors, fx }, geo, presets: CAMERA_PRESETS, setMode, goPreset };
 window.DHT = app;
+// 【Phase 4F-1】journey state（決まるまで null。DHT.journeyStatus() で machine-readable に読める）
+app.journeyState = null;
+app.journeyMeta = { date: null, dateSource: 'pending', distance: null, distanceSource: 'pending', dateOverride };
+app.journeyStatus = journeyStatus;
 
 // Phase 2.5: 住人 schedule の「いまの乗り物」。新しい km の閾値は作らず、既存の state を使う
 //   室内：boarding.kind（列車に乗れば train、船に乗れば ship）
@@ -566,9 +683,29 @@ if (ui.debug) {
     if (ok && boarding.inRoom) boarding.room?.refreshSchedule?.();
     return ok;
   },
+  // 【Phase 4F-1】journey state を実行中に変える（reload 不要。URL・GSS には書かない）。例 DHT.debug.setJourney({ date: '2027-01-01', km: 1326 })
+  //   date / km の片方だけでも可（省略した方は今の値）。km は昨日 = 今日（再生なし）として列車・船を置き直す
+  setJourney: ({ date, km } = {}) => {
+    const d = date === undefined ? app.journeyMeta.date : journeyState.normalizeJourneyDate(date);
+    if (date !== undefined && date !== null && !d) return { ok: false, error: `invalid date ${JSON.stringify(date)}` };
+    const k = km === undefined ? app.journeyMeta.distance : Number(km);
+    if (km !== undefined && !Number.isFinite(k)) return { ok: false, error: `invalid km ${JSON.stringify(km)}` };
+    if (!vehicleReady) return { ok: false, error: 'vehicles not ready' };
+    const j = deriveAndLog({ date: d, source: 'DHT.debug.setJourney' }, { km: k, source: 'DHT.debug.setJourney' });
+    const ep = journeyState.vehicleProgressFor(j, { previousKm: k ?? 0, currentKm: k ?? 0 });
+    const plan = vehicles.setProgress(ep);
+    applyJourney(j);
+    hud.setProgress(ep, plan, 'url');
+    hud.setLive(vehicles.liveKm ?? ep.currentKm);
+    return { ok: true, ...journeyStatus() };
+  },
   // 【Phase 4A】置き場所の印（公共エリアの slot = 赤、各住人の部屋の席 = 青）。true / false
   placementMarkers: (on = true) => (boarding.inRoom ? boarding.room?.showPlacementMarkers?.(on) ?? false : false) };
 }
+
+// 【Phase 4F-1】journey state が決まるまで：Ship は出さない・住人は誰もいない扱い（安全側。乗車は vehicleReady まで不可）
+ui.setShipAvailable(false);
+journeyResidents.setJourneyResidentMode(() => 'absent');
 
 residents.setVehicleProvider(() => {
   if (boarding.inRoom) return { vehicle: boarding.kind, source: 'interior' };
@@ -589,6 +726,8 @@ app.scheduleDebug = new ScheduleDebug(document.getElementById('schedule-debug'),
   roomAccess: () => (boarding.inRoom ? boarding.room?.roomAccessSnapshot?.() ?? null : null),
   // 【Phase 4A】室内にいるときだけ：住人ごとの Actual Zone / Placement（residentplacement.js の snapshot）
   placement: () => (boarding.inRoom ? boarding.room?.residentPlacementSnapshot?.() ?? null : null),
+  // 【Phase 4F-1】Journey State（currentJourneyState・rawDistance・effectiveTrainDistance・effectiveShipDistance）
+  journey: () => (app.journeyState ? { state: app.journeyState.state, date: app.journeyState.date, dateSource: app.journeyMeta.dateSource, raw: app.journeyState.rawDistance, train: app.journeyState.effectiveTrainDistance, ship: app.journeyState.effectiveShipDistance } : null),
 });
 
 start();

@@ -100,6 +100,7 @@ export class Boarding {
   hitVehicle(kind, cx, cy, pad = 0) {
     const t = this.o.vehicles[kind];
     if (!t || !t.visible) return false;
+    if (this.o.vehicleAvailable && !this.o.vehicleAvailable(kind)) return false; // 【Phase 4F-1】journey state で乗れない乗り物（出発前・列車旅中の船）
     const rect = this.o.canvas.getBoundingClientRect();
     const x = cx - rect.left;
     const y = cy - rect.top;
@@ -130,6 +131,7 @@ export class Boarding {
 
   openDialog(kind = 'train') {
     if (this.state !== 'map') return;
+    if (this.o.vehicleAvailable && !this.o.vehicleAvailable(kind === 'ship' ? 'ship' : 'train')) return; // 【Phase 4F-1】journey state で乗れない乗り物
     this.state = 'dialog';
     this.kind = kind === 'ship' ? 'ship' : 'train';
     // 【v16】列車と船で文言を切り替える
@@ -184,7 +186,9 @@ export class Boarding {
       this.room = this.rooms[kind];
       this.o.suspendMap();
       // v15: 車窓の景観は「いまの累積 km」の scene（timeMode とは独立）
-      this.room.enter({ timeMode: this.o.timeMode(), km: this.o.journeyKm?.(), sceneryPlan: this.o.sceneryPlan?.() });
+      // 【Phase 4F-1】km と景色の流れは journey state から乗り物ごとに（列車：0 / d / 1325 固定、船：d / 2062 固定）
+      const sc = this.o.journeyScenery?.(kind) ?? null;
+      this.room.enter({ timeMode: this.o.timeMode(), km: sc ? sc.km : this.o.journeyKm?.(), sceneryMoving: sc ? sc.moving : true, sceneryPlan: this.o.sceneryPlan?.() });
       document.body.classList.add('is-interior');
       this.state = 'room';
       this.trips++;

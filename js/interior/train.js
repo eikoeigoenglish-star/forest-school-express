@@ -30,7 +30,7 @@ import { pushOutCircle, trs, rodX, rodZ, box, Collider } from './kit.js';
 import * as T from './textures.js';
 import { WindowScenery } from './scenery.js';
 import { RoomCharacter, listCharacters } from './characters.js';
-import { ResidentPlacer, RESIDENT_PLACEMENTS } from './residentplacement.js';
+import { RESIDENT_PLACEMENTS } from './residentplacement.js';
 import { ResidentMover, ROUTES } from './residentmovement.js';
 import { resolveRoomLook } from './looks.js';
 import { Builder } from './builder.js';
@@ -43,7 +43,8 @@ import { sharedDohentai } from './data/dohentai.js';
 import { RESIDENTS } from './data/residents.js';
 import { H, WALL, COMP, COMPARTMENTS, CORRIDOR, DOOR, LOUNGE, LOUNGE_DOOR, CREW_DOOR, SPAWN, ZONES, JUMP_POINTS, MENU_ZONES, VIEW, STAIR, CROSS, zoneAt } from './layout.js';
 import { TouchControls } from './touch.js';
-import { RoomAccess, REASON_TEXT } from './roomaccess.js';
+import { REASON_TEXT } from './roomaccess.js';
+import { JourneyResidentPlacer, JourneyRoomAccess } from './journeyinterior.js'; // 【Phase 4F-1】入力だけ journey state 込み（Phase 4A / Phase 3 の本体は無変更）
 import { isTouchUI, onTouchUIChange } from '../device.js';
 
 const PLAYER = { radius: 0.15, walk: 1.4, run: 2.4, back: 0.8, turn: 2.2, turnRun: 2.6 };
@@ -234,7 +235,7 @@ export class TrainInterior {
       if (def.model) c.loadModel(def.model).then((ok) => ok && this.mover?.onModelLoaded(c));
     }
     // 【Phase 4A】schedule の居場所 → 区画・置き場所（乗車時・分が変わったとき・DHT.debug.setTime のときだけ）
-    this.placer = new ResidentPlacer(this);
+    this.placer = new JourneyResidentPlacer(this); // 【Phase 4F-1】journey state の mode（schedule / absent / prelaunch）に従う ResidentPlacer
     // 【Phase 4B】movement zone（列車 Corridor / 船 Aft Observation Deck）で、既存の walk clip がある住人だけ waypoint を往復
     this.mover = new ResidentMover(this);
   }
@@ -894,6 +895,7 @@ export class TrainInterior {
     this.setTimeMode(opts.timeMode ?? 'day');
     if (opts.sceneryPlan) this.sceneryPlan = opts.sceneryPlan;
     this.setJourneyKm(opts.km ?? this.journeyKm ?? 0, { instant: true });
+    this.setSceneryMoving(opts.sceneryMoving ?? true); // 【Phase 4F-1】journey state：止まっている乗り物の景色は流さない
     const p = this.player;
     p.pos.set(this.spawn.x, 0, this.spawn.z);
     p.speed = p.angVel = 0;
@@ -917,7 +919,7 @@ export class TrainInterior {
     this.zone = null;
     this._visKey = null;
     // 【Phase 3】Room Lock（乗るたびに今の時刻で引き直す。kind は船のコンストラクタで決まるのでここで作る）
-    this.access ??= new RoomAccess(this, { onChange: () => this._onRoomAccessChanged() });
+    this.access ??= new JourneyRoomAccess(this, { onChange: () => this._onRoomAccessChanged() }); // 【Phase 4F-1】Room Lock の式は Phase 3 のまま
     this.access.refresh(true);
     // 【Phase 4A】住人を今の時刻の居場所へ（描画の前・update(0) の前に置くので、乗車直後に旧位置は見えない。乗り物ごとに別インスタンス）
     this.placer.sync(true);
@@ -970,6 +972,29 @@ export class TrainInterior {
     this.scenery.themes.setScene(r, { instant });
     this.sceneId = r.t > 0 && r.t < 1 ? `${r.from.id}→${r.to.id}` : r.sceneId;
     return r;
+  }
+
+  /** 【Phase 4F-1】景色の流れ（false = journey state で静止：出発前 0 km・列車旅 END 1325 km・船旅 END 2062 km） */
+  setSceneryMoving(on) {
+    this.sceneryMoving = !!on;
+    if (this.scenery) this.scenery.frozen = !this.sceneryMoving;
+  }
+
+  /**
+   * 【Phase 4F-1】journey state が変わった（DHT.debug.setJourney など）：住人（mode）・Room Lock・景色を同じフレームで引き直す。
+   *   乗車中でなくても呼べる（次の enter でも sync(true) / refresh(true) する）
+   * @param {{ km?: number, moving?: boolean } | null} scenery
+   */
+  applyJourneyState(scenery = null) {
+    if (!this._built) return;
+    if (scenery) {
+      this.setJourneyKm(scenery.km, { instant: true });
+      this.setSceneryMoving(scenery.moving);
+    }
+    this.access?.refresh(true);
+    this.placer?.sync(true);
+    this._visKey = null;
+    if (this.active) this._updateVisibility();
   }
 
   /** 時間帯（MAP と同じ 4 モード名）。車窓・室内の照明・住人の明るさを切り替える */
