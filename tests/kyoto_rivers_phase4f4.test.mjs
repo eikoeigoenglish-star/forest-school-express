@@ -166,10 +166,14 @@ test('地形：変更は京都周辺の 1km チャンク 3 つだけ。他の 21
 
 test('production code（JS / CSS / HTML）は Phase 4F-3.1 と同一：Journey State・住人・HUD・東京 0 km の branding とブラウザ title は不変', () => {
   const walk = (d) => readdirSync(root + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]));
-  const files = walk('js').filter((f) => f.endsWith('.js')).sort().concat(['css/style.css', 'index.html']);
+  // 【Phase 4F-5】瞬きの修正で変える 2 ファイル（characters.js・新規の blinkcontroller.js）だけを除き、残りの 80 ファイルは Phase 4F-4 と同一
+  //   （Phase 4F-4 時点の全ファイルの md5 は 946fa85cf12b0458928f6eca29bd89eb。瞬き以外の変更が無いことは tests/blink_phase4f5.test.mjs でも確認）
+  const EXCLUDE = ['js/interior/characters.js', 'js/interior/blinkcontroller.js'];
+  const files = walk('js').filter((f) => f.endsWith('.js') && !EXCLUDE.includes(f)).sort().concat(['css/style.css', 'index.html']);
+  assert.equal(files.length, 80);
   const h = createHash('md5');
   for (const f of files) { h.update(f); h.update(readFileSync(root + f)); }
-  assert.equal(h.digest('hex'), '946fa85cf12b0458928f6eca29bd89eb');
+  assert.equal(h.digest('hex'), 'bd3729962362e19d123c4925e8ec0577');
   // 東京 0 km（Phase 4F-3.1）・title・DHT ROUTE も明示的に
   assert.match(read('js/journey.js'), /name: 'FOREST SCHOOL EXPRESS 0 km'[\s\S]{0,400}wExtra: 176,/);
   assert.match(read('css/style.css'), /\.label--route-start \{ translate: calc\(-50% - 14px\) 0; \}/);
