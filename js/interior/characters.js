@@ -22,6 +22,7 @@ import { applyQuadPose, filterIdle, bodyMinY, poseTail } from './quadpose.js';
 import { isTouchUI } from '../device.js';
 import { RESIDENTS } from './data/residents.js'; // 【v21】表示名（Cさん など）。内部 ID・GLB はそのまま
 import { SleepVisual, createZzzSprite, findEyeMorphs, isScheduleSleeping, sleepIndicatorHeight } from './sleepvisual.js'; // 【Phase 4E】
+import { BLINK_PROFILES, EyeRestGuard, ProceduralBlink, openEyesAtLoad } from './blinkcontroller.js'; // 【Phase 4F-5】A・Y・リンさんの瞬き
 
 const SEAT_Y = BENCH.seatTop;
 /** リンさんの席（個室の中心からの x・窓からの z）。x は背もたれの手前、z はクッション（0.92 / 1.8）の間 */
@@ -299,6 +300,8 @@ export class RoomCharacter {
       yawed.rotation.y = (this.def.yaw ?? 0) + Math.PI; // glTF の +Z（前）→ -Z
       yawed.add(root);
       holder.add(yawed);
+      // 【Phase 4F-5】A：GLB の既定の顔が閉じた目（blink_L / R = 1）。mixer を作る前に開いた目へ（歩いて idle が止まっても開いたまま）
+      if (BLINK_PROFILES[this.id]?.openEyesAtLoad) this.eyesOpenedAtLoad = openEyesAtLoad(root);
       if (this.def.kind === 'human') this._poseHuman(holder, yawed, root, this.def.pose ?? 'stand');
       else this._seatAnimal(holder, yawed, root, gltf.animations ?? []);
       this.setBody(holder, false);
@@ -331,6 +334,32 @@ export class RoomCharacter {
     const hp = head ? head.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv) : null;
     this.sleepVis.setHeight(h, hp ? hp.x : 0, hp ? hp.z : 0);
     this.sleepVis.bindModel(findEyeMorphs(root), { blink: holder.userData.blink ?? null });
+    // 【Phase 4F-5】Y・リンさん：瞬きの clip が無い → 既存の blink morph を直接動かす（morph は上で 1 回だけ集めたもの）
+    if (BLINK_PROFILES[this.id]?.procedural) this.procBlink = new ProceduralBlink(this.sleepVis.morphs);
+    // 【Phase 4F-5】A：歩行中など idle が止まっている間に、mixer が覚え直した「元の値」（閉じた目）へ戻さないように
+    if (BLINK_PROFILES[this.id]?.openEyesAtLoad) this.eyeGuard = new EyeRestGuard(this.sleepVis, this.anim, holder.userData.blink ?? null);
+  }
+
+  /** 【Phase 4F-5】QA：瞬きの状態（読むだけ。UI には出さない） */
+  get blinkDebug() {
+    const u = this.body?.userData ?? {};
+    const p = this.procBlink;
+    const closed = this.sleepVis.eyesClosed;
+    const m = this.sleepVis.morphs[0];
+    const w = m ? m.mesh.morphTargetInfluences[m.main] : null;
+    const sides = m ? m.sides.map((k) => m.mesh.morphTargetInfluences[k]) : [];
+    return {
+      residentId: this.id,
+      mode: p ? 'procedural' : u.blink ? 'clip' : 'none',
+      eyeState: closed || (sides.length && sides.every((v) => v >= 0.999)) ? 'closed' : (w ?? 0) <= 0.001 && sides.every((v) => v <= 0.001) ? 'open' : 'partial',
+      blinkWeight: w,
+      sideWeights: sides,
+      blinkActive: p ? p.active : !!u.blink?.isRunning?.(),
+      sleeping: this.sleepVis.on,
+      nextBlinkIn: p ? Math.max(0, p.nextIn - (p.active ? 0 : p._t)) : (u.blinkIn ?? null),
+      blinks: p ? p.blinks : null,
+      eyesOpenedAtLoad: this.eyesOpenedAtLoad ?? 0,
+    };
   }
 
   /** 動物：座りのクリップを再生し、ポーズを当てた形を測って座面に置く */
@@ -665,6 +694,8 @@ export class RoomCharacter {
         }
       }
       u.mixer?.update(dt);
+      this.procBlink?.update(dt, this.sleepVis.blinkAllowed); // 【Phase 4F-5】Y・リンさん：起きているときだけ瞬き（sleeping は下で閉じた目）
+      this.eyeGuard?.update(); // 【Phase 4F-5】A：起きていて blink も idle も目を動かしていない間は開いた目
       this.sleepVis.afterMixer(); // 【Phase 4E】sleeping：clip が blink の weight を書いても閉じたまま
       // 【Phase 4B】歩き ↔ idle のクロスフェード中は、接地の位置（体の中心・足の裏）も重みで補間
       const a = this.anim;
