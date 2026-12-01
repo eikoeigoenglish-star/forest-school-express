@@ -45,6 +45,7 @@ import { H, WALL, COMP, COMPARTMENTS, CORRIDOR, DOOR, LOUNGE, LOUNGE_DOOR, CREW_
 import { TouchControls } from './touch.js';
 import { REASON_TEXT } from './roomaccess.js';
 import { JourneyResidentPlacer, JourneyRoomAccess } from './journeyinterior.js'; // 【Phase 4F-1】入力だけ journey state 込み（Phase 4A / Phase 3 の本体は無変更）
+import { MealPropLayer } from './mealvisual.js'; // 【Phase 4F-7】食事の場面の料理（固定 meal slot・赤／緑の煙。collider・interaction なし）
 import { isTouchUI, onTouchUIChange } from '../device.js';
 
 const PLAYER = { radius: 0.15, walk: 1.4, run: 2.4, back: 0.8, turn: 2.2, turnRun: 2.6 };
@@ -238,6 +239,8 @@ export class TrainInterior {
     this.placer = new JourneyResidentPlacer(this); // 【Phase 4F-1】journey state の mode（schedule / absent / prelaunch）に従う ResidentPlacer
     // 【Phase 4B】movement zone（列車 Corridor / 船 Aft Observation Deck）で、既存の walk clip がある住人だけ waypoint を往復
     this.mover = new ResidentMover(this);
+    // 【Phase 4F-7】meal props：住人の座る slot ごとの固定 meal slot（区画の section の子 → 既存の culling に従う）
+    this.meals = new MealPropLayer(this, { THREE, material: this.mats.paint });
   }
 
   /** 【Phase 4A】住人の当たり判定・話しかける位置を、いまの席（c.seat / c.facing）に合わせる */
@@ -301,6 +304,7 @@ export class TrainInterior {
   /** 【Phase 4A】置き直した：見える区画（住人の表示・mixer の更新対象）を次の _updateVisibility で作り直す */
   _onResidentsPlaced() {
     this.mover?.afterPlaced(); // 【Phase 4C】route の交代（前の住人が route を空けた後に次の住人が歩き始める）
+    this.meals?.invalidate(); // 【Phase 4F-7】料理の slot も同じ置き直しで引き直す
     this._visKey = null;
   }
 
@@ -310,6 +314,11 @@ export class TrainInterior {
     this.access?.refresh();
     this.placer?.sync();
     if (this.active) this._updateVisibility();
+  }
+
+  /** 【Phase 4F-7】Debug / QA：いま出ている料理（slot・meal type・住人・煙・区画が描かれているか） */
+  mealPropSnapshot() {
+    return this.meals?.snapshot() ?? [];
   }
 
   /** 【Phase 4A】Debug / QA：住人ごとの schedule location・実際の区画・置き場所 */
@@ -1580,6 +1589,7 @@ export class TrainInterior {
     else if (this.scenery.group.visible) this.scenery.cull(this.camera, this._portal);
     this.hologram.update(dt, this.camera, this.hologram.group.visible);
     this._tickResidents(dt);
+    this.meals?.update(dt); // 【Phase 4F-7】分・mode が変わったときだけ判定。見えている煙だけ動かす
     this._updatePrompt();
     const st = this.stats;
     st.frames++;
@@ -1789,6 +1799,8 @@ export class TrainInterior {
     this.placer = null;
     this.mover?.dispose(); // 【Phase 4B】route / movement state
     this.mover = null;
+    this.meals?.dispose(); // 【Phase 4F-7】
+    this.meals = null;
     this._built = false;
   }
 }

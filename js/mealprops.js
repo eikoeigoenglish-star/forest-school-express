@@ -1,0 +1,171 @@
+/**
+ * mealprops.js — 【Phase 4F-7】Meal Props の判定（meal type resolver）と固定 meal slot のデータ
+ * ---------------------------------------------------------------------------
+ * 「いま、この住人の前に、どの料理を出すか」を 1 か所で決める。3D（three.js）・DOM には依存しない。
+ *
+ *   resident state（schedule の行：location・note・dialogue・時刻）
+ *     + resident mode（journeyresidents.js：schedule / absent / prelaunch / newyear）
+ *       ↓ resolveMealType()   … MEAL_RULES（データの表）を上から順に照合。最初に当たった meal type
+ *       ↓ resolveMealSlot()   … 住人がいま座っている placement slot（residentplacement.js）→ 固定 meal slot（MEAL_SLOTS）
+ *   { slotKey → { type, residentId } }   … interior/mealvisual.js がその slot の料理だけを表示する
+ *
+ * 表示する条件（すべて満たすとき）：
+ *   ・resident mode が 'schedule'（PRELAUNCH_EMPTY / PRELAUNCH_READY・元日 'newyear'・無人 'absent' は出さない）
+ *   ・location が MEAL_LOCATIONS（Dining & Lounge / View Room / Aft Observation Deck）。私室（Room1〜4）は対象外
+ *   ・住人が awake（sleeping の行は料理を出さない）
+ *   ・MEAL_RULES のどれかに当たる（＝その行が食事の場面）
+ *
+ * 食事かどうかは schedule TSV の「備考」（note：朝食・昼食・夕食・バナナ・赤い煙・緑の煙）で決める。
+ * セリフ（dialogue）と備考は同じ行なので、出る料理とその時のセリフの文脈が一致する（unit test で確認）。
+ * schedule data・resolver・placement は変更しない（読むだけ）。
+ *
+ * 将来の拡張（ドングリ・ニンジン・個別メニュー）は MEAL_RULES に 1 行足し、mealvisual.js に形を 1 つ足すだけ。
+ */
+import { resolvePlacement } from './interior/residentplacement.js';
+
+/** meal type（mealvisual.js の形と 1 対 1） */
+export const MEAL_TYPES = Object.freeze(['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green']);
+
+/** 煙の色（料理の子として出す演出）。煙の無い meal type は無い（null） */
+export const MEAL_SMOKE = Object.freeze({ mystery_red: 'red', mystery_green: 'green' });
+
+/** meal prop を出してよい場所（schedule location） */
+export const MEAL_LOCATIONS = Object.freeze(['Dining & Lounge', 'View Room', 'Aft Observation Deck']);
+
+/** 時間帯（備考に種類の書かれていない「食事」の行のための既定値。開始時刻で決める） */
+export function mealTimeBand(minutes) {
+  if (!Number.isFinite(minutes)) return null;
+  const m = ((minutes % 1440) + 1440) % 1440;
+  if (m >= 300 && m < 600) return 'breakfast'; // 05:00–10:00
+  if (m >= 600 && m < 960) return 'lunch'; // 10:00–16:00
+  return 'dinner';
+}
+
+/**
+ * meal type の規則（上から順に照合。最初に当たった行の type）。
+ *   resident … その住人だけ（省略 = 全員）
+ *   note     … 備考に含まれる語（正規表現）
+ *   type     … meal type。'timeBand' なら mealTimeBand(state.startMinutes)
+ * 怪しい料理（赤・緑の煙）は「すすめられる側」のリンさんの前にだけ出す。すすめる側（C・S / H）は同じ行の昼食・夕食。
+ */
+export const MEAL_RULES = Object.freeze([
+  Object.freeze({ type: 'mystery_red', resident: 'rin', note: /赤い煙/ }),
+  Object.freeze({ type: 'mystery_green', resident: 'rin', note: /緑の煙/ }),
+  Object.freeze({ type: 'banana', note: /バナナ/ }),
+  Object.freeze({ type: 'breakfast', note: /朝食/ }),
+  Object.freeze({ type: 'lunch', note: /昼食/ }),
+  Object.freeze({ type: 'dinner', note: /夕食/ }),
+  Object.freeze({ type: 'timeBand', note: /食事/ }), // 種類の書かれていない食事（いまの schedule には無い。将来用）
+]);
+
+/**
+ * meal type resolver。食事を出さないときは null。
+ * @param {object|null} state resident state（resolver / journey override の state と同じ形）
+ * @param {{ mode?: string }} [ctx] mode = その乗り物の resident mode（省略 = 'schedule'）
+ */
+export function resolveMealType(state, { mode = 'schedule' } = {}) {
+  if (!state || mode !== 'schedule') return null;
+  if (!MEAL_LOCATIONS.includes(state.location)) return null;
+  if (state.sleeping) return null;
+  const note = state.note ?? '';
+  for (const r of MEAL_RULES) {
+    if (r.resident && r.resident !== state.residentId) continue;
+    if (!r.note.test(note)) continue;
+    return r.type === 'timeBand' ? mealTimeBand(state.startMinutes) : r.type;
+  }
+  return null;
+}
+
+/* ---------------------------------------------------------------------- */
+/* 固定 meal slot                                                           */
+/* ---------------------------------------------------------------------- */
+/**
+ * vehicle → location → placement slot 名 → 料理を置く点 { x, y, z, yaw }（y = 置く面の高さ）。
+ * 住人の手には持たせない。住人の座る slot（residentplacement.js の placement.slot）ごとに、
+ * 既存の家具（卓・小卓・座面・床）の上の 1 点を決めておき、その slot の住人が食事中のときだけ表示する。
+ * 同じ placement slot を時間帯で共有する住人（列車 lounge-3 の C・H など）は同じ meal slot を使う。
+ *   列車 Dining & Lounge … 丸テーブル（20.3, 2.15・天板 0.60）・窓辺の小卓（17.95, 0.85・0.55）・大テーブル（天板 0.76。既存の皿の上）・床
+ *   列車 View Room       … ソファーの座面（0.49。C の隣）
+ *   船 Dining & Lounge   … コーヒーテーブル（11.95, 6.35・天板 0.46）・食卓 table4（8.3, 2.05・0.76。既存の皿の上）・床
+ *   船 View Room         … ソファーの座面（0.49）
+ *   船 Aft Observation Deck … いまの schedule に食事の場面は無い（slot なし。足すときはここへ）
+ */
+const S = (x, y, z, yaw = 0) => Object.freeze({ x, y, z, yaw });
+const PLATE = 0.777; // 大テーブル・食卓：既存の白い皿の上面
+export const MEAL_SLOTS = Object.freeze({
+  train: Object.freeze({
+    'Dining & Lounge': Object.freeze({
+      'lounge-4': S(20.3, 0.6, 2.4, 0), // リンさん（丸テーブルのリンさん側）
+      'lounge-3': S(20.3, 0.6, 1.9, Math.PI), // C・H（丸テーブルの向かい側）
+      'floor-roundtable': S(19.72, 0, 2.15, -Math.PI / 2), // S（丸テーブルの横の床。S の正面）
+      'lounge-2': S(18.08, 0.55, 0.99, Math.PI / 2), // Y（窓辺の小卓）
+      'dining-s1': S(12.35, PLATE, 1.62, Math.PI), // A
+      'dining-s2': S(13.4, PLATE, 1.62, Math.PI), // Sy
+      'dining-p2': S(13.4, PLATE, 2.28, 0), // M
+      'floor-mid': S(15.15, 0, 2.4, Math.PI / 2), // D（伏せた仔馬の頭の前の床）
+    }),
+    'View Room': Object.freeze({
+      'sofa-2': S(-10.64, 0.49, 1.62, Math.PI / 2), // C のバナナ（ソファーの隣の座面）
+    }),
+    'Aft Observation Deck': Object.freeze({}),
+  }),
+  ship: Object.freeze({
+    'Dining & Lounge': Object.freeze({
+      'armchair-1': S(11.8, 0.46, 6.12, -Math.PI / 2), // リンさん（コーヒーテーブルのリンさん側）
+      'armchair-2': S(11.8, 0.46, 6.6, -Math.PI / 2), // H
+      'sofa-1': S(12.12, 0.46, 6.13, Math.PI / 2), // C
+      'sofa-2': S(12.12, 0.46, 6.57, Math.PI / 2), // S
+      'table1-s1': S(7.98, PLATE, 1.78, Math.PI), // Y
+      'table1-s2': S(8.62, PLATE, 1.78, Math.PI), // A
+      'table1-p1': S(7.98, PLATE, 2.32, 0), // Sy
+      'table1-p2': S(8.62, PLATE, 2.32, 0), // M
+      'floor-aft': S(14.15, 0, 2.75, Math.PI), // D（伏せた仔馬の頭の前の床）
+    }),
+    'View Room': Object.freeze({
+      'sofa-s2': S(-8.24, 0.49, 1.87, Math.PI / 2), // C のバナナ
+    }),
+    'Aft Observation Deck': Object.freeze({}),
+  }),
+});
+
+/** meal slot の一意な鍵（vehicle/location/slot） */
+export const mealSlotKey = (vehicle, location, slot) => `${vehicle}/${location}/${slot}`;
+
+/** すべての meal slot（vehicle ごと）：[{ key, vehicle, location, slot, x, y, z, yaw }] */
+export function listMealSlots(vehicle) {
+  const t = MEAL_SLOTS[vehicle];
+  if (!t) return [];
+  return Object.entries(t).flatMap(([location, slots]) => Object.entries(slots).map(([slot, p]) => ({ key: mealSlotKey(vehicle, location, slot), vehicle, location, slot, ...p })));
+}
+
+/**
+ * 住人のいまの placement slot → meal slot。無ければ null（私室 'home'・slot 未定義）
+ * @returns {{ key, vehicle, location, slot, x, y, z, yaw } | null}
+ */
+export function resolveMealSlot(vehicle, residentId, location) {
+  const r = resolvePlacement(vehicle, residentId, location);
+  if (!r.ok || r.home) return null;
+  const p = MEAL_SLOTS[vehicle]?.[location]?.[r.placement.slot];
+  return p ? { key: mealSlotKey(vehicle, location, r.placement.slot), vehicle, location, slot: r.placement.slot, ...p } : null;
+}
+
+/**
+ * いま表示する料理（slot 単位）。states = その乗り物の住人 state の配列（journey override 込み）。
+ * @returns {{ meals: Map<string, { type: string, residentId: string, slot: object }>, missingSlot: string[] }}
+ *   missingSlot … 食事中なのに meal slot が無い住人（QA。0 が合格）
+ */
+export function assignMeals(vehicle, states, mode = 'schedule') {
+  const meals = new Map();
+  const missingSlot = [];
+  for (const s of states ?? []) {
+    const type = resolveMealType(s, { mode });
+    if (!type) continue;
+    const slot = resolveMealSlot(vehicle, s.residentId, s.location);
+    if (!slot) {
+      missingSlot.push(`${vehicle} ${s.residentId} ${s.location}`);
+      continue;
+    }
+    meals.set(slot.key, { type, residentId: s.residentId, slot });
+  }
+  return { meals, missingSlot };
+}

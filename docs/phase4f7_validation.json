@@ -1,0 +1,342 @@
+{
+ "phase": "4F-7 Meal Props",
+ "baseline": "Phase 4F-6 完了済み作業ツリー（forest-school-express-phase4f6-new-year-day）",
+ "baseline_test_count": 174,
+ "meal_types": [
+  "breakfast",
+  "lunch",
+  "dinner",
+  "banana",
+  "mystery_red",
+  "mystery_green"
+ ],
+ "meal_locations": [
+  "Dining & Lounge",
+  "View Room",
+  "Aft Observation Deck"
+ ],
+ "resolver": "js/mealprops.js resolveMealType：MEAL_RULES（7 行のデータ表）を上から照合。入力 = resident state（location・note・sleeping・startMinutes）+ resident mode",
+ "fixed_slots": {
+  "train": 9,
+  "ship": 10,
+  "keyed_by": "vehicle / location / placement slot（residentplacement.js の slot 名）",
+  "missing_slot_all_minutes": 0,
+  "slot_conflicts_all_minutes": 0,
+  "max_simultaneous_meals": 4
+ },
+ "scenes": {
+  "A_train_lunch_1230": {
+   "rin": "mystery_red",
+   "monkey": "lunch",
+   "squirrel": "lunch"
+  },
+  "A_ship_lunch_1230": {
+   "rin": "mystery_red",
+   "monkey": "lunch",
+   "squirrel": "lunch"
+  },
+  "B_C_train_1830": {
+   "rin": "mystery_green",
+   "duck": "dinner",
+   "monkey": "banana"
+  },
+  "B_C_ship_1830": {
+   "rin": "mystery_green",
+   "duck": "dinner",
+   "monkey": "banana"
+  },
+  "F_train_0730": {
+   "cat": "breakfast",
+   "tiger": "breakfast",
+   "rabbit": "breakfast",
+   "pony": "breakfast"
+  },
+  "F_train_1330": {
+   "dog": "lunch",
+   "cat": "lunch",
+   "tiger": "lunch"
+  },
+  "F_train_1930": {
+   "dog": "dinner",
+   "cat": "dinner",
+   "tiger": "dinner"
+  },
+  "F_ship_0730": {
+   "cat": "breakfast",
+   "tiger": "breakfast",
+   "rabbit": "breakfast",
+   "pony": "breakfast"
+  }
+ },
+ "dialogue_consistency": {
+  "A_train": {
+   "rin": "ちょ、ちょっと待ってください。赤い煙が出ていますけど……！？",
+   "monkey": "⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、これ食べてみて！ 赤い煙はサービスだよ！",
+   "squirrel": "リン師匠、遠慮はいりません。赤い煙が出ているだけですから。"
+  },
+  "B_C_train": {
+   "rin": "今度は緑色ですか！？ これ、本当に食べ物なんですよね……？",
+   "duck": "リン先生、今夜はこちらをどうぞ。緑の煙が出ていますが、味は保証します。",
+   "monkey": "景色を見ながら食べるバナナ、いつもよりおいしいよ。"
+  },
+  "unit_test": "全 1440 分 × 列車・船で、赤／緑／バナナの料理 ⇔ 対応するセリフの行（双方向）"
+ },
+ "smoke": {
+  "A": [
+   {
+    "slot": "lounge-4",
+    "color": "meal-smoke:red",
+    "puffs": 6,
+    "maxOpacity": 0.46834812150561783,
+    "moved": true,
+    "additive": false,
+    "depthWrite": false
+   }
+  ],
+  "B": [
+   {
+    "slot": "lounge-4",
+    "color": "meal-smoke:green",
+    "puffs": 6,
+    "maxOpacity": 0.4390006927521294,
+    "moved": true,
+    "additive": false,
+    "depthWrite": false
+   }
+  ],
+  "A ship": [
+   {
+    "slot": "armchair-1",
+    "color": "meal-smoke:red",
+    "puffs": 6,
+    "maxOpacity": 0.46834812150561783,
+    "moved": true,
+    "additive": false,
+    "depthWrite": false
+   }
+  ],
+  "B ship": [
+   {
+    "slot": "armchair-1",
+    "color": "meal-smoke:green",
+    "puffs": 6,
+    "maxOpacity": 0.4390006927521294,
+    "moved": true,
+    "additive": false,
+    "depthWrite": false
+   }
+  ]
+ },
+ "hidden": {
+  "PRELAUNCH_READY": {
+   "state": "PRELAUNCH_READY",
+   "calendarMode": "NONE",
+   "mealCounts": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "PRELAUNCH_EMPTY": {
+   "state": "PRELAUNCH_EMPTY",
+   "calendarMode": "NONE",
+   "mealCounts": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "NEW_YEAR_DAY_2027_01_01": {
+   "state": "TRAIN_JOURNEY",
+   "calendarMode": "NEW_YEAR_DAY",
+   "mealCounts": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "non_meal_times": {
+   "G_train_1000": 0,
+   "G_train_1500": 0,
+   "G_train_2230": 0,
+   "G_boundary_1259_1300": {
+    "1259": {
+     "rin": "mystery_red",
+     "monkey": "lunch",
+     "squirrel": "lunch"
+    },
+    "1300": {
+     "dog": "lunch",
+     "cat": "lunch",
+     "tiger": "lunch"
+    }
+   },
+   "G_ship_1000": 0,
+   "G_ship_1500": 0,
+   "G_ship_2230": 0
+  }
+ },
+ "date_switch_no_reload": [
+  {
+   "date": "2027-01-03",
+   "state": "TRAIN_JOURNEY",
+   "calendarMode": "NONE",
+   "meals": {
+    "rin": "mystery_red",
+    "monkey": "lunch",
+    "squirrel": "lunch"
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "state": "TRAIN_JOURNEY",
+   "calendarMode": "NEW_YEAR_DAY",
+   "meals": {}
+  },
+  {
+   "date": "2026-12-31",
+   "state": "PRELAUNCH_READY",
+   "calendarMode": "NONE",
+   "meals": {}
+  },
+  {
+   "date": "2027-01-02",
+   "state": "TRAIN_JOURNEY",
+   "calendarMode": "NONE",
+   "meals": {
+    "rin": "mystery_red",
+    "monkey": "lunch",
+    "squirrel": "lunch"
+   }
+  }
+ ],
+ "collision_interaction": {
+  "mealObjects": 30,
+  "decorative": true,
+  "colliderHits": 0,
+  "targetHits": 0,
+  "raycastHits": 0,
+  "nearestTarget": null,
+  "colliders": 79,
+  "targets": 15
+ },
+ "journey_state_regression": "PRELAUNCH_EMPTY / PRELAUNCH_READY / TRAIN_JOURNEY / SHIP_JOURNEY / JOURNEY_COMPLETE の既存 test 全件 PASS。journeystate.js md5 無変更",
+ "performance_delta": {
+  "isolated_same_frame": {
+   "train_1230": {
+    "on": {
+     "calls": 125,
+     "tris": 689466
+    },
+    "off": {
+     "calls": 116,
+     "tris": 686986
+    },
+    "deltaCalls": 9,
+    "deltaTris": 2480,
+    "shown": 3,
+    "updateMicros": 0.828
+   },
+   "train_0730": {
+    "on": {
+     "calls": 84,
+     "tris": 536946
+    },
+    "off": {
+     "calls": 81,
+     "tris": 535746
+    },
+    "deltaCalls": 3,
+    "deltaTris": 1200,
+    "shown": 4,
+    "updateMicros": 0.142
+   },
+   "ship_1830": {
+    "on": {
+     "calls": 70,
+     "tris": 167345
+    },
+    "off": {
+     "calls": 62,
+     "tris": 166229
+    },
+    "deltaCalls": 8,
+    "deltaTris": 1116,
+    "shown": 3,
+    "updateMicros": 0.743
+   }
+  },
+  "cross_page_vs_baseline": {
+   "train_1230": {
+    "before": {
+     "calls": 116,
+     "tris": 686986,
+     "frameMs": 914.03
+    },
+    "after": {
+     "calls": 126,
+     "tris": 704106,
+     "frameMs": 900.54
+    },
+    "deltaCalls": 10,
+    "deltaTris": 17120
+   },
+   "train_0730": {
+    "before": {
+     "calls": 80,
+     "tris": 535530,
+     "frameMs": 650.18
+    },
+    "after": {
+     "calls": 84,
+     "tris": 536946,
+     "frameMs": 635.35
+    },
+    "deltaCalls": 4,
+    "deltaTris": 1416
+   },
+   "ship_1830": {
+    "before": {
+     "calls": 62,
+     "tris": 166229,
+     "frameMs": 561.76
+    },
+    "after": {
+     "calls": 70,
+     "tris": 167345,
+     "frameMs": 572.46
+    },
+    "deltaCalls": 8,
+    "deltaTris": 1116
+   }
+  },
+  "note": "isolated（同じページ・同じフレームで meal group の表示だけを切り替え）が正。料理を消した値は baseline と一致（train 12:30 686986 tris）"
+ },
+ "test_total": 187,
+ "new_tests": 13,
+ "test_failures": 0,
+ "browser_qa_failures": 0,
+ "runtime_errors": 0,
+ "nan_count": 0,
+ "infinity_count": 0,
+ "glb_added": 0,
+ "glb_changed": false,
+ "css_changed": false,
+ "html_changed": false,
+ "hud_changed": false,
+ "changed_files": [
+  "js/mealprops.js (new)",
+  "js/interior/mealvisual.js (new)",
+  "js/interior/train.js",
+  "tests/mealprops_phase4f7.test.mjs (new)",
+  "tests/qa_phase4f7_browser.py (new)",
+  "tests/kyoto_rivers_phase4f4.test.mjs (frozen-file guard updated)",
+  "README.md",
+  "docs/phase4f7_validation.json (new)",
+  "REPORT_PHASE4F7_MEAL_PROPS.md (new)",
+  "changed_files_phase4f7.txt (new)"
+ ]
+}

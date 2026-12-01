@@ -1,0 +1,27 @@
+Phase 4F-7 Meal Props — changed files (baseline: Phase 4F-6 working tree, 174 / 174 PASS)
+
+added
+  js/mealprops.js                        meal type resolver (MEAL_RULES data table), MEAL_SLOTS (fixed meal slots: train 9 / ship 10),
+                                         resolveMealType / resolveMealSlot / assignMeals (three.js-free)
+  js/interior/mealvisual.js              MealPropLayer (slot Groups under zone sections), 6 meal shapes (1 merged mesh each),
+                                         SmokePlume (6 sprites, shared DataTexture), decorative (no raycast / collider / target)
+  tests/mealprops_phase4f7.test.mjs      13 tests
+  tests/qa_phase4f7_browser.py           browser QA script
+  docs/phase4f7_validation.json
+  REPORT_PHASE4F7_MEAL_PROPS.md
+  changed_files_phase4f7.txt
+
+modified
+  js/interior/train.js                   +12 lines: import; MealPropLayer construction (after ResidentMover); invalidate in
+                                         _onResidentsPlaced; meals.update(dt) after _tickResidents; dispose; QA getter mealPropSnapshot
+                                         (ShipInterior inherits all of it — ship.js unchanged)
+  tests/kyoto_rivers_phase4f4.test.mjs   production-code md5 guard now also excludes the 3 files above (other 76 files still pinned)
+  README.md                              one paragraph (Phase 4F-7 note)
+
+removed
+  (none)
+
+unchanged
+  models/** (no GLB added or changed) · index.html · css/style.css · HUD · data/water.json · schedule TSV / dialogue
+  js/residentschedule.js · residentplacement.js · roomaccess.js · residentmovement.js · sleepvisual.js · blinkcontroller.js
+  characters.js · journeystate.js · journeyresidents.js · calendarmode.js · main.js · ship.js · shipbuild.js · lounge.js · all other JS
