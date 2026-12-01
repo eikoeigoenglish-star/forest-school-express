@@ -494,8 +494,10 @@ export class JourneyLayer {
     const s = J.rail.startStation;
     const sp = latLonToWorld(s.routeLat ?? s.lat, s.routeLon ?? s.lon);
     items.push({
-      id: 'dht-start', name: 'DHT EXPRESS 0 km', sub: '東京 START', type: 'routeend', cls: 'label--route-start',
+      id: 'dht-start', name: 'FOREST SCHOOL EXPRESS 0 km', sub: '東京 START', type: 'routeend', cls: 'label--route-start',
       x: sp.x, z: sp.z, getY: (g) => g + 1.2, maxDist: 420, prio: 3.6, nearDist: 60, prioNear: PRIO_NEAR.routeend, meta: s,
+      // 【Phase 4F-3.1】CSS で地点の左へずらす分（.label--route-start）。重なり除去の幅を左右に広げて、ずらした先も覆う
+      wExtra: 176,
     });
     const e = J.rail.endStation;
     const ep = latLonToWorld(e.routeLat ?? e.lat, e.routeLon ?? e.lon);
