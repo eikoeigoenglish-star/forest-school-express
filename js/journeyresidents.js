@@ -8,6 +8,8 @@
  *   'absent'    … その乗り物に住人はいない：state は null、部屋は空室（Lock しない）
  *   'prelaunch' … PRELAUNCH_READY：9 人が列車の自分の部屋に固定・awake（sleeping = false）・固定セリフ。
  *                 部屋は「住人あり・全員 awake」→ 正式ルール（1 人以上いて全員 sleeping なら Lock）により Lock しない
+ *   'newyear'   … 【Phase 4F-6】2027-01-01 の TRAIN_JOURNEY（calendarmode.js の calendar special override）：
+ *                 'prelaunch' と同じく 9 人が列車の自分の部屋に固定・awake・元日専用の固定セリフ（walk・sleep・Lock なし）
  *
  * mode は main.js が journeystate.js の deriveJourney().residentMode から setJourneyResidentMode で登録する。
  * 未登録（Node の既存 unit test など）は常に 'schedule'（Phase 4E と同じ）。
@@ -24,8 +26,11 @@ import {
   RESIDENT_INFO,
 } from './residentschedule.js';
 import { prelaunchResidentState } from './journeystate.js';
+import { newYearResidentState } from './calendarmode.js';
 
-export const RESIDENT_MODES = Object.freeze(['schedule', 'absent', 'prelaunch']);
+export const RESIDENT_MODES = Object.freeze(['schedule', 'absent', 'prelaunch', 'newyear']);
+/** 固定 state の mode（9 人が自分の部屋・awake・固定セリフ）→ state を作る関数 */
+const FIXED_MODES = Object.freeze({ prelaunch: prelaunchResidentState, newyear: newYearResidentState });
 
 let provider = null;
 let version = 0;
@@ -41,7 +46,7 @@ export function journeyResidentModeVersion() {
   return version;
 }
 
-/** 乗り物の resident mode（'schedule' | 'absent' | 'prelaunch'） */
+/** 乗り物の resident mode（'schedule' | 'absent' | 'prelaunch' | 'newyear'） */
 export function getJourneyResidentMode(vehicleType = undefined) {
   const v = resolveVehicle(vehicleType);
   if (!v || !provider) return 'schedule';
@@ -49,10 +54,10 @@ export function getJourneyResidentMode(vehicleType = undefined) {
   return RESIDENT_MODES.includes(m) ? m : 'schedule';
 }
 
-const prelaunchCache = {};
-function prelaunchState(v, id) {
-  const c = (prelaunchCache[v] ??= {});
-  return (c[id] ??= prelaunchResidentState(v, RESIDENT_INFO[id])); // 同じ住人は毎回同じ凍結オブジェクト
+const fixedCache = {};
+function fixedState(mode, v, id) {
+  const c = ((fixedCache[mode] ??= {})[v] ??= {});
+  return (c[id] ??= FIXED_MODES[mode](v, RESIDENT_INFO[id])); // 同じ mode・住人は毎回同じ凍結オブジェクト
 }
 
 /** 住人 1 人の state（journey override 込み）。引数は resolver の getResidentState と同じ */
@@ -62,7 +67,7 @@ export function getJourneyResidentState(id, minutesOfDay = getScheduleTime().min
   if (!base) return null;
   const mode = getJourneyResidentMode(v);
   if (mode === 'absent') return null;
-  if (mode === 'prelaunch') return prelaunchState(v, base.residentId);
+  if (FIXED_MODES[mode]) return fixedState(mode, v, base.residentId);
   return base;
 }
 
@@ -73,7 +78,7 @@ export function getJourneyAllResidentStates(minutesOfDay = getScheduleTime().min
   if (mode === 'schedule' || !v) return getAllResidentStates(minutesOfDay, v);
   if (mode === 'absent') return Object.freeze([]);
   if (!Number.isInteger(minutesOfDay) || minutesOfDay < 0 || minutesOfDay >= 1440) return Object.freeze([]);
-  return Object.freeze(RESIDENT_IDS.map((id) => prelaunchState(v, id)));
+  return Object.freeze(RESIDENT_IDS.map((id) => fixedState(mode, v, id)));
 }
 
 /**

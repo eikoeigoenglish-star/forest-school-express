@@ -189,6 +189,11 @@ body.mode-explore .crosshair { display: block; }
 .label--routekm-sea::after { background: rgba(200, 255, 240, 0.85); }
 .label--routeend { background: rgba(20, 16, 4, 0.84); color: #ffe27a; font-size: 12px; letter-spacing: 0.08em; box-shadow: 0 0 10px rgba(255, 210, 110, 0.45); }
 .label--route-end { color: #ffbf73; }
+/* 【Phase 4F-3.1】東京 0 km（FOREST SCHOOL EXPRESS 0 km）：Journey Progress の吹き出しの点は列車＝この地点の真上に来るので、
+   ラベルを地点の左へ寄せる（右端 = 地点 − 14px。文字の大きさ・色は同じ）。足は右端に置いて地点の側を指す。
+   translate は labels.js が毎フレーム書く transform とは別の property なので、配置・重なり除去の処理には手を入れない */
+.label--route-start { translate: calc(-50% - 14px) 0; }
+.label--route-start::after { left: auto; right: 0; }
 .label--routeend small, .label--port small { display: block; font: 500 10px/1.3 var(--font); color: rgba(255, 255, 255, 0.8); margin-top: 2px; letter-spacing: 0; }
 .label--port { background: rgba(4, 58, 60, 0.8); color: #c9fff1; font-size: 11px; padding-left: 15px; box-shadow: 0 0 8px rgba(111, 245, 214, 0.4); }
 .label--port::before { content: "⚓"; position: absolute; left: 4px; top: 3px; font-size: 9px; color: #6ff5d6; }

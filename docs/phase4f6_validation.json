@@ -1,0 +1,261 @@
+{
+ "phase": "4F-6 New Year's Day Special Mode",
+ "baseline": "Phase 4F-5（forest-school-express-phase4f5-blink-correctness.zip）",
+ "baseline_test_count": 159,
+ "special_date": "2027-01-01",
+ "date_before_special": {
+  "date": "2026-12-31",
+  "special": false,
+  "journeyState": "PRELAUNCH_READY",
+  "residentMode": "prelaunch"
+ },
+ "date_after_special": {
+  "date": "2027-01-02",
+  "special": false,
+  "journeyState": "TRAIN_JOURNEY",
+  "residentMode": "schedule"
+ },
+ "activation_rule": "date === NEW_YEAR_DAY AND Journey State === TRAIN_JOURNEY（js/calendarmode.js getCalendarMode）",
+ "abnormal_debug_distance": {
+  "1326": {
+   "state": "SHIP_JOURNEY",
+   "newYearDaySpecial": false,
+   "finalResidentMode": {
+    "train": "absent",
+    "ship": "schedule"
+   }
+  },
+  "2062": {
+   "state": "JOURNEY_COMPLETE",
+   "newYearDaySpecial": false,
+   "finalResidentMode": {
+    "train": "absent",
+    "ship": "schedule"
+   }
+  }
+ },
+ "room1_residents": [
+  "Rin"
+ ],
+ "room2_residents": [
+  "C",
+  "S",
+  "H",
+  "Y"
+ ],
+ "room3_residents": [
+  "A",
+  "D",
+  "Sy",
+  "M"
+ ],
+ "all_day_room_assignment_stable": {
+  "times": [
+   "0000",
+   "0600",
+   "1200",
+   "1800",
+   "2359"
+  ],
+  "stable": true,
+  "node_minutes_checked": 1440
+ },
+ "all_awake": true,
+ "all_walk_disabled": true,
+ "room1_access": "OPEN",
+ "room2_access": "OPEN",
+ "room3_access": "OPEN",
+ "room_access_detail": {
+  "room1": {
+   "locked": false,
+   "lockedOut": false,
+   "doorBlocked": false,
+   "journeyMode": "newyear"
+  },
+  "room2": {
+   "locked": false,
+   "lockedOut": false,
+   "doorBlocked": false,
+   "journeyMode": "newyear"
+  },
+  "room3": {
+   "locked": false,
+   "lockedOut": false,
+   "doorBlocked": false,
+   "journeyMode": "newyear"
+  }
+ },
+ "special_dialogue_count": 9,
+ "special_dialogue_browser_talk": {
+  "rin": "あけましておめでとうございます。今日からいよいよ旅の始まりですね。今年もよろしくお願いします。",
+  "monkey": "あけましておめでとう！ 今日から出発だね。楽しみで、じっとしていられないよ。",
+  "squirrel": "あけましておめでとうございます。新しい年と一緒に、新しい旅も始まりますね。",
+  "duck": "あけましておめでとうございます。旅の始まりが元日とは、なんだか縁起がいいですね。",
+  "dog": "あけましておめでとうございます。旅立ちの日ですし、書き初めでもしたい気分です。",
+  "cat": "あけましておめでとう。新しい年に旅立ちなんて、悪くないわね。",
+  "pony": "あけましておめでとうございます。今年の目標は、この旅を最後まで楽しむことにします。",
+  "tiger": "あけましておめでとうございます。いよいよ出発ですね。どんな一年の旅になるかな。",
+  "rabbit": "あけましておめでとうございます！ 今日から旅の始まりですね。わくわくします。"
+ },
+ "prelaunch_regression": {
+  "journeyState": "PRELAUNCH_READY",
+  "placerMode": "prelaunch",
+  "dialogue": "PRELAUNCH_DIALOGUE（無変更）",
+  "journeystate_js_md5_unchanged": "353ab0318d66b1227cd729076d4eac29"
+ },
+ "jan2_schedule_restored": {
+  "placerMode": "schedule",
+  "at_1130": {
+   "walking": [
+    "monkey"
+   ],
+   "sleeping": [
+    "cat",
+    "tiger"
+   ],
+   "locked": [
+    "room3"
+   ]
+  },
+  "at_0100": {
+   "sleeping": [
+    "rin",
+    "monkey",
+    "squirrel",
+    "duck",
+    "dog",
+    "cat",
+    "pony",
+    "rabbit"
+   ],
+   "locked": [
+    "room1",
+    "room2",
+    "room3"
+   ]
+  },
+  "matches_resolver": true,
+  "node_minutes_checked": 1440
+ },
+ "blink_regression": {
+  "cat": {
+   "blinks_in_20s": 9,
+   "open_ratio": 0.867,
+   "sleep_lock_frames": 0,
+   "nan": 0
+  },
+  "dog": {
+   "blinks_in_20s": 6,
+   "open_ratio": 0.93,
+   "sleep_lock_frames": 0,
+   "nan": 0
+  },
+  "rin": {
+   "blinks_in_20s": 5,
+   "open_ratio": 0.948,
+   "sleep_lock_frames": 0,
+   "nan": 0
+  },
+  "monkey": {
+   "blinks_in_20s": 6,
+   "open_ratio": 0.92,
+   "sleep_lock_frames": 0,
+   "nan": 0
+  },
+  "squirrel": {
+   "blinks_in_20s": 4,
+   "open_ratio": 0.947,
+   "sleep_lock_frames": 0,
+   "nan": 0
+  },
+  "duck": {
+   "blinks_in_20s": 6,
+   "open_ratio": 0.925,
+   "sleep_lock_frames": 0,
+   "nan": 0
+  },
+  "pony": {
+   "blinks_in_20s": 8,
+   "open_ratio": 0.872,
+   "sleep_lock_frames": 0,
+   "nan": 0
+  },
+  "tiger": {
+   "blinks_in_20s": 5,
+   "open_ratio": 0.942,
+   "sleep_lock_frames": 0,
+   "nan": 0
+  },
+  "rabbit": {
+   "blinks_in_20s": 6,
+   "open_ratio": 0.913,
+   "sleep_lock_frames": 0,
+   "nan": 0
+  }
+ },
+ "culling": {
+  "room1": "8/8",
+  "room2": "5/5",
+  "room3": "5/5"
+ },
+ "journey_state_regression": {
+  "states": [
+   "PRELAUNCH_EMPTY",
+   "PRELAUNCH_READY",
+   "TRAIN_JOURNEY",
+   "SHIP_JOURNEY",
+   "JOURNEY_COMPLETE"
+  ],
+  "existing_tests": "tests/journeystate.test.mjs 全件 PASS",
+  "journeyState_residentMode_field_unchanged": {
+   "train": "schedule",
+   "ship": "absent"
+  }
+ },
+ "distance_regression": {
+  "effectiveDistance": 120,
+  "rawDistance": 120,
+  "trainSceneryMoving": true,
+  "shipButtonVisible_d_le_1325": false,
+  "shipButtonVisible_d_ge_1326": true
+ },
+ "journeyStatus_new_fields": [
+  "calendarMode",
+  "newYearDaySpecial",
+  "finalResidentMode"
+ ],
+ "test_total": 174,
+ "new_tests": 15,
+ "test_failures": 0,
+ "browser_qa_failures": 0,
+ "runtime_errors": 0,
+ "nan_count": 0,
+ "infinity_count": 0,
+ "performance_delta": {
+  "room3_static_drawcalls_triangles": {
+   "2026-12-31": "73:437984",
+   "2027-01-01": "73:437984"
+  },
+  "draw_call_delta": 0,
+  "triangle_delta": 0,
+  "frame_ms_swiftshader": {
+   "2026-12-31": 660.265,
+   "2027-01-01": 647.793
+  },
+  "note": "calendar 判定は applyJourney（起動時・setJourney 時）の 1 回だけ。毎フレームの処理追加なし。固定 state は凍結オブジェクトを再利用"
+ },
+ "glb_changed": false,
+ "css_changed": false,
+ "html_changed": false,
+ "hud_changed": false,
+ "changed_files": [
+  "js/calendarmode.js (new)",
+  "js/journeyresidents.js",
+  "js/main.js",
+  "js/interior/journeyinterior.js (comment only)",
+  "tests/newyearday_phase4f6.test.mjs (new)",
+  "tests/qa_phase4f6_browser.py (new)",
+  "tests/kyoto_rivers_phase4f4.test.mjs (frozen-file guard updated)",
+  "README.md"
+ ]
+}

@@ -168,12 +168,14 @@ test('production code（JS / CSS / HTML）は Phase 4F-3.1 と同一：Journey S
   const walk = (d) => readdirSync(root + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]));
   // 【Phase 4F-5】瞬きの修正で変える 2 ファイル（characters.js・新規の blinkcontroller.js）だけを除き、残りの 80 ファイルは Phase 4F-4 と同一
   //   （Phase 4F-4 時点の全ファイルの md5 は 946fa85cf12b0458928f6eca29bd89eb。瞬き以外の変更が無いことは tests/blink_phase4f5.test.mjs でも確認）
-  const EXCLUDE = ['js/interior/characters.js', 'js/interior/blinkcontroller.js'];
+  // 【Phase 4F-6】New Year's Day mode で変える 4 ファイル（main.js・journeyresidents.js・interior/journeyinterior.js・新規の calendarmode.js）も除く。
+  //   残りの 77 ファイルは Phase 4F-5 と同一（Phase 4F-5 の 80 ファイル md5 bd3729962362e19d123c4925e8ec0577 から 3 ファイルを外した値）
+  const EXCLUDE = ['js/interior/characters.js', 'js/interior/blinkcontroller.js', 'js/main.js', 'js/journeyresidents.js', 'js/interior/journeyinterior.js', 'js/calendarmode.js'];
   const files = walk('js').filter((f) => f.endsWith('.js') && !EXCLUDE.includes(f)).sort().concat(['css/style.css', 'index.html']);
-  assert.equal(files.length, 80);
+  assert.equal(files.length, 77);
   const h = createHash('md5');
   for (const f of files) { h.update(f); h.update(readFileSync(root + f)); }
-  assert.equal(h.digest('hex'), 'bd3729962362e19d123c4925e8ec0577');
+  assert.equal(h.digest('hex'), '10a587b19e03c585179007de5b1f6aeb');
   // 東京 0 km（Phase 4F-3.1）・title・DHT ROUTE も明示的に
   assert.match(read('js/journey.js'), /name: 'FOREST SCHOOL EXPRESS 0 km'[\s\S]{0,400}wExtra: 176,/);
   assert.match(read('css/style.css'), /\.label--route-start \{ translate: calc\(-50% - 14px\) 0; \}/);

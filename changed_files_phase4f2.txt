@@ -1,0 +1,17 @@
+Phase 4F-2 HUD / Branding Unification — changed files (baseline: Phase 4F-1 working tree)
+
+modified
+  css/style.css
+  index.html
+
+added
+  tests/hud_phase4f2.test.mjs
+  tests/qa_phase4f2_browser.py
+  tools/build_phase4f2_validation.mjs
+  docs/phase4f2_validation.json
+  REPORT_PHASE4F2_HUD_UNIFICATION.md
+  changed_files_phase4f2.txt
+
+unchanged
+  js/** (all JavaScript; md5 identical to Phase 4F-1)
+  data/**, models/**, schedule TSV

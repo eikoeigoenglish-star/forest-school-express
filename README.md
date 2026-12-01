@@ -22,6 +22,8 @@
 
 > **Phase 4F-5（Blink Correctness Patch・A / Y / リンさんだけ）**：起きているときの瞬きを修正しました。A（猫）は GLB の既定の顔が閉じた目だったため、歩行中に目が閉じたままになっていた問題を runtime で補正（`openEyesAtLoad` + `EyeRestGuard`）。Y（犬）・リンさんは瞬きの clip が無いため、既存の blink morph を動かす軽い `ProceduralBlink`（2.5〜6.5 s のランダム間隔）を追加。sleeping 中は Sleep Polish の閉じた目が最優先。他の 6 人・GLB・Walk・schedule は変更なし（`js/interior/blinkcontroller.js`・`js/interior/characters.js`）。`npm test` = **159 件**（詳細は [REPORT_PHASE4F5_BLINK_CORRECTNESS.md](REPORT_PHASE4F5_BLINK_CORRECTNESS.md)）。
 
+> **Phase 4F-6（New Year's Day Special Mode・2027-01-01 だけ）**：2027-01-01 の TRAIN_JOURNEY だけ、9 人全員が列車の自分の部屋（Room1 リンさん / Room2 C・S・H・Y / Room3 A・D・Sy・M）で起きて過ごし、歩かず・寝ず・部屋を施錠せず、元日・旅立ち専用のセリフ（1 人 1 つ）を話します。Journey State とは分離した calendar override（`js/calendarmode.js` の `NEW_YEAR_DAY`）で、距離・景色・Ship button は変更なし。2027-01-02 からは通常 schedule。確認は `?date=2027-01-01` または `DHT.debug.setJourney({ date: '2027-01-01' })`。`npm test` = **174 件**（詳細は [REPORT_PHASE4F6_NEW_YEAR_DAY.md](REPORT_PHASE4F6_NEW_YEAR_DAY.md)）。
+
 > **QA 用の日付 override `?date=YYYY-MM-DD`**（例 `?date=2026-12-26`、`?date=2027-01-01&km=1326`）：GSS の today の代わりにその日付で判定します（実在する暦日の `YYYY-MM-DD` だけ有効。不正な値は console に警告して無視し、GSS の today を使います）。`?km=` と同じく確認専用で、通常の利用では GSS の today を使います。`?km=` だけのときも日付は GSS の today（取れなければ安全側の `PRELAUNCH_EMPTY`）なので、状態の確認は `?date=` と併用してください。`?debug=1` では SCHEDULE DEBUG に Journey / Date / Dist（raw / 列車 / 船）が出て、`DHT.journeyStatus()` で machine-readable に、`DHT.debug.setJourney({ date, km })` で reload なしに切り替えられます。
 
 北緯 **37°40′23″（37.6731°N）以南** の日本（本州南部・四国・九州・南西諸島〜沖縄・先島）を、

@@ -9,6 +9,8 @@
  *                      Zzz は Group の子なので一緒に消える・walk の patrol も onPlaced(null) で止まる）。部屋は空室 → Lock しない
  *   mode 'prelaunch' … 9 人を列車の自分の部屋の既存の席（homeSeat）へ。awake・固定セリフ。部屋は全員 awake → Lock しない。
  *                      Corridor へ出ないので walk しない（patrol は movement zone の location でだけ始まる）
+ *   mode 'newyear'   … 【Phase 4F-6】元日（calendarmode.js）。'prelaunch' と同じ経路（固定の部屋・awake・Lock なし・walk なし）で、
+ *                      セリフだけ元日専用。この file のコードは mode 名に依存しない（schedule 以外は同じ処理）
  *
  * mode が変わったら（乗車・DHT.debug.setJourney）その分の判定を強制的にやり直す（同じ分でも置き直す）。
  * three.js にも DOM にも依存しない（Node の単体テストから読める）。

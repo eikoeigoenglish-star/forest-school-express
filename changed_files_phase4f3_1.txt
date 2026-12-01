@@ -1,0 +1,18 @@
+Phase 4F-3.1 Final Polish — changed files (baseline: Phase 4F-3 working tree = forest-school-express-phase4f3-baseline.zip)
+
+modified
+  css/style.css      + .label--route-start { translate: calc(-50% - 14px) 0; } / .label--route-start::after { left: auto; right: 0; } (+3 comment lines)
+  js/journey.js      Tokyo 0 km label item: + wExtra: 176, (+1 comment line). Text / getY / everything else unchanged
+  index.html         <title>DHT EXPRESS — Stage</title> -> <title>FOREST SCHOOL EXPRESS — Stage</title> (only this line)
+  README.md          one paragraph added (Phase 4F-3.1 note)
+
+added
+  tests/branding_phase4f3_1.test.mjs   static regression (3 tests)
+  tests/qa_phase4f3_1_browser.py       browser QA script
+  docs/phase4f3_1_validation.json
+  REPORT_PHASE4F3_1_FINAL_POLISH.md
+  changed_files_phase4f3_1.txt
+
+unchanged
+  js/progress.js (callout + yellow dot), js/labels.js (label placement / declutter), js/config.js (DHT ROUTE 全体)
+  all other js/**, HUD CSS (.jp__*), data/**, models/** (GLB), historical REPORT_* / changed_files_* / docs/*_validation.json

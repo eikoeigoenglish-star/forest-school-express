@@ -29,6 +29,8 @@
  *                     Phase 2.5: 列車・船で別の schedule。乗り物は室内 = boarding.kind、MAP = vehicles.plan.ship.active（既存）
  *   journeystate.js  Phase 4F-1: 日付（GSS today）× 累積 km → journey state（PRELAUNCH_EMPTY / PRELAUNCH_READY /
  *                     TRAIN_JOURNEY / SHIP_JOURNEY / JOURNEY_COMPLETE）。Train / Ship / resident / 景色 / Ship ボタンはこの結果だけを使う
+ *   calendarmode.js  Phase 4F-6: calendar special resident mode（2027-01-01 の TRAIN_JOURNEY だけ New Year's Day mode）。
+ *                     Journey State とは分離。resident mode だけを差し替える（距離・景色・Ship ボタンは変えない）
  *
  * シーングラフ
  *   scene
@@ -71,6 +73,7 @@ import * as residents from './residentschedule.js';
 import { ScheduleDebug } from './scheduledebug.js';
 import * as journeyState from './journeystate.js';
 import * as journeyResidents from './journeyresidents.js';
+import * as calendarMode from './calendarmode.js';
 
 const canvas = document.getElementById('scene');
 
@@ -508,7 +511,10 @@ function journeyScenery(kind) {
 /** journey state を配る（状態が決まった・変わったときだけ） */
 function applyJourney(j) {
   app.journeyState = j;
-  journeyResidents.setJourneyResidentMode((v) => j.residentMode[v]); // 住人：train / ship ごとに schedule / absent / prelaunch
+  // 【Phase 4F-6】Journey State の resident mode に calendar special override（元日）を重ねた最終 mode。j 自体は変えない
+  const cal = calendarMode.resolveResidentModes(j);
+  app.calendar = cal;
+  journeyResidents.setJourneyResidentMode((v) => cal.residentMode[v]); // 住人：train / ship ごとに schedule / absent / prelaunch / newyear
   ui.setShipAvailable(j.shipAvailable); // MAP HUD の Ship mode button（使えない間は表示しない）
   vehicles.applyJourney(j); // MAP の船モデル・既定の追跡対象
   if (!j.shipAvailable && mode === 'vehicle') ui.setVehicleKind('train');
@@ -549,6 +555,10 @@ function journeyStatus() {
     trainScenery: journeyScenery('train'),
     shipScenery: journeyScenery('ship'),
     residentMode: j?.residentMode ?? null,
+    // 【Phase 4F-6】calendar special resident mode（追加 field。既存 field の意味は変えない）
+    calendarMode: app.calendar?.calendarMode ?? calendarMode.CALENDAR_MODES.NONE,
+    newYearDaySpecial: !!app.calendar?.newYearDaySpecial,
+    finalResidentMode: app.calendar?.residentMode ?? null,
     trainResidentCount: count('train'),
     shipResidentCount: count('ship'),
     trainInterior: placed('train'),
@@ -667,6 +677,7 @@ export const app = { guide, sceneryPlan, renderer, scene, camera, terrain, env, 
 window.DHT = app;
 // 【Phase 4F-1】journey state（決まるまで null。DHT.journeyStatus() で machine-readable に読める）
 app.journeyState = null;
+app.calendar = null; // 【Phase 4F-6】calendar special resident mode（applyJourney で決まる）
 app.journeyMeta = { date: null, dateSource: 'pending', distance: null, distanceSource: 'pending', dateOverride };
 app.journeyStatus = journeyStatus;
 
