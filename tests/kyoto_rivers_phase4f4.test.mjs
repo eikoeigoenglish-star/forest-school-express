@@ -153,9 +153,15 @@ test('地形：変更は京都周辺の 1km チャンク 3 つだけ。他の 21
   const h2 = createHash('md5');
   for (const f of hi) if (!CH[f]) { h2.update(f); h2.update(readFileSync(root + 'data/terrain/hi/' + f)); }
   assert.equal(h2.digest('hex'), '1b526389f0e9d60f10698322ac644130');
+  // 【Phase 4F-8】詳細パッチに 4 地域（kawasaki-yokohama-miura / shizuoka / nagoya / southern-okinawa）を追加したので、
+  //   ディレクトリ全体の md5（Phase 4F-7.1 まで 65d5a432f186dbcd0ef61a2d9f085323）ではなく、
+  //   既存 11 パッチの .bin と manifest の既存 11 項目が baseline と同一であることを確かめる（新規 4 つは tests/regional_map_phase4f8.test.mjs）
+  const PHASE4F8 = ['kawasaki-yokohama-miura.bin', 'shizuoka.bin', 'nagoya.bin', 'southern-okinawa.bin'];
   const d = createHash('md5');
-  for (const f of readdirSync(root + 'data/terrain/detail').sort()) { d.update(f); d.update(readFileSync(root + 'data/terrain/detail/' + f)); }
-  assert.equal(d.digest('hex'), '65d5a432f186dbcd0ef61a2d9f085323');
+  for (const f of readdirSync(root + 'data/terrain/detail').sort()) if (f.endsWith('.bin') && !PHASE4F8.includes(f)) { d.update(f); d.update(readFileSync(root + 'data/terrain/detail/' + f)); }
+  assert.equal(d.digest('hex'), 'fa8d6e4515e4a5a607b25290a6a982c5');
+  const dm = JSON.parse(readFileSync(root + 'data/terrain/detail/manifest.json', 'utf8'));
+  assert.equal(md5(JSON.stringify(dm.patches.slice(0, 11))), '476d999c1704f39ceba65fc0971b33f4');
   assert.equal(md5(readFileSync(root + 'data/terrain/coarse.bin')), 'aa9880bf3fad335cdd46e840335f1838');
   // 1km チャンクの値が有限（Int16）
   for (const f of Object.keys(CH)) {
@@ -172,12 +178,15 @@ test('production code（JS / CSS / HTML）は Phase 4F-3.1 と同一：Journey S
   //   残りの 77 ファイルは Phase 4F-5 と同一（Phase 4F-5 の 80 ファイル md5 bd3729962362e19d123c4925e8ec0577 から 3 ファイルを外した値）
   // 【Phase 4F-7】Meal Props で変える 3 ファイル（interior/train.js・新規の mealprops.js・interior/mealvisual.js）も除く。
   //   残りの 76 ファイルは Phase 4F-6 と同一（Phase 4F-6 の 77 ファイル md5 10a587b19e03c585179007de5b1f6aeb から train.js を外した値）
-  const EXCLUDE = ['js/interior/characters.js', 'js/interior/blinkcontroller.js', 'js/main.js', 'js/journeyresidents.js', 'js/interior/journeyinterior.js', 'js/calendarmode.js', 'js/interior/train.js', 'js/mealprops.js', 'js/interior/mealvisual.js'];
+  // 【Phase 4F-8】Regional Map Fidelity で変える js/terrain.js（詳細パッチの切り抜き枠 12 → 16 だけ）も除く。
+  //   残りの 75 ファイルは Phase 4F-7.1 と同一（76 ファイル md5 4f90809e52a66a413480b350a30ca086 から terrain.js を外した値）。
+  //   terrain.js が枠の数以外は baseline と同一であることは tests/regional_map_phase4f8.test.mjs で確認
+  const EXCLUDE = ['js/interior/characters.js', 'js/interior/blinkcontroller.js', 'js/main.js', 'js/journeyresidents.js', 'js/interior/journeyinterior.js', 'js/calendarmode.js', 'js/interior/train.js', 'js/mealprops.js', 'js/interior/mealvisual.js', 'js/terrain.js'];
   const files = walk('js').filter((f) => f.endsWith('.js') && !EXCLUDE.includes(f)).sort().concat(['css/style.css', 'index.html']);
-  assert.equal(files.length, 76);
+  assert.equal(files.length, 75);
   const h = createHash('md5');
   for (const f of files) { h.update(f); h.update(readFileSync(root + f)); }
-  assert.equal(h.digest('hex'), '4f90809e52a66a413480b350a30ca086');
+  assert.equal(h.digest('hex'), '926e6e58eb88e1b08e7b006c9e4842cc');
   // 東京 0 km（Phase 4F-3.1）・title・DHT ROUTE も明示的に
   assert.match(read('js/journey.js'), /name: 'FOREST SCHOOL EXPRESS 0 km'[\s\S]{0,400}wExtra: 176,/);
   assert.match(read('css/style.css'), /\.label--route-start \{ translate: calc\(-50% - 14px\) 0; \}/);

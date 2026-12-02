@@ -19,12 +19,16 @@
 > **Phase 4F-4（Kyoto River Fidelity Patch・機能変更なし）**：京都周辺に **鴨川・桂川・宇治川・木津川・大堰川の 5 河川だけ**を追加しました（流路：国土数値情報（河川）W05、`tools/kyoto_rivers/`）。既存の河川の仕組み（`data/water.json` のリボン・1km 地形の河床の掘り下げ・ラベル）をそのまま使い、JS / CSS / HTML は無変更。淀川は三川合流より上流（琵琶湖から山科を通っていた誤った経路）を外して宇治川に置き換え、旧経路の谷を埋め戻しました（大阪側の点は不変）。`npm test` = **142 件**（詳細は [REPORT_PHASE4F4_KYOTO_RIVERS.md](REPORT_PHASE4F4_KYOTO_RIVERS.md)）。
 >
 > 出典：国土数値情報（河川データ）（国土交通省）（https://nlftp.mlit.go.jp/ksj/）を加工して作成
+>
+> 出典：国土数値情報（行政区域データ）（国土交通省）（https://nlftp.mlit.go.jp/ksj/）を加工して作成（Phase 4F-8 の詳細地形パッチ 4 地域の海岸線。2020-01-01 版 N03 を GeoJSON 化したミラー github.com/niiyz/JapanCityGeoJson から取得）
 
 > **Phase 4F-5（Blink Correctness Patch・A / Y / リンさんだけ）**：起きているときの瞬きを修正しました。A（猫）は GLB の既定の顔が閉じた目だったため、歩行中に目が閉じたままになっていた問題を runtime で補正（`openEyesAtLoad` + `EyeRestGuard`）。Y（犬）・リンさんは瞬きの clip が無いため、既存の blink morph を動かす軽い `ProceduralBlink`（2.5〜6.5 s のランダム間隔）を追加。sleeping 中は Sleep Polish の閉じた目が最優先。他の 6 人・GLB・Walk・schedule は変更なし（`js/interior/blinkcontroller.js`・`js/interior/characters.js`）。`npm test` = **159 件**（詳細は [REPORT_PHASE4F5_BLINK_CORRECTNESS.md](REPORT_PHASE4F5_BLINK_CORRECTNESS.md)）。
 
 > **Phase 4F-6（New Year's Day Special Mode・2027-01-01 だけ）**：2027-01-01 の TRAIN_JOURNEY だけ、9 人全員が列車の自分の部屋（Room1 リンさん / Room2 C・S・H・Y / Room3 A・D・Sy・M）で起きて過ごし、歩かず・寝ず・部屋を施錠せず、元日・旅立ち専用のセリフ（1 人 1 つ）を話します。Journey State とは分離した calendar override（`js/calendarmode.js` の `NEW_YEAR_DAY`）で、距離・景色・Ship button は変更なし。2027-01-02 からは通常 schedule。確認は `?date=2027-01-01` または `DHT.debug.setJourney({ date: '2027-01-01' })`。`npm test` = **174 件**（詳細は [REPORT_PHASE4F6_NEW_YEAR_DAY.md](REPORT_PHASE4F6_NEW_YEAR_DAY.md)）。
 
 > **Phase 4F-7（Meal Props）**：列車・船の Dining & Lounge / View Room / Aft Observation Deck で、食事中の住人の前に料理を出します（breakfast / lunch / dinner の汎用 3 種、C の View Room のバナナ、リンさんが C・S にすすめられる赤い煙の料理、H にすすめられる緑の煙の料理）。食事かどうか・どの料理かは `js/mealprops.js` の meal type resolver（schedule の備考を照合する規則表 1 つ）で決め、料理は住人の手ではなく座席ごとの固定 meal slot に置きます（`js/interior/mealvisual.js`）。PRELAUNCH・元日（2027-01-01）・私室では出しません。collider・会話対象なし、GLB 追加なし。`npm test` = **187 件**（詳細は [REPORT_PHASE4F7_MEAL_PROPS.md](REPORT_PHASE4F7_MEAL_PROPS.md)）。
+
+> **Phase 4F-8（Regional Map Fidelity Patch・4 地域だけ）**：v10 / v17 と同じ詳細地形パッチ方式（`data/terrain/detail/`）で、**川崎・横浜・横須賀・三浦半島 / 静岡市 清水区・駿河区 / 名古屋市南部・名古屋港 / 沖縄本島南部** の 4 つを追加しました。海岸線は国土数値情報 行政区域 N03（2020）、標高は既存の 1 km 地形（Copernicus DEM）。全国の地形・既存 11 パッチ・河川・ランドマーク・ルートは変更なし。`js/terrain.js` は切り抜き枠 12 → 16 と、新規パッチの色を 1 km タイルにそろえる処理（manifest の `colorJitter: '1km-lattice'` で opt-in）だけ。再生成は `python3 -I tools/terrain_detail/build_phase4f8_patches.py --n03 <N03 GeoJSON のディレクトリ> --write`。詳細は [REPORT_PHASE4F8_REGIONAL_MAP_FIDELITY.md](REPORT_PHASE4F8_REGIONAL_MAP_FIDELITY.md)。
 
 > **QA 用の日付 override `?date=YYYY-MM-DD`**（例 `?date=2026-12-26`、`?date=2027-01-01&km=1326`）：GSS の today の代わりにその日付で判定します（実在する暦日の `YYYY-MM-DD` だけ有効。不正な値は console に警告して無視し、GSS の today を使います）。`?km=` と同じく確認専用で、通常の利用では GSS の today を使います。`?km=` だけのときも日付は GSS の today（取れなければ安全側の `PRELAUNCH_EMPTY`）なので、状態の確認は `?date=` と併用してください。`?debug=1` では SCHEDULE DEBUG に Journey / Date / Dist（raw / 列車 / 船）が出て、`DHT.journeyStatus()` で machine-readable に、`DHT.debug.setJourney({ date, km })` で reload なしに切り替えられます。
 

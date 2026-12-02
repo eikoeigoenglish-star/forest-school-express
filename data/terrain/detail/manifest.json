@@ -289,7 +289,136 @@
     "oldLandRatio": 0.497,
     "n03Rings": 424
    }
+  },
+  {
+   "id": "kawasaki-yokohama-miura",
+   "name": "川崎・横浜・横須賀・三浦半島（川崎港・京浜運河・横浜港・本牧・根岸・八景島・横須賀・観音崎・猿島・三浦半島・城ヶ島・相模湾側の葉山〜長者ヶ崎）",
+   "lat": [
+    35.1185,
+    35.5254
+   ],
+   "lon": [
+    139.4981,
+    139.8092
+   ],
+   "x0": 636.5,
+   "z0": -503.19999999999993,
+   "step": 0.12,
+   "nx": 209,
+   "nz": 378,
+   "file": "kawasaki-yokohama-miura.bin",
+   "suppressLakes": [],
+   "maxDistKm": 260,
+   "colorJitter": "1km-lattice",
+   "clipInsetKm": 0.05,
+   "source": "coastline: MLIT 国土数値情報 行政区域 N03 (2020-01-01)（市区町村ポリゴンの和集合・全精度）; elevation: existing 1 km terrain (Copernicus DEM GLO-90) + coast-distance shaping; Phase 4F-8",
+   "phase": "4F-8",
+   "regionTag": "Kawasaki-Yokohama-Miura",
+   "stats": {
+    "landRatio": 0.441,
+    "maxM": 162,
+    "riverCarvedVertices": 6,
+    "oldLandRatio": 0.495,
+    "n03Rings": 1054
+   }
+  },
+  {
+   "id": "shizuoka",
+   "name": "静岡市 清水区・駿河区（清水港・三保半島・折戸湾・興津・久能海岸・大浜・安倍川河口・用宗）",
+   "lat": [
+    34.8896,
+    35.0658
+   ],
+   "lon": [
+    138.3492,
+    138.5763
+   ],
+   "x0": 533.5,
+   "z0": -452.1,
+   "step": 0.08,
+   "nx": 245,
+   "nz": 246,
+   "file": "shizuoka.bin",
+   "suppressLakes": [],
+   "maxDistKm": 260,
+   "colorJitter": "1km-lattice",
+   "clipInsetKm": 0.05,
+   "source": "coastline: MLIT 国土数値情報 行政区域 N03 (2020-01-01)（市区町村ポリゴンの和集合・全精度）; elevation: existing 1 km terrain (Copernicus DEM GLO-90) + coast-distance shaping; Phase 4F-8",
+   "phase": "4F-8",
+   "regionTag": "Shizuoka",
+   "stats": {
+    "landRatio": 0.499,
+    "maxM": 663,
+    "riverCarvedVertices": 276,
+    "oldLandRatio": 0.529,
+    "n03Rings": 57
+   }
+  },
+  {
+   "id": "nagoya",
+   "name": "名古屋市南部・名古屋港（金城ふ頭・ガーデンふ頭・潮見・空見・飛島・弥富ふ頭・東海市の埋立地・庄内川／新川河口・伊勢湾奥）",
+   "lat": [
+    34.9955,
+    35.1459
+   ],
+   "lon": [
+    136.765,
+    136.9471
+   ],
+   "x0": 388.5,
+   "z0": -461.0,
+   "step": 0.08,
+   "nx": 199,
+   "nz": 210,
+   "file": "nagoya.bin",
+   "suppressLakes": [],
+   "maxDistKm": 260,
+   "colorJitter": "1km-lattice",
+   "clipInsetKm": 0.05,
+   "source": "coastline: MLIT 国土数値情報 行政区域 N03 (2020-01-01)（市区町村ポリゴンの和集合・全精度）; elevation: existing 1 km terrain (Copernicus DEM GLO-90) + coast-distance shaping; Phase 4F-8",
+   "phase": "4F-8",
+   "regionTag": "Nagoya",
+   "stats": {
+    "landRatio": 0.803,
+    "maxM": 37,
+    "riverCarvedVertices": 0,
+    "oldLandRatio": 0.852,
+    "n03Rings": 15
+   }
+  },
+  {
+   "id": "southern-okinawa",
+   "name": "沖縄本島南部（那覇・那覇港・那覇空港・瀬長島・豊見城・糸満・喜屋武岬・八重瀬・南城・奥武島・知念岬・与那原・浦添の南部）",
+   "lat": [
+    26.0755,
+    26.2705
+   ],
+   "lon": [
+    127.6209,
+    127.8477
+   ],
+   "x0": -486.5,
+   "z0": 525.9,
+   "step": 0.08,
+   "nx": 274,
+   "nz": 272,
+   "file": "southern-okinawa.bin",
+   "suppressLakes": [],
+   "maxDistKm": 260,
+   "colorJitter": "1km-lattice",
+   "clipInsetKm": 0.05,
+   "source": "coastline: MLIT 国土数値情報 行政区域 N03 (2020-01-01)（市区町村ポリゴンの和集合・全精度）; elevation: existing 1 km terrain (Copernicus DEM GLO-90) + coast-distance shaping; Phase 4F-8",
+   "phase": "4F-8",
+   "regionTag": "Southern Okinawa Main Island",
+   "stats": {
+    "landRatio": 0.524,
+    "maxM": 167,
+    "riverCarvedVertices": 0,
+    "oldLandRatio": 0.577,
+    "n03Rings": 252
+   }
   }
  ],
- "_comment_v17": "v17: osaka-bay / hakata-bay / hiroshima-bay は tools/terrain_detail/build_coast_patch.py（海岸線 = 国土数値情報 N03、標高 = 既存の 1km 地形）"
+ "_comment_v17": "v17: osaka-bay / hakata-bay / hiroshima-bay は tools/terrain_detail/build_coast_patch.py（海岸線 = 国土数値情報 N03、標高 = 既存の 1km 地形）",
+ "_comment_phase4f8": "Phase 4F-8: kawasaki-yokohama-miura / shizuoka / nagoya / southern-okinawa は tools/terrain_detail/build_phase4f8_patches.py（海岸線 = 国土数値情報 N03 2020、標高 = 既存の 1km 地形。v17 の osaka-bay などと同じ方式）"
 }

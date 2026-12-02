@@ -38,8 +38,10 @@ const M2Y = VERTICAL_EXAGGERATION / 1000;
 let urbanField = null;
 
 /** v10: 詳細パッチの範囲（1km・4km タイルはこの範囲を描かない） */
+// 【Phase 4F-8】切り抜きの枠 12 → 16（既存 11 パッチ + 川崎・横浜・三浦 / 静岡 / 名古屋 / 沖縄本島南部 = 15）
+export const DETAIL_RECT_SLOTS = 16;
 export const TERRAIN_DETAIL_UNIFORMS = {
-  uDetailRects: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, 0, 0)) },
+  uDetailRects: { value: Array.from({ length: DETAIL_RECT_SLOTS }, () => new THREE.Vector4(0, 0, 0, 0)) },
   uDetailCount: { value: 0 },
 };
 /**
@@ -125,7 +127,7 @@ export class TerrainSystem {
     this.patches = list;
     this.detailMeta = m;
     const rects = TERRAIN_DETAIL_UNIFORMS.uDetailRects.value;
-    list.slice(0, rects.length).forEach((p, i) => rects[i].set(p.x0, p.z0, p.maxX, p.maxZ));
+    list.slice(0, rects.length).forEach((p, i) => setDetailRect(rects[i], p)); // 【Phase 4F-8】clipInsetKm
     TERRAIN_DETAIL_UNIFORMS.uDetailCount.value = Math.min(rects.length, list.length);
     this.buildDetailMeshes();
   }
@@ -135,7 +137,8 @@ export class TerrainSystem {
     for (const p of this.patches) {
       if (p.mesh) continue;
       const W = p.nx + 2;
-      const geo = buildTileGeometry(p.nx - 1, p.step, p.x0, p.z0, (i, j) => p.data[(j + 1) * W + (i + 1)], p.nz - 1);
+      // 【Phase 4F-8】colorJitter: '1km-lattice' のパッチは、色ムラを 1 km タイルと同じ格子から補間する（0.5 km 角の市松が出ず、外周で色がそろう）
+      const geo = buildTileGeometry(p.nx - 1, p.step, p.x0, p.z0, (i, j) => p.data[(j + 1) * W + (i + 1)], p.nz - 1, p.colorJitter === '1km-lattice' ? (x, z) => patchHeight(p, x, z) : null);
       const mesh = new THREE.Mesh(geo, this.detailMaterial);
       mesh.name = `detail_${p.id}`;
       mesh.matrixAutoUpdate = false;
@@ -416,7 +419,7 @@ export class TerrainSystem {
         const on = Math.hypot(dx, dz, p.y) < (pt.maxDistKm ?? DETAIL_DIST); // 【v17】パッチごとの描画距離（manifest の maxDistKm。省略 = 260km）
         pt.mesh.visible = on;
         if (on) {
-          rects[i].set(pt.x0, pt.z0, pt.maxX, pt.maxZ);
+          setDetailRect(rects[i], pt); // 【Phase 4F-8】clipInsetKm
           n++;
         } else rects[i].set(0, 0, 0, 0);
       });
@@ -472,7 +475,117 @@ const _ll = { lat: 0, lon: 0 };
  * @param {number} ox,oz   左上（北西）角のワールド座標
  * @param {(i:number,j:number)=>number} hAt  標高[m]。i,j は -1..n+1 を受け付けること
  */
-function buildTileGeometry(n, step, ox, oz, hAt, nz = n) {
+// ---- 【Phase 4F-8】begin: 新規パッチ（manifest の colorJitter: '1km-lattice'）の色を 1 km タイルにそろえる ----
+/** v10 パッチの標高[m]（getHeightMeters のパッチ分岐と同じ双線形） */
+function patchHeight(p, x, z) {
+  const W = p.nx + 2;
+  const fx = (x - p.x0) / p.step + 1;
+  const fz = (z - p.z0) / p.step + 1;
+  const i = Math.min(W - 2, Math.floor(fx));
+  const j = Math.min(p.nz, Math.floor(fz));
+  const tx = fx - i;
+  const tz = fz - j;
+  const d = p.data;
+  return (d[j * W + i] * (1 - tx) + d[j * W + i + 1] * tx) * (1 - tz) + (d[(j + 1) * W + i] * (1 - tx) + d[(j + 1) * W + i + 1] * tx) * tz;
+}
+
+/**
+ * 【Phase 4F-8】パッチの頂点色を、海岸から離れた所と外周の近くでは「1 km タイルと同じ色」（1 km 格子で色を計算して三角形で補間）へ寄せる。
+ *   海岸の近く（〜1.0 km）はパッチ本来の細かい色（砂浜・埋立地）のまま。内陸の山や外周で、パッチの矩形が色の違いとして見えないようにする。
+ *   重み w = max(外周 1.5 km のなじませ, 海岸から 1.0〜2.5 km)。高さ・頂点数・draw call は変えない。
+ */
+function blendLatticeColors(col, pos, V, VZ, step, ox, oz, heightAt) {
+  const maxX = ox + (V - 1) * step;
+  const maxZ = oz + (VZ - 1) * step;
+  const Hc = (x, z) => heightAt(Math.min(maxX, Math.max(ox, x)), Math.min(maxZ, Math.max(oz, z)));
+  const i0 = Math.floor(ox) - 1, j0 = Math.floor(oz) - 1;
+  const LW = Math.ceil(maxX) + 2 - i0, LH = Math.ceil(maxZ) + 2 - j0;
+  const lc = new Float32Array(LW * LH * 3);
+  const tmp = [0, 0, 0];
+  for (let j = 0; j < LH; j++) {
+    for (let i = 0; i < LW; i++) {
+      const x = i0 + i, z = j0 + j;
+      const h = Hc(x, z);
+      const dX = (Hc(x + 1, z) - Hc(x - 1, z)) * M2Y * 0.5;
+      const dZ = (Hc(x, z + 1) - Hc(x, z - 1)) * M2Y * 0.5;
+      worldToLatLon(x, z, _ll);
+      terrainColor(h, 1 / Math.sqrt(dX * dX + 1 + dZ * dZ), _ll.lat, x, z, tmp);
+      lc.set(tmp, (j * LW + i) * 3);
+    }
+  }
+  // 海岸線までの距離 [km]（陸の頂点は海まで、海の頂点は陸まで）。3-4 chamfer の 2 パス
+  const N = V * VZ;
+  const dist = (wantLand) => {
+    const d = new Float32Array(N);
+    for (let k = 0; k < N; k++) d[k] = (pos[k * 3 + 1] > 0) === wantLand ? 0 : 1e9;
+    const a = step, b = step * Math.SQRT2;
+    for (let j = 0; j < VZ; j++) for (let i = 0; i < V; i++) {
+      const k = j * V + i;
+      let v = d[k];
+      if (i > 0) v = Math.min(v, d[k - 1] + a);
+      if (j > 0) {
+        v = Math.min(v, d[k - V] + a);
+        if (i > 0) v = Math.min(v, d[k - V - 1] + b);
+        if (i < V - 1) v = Math.min(v, d[k - V + 1] + b);
+      }
+      d[k] = v;
+    }
+    for (let j = VZ - 1; j >= 0; j--) for (let i = V - 1; i >= 0; i--) {
+      const k = j * V + i;
+      let v = d[k];
+      if (i < V - 1) v = Math.min(v, d[k + 1] + a);
+      if (j < VZ - 1) {
+        v = Math.min(v, d[k + V] + a);
+        if (i < V - 1) v = Math.min(v, d[k + V + 1] + b);
+        if (i > 0) v = Math.min(v, d[k + V - 1] + b);
+      }
+      d[k] = v;
+    }
+    return d;
+  };
+  const toSea = dist(false); // 陸 → 最寄りの海
+  const toLand = dist(true); // 海 → 最寄りの陸
+  for (let k = 0; k < N; k++) {
+    const x = pos[k * 3], z = pos[k * 3 + 2];
+    const dCoast = pos[k * 3 + 1] > 0 ? toSea[k] : toLand[k];
+    const dEdge = Math.min(x - ox, maxX - x, z - oz, maxZ - z);
+    const w = Math.max(1 - smooth(0, 1.5, dEdge), smooth(1.0, 2.5, dCoast));
+    if (w <= 0) continue;
+    const fx = x - i0, fz = z - j0;
+    const i = Math.min(LW - 2, Math.floor(fx)), j = Math.min(LH - 2, Math.floor(fz));
+    const tx = fx - i, tz = fz - j;
+    const A = (j * LW + i) * 3, B = A + 3, C = A + LW * 3, D = C + 3;
+    for (let c = 0; c < 3; c++) {
+      const t = tx + tz <= 1 ? lc[A + c] + (lc[B + c] - lc[A + c]) * tx + (lc[C + c] - lc[A + c]) * tz : lc[D + c] + (lc[C + c] - lc[D + c]) * (1 - tx) + (lc[B + c] - lc[D + c]) * (1 - tz);
+      col[k * 3 + c] += (t - col[k * 3 + c]) * w;
+    }
+  }
+}
+
+/**
+ * 【Phase 4F-8】1 km タイルの頂点（整数 km）での色ムラを、タイルと同じ三角形分割（対角線 (i+1, j)–(i, j+1)）で補間した値
+ * （1 km タイルの頂点では terrainColor の jitter と同じ値になる）
+ */
+function latticeJitter(ix, iz) {
+  return (hash2(ix * 2, iz * 2) - 0.5) * 0.06;
+}
+function latticeJitterAt(x, z) {
+  const i = Math.floor(x), j = Math.floor(z), tx = x - i, tz = z - j;
+  const a = latticeJitter(i, j), b = latticeJitter(i + 1, j), c = latticeJitter(i, j + 1), d = latticeJitter(i + 1, j + 1);
+  return tx + tz <= 1 ? a + (b - a) * tx + (c - a) * tz : d + (c - d) * (1 - tx) + (b - d) * (1 - tz);
+}
+/**
+ * 1 km / 4 km タイルを切り抜く矩形。clipInsetKm のパッチは矩形を内側へ狭め、外周の帯でタイルをパッチの下に重ねる
+ * （パッチの縁はタイルの面より 1 m 以上高く、色もタイルと同じなので表には出ない。切り抜き線の 1 px の隙間＝下の海面が見えるのを防ぐ）
+ */
+function setDetailRect(r, p) {
+  const e = p.clipInsetKm ?? 0;
+  r.set(p.x0 + e, p.z0 + e, p.maxX - e, p.maxZ - e);
+}
+// ---- 【Phase 4F-8】end ----
+
+function buildTileGeometry(n, step, ox, oz, hAt, nz = n, latticeHeightAt = null) {
+  const latticeJitter = !!latticeHeightAt;
   const V = n + 1; // 横の頂点数
   const VZ = nz + 1; // v10: 縦の頂点数（詳細パッチは長方形）
   const mainCount = V * VZ;
@@ -505,7 +618,7 @@ function buildTileGeometry(n, step, ox, oz, hAt, nz = n) {
       nor[k * 3 + 1] = ny;
       nor[k * 3 + 2] = -dZ * il;
       worldToLatLon(x, z, _ll);
-      terrainColor(hm, ny, _ll.lat, x, z, tmp);
+      terrainColor(hm, ny, _ll.lat, x, z, tmp, latticeJitter ? latticeJitterAt(x, z) : undefined);
       col[k * 3] = tmp[0];
       col[k * 3 + 1] = tmp[1];
       col[k * 3 + 2] = tmp[2];
@@ -515,6 +628,8 @@ function buildTileGeometry(n, step, ox, oz, hAt, nz = n) {
       }
     }
   }
+
+  if (latticeHeightAt) blendLatticeColors(col, pos, V, VZ, step, ox, oz, latticeHeightAt); // 【Phase 4F-8】
 
   // スカート頂点：外周の頂点をコピーして下へずらす
   const edge = []; // 各辺の main 頂点 index 列（時計回りの向きは後で考慮）
@@ -636,10 +751,10 @@ function smooth(e0, e1, x) {
   return t * t * (3 - 2 * t);
 }
 
-function terrainColor(h, ny, lat, x, z, out) {
+function terrainColor(h, ny, lat, x, z, out, jitterOverride) {
   const tropical = smooth(30.5, 28.0, lat); // 0:本土 1:南西諸島
   // 深海は海底プレーンと同じ色に揃える（タイル境界を目立たせない）
-  const jitter = h < -120 ? 0 : (hash2(Math.round(x * 2), Math.round(z * 2)) - 0.5) * 0.06;
+  const jitter = h < -120 ? 0 : jitterOverride ?? (hash2(Math.round(x * 2), Math.round(z * 2)) - 0.5) * 0.06;
 
   if (h <= 0) {
     // 海底（半透明の海面越しに見える）
@@ -740,7 +855,7 @@ function patchTerrainMaterial(mat, isDetail = false) {
           return ( 1.0 - smoothstep( r * 0.45, r, d ) ) * ( 0.65 + 0.35 * tdHash( id + 11.0 ) );
         }
         uniform vec3 uReef0; uniform vec3 uReef1; uniform vec3 uReef2; uniform float uReefAmt;
-        ${isDetail ? '' : 'uniform vec4 uDetailRects[ 12 ]; uniform int uDetailCount;'}`,
+        ${isDetail ? '' : `uniform vec4 uDetailRects[ ${DETAIL_RECT_SLOTS} ]; uniform int uDetailCount;`}`,
       )
       .replace(
         '#include <clipping_planes_fragment>',
@@ -748,7 +863,7 @@ function patchTerrainMaterial(mat, isDetail = false) {
         ${
           isDetail
             ? ''
-            : `for ( int i = 0; i < 12; i ++ ) {
+            : `for ( int i = 0; i < ${DETAIL_RECT_SLOTS}; i ++ ) {
           if ( i >= uDetailCount ) break;
           vec4 r = uDetailRects[ i ];
           if ( vTodW.x > r.x && vTodW.x < r.z && vTodW.z > r.y && vTodW.z < r.w ) discard;
