@@ -181,12 +181,15 @@ test('production code（JS / CSS / HTML）は Phase 4F-3.1 と同一：Journey S
   // 【Phase 4F-8】Regional Map Fidelity で変える js/terrain.js（詳細パッチの切り抜き枠 12 → 16 だけ）も除く。
   //   残りの 75 ファイルは Phase 4F-7.1 と同一（76 ファイル md5 4f90809e52a66a413480b350a30ca086 から terrain.js を外した値）。
   //   terrain.js が枠の数以外は baseline と同一であることは tests/regional_map_phase4f8.test.mjs で確認
-  const EXCLUDE = ['js/interior/characters.js', 'js/interior/blinkcontroller.js', 'js/main.js', 'js/journeyresidents.js', 'js/interior/journeyinterior.js', 'js/calendarmode.js', 'js/interior/train.js', 'js/mealprops.js', 'js/interior/mealvisual.js', 'js/terrain.js'];
+  // 【Phase 4F-9】局所修正 3 点で変える 3 ファイル（interior/looks.js：朝日の向き・progress.js：Today のカウントアップ・
+  //   interior/scenerythemes.js：愛鷹の距離と RANGES の export）も除く（main.js は除外済み）。残りの 72 ファイルは Phase 4F-8 と同一
+  //   （Phase 4F-8 の 75 ファイル md5 926e6e58eb88e1b08e7b006c9e4842cc から 3 ファイルを外した値。変更内容は tests/local_fixes_phase4f9.test.mjs で確認）
+  const EXCLUDE = ['js/interior/characters.js', 'js/interior/blinkcontroller.js', 'js/main.js', 'js/journeyresidents.js', 'js/interior/journeyinterior.js', 'js/calendarmode.js', 'js/interior/train.js', 'js/mealprops.js', 'js/interior/mealvisual.js', 'js/terrain.js', 'js/interior/looks.js', 'js/progress.js', 'js/interior/scenerythemes.js'];
   const files = walk('js').filter((f) => f.endsWith('.js') && !EXCLUDE.includes(f)).sort().concat(['css/style.css', 'index.html']);
-  assert.equal(files.length, 75);
+  assert.equal(files.length, 72);
   const h = createHash('md5');
   for (const f of files) { h.update(f); h.update(readFileSync(root + f)); }
-  assert.equal(h.digest('hex'), '926e6e58eb88e1b08e7b006c9e4842cc');
+  assert.equal(h.digest('hex'), 'f03e505dad41bc9647c2cfc170bc5246');
   // 東京 0 km（Phase 4F-3.1）・title・DHT ROUTE も明示的に
   assert.match(read('js/journey.js'), /name: 'FOREST SCHOOL EXPRESS 0 km'[\s\S]{0,400}wExtra: 176,/);
   assert.match(read('css/style.css'), /\.label--route-start \{ translate: calc\(-50% - 14px\) 0; \}/);
