@@ -140,6 +140,20 @@ export async function loadProgress(opts = {}) {
   return { progress: parseProgress(raw), raw, source };
 }
 
+/**
+ * 再生中に Today の大きな数字に出す km。
+ *   liveKm は vehicles.liveKm（動いている列車・船の補間位置 = from + (to − from) × progress）なので、
+ *   数字は車両と同じ進捗率で yesterday → today へ進む。
+ *   ・yesterday == today、liveKm が数値でない → today（カウントしない）
+ *   ・today < yesterday でも [min, max] に収める（NaN・Infinity・範囲外へ暴走しない）
+ */
+export function todayCounterKm(prevKm, curKm, liveKm) {
+  const cur = Number.isFinite(curKm) ? curKm : Number.isFinite(prevKm) ? prevKm : 0;
+  const prev = Number.isFinite(prevKm) ? prevKm : cur;
+  if (prev === cur || !Number.isFinite(liveKm)) return cur;
+  return Math.min(Math.max(prev, cur), Math.max(Math.min(prev, cur), liveKm));
+}
+
 /* ---------------------------------------------------------------------- */
 /* 進捗パネル（v15: Journey Progress。画面右上の厚みのあるアクリルパネル）     */
 /* ---------------------------------------------------------------------- */
@@ -319,6 +333,7 @@ export class ProgressHud {
   setLoading() {
     this.el.classList.remove('is-error');
     this.$('.dht-hud__today b').textContent = '…';
+    this._last.today = '…';
     this.$miniKm.textContent = '…';
   }
 
@@ -333,7 +348,10 @@ export class ProgressHud {
     this.el.classList.remove('is-error');
     this.el.title = '';
     this.$('.dht-hud__prev b').textContent = fmt(p.previousKm);
-    this.$('.dht-hud__today b').textContent = fmt(p.currentKm);
+    this._prevKm = p.previousKm;
+    this._curKm = p.currentKm;
+    this._last.today = fmt(p.currentKm);
+    this.$('.dht-hud__today b').textContent = this._last.today;
     this.$miniKm.textContent = fmt(p.currentKm);
     this.el.setAttribute('aria-label', `Journey Progress：昨日 ${fmt(p.previousKm)} km、今日 ${fmt(p.currentKm)} km`);
     // 以下はデバッグ表示（?debug=1）
@@ -341,6 +359,16 @@ export class ProgressHud {
     this.$('.dht-hud__delta').textContent = `${delta >= 0 ? '+' : '−'}${Math.abs(Math.round(delta * 10) / 10).toLocaleString('ja-JP')} km`;
     this.$('.dht-hud__mode').textContent = plan.ship.active ? (plan.train.moving ? '列車→船' : '船') : '列車';
     this.$('.dht-hud__src').textContent = source === 'url' ? 'URL' : source.toUpperCase();
+  }
+
+  /**
+   * Today の大きな数字：再生中は車両の補間 km（todayCounterKm）、再生していなければ今日の累積 km に正確に着地。
+   * @param {number} km vehicles.liveKm @param {boolean} playing vehicles.playing
+   */
+  setTodayLive(km, playing) {
+    if (this._curKm == null) return; // setProgress 前（読み込み中・エラー表示）は触らない
+    const v = playing ? todayCounterKm(this._prevKm, this._curKm, km) : this._curKm;
+    this._set(this.$('.dht-hud__today b'), 'today', fmt(v));
   }
 
   /** アニメーション中の現在 km（電光掲示板・デバッグ表示） */

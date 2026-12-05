@@ -409,7 +409,10 @@ const hud = new ProgressHud(document.getElementById('dht-progress'), {
   guide,
 });
 hud.setLoading();
-vehicles.onLive = (km) => hud.setLive(km);
+vehicles.onLive = (km) => {
+  hud.setLive(km);
+  hud.setTodayLive(km, vehicles.playing); // 再生中は Today の数字も車両と同じ進捗でカウントアップ、終了フレームで今日の km に着地
+};
 // v8: 右上パネルに現在の時間帯（明石市の日出・日没基準）
 tod.onChange((m, t) => {
   const el = document.querySelector('.dht-hud__tod');
