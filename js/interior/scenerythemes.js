@@ -84,8 +84,11 @@ const ISLANDS = {
 };
 
 /** 【v18】遠景の山影（_island の形・色）。比叡山系は従来（H 700）の 1/4 */
-const RANGES = {
-  ashitaka: { L: 10000, H: 560, d: 6400, dx: 5600, peaks: 5, flat: 0.3, seed: 51, cTop: '#4d6688', cBot: '#7690ac' },
+export const RANGES = {
+  // 愛鷹：富士山（d 8600・裾野の手前端 ≈ 5500 m）より手前に置く。以前の d 6400 は裾野の内側に入り、
+  // 裾野の斜面に山すそが隠れて「地面から浮いた」ように見えた。見かけの輪郭・大きさは変えないよう、
+  // 車窓からの比 k = 5200 / 6400 で L・dx を縮め、H は地面より上に見える稜線の見上げ角が最も近くなる値にした（差 < 0.0012 rad）。
+  ashitaka: { L: 8125, H: 472, d: 5200, dx: 4550, peaks: 5, flat: 0.3, seed: 51, cTop: '#4d6688', cBot: '#7690ac' },
   tenshi: { L: 11000, H: 300, d: 9500, dx: -9500, peaks: 4, flat: 0.35, seed: 52, cTop: '#6a80a2', cBot: '#8ea2bc' },
   izu: { L: 15000, H: 470, d: 10400, dx: 6200, peaks: 6, flat: 0.2, seed: 53, cTop: '#5b7196', cBot: '#8299b6', island: true },
   manazuru: { L: 5200, H: 150, d: 3600, dx: -5200, peaks: 2, flat: 0.35, seed: 54, cTop: '#53705e', cBot: '#7c958c', island: true },

@@ -68,7 +68,10 @@ export const ROOM_LOOKS = {
     skyHorizon: c('#f6d9b8'),
     skyMid: c('#bcd3e6'),
     skyZenith: c('#6f9fd4'),
-    sunGlow: { color: c('#ffd9a0'), opacity: 0.75, size: 3200, dir: v(-0.55, 0.1, -1) },
+    // 【朝日の方位】列車・船は南西へ進む（車内座標：進行方向 = -X、右 = -Z、左 = +Z）。
+    // 朝（日出 〜 10 時）の太陽は東南東 〜 南南東 = 進行方向の左 75〜120°。その中央の真横左（南東）→ +Z（左舷）。
+    // 以前は -Z（右舷）の前寄りにあり右の窓に見えていた。真横なら View Room 左舷の窓（前寄り）からも見える。
+    sunGlow: { color: c('#ffd9a0'), opacity: 0.75, size: 3200, dir: v(0, 0.1, 1) },
     cloud: c('#fff1e2'),
     cloudOpacity: 0.85,
     haze: c('#e6d8cc'),
@@ -87,7 +90,7 @@ export const ROOM_LOOKS = {
     hemi: 0.95,
     sunColor: c('#ffe2bc'),
     sun: 1.7,
-    sunDir: v(-0.75, 0.42, -0.6),
+    sunDir: v(0, 0.42, 0.96), // 朝日と同じ方位（左舷 +Z）から差す光（高さは従来と同じ）
     lamp: 2.6,
     interiorFill: 0.06,
     sunPatch: 0.3,
