@@ -1,0 +1,23 @@
+Phase A Train Dining & Lounge extension — changed files (vs forest-school-express-main.zip / Phase 4F-9)
+
+production（5 files）
+modified js/interior/layout.js              (LOUNGE_BAY = 3.6・LOUNGE_SHIFT_X = 11.5 を追加。LOUNGE.x1 21.12 -> 21.12 + LOUNGE_BAY = 24.72。見取り図のコメント)
+modified js/interior/lounge.js              (x >= 11.5 の既存の家具・照明を +DX 平行移動。延長区画に右舷・左舷の窓・紋章バナー・壁ランプを既存と同じ意匠で 1 区画ぶん追加)
+modified js/interior/residentplacement.js   (列車 Dining & Lounge の 9 人の placement の x + LOUNGE_BAY。ほかは無変更)
+modified js/mealprops.js                    (列車 Dining & Lounge の 8 meal slot の x + LOUNGE_BAY。ほかは無変更)
+modified js/interior/train.js               (Lounge の最後部の回り込み光の x + LOUNGE_BAY・import・光だまりのコメント)
+
+tests
+added    tests/lounge_extension_phaseA.test.mjs      (13 tests)
+added    tests/qa_phaseA_lounge_browser.py           (browser QA。production には影響なし)
+modified tests/kyoto_rivers_phase4f4.test.mjs        (production 集約 md5：EXCLUDE に layout.js・lounge.js・residentplacement.js を追加、72 -> 69 ファイル、md5 更新。Phase 4F-5〜4F-9 と同じ方式)
+modified tests/journeystate.test.mjs                 (residentplacement.js の期待 md5 を更新 + 理由コメント)
+modified tests/newyearday_phase4f6.test.mjs          (同上)
+modified tests/mealprops_phase4f7.test.mjs           (同上)
+modified tests/residentmovement_phase4c.test.mjs     (同上)
+modified tests/smokepolish_phase4f7_1.test.mjs       (mealprops.js・train.js の期待 md5 を更新 + 理由コメント)
+
+docs
+added    REPORT_PHASE_A_LOUNGE_EXTENSION.md
+added    docs/phaseA_validation.json
+added    changed_files_phaseA.txt

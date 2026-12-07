@@ -68,8 +68,9 @@ test('7 resident Walk availability：C・S・H・Y・A・Sy・M に GLB 実在�
   assert.equal(md5('models/characters/hachiware_cat.glb'), 'c8cdc21faf0c9594c7649f93b1ba0224');
   assert.equal(md5('models/characters/rabbit.glb'), '399b82b3c4b3ffa8786a90d3ddd64f3d');
   // 既存 Walk の 4 人の GLB は無変更
-  assert.equal(md5('models/characters/monkey.glb'), 'f6f78abaef8540b4bdabf19d2901bc8d');
-  assert.equal(md5('models/characters/squirrel.glb'), '4aef79fadd5101d26e169c976d773b2c');
+  // 【Phase B】monkey.glb・squirrel.glb は Phase A より前に正式採用した polished 版へ差し替え済み（旧版は同梱の monkey_before.glb = f6f78aba… / squirrel_before.glb = 4aef79fa…）
+  assert.equal(md5('models/characters/monkey.glb'), '718031283449d9dee651d31ee87f0b99');
+  assert.equal(md5('models/characters/squirrel.glb'), '2dc05c3246a0c98c9479aca62f5dae9a');
   assert.equal(md5('models/characters/duck.glb'), '3949686d175ffd3eba010869ab72a923');
   assert.equal(md5('models/characters/dog.glb'), 'f55d93b60865bd0d7efc95d9d9fc3d1d');
   assert.deepEqual([...WALKING_RESIDENTS].sort(), [...SEVEN].sort());
@@ -343,7 +344,7 @@ test('C / H placement：schedule 改定で追加した静止 placement（Corrido
   assert.deepEqual(RESIDENT_PLACEMENTS.train.Corridor.duck, RESIDENT_PLACEMENTS.train.Corridor.cat); // corr-c
   assert.deepEqual(RESIDENT_PLACEMENTS.ship['Aft Observation Deck'].monkey, RESIDENT_PLACEMENTS.ship['Aft Observation Deck'].squirrel); // bench-s1
   assert.deepEqual(RESIDENT_PLACEMENTS.ship['Aft Observation Deck'].duck, RESIDENT_PLACEMENTS.ship['Aft Observation Deck'].rabbit); // bench-p1
-  assert.equal(md5('js/interior/residentplacement.js'), '33572bcbb02ff05b852542f600c13727'); // Phase 4C で無変更
+  assert.equal(md5('js/interior/residentplacement.js'), '1cff931fc7c16920845b8c773d1d7ea8'); // Phase 4C で無変更。【Phase A】列車 Lounge の延長で席の x を +LOUNGE_BAY（差分を戻すと baseline 33572bcb… に一致することは tests/lounge_extension_phaseA.test.mjs で確認）
 });
 
 test('schedule regression：TSV・生成物・resolver は baseline と同一。gap 0・overlap 0・定員超過 0・Lock mismatch 0・Lock 区間 unchanged・movement の在席 = 承認済みの表', () => {

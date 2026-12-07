@@ -74,6 +74,7 @@ import { ScheduleDebug } from './scheduledebug.js';
 import * as journeyState from './journeystate.js';
 import * as journeyResidents from './journeyresidents.js';
 import * as calendarMode from './calendarmode.js';
+import * as seasonal from './seasonaltheme.js'; // 【Phase C】季節テーマ（Journey State の date から。Train / Ship の装飾が読む）
 
 const canvas = document.getElementById('scene');
 
@@ -517,6 +518,7 @@ function applyJourney(j) {
   // 【Phase 4F-6】Journey State の resident mode に calendar special override（元日）を重ねた最終 mode。j 自体は変えない
   const cal = calendarMode.resolveResidentModes(j);
   app.calendar = cal;
+  if (seasonal.setSeasonalDate(j.date)) console.info(`[seasonal] ${seasonal.getEffectiveSeasonalTheme()}  date ${j.date ?? 'unknown'}`); // 【Phase C】同じ effective date（?date= ＞ GSS today）
   journeyResidents.setJourneyResidentMode((v) => cal.residentMode[v]); // 住人：train / ship ごとに schedule / absent / prelaunch / newyear
   ui.setShipAvailable(j.shipAvailable); // MAP HUD の Ship mode button（使えない間は表示しない）
   vehicles.applyJourney(j); // MAP の船モデル・既定の追跡対象
@@ -560,6 +562,7 @@ function journeyStatus() {
     residentMode: j?.residentMode ?? null,
     // 【Phase 4F-6】calendar special resident mode（追加 field。既存 field の意味は変えない）
     calendarMode: app.calendar?.calendarMode ?? calendarMode.CALENDAR_MODES.NONE,
+    seasonalTheme: seasonal.getEffectiveSeasonalTheme(), // 【Phase C】（追加 field）
     newYearDaySpecial: !!app.calendar?.newYearDaySpecial,
     finalResidentMode: app.calendar?.residentMode ?? null,
     trainResidentCount: count('train'),
@@ -714,8 +717,12 @@ if (ui.debug) {
     return { ok: true, ...journeyStatus() };
   },
   // 【Phase 4A】置き場所の印（公共エリアの slot = 赤、各住人の部屋の席 = 青）。true / false
-  placementMarkers: (on = true) => (boarding.inRoom ? boarding.room?.showPlacementMarkers?.(on) ?? false : false) };
+  placementMarkers: (on = true) => (boarding.inRoom ? boarding.room?.showPlacementMarkers?.(on) ?? false : false),
+  // 【Phase B】季節装飾スロットの上限の箱（乗っている乗り物の Dining & Lounge）。true / false。?debug=1&seasonalSlots=1 なら乗車時に表示
+  seasonalSlots: (on = true) => (boarding.inRoom ? boarding.room?.showSeasonalSlots?.(on) ?? false : false) };
 }
+// 【Phase C】?debug=1 のときだけ：季節テーマの確認（DHT.debug.seasonalTheme()）と固定（DHT.debug.setSeasonalTheme('CHRISTMAS') / null で解除）
+if (ui.debug) Object.assign(app.debug, { seasonalTheme: () => seasonal.seasonalThemeStatus(), setSeasonalTheme: (t = null) => seasonal.setSeasonalThemeOverride(t) }); // 【Phase C】
 
 // 【Phase 4F-1】journey state が決まるまで：Ship は出さない・住人は誰もいない扱い（安全側。乗車は vehicleReady まで不可）
 ui.setShipAvailable(false);
@@ -741,6 +748,7 @@ app.scheduleDebug = new ScheduleDebug(document.getElementById('schedule-debug'),
   // 【Phase 4A】室内にいるときだけ：住人ごとの Actual Zone / Placement（residentplacement.js の snapshot）
   placement: () => (boarding.inRoom ? boarding.room?.residentPlacementSnapshot?.() ?? null : null),
   // 【Phase 4F-1】Journey State（currentJourneyState・rawDistance・effectiveTrainDistance・effectiveShipDistance）
+  seasonalTheme: () => { const s = seasonal.seasonalThemeStatus(); return `${s.theme}${s.override ? ' (debug override)' : ''}`; }, // 【Phase C】
   journey: () => (app.journeyState ? { state: app.journeyState.state, date: app.journeyState.date, dateSource: app.journeyMeta.dateSource, raw: app.journeyState.rawDistance, train: app.journeyState.effectiveTrainDistance, ship: app.journeyState.effectiveShipDistance } : null),
 });
 

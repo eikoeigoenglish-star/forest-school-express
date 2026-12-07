@@ -1,0 +1,1483 @@
+{
+ "phase": "D Year-round seasonal themes (17 themes, every valid day)",
+ "baseline": "Phase C production ZIP (forest-school-express-phaseC-seasonal-themes.zip)",
+ "baseline_tests": {
+  "tests": 271,
+  "pass": 271,
+  "fail": 0
+ },
+ "final_tests": {
+  "tests": 282,
+  "pass": 282,
+  "fail": 0,
+  "new_file": "tests/seasonal_year_phaseD.test.mjs",
+  "new_tests": 11
+ },
+ "themes": [
+  {
+   "theme": "NEW_YEAR",
+   "from": "01-01",
+   "to": "01-07",
+   "priority": 0
+  },
+  {
+   "theme": "WINTER",
+   "from": "01-08",
+   "to": "01-31",
+   "priority": 0
+  },
+  {
+   "theme": "SETSUBUN",
+   "from": "02-01",
+   "to": "02-03",
+   "priority": 0
+  },
+  {
+   "theme": "UME_EARLY_SPRING",
+   "from": "02-04",
+   "to": "03-19",
+   "priority": 0
+  },
+  {
+   "theme": "HINAMATSURI",
+   "from": "03-01",
+   "to": "03-03",
+   "priority": 1
+  },
+  {
+   "theme": "SAKURA",
+   "from": "03-20",
+   "to": "04-15",
+   "priority": 0
+  },
+  {
+   "theme": "NEW_GREEN",
+   "from": "04-16",
+   "to": "05-31",
+   "priority": 0
+  },
+  {
+   "theme": "CHILDRENS_DAY",
+   "from": "05-01",
+   "to": "05-05",
+   "priority": 1
+  },
+  {
+   "theme": "RAINY_SEASON",
+   "from": "06-01",
+   "to": "06-30",
+   "priority": 0
+  },
+  {
+   "theme": "TANABATA",
+   "from": "07-01",
+   "to": "07-07",
+   "priority": 0
+  },
+  {
+   "theme": "MIDSUMMER",
+   "from": "07-08",
+   "to": "07-31",
+   "priority": 0
+  },
+  {
+   "theme": "SUMMER_FESTIVAL",
+   "from": "08-01",
+   "to": "08-31",
+   "priority": 0
+  },
+  {
+   "theme": "TSUKIMI",
+   "from": "09-01",
+   "to": "09-30",
+   "priority": 0
+  },
+  {
+   "theme": "HALLOWEEN",
+   "from": "10-01",
+   "to": "10-31",
+   "priority": 0
+  },
+  {
+   "theme": "AUTUMN_LEAVES",
+   "from": "11-01",
+   "to": "11-30",
+   "priority": 0
+  },
+  {
+   "theme": "CHRISTMAS",
+   "from": "12-01",
+   "to": "12-25",
+   "priority": 0
+  },
+  {
+   "theme": "YEAR_END",
+   "from": "12-26",
+   "to": "12-31",
+   "priority": 0
+  }
+ ],
+ "priority": "priority 0 = 基本の季節（01-01〜12-31 を隙間・重なりなく覆う）、priority 1 = 割り込む行事（HINAMATSURI ＞ UME_EARLY_SPRING、CHILDRENS_DAY ＞ NEW_GREEN）。一致する中で priority 最大",
+ "coverage": {
+  "common_year": "365/365 (2027, 2029, 2100)",
+  "leap_year": "366/366 (2028, 2032)",
+  "feb29": "UME_EARLY_SPRING",
+  "invalid": "NONE"
+ },
+ "day_counts_leap": {
+  "NEW_YEAR": 7,
+  "WINTER": 24,
+  "SETSUBUN": 3,
+  "UME_EARLY_SPRING": 42,
+  "HINAMATSURI": 3,
+  "SAKURA": 27,
+  "NEW_GREEN": 41,
+  "CHILDRENS_DAY": 5,
+  "RAINY_SEASON": 30,
+  "TANABATA": 7,
+  "MIDSUMMER": 24,
+  "SUMMER_FESTIVAL": 31,
+  "TSUKIMI": 30,
+  "HALLOWEEN": 31,
+  "AUTUMN_LEAVES": 30,
+  "CHRISTMAS": 25,
+  "YEAR_END": 6
+ },
+ "decorations": {
+  "NEW_YEAR": {
+   "width": 1.175,
+   "depth": 0.881,
+   "height": 1.213,
+   "local_box": {
+    "x": [
+     -0.588,
+     0.581
+    ],
+    "y": [
+     -0.0,
+     1.213
+    ],
+    "z": [
+     -0.329,
+     0.44
+    ]
+   },
+   "triangles": 2682,
+   "meshes": 3,
+   "ship_window_occlusion": 0.02
+  },
+  "SAKURA": {
+   "width": 0.972,
+   "depth": 0.978,
+   "height": 1.899,
+   "local_box": {
+    "x": [
+     -0.457,
+     0.486
+    ],
+    "y": [
+     -0.0,
+     1.899
+    ],
+    "z": [
+     -0.429,
+     0.489
+    ]
+   },
+   "triangles": 4148,
+   "meshes": 3,
+   "ship_window_occlusion": 0.174
+  },
+  "TANABATA": {
+   "width": 0.951,
+   "depth": 0.951,
+   "height": 1.93,
+   "local_box": {
+    "x": [
+     -0.432,
+     0.475
+    ],
+    "y": [
+     0.0,
+     1.93
+    ],
+    "z": [
+     -0.475,
+     0.436
+    ]
+   },
+   "triangles": 906,
+   "meshes": 3,
+   "ship_window_occlusion": 0.058
+  },
+  "HALLOWEEN": {
+   "width": 1.09,
+   "depth": 0.836,
+   "height": 1.24,
+   "local_box": {
+    "x": [
+     -0.463,
+     0.545
+    ],
+    "y": [
+     -0.0,
+     1.24
+    ],
+    "z": [
+     -0.335,
+     0.418
+    ]
+   },
+   "triangles": 1527,
+   "meshes": 3,
+   "ship_window_occlusion": 0.022
+  },
+  "CHRISTMAS": {
+   "width": 0.985,
+   "depth": 1.021,
+   "height": 1.835,
+   "local_box": {
+    "x": [
+     -0.492,
+     0.492
+    ],
+    "y": [
+     -0.0,
+     1.835
+    ],
+    "z": [
+     -0.47,
+     0.51
+    ]
+   },
+   "triangles": 5052,
+   "meshes": 3,
+   "ship_window_occlusion": 0.132
+  },
+  "YEAR_END": {
+   "width": 1.05,
+   "depth": 0.56,
+   "height": 1.0,
+   "local_box": {
+    "x": [
+     -0.525,
+     0.5
+    ],
+    "y": [
+     -0.0,
+     1.0
+    ],
+    "z": [
+     -0.28,
+     0.18
+    ]
+   },
+   "triangles": 2422,
+   "meshes": 3,
+   "ship_window_occlusion": 0.002
+  },
+  "WINTER": {
+   "width": 0.938,
+   "depth": 0.548,
+   "height": 1.788,
+   "local_box": {
+    "x": [
+     -0.469,
+     0.42
+    ],
+    "y": [
+     0.0,
+     1.788
+    ],
+    "z": [
+     -0.18,
+     0.274
+    ]
+   },
+   "triangles": 3324,
+   "meshes": 3,
+   "ship_window_occlusion": 0.078
+  },
+  "SETSUBUN": {
+   "width": 1.111,
+   "depth": 0.925,
+   "height": 0.962,
+   "local_box": {
+    "x": [
+     -0.464,
+     0.556
+    ],
+    "y": [
+     -0.0,
+     0.962
+    ],
+    "z": [
+     -0.287,
+     0.462
+    ]
+   },
+   "triangles": 3630,
+   "meshes": 3,
+   "ship_window_occlusion": 0
+  },
+  "UME_EARLY_SPRING": {
+   "width": 1.046,
+   "depth": 0.434,
+   "height": 1.427,
+   "local_box": {
+    "x": [
+     -0.523,
+     0.504
+    ],
+    "y": [
+     0.0,
+     1.427
+    ],
+    "z": [
+     -0.19,
+     0.217
+    ]
+   },
+   "triangles": 2604,
+   "meshes": 3,
+   "ship_window_occlusion": 0.026
+  },
+  "HINAMATSURI": {
+   "width": 1.17,
+   "depth": 0.56,
+   "height": 0.931,
+   "local_box": {
+    "x": [
+     -0.585,
+     0.585
+    ],
+    "y": [
+     -0.0,
+     0.931
+    ],
+    "z": [
+     -0.28,
+     0.24
+    ]
+   },
+   "triangles": 2356,
+   "meshes": 4,
+   "ship_window_occlusion": 0
+  },
+  "NEW_GREEN": {
+   "width": 1.111,
+   "depth": 0.6,
+   "height": 1.601,
+   "local_box": {
+    "x": [
+     -0.556,
+     0.45
+    ],
+    "y": [
+     -0.0,
+     1.601
+    ],
+    "z": [
+     -0.236,
+     0.3
+    ]
+   },
+   "triangles": 2338,
+   "meshes": 3,
+   "ship_window_occlusion": 0.068
+  },
+  "CHILDRENS_DAY": {
+   "width": 1.1,
+   "depth": 0.76,
+   "height": 1.765,
+   "local_box": {
+    "x": [
+     -0.55,
+     0.542
+    ],
+    "y": [
+     -0.0,
+     1.765
+    ],
+    "z": [
+     -0.38,
+     0.29
+    ]
+   },
+   "triangles": 2280,
+   "meshes": 3,
+   "ship_window_occlusion": 0.058
+  },
+  "RAINY_SEASON": {
+   "width": 1.04,
+   "depth": 0.71,
+   "height": 1.039,
+   "local_box": {
+    "x": [
+     -0.403,
+     0.52
+    ],
+    "y": [
+     -0.0,
+     1.039
+    ],
+    "z": [
+     -0.248,
+     0.355
+    ]
+   },
+   "triangles": 2414,
+   "meshes": 3,
+   "ship_window_occlusion": 0.007
+  },
+  "MIDSUMMER": {
+   "width": 1.0,
+   "depth": 0.447,
+   "height": 1.355,
+   "local_box": {
+    "x": [
+     -0.286,
+     0.5
+    ],
+    "y": [
+     0.0,
+     1.355
+    ],
+    "z": [
+     -0.224,
+     0.204
+    ]
+   },
+   "triangles": 1276,
+   "meshes": 3,
+   "ship_window_occlusion": 0.022
+  },
+  "SUMMER_FESTIVAL": {
+   "width": 1.18,
+   "depth": 0.805,
+   "height": 1.55,
+   "local_box": {
+    "x": [
+     -0.59,
+     0.59
+    ],
+    "y": [
+     -0.0,
+     1.55
+    ],
+    "z": [
+     -0.402,
+     0.29
+    ]
+   },
+   "triangles": 2656,
+   "meshes": 4,
+   "ship_window_occlusion": 0.087
+  },
+  "TSUKIMI": {
+   "width": 1.066,
+   "depth": 0.8,
+   "height": 1.761,
+   "local_box": {
+    "x": [
+     -0.533,
+     0.49
+    ],
+    "y": [
+     -0.0,
+     1.761
+    ],
+    "z": [
+     -0.4,
+     0.364
+    ]
+   },
+   "triangles": 3758,
+   "meshes": 4,
+   "ship_window_occlusion": 0.061
+  },
+  "AUTUMN_LEAVES": {
+   "width": 1.1,
+   "depth": 1.071,
+   "height": 1.657,
+   "local_box": {
+    "x": [
+     -0.55,
+     0.441
+    ],
+    "y": [
+     0.0,
+     1.657
+    ],
+    "z": [
+     -0.22,
+     0.536
+    ]
+   },
+   "triangles": 2042,
+   "meshes": 3,
+   "ship_window_occlusion": 0.069
+  }
+ },
+ "ship_window_occlusion_debug_box": 0.805,
+ "polish": {
+  "SAKURA": "花の色 f7c9d8/fadce6/f2b6ca/fff0f4 → f4c2d9/f8d6e7/eeb0cc/fdedf5（ほんの少し青みのある淡い桜色。形・三角形 4148 は同じ）",
+  "TANABATA": "笹の葉を中央に折り目のある V 字（foldLeafGeo）・幅 0.032→0.04・長軸まわりにランダムに回転。三角形 906 は同じ"
+ },
+ "perf_per_theme": {
+  "train NONE": {
+   "draws": 131,
+   "tris": 685854,
+   "frameMsMedian": 1153,
+   "decorTris": 0,
+   "deltaDraws": null,
+   "deltaTris": null
+  },
+  "train NEW_YEAR": {
+   "draws": 134,
+   "tris": 688536,
+   "frameMsMedian": 1076.4,
+   "decorTris": 2682,
+   "deltaDraws": 3,
+   "deltaTris": 2682
+  },
+  "train WINTER": {
+   "draws": 134,
+   "tris": 689178,
+   "frameMsMedian": 1113.6,
+   "decorTris": 3324,
+   "deltaDraws": 3,
+   "deltaTris": 3324
+  },
+  "train SETSUBUN": {
+   "draws": 134,
+   "tris": 689484,
+   "frameMsMedian": 1066.9,
+   "decorTris": 3630,
+   "deltaDraws": 3,
+   "deltaTris": 3630
+  },
+  "train UME_EARLY_SPRING": {
+   "draws": 134,
+   "tris": 688458,
+   "frameMsMedian": 1159.8,
+   "decorTris": 2604,
+   "deltaDraws": 3,
+   "deltaTris": 2604
+  },
+  "train HINAMATSURI": {
+   "draws": 135,
+   "tris": 688210,
+   "frameMsMedian": 1124,
+   "decorTris": 2356,
+   "deltaDraws": 4,
+   "deltaTris": 2356
+  },
+  "train SAKURA": {
+   "draws": 134,
+   "tris": 690002,
+   "frameMsMedian": 1068.9,
+   "decorTris": 4148,
+   "deltaDraws": 3,
+   "deltaTris": 4148
+  },
+  "train NEW_GREEN": {
+   "draws": 134,
+   "tris": 688192,
+   "frameMsMedian": 1063.5,
+   "decorTris": 2338,
+   "deltaDraws": 3,
+   "deltaTris": 2338
+  },
+  "train CHILDRENS_DAY": {
+   "draws": 134,
+   "tris": 688134,
+   "frameMsMedian": 1099.6,
+   "decorTris": 2280,
+   "deltaDraws": 3,
+   "deltaTris": 2280
+  },
+  "train RAINY_SEASON": {
+   "draws": 134,
+   "tris": 688268,
+   "frameMsMedian": 1108,
+   "decorTris": 2414,
+   "deltaDraws": 3,
+   "deltaTris": 2414
+  },
+  "train TANABATA": {
+   "draws": 134,
+   "tris": 686760,
+   "frameMsMedian": 1081.4,
+   "decorTris": 906,
+   "deltaDraws": 3,
+   "deltaTris": 906
+  },
+  "train MIDSUMMER": {
+   "draws": 134,
+   "tris": 687130,
+   "frameMsMedian": 1121.2,
+   "decorTris": 1276,
+   "deltaDraws": 3,
+   "deltaTris": 1276
+  },
+  "train SUMMER_FESTIVAL": {
+   "draws": 135,
+   "tris": 688510,
+   "frameMsMedian": 1045.7,
+   "decorTris": 2656,
+   "deltaDraws": 4,
+   "deltaTris": 2656
+  },
+  "train TSUKIMI": {
+   "draws": 135,
+   "tris": 689612,
+   "frameMsMedian": 1062.7,
+   "decorTris": 3758,
+   "deltaDraws": 4,
+   "deltaTris": 3758
+  },
+  "train HALLOWEEN": {
+   "draws": 134,
+   "tris": 687381,
+   "frameMsMedian": 1095.5,
+   "decorTris": 1527,
+   "deltaDraws": 3,
+   "deltaTris": 1527
+  },
+  "train AUTUMN_LEAVES": {
+   "draws": 134,
+   "tris": 687896,
+   "frameMsMedian": 1050.5,
+   "decorTris": 2042,
+   "deltaDraws": 3,
+   "deltaTris": 2042
+  },
+  "train CHRISTMAS": {
+   "draws": 134,
+   "tris": 690906,
+   "frameMsMedian": 1165.7,
+   "decorTris": 5052,
+   "deltaDraws": 3,
+   "deltaTris": 5052
+  },
+  "train YEAR_END": {
+   "draws": 134,
+   "tris": 688276,
+   "frameMsMedian": 1095.9,
+   "decorTris": 2422,
+   "deltaDraws": 3,
+   "deltaTris": 2422
+  },
+  "train NONE (again)": {
+   "draws": 131,
+   "tris": 685854,
+   "frameMsMedian": 1043.3,
+   "decorTris": 0,
+   "deltaDraws": null,
+   "deltaTris": null
+  },
+  "ship NONE": {
+   "draws": 75,
+   "tris": 252231,
+   "frameMsMedian": 762.5,
+   "decorTris": 0,
+   "deltaDraws": null,
+   "deltaTris": null
+  },
+  "ship NEW_YEAR": {
+   "draws": 78,
+   "tris": 254913,
+   "frameMsMedian": 779.8,
+   "decorTris": 2682,
+   "deltaDraws": 3,
+   "deltaTris": 2682
+  },
+  "ship WINTER": {
+   "draws": 78,
+   "tris": 255555,
+   "frameMsMedian": 821.5,
+   "decorTris": 3324,
+   "deltaDraws": 3,
+   "deltaTris": 3324
+  },
+  "ship SETSUBUN": {
+   "draws": 78,
+   "tris": 255861,
+   "frameMsMedian": 838.1,
+   "decorTris": 3630,
+   "deltaDraws": 3,
+   "deltaTris": 3630
+  },
+  "ship UME_EARLY_SPRING": {
+   "draws": 78,
+   "tris": 254835,
+   "frameMsMedian": 773.7,
+   "decorTris": 2604,
+   "deltaDraws": 3,
+   "deltaTris": 2604
+  },
+  "ship HINAMATSURI": {
+   "draws": 79,
+   "tris": 254587,
+   "frameMsMedian": 828.8,
+   "decorTris": 2356,
+   "deltaDraws": 4,
+   "deltaTris": 2356
+  },
+  "ship SAKURA": {
+   "draws": 78,
+   "tris": 256379,
+   "frameMsMedian": 919.8,
+   "decorTris": 4148,
+   "deltaDraws": 3,
+   "deltaTris": 4148
+  },
+  "ship NEW_GREEN": {
+   "draws": 78,
+   "tris": 254569,
+   "frameMsMedian": 820.5,
+   "decorTris": 2338,
+   "deltaDraws": 3,
+   "deltaTris": 2338
+  },
+  "ship CHILDRENS_DAY": {
+   "draws": 78,
+   "tris": 254511,
+   "frameMsMedian": 822.6,
+   "decorTris": 2280,
+   "deltaDraws": 3,
+   "deltaTris": 2280
+  },
+  "ship RAINY_SEASON": {
+   "draws": 78,
+   "tris": 254645,
+   "frameMsMedian": 833.7,
+   "decorTris": 2414,
+   "deltaDraws": 3,
+   "deltaTris": 2414
+  },
+  "ship TANABATA": {
+   "draws": 78,
+   "tris": 253137,
+   "frameMsMedian": 831.1,
+   "decorTris": 906,
+   "deltaDraws": 3,
+   "deltaTris": 906
+  },
+  "ship MIDSUMMER": {
+   "draws": 78,
+   "tris": 253507,
+   "frameMsMedian": 908.4,
+   "decorTris": 1276,
+   "deltaDraws": 3,
+   "deltaTris": 1276
+  },
+  "ship SUMMER_FESTIVAL": {
+   "draws": 79,
+   "tris": 254887,
+   "frameMsMedian": 849,
+   "decorTris": 2656,
+   "deltaDraws": 4,
+   "deltaTris": 2656
+  },
+  "ship TSUKIMI": {
+   "draws": 79,
+   "tris": 255989,
+   "frameMsMedian": 865.7,
+   "decorTris": 3758,
+   "deltaDraws": 4,
+   "deltaTris": 3758
+  },
+  "ship HALLOWEEN": {
+   "draws": 78,
+   "tris": 253758,
+   "frameMsMedian": 789.4,
+   "decorTris": 1527,
+   "deltaDraws": 3,
+   "deltaTris": 1527
+  },
+  "ship AUTUMN_LEAVES": {
+   "draws": 78,
+   "tris": 254273,
+   "frameMsMedian": 810.6,
+   "decorTris": 2042,
+   "deltaDraws": 3,
+   "deltaTris": 2042
+  },
+  "ship CHRISTMAS": {
+   "draws": 78,
+   "tris": 257283,
+   "frameMsMedian": 863.4,
+   "decorTris": 5052,
+   "deltaDraws": 3,
+   "deltaTris": 5052
+  },
+  "ship YEAR_END": {
+   "draws": 78,
+   "tris": 254653,
+   "frameMsMedian": 834,
+   "decorTris": 2422,
+   "deltaDraws": 3,
+   "deltaTris": 2422
+  },
+  "ship NONE (again)": {
+   "draws": 75,
+   "tris": 252231,
+   "frameMsMedian": 772.4,
+   "decorTris": 0,
+   "deltaDraws": null,
+   "deltaTris": null
+  }
+ },
+ "browser_qa_themes": {
+  "train 2027-01-15 WINTER": {
+   "theme": "WINTER",
+   "walk": "21/21",
+   "residentMinDistance": 2.23,
+   "mealMinDistance": 2.265,
+   "collidersOverlap": [],
+   "y0": 2.2351741291171123e-10,
+   "top_y": 1.7875808477401733,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-02-02 SETSUBUN": {
+   "theme": "SETSUBUN",
+   "walk": "21/21",
+   "residentMinDistance": 2.094,
+   "mealMinDistance": 2.105,
+   "collidersOverlap": [],
+   "y0": -7.599592066753758e-10,
+   "top_y": 0.9616655111312866,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-02-20 UME_EARLY_SPRING": {
+   "theme": "UME_EARLY_SPRING",
+   "walk": "21/21",
+   "residentMinDistance": 2.146,
+   "mealMinDistance": 2.193,
+   "collidersOverlap": [],
+   "y0": 3.3527614018424856e-10,
+   "top_y": 1.426509141921997,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-03-02 HINAMATSURI": {
+   "theme": "HINAMATSURI",
+   "walk": "21/21",
+   "residentMinDistance": 2.065,
+   "mealMinDistance": 2.109,
+   "collidersOverlap": [],
+   "y0": -5.215406578829018e-11,
+   "top_y": 0.9307742714881897,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-04-25 NEW_GREEN": {
+   "theme": "NEW_GREEN",
+   "walk": "21/21",
+   "residentMinDistance": 2.2,
+   "mealMinDistance": 2.231,
+   "collidersOverlap": [],
+   "y0": -2.98023217215615e-10,
+   "top_y": 1.600744366645813,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-05-03 CHILDRENS_DAY": {
+   "theme": "CHILDRENS_DAY",
+   "walk": "21/21",
+   "residentMinDistance": 2.108,
+   "mealMinDistance": 2.142,
+   "collidersOverlap": [],
+   "y0": -3.7252903539730653e-10,
+   "top_y": 1.7649972438812256,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-06-15 RAINY_SEASON": {
+   "theme": "RAINY_SEASON",
+   "walk": "21/21",
+   "residentMinDistance": 2.13,
+   "mealMinDistance": 2.153,
+   "collidersOverlap": [],
+   "y0": -5.9604645663569045e-09,
+   "top_y": 1.0394337177276611,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-07-20 MIDSUMMER": {
+   "theme": "MIDSUMMER",
+   "walk": "21/21",
+   "residentMinDistance": 2.15,
+   "mealMinDistance": 2.2,
+   "collidersOverlap": [],
+   "y0": 3.3527614018424856e-10,
+   "top_y": 1.3550000190734863,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-08-15 SUMMER_FESTIVAL": {
+   "theme": "SUMMER_FESTIVAL",
+   "walk": "21/21",
+   "residentMinDistance": 2.06,
+   "mealMinDistance": 2.095,
+   "collidersOverlap": [],
+   "y0": -7.450580707946131e-10,
+   "top_y": 1.5499999523162842,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-09-15 TSUKIMI": {
+   "theme": "TSUKIMI",
+   "walk": "21/21",
+   "residentMinDistance": 2.16,
+   "mealMinDistance": 2.182,
+   "collidersOverlap": [],
+   "y0": -2.98023217215615e-10,
+   "top_y": 1.7614449262619019,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-11-15 AUTUMN_LEAVES": {
+   "theme": "AUTUMN_LEAVES",
+   "walk": "21/21",
+   "residentMinDistance": 2.209,
+   "mealMinDistance": 2.213,
+   "collidersOverlap": [],
+   "y0": 4.4703482582342247e-10,
+   "top_y": 1.6570513248443604,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-01-03 NEW_YEAR": {
+   "theme": "NEW_YEAR",
+   "walk": "21/21",
+   "residentMinDistance": 2.069,
+   "mealMinDistance": 2.082,
+   "collidersOverlap": [],
+   "y0": -5.9604645663569045e-09,
+   "top_y": 1.2132999897003174,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-03-25 SAKURA": {
+   "theme": "SAKURA",
+   "walk": "21/21",
+   "residentMinDistance": 2.164,
+   "mealMinDistance": 2.171,
+   "collidersOverlap": [],
+   "y0": -3.7252903539730653e-10,
+   "top_y": 1.8992737531661987,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-07-05 TANABATA": {
+   "theme": "TANABATA",
+   "walk": "21/21",
+   "residentMinDistance": 2.175,
+   "mealMinDistance": 2.187,
+   "collidersOverlap": [],
+   "y0": 2.6822091214739885e-09,
+   "top_y": 1.9299999475479126,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-10-15 HALLOWEEN": {
+   "theme": "HALLOWEEN",
+   "walk": "21/21",
+   "residentMinDistance": 2.105,
+   "mealMinDistance": 2.12,
+   "collidersOverlap": [],
+   "y0": -5.9604645663569045e-09,
+   "top_y": 1.240470051765442,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-12-20 CHRISTMAS": {
+   "theme": "CHRISTMAS",
+   "walk": "21/21",
+   "residentMinDistance": 2.158,
+   "mealMinDistance": 2.163,
+   "collidersOverlap": [],
+   "y0": -2.9802322831784522e-09,
+   "top_y": 1.8350000381469727,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-12-28 YEAR_END": {
+   "theme": "YEAR_END",
+   "walk": "21/21",
+   "residentMinDistance": 2.15,
+   "mealMinDistance": 2.205,
+   "collidersOverlap": [],
+   "y0": -7.450580707946131e-10,
+   "top_y": 1,
+   "ceiling_y": 2.8133832724875147
+  },
+  "ship 2027-01-15 WINTER": {
+   "theme": "WINTER",
+   "walk": "22/22",
+   "residentMinDistance": 1.431,
+   "mealMinDistance": 2.602,
+   "collidersOverlap": [],
+   "y0": 2.2351741291171123e-10,
+   "top_y": 1.7875808477401733,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-02-02 SETSUBUN": {
+   "theme": "SETSUBUN",
+   "walk": "22/22",
+   "residentMinDistance": 1.436,
+   "mealMinDistance": 2.59,
+   "collidersOverlap": [],
+   "y0": -7.599592066753758e-10,
+   "top_y": 0.9616655111312866,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-02-20 UME_EARLY_SPRING": {
+   "theme": "UME_EARLY_SPRING",
+   "walk": "22/22",
+   "residentMinDistance": 1.377,
+   "mealMinDistance": 2.556,
+   "collidersOverlap": [],
+   "y0": 3.3527614018424856e-10,
+   "top_y": 1.426509141921997,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-03-02 HINAMATSURI": {
+   "theme": "HINAMATSURI",
+   "walk": "22/22",
+   "residentMinDistance": 1.315,
+   "mealMinDistance": 2.491,
+   "collidersOverlap": [],
+   "y0": -5.215406578829018e-11,
+   "top_y": 0.9307742714881897,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-04-25 NEW_GREEN": {
+   "theme": "NEW_GREEN",
+   "walk": "22/22",
+   "residentMinDistance": 1.344,
+   "mealMinDistance": 2.512,
+   "collidersOverlap": [],
+   "y0": -2.98023217215615e-10,
+   "top_y": 1.600744366645813,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-05-03 CHILDRENS_DAY": {
+   "theme": "CHILDRENS_DAY",
+   "walk": "22/22",
+   "residentMinDistance": 1.35,
+   "mealMinDistance": 2.519,
+   "collidersOverlap": [],
+   "y0": -3.7252903539730653e-10,
+   "top_y": 1.7649972438812256,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-06-15 RAINY_SEASON": {
+   "theme": "RAINY_SEASON",
+   "walk": "22/22",
+   "residentMinDistance": 1.497,
+   "mealMinDistance": 2.658,
+   "collidersOverlap": [],
+   "y0": -5.9604645663569045e-09,
+   "top_y": 1.0394337177276611,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-07-20 MIDSUMMER": {
+   "theme": "MIDSUMMER",
+   "walk": "22/22",
+   "residentMinDistance": 1.614,
+   "mealMinDistance": 2.792,
+   "collidersOverlap": [],
+   "y0": 3.3527614018424856e-10,
+   "top_y": 1.3550000190734863,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-08-15 SUMMER_FESTIVAL": {
+   "theme": "SUMMER_FESTIVAL",
+   "walk": "22/22",
+   "residentMinDistance": 1.31,
+   "mealMinDistance": 2.479,
+   "collidersOverlap": [],
+   "y0": -7.450580707946131e-10,
+   "top_y": 1.5499999523162842,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-09-15 TSUKIMI": {
+   "theme": "TSUKIMI",
+   "walk": "22/22",
+   "residentMinDistance": 1.367,
+   "mealMinDistance": 2.528,
+   "collidersOverlap": [],
+   "y0": -2.98023217215615e-10,
+   "top_y": 1.7614449262619019,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-11-15 AUTUMN_LEAVES": {
+   "theme": "AUTUMN_LEAVES",
+   "walk": "22/22",
+   "residentMinDistance": 1.35,
+   "mealMinDistance": 2.501,
+   "collidersOverlap": [],
+   "y0": 4.4703482582342247e-10,
+   "top_y": 1.6570513248443604,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-01-03 NEW_YEAR": {
+   "theme": "NEW_YEAR",
+   "walk": "22/22",
+   "residentMinDistance": 1.312,
+   "mealMinDistance": 2.467,
+   "collidersOverlap": [],
+   "y0": -5.9604645663569045e-09,
+   "top_y": 1.2132999897003174,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-03-25 SAKURA": {
+   "theme": "SAKURA",
+   "walk": "22/22",
+   "residentMinDistance": 1.443,
+   "mealMinDistance": 2.596,
+   "collidersOverlap": [],
+   "y0": -3.7252903539730653e-10,
+   "top_y": 1.8992737531661987,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-07-05 TANABATA": {
+   "theme": "TANABATA",
+   "walk": "22/22",
+   "residentMinDistance": 1.468,
+   "mealMinDistance": 2.623,
+   "collidersOverlap": [],
+   "y0": 2.6822091214739885e-09,
+   "top_y": 1.9299999475479126,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-10-15 HALLOWEEN": {
+   "theme": "HALLOWEEN",
+   "walk": "22/22",
+   "residentMinDistance": 1.437,
+   "mealMinDistance": 2.594,
+   "collidersOverlap": [],
+   "y0": -5.9604645663569045e-09,
+   "top_y": 1.240470051765442,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-12-20 CHRISTMAS": {
+   "theme": "CHRISTMAS",
+   "walk": "22/22",
+   "residentMinDistance": 1.408,
+   "mealMinDistance": 2.559,
+   "collidersOverlap": [],
+   "y0": -2.9802322831784522e-09,
+   "top_y": 1.8350000381469727,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-12-28 YEAR_END": {
+   "theme": "YEAR_END",
+   "walk": "22/22",
+   "residentMinDistance": 1.375,
+   "mealMinDistance": 2.559,
+   "collidersOverlap": [],
+   "y0": -7.450580707946131e-10,
+   "top_y": 1,
+   "ceiling_y": 2.7
+  }
+ },
+ "journey_regression": {
+  "2026-12-20": {
+   "state": "PRELAUNCH_EMPTY",
+   "seasonalTheme": "CHRISTMAS",
+   "diff_vs_phaseC_except_seasonalTheme": []
+  },
+  "2026-12-28": {
+   "state": "PRELAUNCH_READY",
+   "seasonalTheme": "YEAR_END",
+   "diff_vs_phaseC_except_seasonalTheme": []
+  },
+  "2027-01-01": {
+   "state": "TRAIN_JOURNEY",
+   "seasonalTheme": "NEW_YEAR",
+   "diff_vs_phaseC_except_seasonalTheme": []
+  },
+  "2027-01-03": {
+   "state": "TRAIN_JOURNEY",
+   "seasonalTheme": "NEW_YEAR",
+   "diff_vs_phaseC_except_seasonalTheme": []
+  },
+  "2027-02-01": {
+   "state": "SHIP_JOURNEY",
+   "seasonalTheme": "SETSUBUN",
+   "diff_vs_phaseC_except_seasonalTheme": []
+  },
+  "2027-03-01": {
+   "state": "JOURNEY_COMPLETE",
+   "seasonalTheme": "HINAMATSURI",
+   "diff_vs_phaseC_except_seasonalTheme": []
+  },
+  "2027-08-15": {
+   "state": "TRAIN_JOURNEY",
+   "seasonalTheme": "SUMMER_FESTIVAL",
+   "diff_vs_phaseC_except_seasonalTheme": []
+  }
+ },
+ "debug_qa": {
+  "noDebug": {
+   "api": "undefined",
+   "theme": "CHRISTMAS",
+   "decor": "CHRISTMAS",
+   "panel": false
+  },
+  "status": {
+   "theme": "CHRISTMAS",
+   "date": "2027-12-20",
+   "fromDate": "CHRISTMAS",
+   "override": null,
+   "version": 1
+  },
+  "panel": [
+   "Seasonal Theme: CHRISTMAS"
+  ],
+  "override": [
+   {
+    "set": "HALLOWEEN",
+    "ok": true,
+    "decor": "HALLOWEEN",
+    "meshes": 3
+   },
+   {
+    "set": "NONE",
+    "ok": true,
+    "decor": "NONE",
+    "meshes": 0
+   },
+   {
+    "set": "WINTER",
+    "ok": true,
+    "decor": "WINTER",
+    "meshes": 3
+   },
+   {
+    "set": "BOGUS",
+    "ok": false,
+    "decor": "WINTER",
+    "meshes": 3
+   },
+   {
+    "set": null,
+    "ok": true,
+    "decor": "CHRISTMAS",
+    "meshes": 3
+   }
+  ],
+  "panelAfter": [
+   "Seasonal Theme: CHRISTMAS"
+  ],
+  "setJourney": [
+   "TSUKIMI",
+   "TSUKIMI"
+  ]
+ },
+ "memory_qa": {
+  "train": {
+   "before": {
+    "geometries": 178,
+    "textures": 30,
+    "groups": 0,
+    "meshes": 0,
+    "colliders": 80
+   },
+   "samples": [
+    {
+     "round": 0,
+     "geometries": 178,
+     "groups": 0,
+     "meshes": 0
+    },
+    {
+     "round": 1,
+     "geometries": 178,
+     "groups": 0,
+     "meshes": 0
+    },
+    {
+     "round": 2,
+     "geometries": 178,
+     "groups": 0,
+     "meshes": 0
+    },
+    {
+     "round": 3,
+     "geometries": 178,
+     "groups": 0,
+     "meshes": 0
+    },
+    {
+     "round": 4,
+     "geometries": 178,
+     "groups": 0,
+     "meshes": 0
+    }
+   ],
+   "maxGroupsAtOnce": 1,
+   "christmas": {
+    "groups": 1,
+    "meshes": 3
+   },
+   "collidersAfter": 80,
+   "programs": 44,
+   "builds": 88
+  },
+  "ship": {
+   "before": {
+    "geometries": 174,
+    "textures": 38,
+    "groups": 0,
+    "meshes": 0,
+    "colliders": 146
+   },
+   "samples": [
+    {
+     "round": 0,
+     "geometries": 174,
+     "groups": 0,
+     "meshes": 0
+    },
+    {
+     "round": 1,
+     "geometries": 174,
+     "groups": 0,
+     "meshes": 0
+    },
+    {
+     "round": 2,
+     "geometries": 174,
+     "groups": 0,
+     "meshes": 0
+    },
+    {
+     "round": 3,
+     "geometries": 174,
+     "groups": 0,
+     "meshes": 0
+    },
+    {
+     "round": 4,
+     "geometries": 174,
+     "groups": 0,
+     "meshes": 0
+    }
+   ],
+   "maxGroupsAtOnce": 1,
+   "christmas": {
+    "groups": 1,
+    "meshes": 3
+   },
+   "collidersAfter": 146,
+   "programs": 44,
+   "builds": 88
+  }
+ },
+ "time_mode_luma": {
+  "time_train_WINTER_morning": {
+   "decor": 92.69,
+   "scene": 103.13
+  },
+  "time_train_WINTER_day": {
+   "decor": 73.93,
+   "scene": 91.68
+  },
+  "time_train_WINTER_evening": {
+   "decor": 79.46,
+   "scene": 94.97
+  },
+  "time_train_WINTER_night": {
+   "decor": 78.69,
+   "scene": 83.33
+  },
+  "time_ship_HINAMATSURI_morning": {
+   "decor": 85.3,
+   "scene": 97.62
+  },
+  "time_ship_HINAMATSURI_day": {
+   "decor": 99.77,
+   "scene": 107.28
+  },
+  "time_ship_HINAMATSURI_evening": {
+   "decor": 78.31,
+   "scene": 112.5
+  },
+  "time_ship_HINAMATSURI_night": {
+   "decor": 54.04,
+   "scene": 98.43
+  },
+  "time_train_RAINY_SEASON_morning": {
+   "decor": 81.19,
+   "scene": 100.6
+  },
+  "time_train_RAINY_SEASON_day": {
+   "decor": 65.01,
+   "scene": 90.57
+  },
+  "time_train_RAINY_SEASON_evening": {
+   "decor": 69.47,
+   "scene": 94.19
+  },
+  "time_train_RAINY_SEASON_night": {
+   "decor": 68.76,
+   "scene": 82.0
+  },
+  "time_ship_SUMMER_FESTIVAL_morning": {
+   "decor": 89.75,
+   "scene": 98.48
+  },
+  "time_ship_SUMMER_FESTIVAL_day": {
+   "decor": 98.68,
+   "scene": 107.1
+  },
+  "time_ship_SUMMER_FESTIVAL_evening": {
+   "decor": 84.21,
+   "scene": 113.14
+  },
+  "time_ship_SUMMER_FESTIVAL_night": {
+   "decor": 64.16,
+   "scene": 99.71
+  },
+  "time_train_TSUKIMI_morning": {
+   "decor": 87.73,
+   "scene": 102.37
+  },
+  "time_train_TSUKIMI_day": {
+   "decor": 70.14,
+   "scene": 91.25
+  },
+  "time_train_TSUKIMI_evening": {
+   "decor": 76.69,
+   "scene": 95.24
+  },
+  "time_train_TSUKIMI_night": {
+   "decor": 75.84,
+   "scene": 82.98
+  },
+  "time_ship_AUTUMN_LEAVES_morning": {
+   "decor": 80.91,
+   "scene": 97.42
+  },
+  "time_ship_AUTUMN_LEAVES_day": {
+   "decor": 90.62,
+   "scene": 106.14
+  },
+  "time_ship_AUTUMN_LEAVES_evening": {
+   "decor": 74.17,
+   "scene": 111.94
+  },
+  "time_ship_AUTUMN_LEAVES_night": {
+   "decor": 53.68,
+   "scene": 98.47
+  }
+ },
+ "contact_sheets": {
+  "train": "contact_sheet_train.png",
+  "ship": "contact_sheet_ship.png"
+ },
+ "runtime": {
+  "console_errors": 0,
+  "page_errors": 0,
+  "missing_resources": 0,
+  "nan": 0,
+  "infinity": 0
+ },
+ "production_changed_files": [
+  "js/seasonaltheme.js",
+  "js/interior/seasonaldecor.js"
+ ],
+ "failures": []
+}

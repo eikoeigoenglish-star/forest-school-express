@@ -477,6 +477,6 @@ test('schedule source・resolver・placement・Room Lock は Phase 4E baseline �
   assert.equal(md5('data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv'), '6bbfa8a08066105859888e6d82f661bc');
   assert.equal(md5('js/interior/data/residentschedule.js'), '90eefe9ec722917a6974a8f082691fda');
   assert.equal(md5('js/residentschedule.js'), 'a6276544174ec62cc13fff8b5974aa1e');
-  assert.equal(md5('js/interior/residentplacement.js'), '33572bcbb02ff05b852542f600c13727');
+  assert.equal(md5('js/interior/residentplacement.js'), '1cff931fc7c16920845b8c773d1d7ea8'); // 【Phase A】列車 Lounge の延長で席の x を +LOUNGE_BAY（差分を戻すと baseline 33572bcb… に一致することは tests/lounge_extension_phaseA.test.mjs で確認）
   assert.equal(md5('js/interior/roomaccess.js'), '07b7dbf4e47786f566aa2f85cd98c3ca');
 });

@@ -25,6 +25,7 @@
  */
 import { getScheduleTime, formatMinutes, MINUTES_PER_DAY } from '../scheduleclock.js';
 import { getAllResidentStates, getResidentState, getVehicleLocations, RESIDENT_IDS, RESIDENT_INFO } from '../residentschedule.js';
+import { LOUNGE_BAY } from './layout.js'; // 【Phase A】列車 Dining & Lounge の延長（three.js に依存しない定数だけ）
 
 const BEAM = 8.14; // shiplayout.js の BEAM（船の右舷の外壁の内面〜左舷の外壁の内面）
 
@@ -72,19 +73,21 @@ const HALF = Math.PI / 2;
  * slot：Debug 表示用の名前（同じ slot 名 = 同じ点。共有は同時にいない組み合わせだけ）
  */
 const TRAIN_PUBLIC = {
-  // Dining & Lounge（x 9.12〜21.12・z 0〜4.3）。
-  //   最後部の丸テーブル（20.3, 2.15）を挟む向かい合わせのアームチェア lounge-3 / lounge-4 が「会話の席」
+  // Dining & Lounge（x 9.12〜24.72・z 0〜4.3）。
+  //   【Phase A】ラウンジを最後部側へ 1 区画（LOUNGE_BAY = 3.6 m）延長し、大テーブルから後ろの家具をそのまま +LOUNGE_BAY 平行移動した。
+  //   【Phase A】席は家具と一緒に x だけ +LOUNGE_BAY（y・z・向き・slot は v12〜Phase 4F と同じ）。
+  //   最後部の丸テーブル（20.3 + BAY, 2.15）を挟む向かい合わせのアームチェア lounge-3 / lounge-4 が「会話の席」
   //   （12:30 リンさん・Cさん・Sさん、18:30 リンさん・Hさん）。食卓の 6 席・窓辺のアームチェアも使う。
   'Dining & Lounge': {
-    rin: P(20.3, RIN_Y, 3.1, 0, 'lounge-4'), // 丸テーブル越しに lounge-3 を向く（膝の前 0.6 m にテーブルの縁）
-    monkey: P(20.3, ARM, 1.2, PI, 'lounge-3'), // リンさんと向かい合う
-    duck: P(20.3, ARM, 1.2, PI, 'lounge-3'), // Cさんと Hさんは同時に Dining にいない（18:30 はリンさんと向かい合う）
-    squirrel: P(19.45, 0, 2.15, -HALF, 'floor-roundtable'), // 丸テーブルの横の床。2 人の間（テーブルの方）を向く
-    dog: P(18.75, ARM, 0.85, HALF, 'lounge-2'), // 窓辺のアームチェア（ラウンジの方を向く）
-    cat: P(12.35, CHAIR, 0.95, PI, 'dining-s1'), // 大テーブルの右舷側の椅子（テーブルを向く）
-    tiger: P(13.4, CHAIR, 0.95, PI, 'dining-s2'),
-    rabbit: P(13.4, CHAIR, 2.95, 0, 'dining-p2'), // 左舷側の椅子
-    pony: P(15.9, 0, 2.4, HALF, 'floor-mid', { footprint: true }), // 大テーブルと窓辺の席の間の床（体は前後方向・頭は食卓の方）
+    rin: P(20.3 + LOUNGE_BAY, RIN_Y, 3.1, 0, 'lounge-4'), // 丸テーブル越しに lounge-3 を向く（膝の前 0.6 m にテーブルの縁）
+    monkey: P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3'), // リンさんと向かい合う
+    duck: P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3'), // Cさんと Hさんは同時に Dining にいない（18:30 はリンさんと向かい合う）
+    squirrel: P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable'), // 丸テーブルの横の床。2 人の間（テーブルの方）を向く
+    dog: P(18.75 + LOUNGE_BAY, ARM, 0.85, HALF, 'lounge-2'), // 窓辺のアームチェア（ラウンジの方を向く）
+    cat: P(12.35 + LOUNGE_BAY, CHAIR, 0.95, PI, 'dining-s1'), // 大テーブルの右舷側の椅子（テーブルを向く）
+    tiger: P(13.4 + LOUNGE_BAY, CHAIR, 0.95, PI, 'dining-s2'),
+    rabbit: P(13.4 + LOUNGE_BAY, CHAIR, 2.95, 0, 'dining-p2'), // 左舷側の椅子
+    pony: P(15.9 + LOUNGE_BAY, 0, 2.4, HALF, 'floor-mid', { footprint: true }), // 大テーブルと窓辺の席の間の床（体は前後方向・頭は食卓の方）
   },
   // View Room（x -13.3〜-8.12・z 0〜4.3）。前面展望窓（-X）の方を向く
   'View Room': {

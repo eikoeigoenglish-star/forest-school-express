@@ -403,7 +403,7 @@ test('無変更：schedule data・resolver・placement・Room Lock・movement・
   assert.equal(md5('data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv'), '6bbfa8a08066105859888e6d82f661bc');
   assert.equal(md5('js/interior/data/residentschedule.js'), '90eefe9ec722917a6974a8f082691fda');
   assert.equal(md5('js/residentschedule.js'), 'a6276544174ec62cc13fff8b5974aa1e');
-  assert.equal(md5('js/interior/residentplacement.js'), '33572bcbb02ff05b852542f600c13727');
+  assert.equal(md5('js/interior/residentplacement.js'), '1cff931fc7c16920845b8c773d1d7ea8'); // 【Phase A】列車 Lounge の延長で席の x を +LOUNGE_BAY（差分を戻すと baseline 33572bcb… に一致することは tests/lounge_extension_phaseA.test.mjs で確認）
   assert.equal(md5('js/interior/roomaccess.js'), '07b7dbf4e47786f566aa2f85cd98c3ca');
   assert.equal(md5('js/interior/residentmovement.js'), '6fd4bf937c397b5f44402fd11b16b605');
   assert.equal(md5('js/interior/sleepvisual.js'), '1ae84229f6c060ae421685fd7a7bd964');
@@ -415,4 +415,5 @@ test('無変更：schedule data・resolver・placement・Room Lock・movement・
   for (const f of glb('models').sort()) { h.update(f); h.update(readFileSync(root + f)); }
   assert.equal(h.digest('hex'), GLB_MD5);
 });
-const GLB_MD5 = 'c3fb08b6b7b092014640191e5c06e780';
+// 【Phase B】polished 版の monkey.glb・squirrel.glb（正式採用）を含む現行の models/ 全 GLB（14 ファイル。数は増えていない）の値。旧 c3fb08b6…
+const GLB_MD5 = 'daa6d5ba26e639b17597c81e9509be8a';

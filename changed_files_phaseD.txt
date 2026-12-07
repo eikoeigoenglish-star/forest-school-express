@@ -1,0 +1,19 @@
+Phase D Year-round Seasonal Themes — changed files (vs Phase C production ZIP)
+
+production（2 files・新規ファイルなし）
+modified js/seasonaltheme.js              (17 テーマ・年間の期間表（基本の季節 priority 0 ＋ 割り込む行事 priority 1）・priority の高い方を返す resolver)
+modified js/interior/seasonaldecor.js     (新規 11 テーマの factory・部品 4 つ（折り目のある葉・5 弁の花・もみじ・銀杏・雫など）・SAKURA の花の色・TANABATA の葉)
+※ train.js・main.js・scheduledebug.js・seasonalslots.js・lounge / ship・calendarmode.js・journeystate.js は無変更（md5 で確認）。
+  debug の DHT.debug.setSeasonalTheme と debug 枠は、テーマの一覧（SEASONAL_THEMES）から自動で 17 テーマに対応
+
+tests
+added    tests/seasonal_year_phaseD.test.mjs       (11 tests)
+added    tests/qa_phaseD_seasonal_browser.py       (browser QA・contact sheet・memory。production には影響なし)
+modified tests/seasonal_decor_phaseC.test.mjs      (Phase C で NONE だった日付・6 テーマ前提の期待値を年間テーマへ + 理由コメント。6 テーマの期間・日数・装飾の検査はそのまま)
+
+docs
+added    REPORT_PHASE_D_YEAR_ROUND_SEASONS.md
+added    docs/phaseD_validation.json
+added    changed_files_phaseD.txt
+
+character GLB・MAP data・route data・scenery data・schedule は無変更
