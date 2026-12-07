@@ -3,17 +3,19 @@
  * ---------------------------------------------------------------------------
  * 参考画像の「木 + 深緑 + アイボリー + 真鍮 + 暖色の照明」の上品で暖かい食堂・ラウンジ。
  *
- *   x = 9.12（前）〜 21.12（最後部）、z = 0（右舷）〜 4.3（左舷）、丸い天井（頂 2.98 m）
+ *   x = 9.12（前）〜 24.72（最後部）、z = 0（右舷）〜 4.3（左舷）、丸い天井（頂 2.98 m）
+ *   【Phase A】v12〜の 21.12 から最後部側へ 1 区画（LOUNGE_BAY = 3.6 m）延長。x ≥ LOUNGE_SHIFT_X（11.5）の
+ *   既存の家具はそのまま +DX 平行移動（寸法・形・意匠は同じ）。窓・紋章バナー・壁ランプは窓のピッチどおり 1 区画ぶん増やす。
  *
- *          右舷（z = 0）： 大きな窓 × 3
- *   ┌───────────────────────────────────────────────────────┐
- *   │棚 ◎ホログラム   椅子 椅子 椅子      椅子▸◂椅子           │ ┌
- *   │本   ┌──── 大テーブル ────┐          (窓辺の 2 席)       │ │ 最後部
- *   │棚   └───────────────────┘                   椅子       │ │ パノラマ
- *   │     椅子 椅子 椅子                          ○ 丸テーブル │ │ 車窓
- *   🚪入口       ┌──── サービスカウンター ────┐     椅子       │ │
- *   └───────────────────────────────────────────────────────┘ └
- *          左舷（z = 4.3）： 窓 × 2・カウンターの上に棚
+ *          右舷（z = 0）： 大きな窓 × 4
+ *   ┌───────────────────────────────────────────────────────────────────┐
+ *   │棚 ◎ホログラム ┊             ┊ 椅子 椅子 椅子      椅子▸◂椅子           │ ┌
+ *   │本             ┊ 季節装飾用の ┊ ┌──── 大テーブル ────┐  (窓辺の 2 席)   │ │ 最後部
+ *   │棚             ┊ 空き床       ┊ └───────────────────┘           椅子   │ │ パノラマ
+ *   │               ┊（右舷側）    ┊ 椅子 椅子 椅子              ○ 丸テーブル│ │ 車窓
+ *   🚪入口                           ┌──── サービスカウンター ────┐  椅子   │ │
+ *   └───────────────────────────────────────────────────────────────────┘ └
+ *          左舷（z = 4.3）： 窓 × 3・カウンターの上に棚
  *
  * 入口：前の壁の左舷側（廊下の突き当たり。進行方向左側の先頭側）
  * 座席：大テーブル 6 席 + ラウンジ 4 席（窓辺の向かい合わせ 2 席 × 2 組）= 10 席
@@ -21,39 +23,43 @@
  */
 import * as THREE from 'three';
 import { box, cylinder, rodX, rodZ, trs, rng } from './kit.js';
-import { WALL, LOUNGE, LOUNGE_DOOR, CORRIDOR, loungeCeil } from './layout.js';
+import { WALL, LOUNGE, LOUNGE_DOOR, LOUNGE_BAY, CORRIDOR, loungeCeil } from './layout.js';
 import { books, vaseWithFlowers, lantern } from './compartment.js';
 
 const T = LOUNGE.wallTop;
 const ZC = (LOUNGE.z0 + LOUNGE.z1) / 2;
+/** 【Phase A】延長した 1 区画ぶんの平行移動（x ≥ LOUNGE_SHIFT_X の既存の家具・照明） */
+const DX = LOUNGE_BAY;
 
 export const LOUNGE_WINDOWS = {
   starboard: [
-    { x0: 10.4, x1: 12.8 },
-    { x0: 13.8, x1: 16.2 },
-    { x0: 17.4, x1: 19.8 },
+    { x0: 10.4, x1: 12.8 }, // ホログラムの後ろ（据え置き）
+    { x0: 13.8, x1: 16.2 }, // 【Phase A】延長した区画（季節装飾用の空き床の前）。v12 の 2 枚目と同じ位置・大きさ
+    { x0: 13.8 + DX, x1: 16.2 + DX },
+    { x0: 17.4 + DX, x1: 19.8 + DX },
   ],
   port: [
     { x0: 9.9, x1: 11.5 },
-    { x0: 17.6, x1: 20.0 },
+    { x0: 12.6, x1: 15.0 }, // 【Phase A】延長した区画の左舷（v12 の最後部側の左舷の窓と同じ幅 2.4 m）
+    { x0: 17.6 + DX, x1: 20.0 + DX },
   ],
   y0: 0.85,
   y1: 2.2,
   rear: { z0: 0.35, z1: 3.95, y0: 0.7, y1: 2.45 },
 };
 
-export const DINING_TABLE = { x0: 11.9, x1: 14.9, z0: 1.42, z1: 2.48, top: 0.76 };
+export const DINING_TABLE = { x0: 11.9 + DX, x1: 14.9 + DX, z0: 1.42, z1: 2.48, top: 0.76 };
 
 /** 10 席（x, z, 向き = 座った人の正面の方位角。0 = -Z） */
 export const LOUNGE_SEATS = [
   // 大テーブル 6 席
-  ...[12.35, 13.4, 14.45].map((x, i) => ({ id: `dining-s${i + 1}`, kind: 'dining', x, z: 0.95, yaw: Math.PI })),
-  ...[12.35, 13.4, 14.45].map((x, i) => ({ id: `dining-p${i + 1}`, kind: 'dining', x, z: 2.95, yaw: 0 })),
+  ...[12.35, 13.4, 14.45].map((x, i) => ({ id: `dining-s${i + 1}`, kind: 'dining', x: x + DX, z: 0.95, yaw: Math.PI })),
+  ...[12.35, 13.4, 14.45].map((x, i) => ({ id: `dining-p${i + 1}`, kind: 'dining', x: x + DX, z: 2.95, yaw: 0 })),
   // ラウンジ 4 席（窓辺）
-  { id: 'lounge-1', kind: 'lounge', x: 17.15, z: 0.85, yaw: -Math.PI / 2 },
-  { id: 'lounge-2', kind: 'lounge', x: 18.75, z: 0.85, yaw: Math.PI / 2 },
-  { id: 'lounge-3', kind: 'lounge', x: 20.3, z: 1.2, yaw: Math.PI },
-  { id: 'lounge-4', kind: 'lounge', x: 20.3, z: 3.1, yaw: 0 },
+  { id: 'lounge-1', kind: 'lounge', x: 17.15 + DX, z: 0.85, yaw: -Math.PI / 2 },
+  { id: 'lounge-2', kind: 'lounge', x: 18.75 + DX, z: 0.85, yaw: Math.PI / 2 },
+  { id: 'lounge-3', kind: 'lounge', x: 20.3 + DX, z: 1.2, yaw: Math.PI },
+  { id: 'lounge-4', kind: 'lounge', x: 20.3 + DX, z: 3.1, yaw: 0 },
 ];
 
 export const HOLOGRAM_POS = new THREE.Vector3(10.75, 0, 0.6);
@@ -71,10 +77,10 @@ export function buildLounge(b) {
   b.B('floor', x0, x1, -0.06, 0, z0, z1);
   const rugA = new THREE.PlaneGeometry(4.3, 3.0);
   rugA.rotateX(-Math.PI / 2);
-  b.add('carpet', rugA, trs(13.4, 0.004, 1.95));
+  b.add('carpet', rugA, trs(13.4 + DX, 0.004, 1.95));
   const rugB = new THREE.PlaneGeometry(3.4, 2.6);
   rugB.rotateX(-Math.PI / 2);
-  b.add('carpet', rugB, trs(19.2, 0.004, 1.95, 0, Math.PI / 2, 0));
+  b.add('carpet', rugB, trs(19.2 + DX, 0.004, 1.95, 0, Math.PI / 2, 0));
 
   // 丸い天井（円筒の一部。内側から見るので BackSide のマテリアル）
   {
@@ -91,11 +97,15 @@ export function buildLounge(b) {
       b.add(key, g, trs(xc, LOUNGE.crown - Rv, ZC));
     };
     vault(Rv, len, 'vault', (x0 + x1) / 2);
-    for (let x = x0 + 0.75; x < x1; x += 1.5) vault(Rv - 0.035, 0.1, 'vaultWood', x);
+    // 【Phase B】木のリブは既存のピッチ 1.5 m のまま、両端の余りを前後で同じにする（12.0 m のときは v12 と同じ x0 + 0.75 から 8 本。
+    //   【Phase B】延長後の 15.6 m は x0 + 1.05 から 10 本。Phase A は x0 + 0.75 から並べたので最後部の壁の前だけ 1.35 m 空いていた）
+    const ribN = Math.floor((x1 - x0) / 1.5);
+    const rib0 = x0 + (x1 - x0 - (ribN - 1) * 1.5) / 2;
+    for (let i = 0; i < ribN; i++) vault(Rv - 0.035, 0.1, 'vaultWood', rib0 + i * 1.5);
     // 中央の梁・真鍮の帯・小さな埋め込み灯
     b.B('wood', x0, x1, LOUNGE.crown - 0.07, LOUNGE.crown - 0.01, ZC - 0.12, ZC + 0.12);
     for (const dz of [-0.13, 0.13]) b.B('brass', x0, x1, LOUNGE.crown - 0.06, LOUNGE.crown - 0.04, ZC + dz - 0.01, ZC + dz + 0.01);
-    for (let x = x0 + 1.5; x < x1; x += 1.5) {
+    for (let x = rib0 + 0.75; x < rib0 + (ribN - 1) * 1.5; x += 1.5) { // 【Phase B】リブとリブの真ん中（12.0 m のときは v12 と同じ x0 + 1.5 から）
       for (const zz of [0.75, z1 - 0.75]) b.add('glow', cylinder(0.04, 0.04, 0.01, 10), trs(x, loungeCeil(zz) - 0.02, zz));
     }
     // 側壁の上端のコーニス
@@ -176,17 +186,19 @@ export function buildLounge(b) {
     b.add('brass', cylinder(r * 0.45, r * 0.25, 0.06, 18), trs(x, y + 0.06, z));
     b.add('glow', new THREE.SphereGeometry(r * 0.9, 22, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), trs(x, y, z, 0, 0, 0, [1, 0.42, 1]));
   };
-  pendant(12.65, ZC);
-  pendant(14.15, ZC);
-  pendant(18.95, ZC, 0.2);
+  pendant(12.65 + DX, ZC);
+  pendant(14.15 + DX, ZC);
+  pendant(18.95 + DX, ZC, 0.2);
+  pendant(13.3, ZC); // 【Phase B】延長した区画（季節装飾スロットの前の通路の上）。大テーブルの吊りランプと同じもの
   const sconce = (x, z, s) => {
     b.add('brass', cylinder(0.05, 0.05, 0.02, 14), trs(x, 1.78, z, Math.PI / 2, 0, 0));
     b.add('brass', box(0.018, 0.018, 0.14), trs(x, 1.78, z + s * 0.07));
     b.add('brass', cylinder(0.035, 0.025, 0.03, 12), trs(x, 1.86, z + s * 0.14));
     b.add('glow', new THREE.SphereGeometry(0.06, 14, 10), trs(x, 1.93, z + s * 0.14, 0, 0, 0, [1, 1.2, 1]));
   };
-  for (const x of [13.3, 16.8, 20.6]) sconce(x, z0 + 0.01, 1);
-  for (const x of [12.0, 17.0, 20.6]) sconce(x, z1 - 0.01, -1);
+  // 【Phase A】右舷は窓の間ごと（16.8 は延長した区画の窓の後ろ）、左舷は 12.0 + DX（延長した区画の窓とカウンターの間）を足す
+  for (const x of [13.3, 16.8, 16.8 + DX, 20.6 + DX]) sconce(x, z0 + 0.01, 1);
+  for (const x of [12.0, 12.0 + DX, 17.0 + DX, 20.6 + DX]) sconce(x, z1 - 0.01, -1);
   // 前の壁（低い棚の上）のランプ：x 方向へ出す
   b.add('brass', cylinder(0.05, 0.05, 0.02, 14), trs(x0 + 0.01, 1.78, 0.6, 0, 0, Math.PI / 2));
   b.add('brass', box(0.14, 0.018, 0.018), trs(x0 + 0.07, 1.78, 0.6));
@@ -240,17 +252,17 @@ export function buildLounge(b) {
     b.add('brass', cylinder(0.18, 0.2, 0.03, 18), trs(x, 0.015, z));
     b.coll(x - r, x + r, z - r, z + r, { y1: h + 0.2, name: 'lounge:side-table' });
   };
-  roundTable(17.95, 0.85, 0.3, 0.55);
-  roundTable(20.3, 2.15, 0.34, 0.6);
-  lantern(b, 20.3 - 0.12, 0.6, 2.15 + 0.05, 1);
-  vaseWithFlowers(b, R, 20.3 + 0.12, 0.6, 2.15 - 0.06, 0.035, 7);
-  b.add('ceramicWhite', cylinder(0.04, 0.03, 0.07, 12), trs(17.95, 0.585, 0.82));
-  b.add('ceramicWhite', cylinder(0.08, 0.06, 0.012, 16), trs(17.95, 0.556, 0.82));
+  roundTable(17.95 + DX, 0.85, 0.3, 0.55);
+  roundTable(20.3 + DX, 2.15, 0.34, 0.6);
+  lantern(b, 20.3 + DX - 0.12, 0.6, 2.15 + 0.05, 1);
+  vaseWithFlowers(b, R, 20.3 + DX + 0.12, 0.6, 2.15 - 0.06, 0.035, 7);
+  b.add('ceramicWhite', cylinder(0.04, 0.03, 0.07, 12), trs(17.95 + DX, 0.585, 0.82));
+  b.add('ceramicWhite', cylinder(0.08, 0.06, 0.012, 16), trs(17.95 + DX, 0.556, 0.82));
 
   // ================= サービスカウンター（左舷） =================
   {
-    const cx0 = 12.3;
-    const cx1 = 16.9;
+    const cx0 = 12.3 + DX;
+    const cx1 = 16.9 + DX;
     const cz0 = 3.72;
     const ch = 0.98;
     const ccx = (cx0 + cx1) / 2;
@@ -277,27 +289,27 @@ export function buildLounge(b) {
     b.add('brass', cylinder(0.05, 0.08, 0.05, 14), trs(kx, top + 0.24, kz));
     b.add('brass', cylinder(0.012, 0.022, 0.16, 8), trs(kx - 0.13, top + 0.14, kz, 0, 0, 0.9));
     b.add('woodDark', new THREE.TorusGeometry(0.08, 0.012, 6, 14, Math.PI), trs(kx + 0.03, top + 0.23, kz, 0, 0, -0.3));
-    b.add('woodDark', cylinder(0.14, 0.12, 0.02, 20), trs(14.0, top + 0.01, 4.02));
-    b.add('brass', cylinder(0.015, 0.015, 0.12, 8), trs(14.0, top + 0.07, 4.02));
-    b.add('ceramicWhite', cylinder(0.16, 0.16, 0.012, 22), trs(14.0, top + 0.135, 4.02));
+    b.add('woodDark', cylinder(0.14, 0.12, 0.02, 20), trs(14.0 + DX, top + 0.01, 4.02));
+    b.add('brass', cylinder(0.015, 0.015, 0.12, 8), trs(14.0 + DX, top + 0.07, 4.02));
+    b.add('ceramicWhite', cylinder(0.16, 0.16, 0.012, 22), trs(14.0 + DX, top + 0.135, 4.02));
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      b.add('cake', new THREE.SphereGeometry(0.035, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), trs(14.0 + Math.cos(a) * 0.08, top + 0.14, 4.02 + Math.sin(a) * 0.08));
+      b.add('cake', new THREE.SphereGeometry(0.035, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), trs(14.0 + DX + Math.cos(a) * 0.08, top + 0.14, 4.02 + Math.sin(a) * 0.08));
     }
-    b.add('glassDome', new THREE.SphereGeometry(0.17, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), trs(14.0, top + 0.14, 4.02));
-    b.add('brass', new THREE.SphereGeometry(0.018, 8, 6), trs(14.0, top + 0.32, 4.02));
+    b.add('glassDome', new THREE.SphereGeometry(0.17, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), trs(14.0 + DX, top + 0.14, 4.02));
+    b.add('brass', new THREE.SphereGeometry(0.018, 8, 6), trs(14.0 + DX, top + 0.32, 4.02));
     for (let i = 0; i < 3; i++) {
-      const jx = 12.7 + i * 0.22;
+      const jx = 12.7 + DX + i * 0.22;
       b.add('glass', cylinder(0.06, 0.06, 0.18, 14), trs(jx, top + 0.09, 4.05));
       b.add('cake', cylinder(0.052, 0.052, 0.1, 12), trs(jx, top + 0.06, 4.05), [0xc89a5a, 0x7a4a2a, 0xe0c080][i]);
       b.add('brass', cylinder(0.063, 0.063, 0.025, 14), trs(jx, top + 0.19, 4.05));
     }
     for (let i = 0; i < 4; i++) {
-      const ux = 14.55 + i * 0.2;
+      const ux = 14.55 + DX + i * 0.2;
       b.add('ceramicWhite', cylinder(0.065, 0.05, 0.012, 16), trs(ux, top + 0.006, 3.95));
       b.add('ceramicWhite', cylinder(0.04, 0.032, 0.07, 14), trs(ux, top + 0.045, 3.95));
     }
-    b.RB('woodDark', 0.36, 0.04, 0.24, 0.01, 13.4, top + 0.02, 3.95);
+    b.RB('woodDark', 0.36, 0.04, 0.24, 0.01, 13.4 + DX, top + 0.02, 3.95);
     // 壁の棚（2 段・真鍮の腕木）とカップ・瓶・本・小さな鉢
     for (const y of [1.52, 1.94]) {
       b.RB('wood', cx1 - cx0 - 0.3, 0.035, 0.26, 0.01, ccx, y, z1 - 0.13);
@@ -368,7 +380,7 @@ export function buildLounge(b) {
     for (const [dy, dz, wz, hy] of [[0.32, 0, 1.0, 0.05], [-0.32, 0, 1.0, 0.05], [0, 0.475, 0.05, 0.6], [0, -0.475, 0.05, 0.6]]) b.add('wood', box(0.03, hy, wz), trs(x0 + 0.015, 2.6 + dy, 1.2 + dz));
   }
   // 右舷の窓の間の紋章バナー
-  for (const x of [13.3, 16.8]) {
+  for (const x of [13.3, 16.8, 16.8 + DX]) {
     const g = new THREE.PlaneGeometry(0.42, 0.62);
     b.add('banner', g, trs(x, 1.35, 0.025));
     b.add('brass', rodX(0.5, 0.008), trs(x, 1.68, 0.03));
@@ -381,11 +393,11 @@ export function buildLounge(b) {
     b.foliage(R, x, 0.31 * s, z, 0.62 * s, 34);
     b.coll(x - 0.2 * s, x + 0.2 * s, z - 0.2 * s, z + 0.2 * s, { y1: 1.2, name: 'lounge:plant' });
   };
-  bigPlant(20.8, 0.32);
-  bigPlant(17.0, 3.95, 0.9);
-  bigPlant(11.85, 3.98, 0.8);
+  bigPlant(20.8 + DX, 0.32);
+  bigPlant(17.0 + DX, 3.95, 0.9);
+  bigPlant(11.85 + DX, 3.98, 0.8);
   {
-    const fx = 20.75;
+    const fx = 20.75 + DX;
     const fz = 3.95;
     b.add('brass', cylinder(0.14, 0.16, 0.03, 18), trs(fx, 0.015, fz));
     b.add('brass', cylinder(0.012, 0.012, 1.45, 8), trs(fx, 0.75, fz));
@@ -400,7 +412,7 @@ export function buildLounge(b) {
 
   // ================= 廊下側（前の壁の廊下面）のプレート =================
   return {
-    lights: [new THREE.Vector3(12.65, 2.35, ZC), new THREE.Vector3(14.15, 2.35, ZC), new THREE.Vector3(18.95, 2.3, ZC), new THREE.Vector3(14.6, 2.0, 3.85)],
+    lights: [new THREE.Vector3(12.65 + DX, 2.35, ZC), new THREE.Vector3(14.15 + DX, 2.35, ZC), new THREE.Vector3(18.95 + DX, 2.3, ZC), new THREE.Vector3(14.6 + DX, 2.0, 3.85), new THREE.Vector3(13.3, 2.35, ZC)], // 【Phase B】5 つ目 = 延長区画の吊りランプ
     windows: [
       ...W.starboard.map((w) => ({ x0: w.x0, x1: w.x1, y0: W.y0, y1: W.y1, z: 0, maxDepth: z1 - 0.1 })),
     ],

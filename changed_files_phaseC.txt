@@ -1,0 +1,25 @@
+Phase C Seasonal Theme & Decorations — changed files (vs Phase B production ZIP)
+
+production（5 files）
+added    js/seasonaltheme.js              (日付 → 季節テーマの純粋関数 getSeasonalTheme・effective date の受け取り・debug override。three.js / DOM 非依存)
+added    js/interior/seasonaldecor.js     (6 テーマの共通 decoration factory と SeasonalDecorLayer：Phase B のスロットへ配置・当たり判定・作り直し)
+modified js/interior/train.js             (+5 行：import・build で SeasonalDecorLayer・update でテーマの変化を確認・QA の snapshot・dispose。ShipInterior も継承)
+modified js/main.js                       (+6 行：import・applyJourney で Journey State の date を渡す・journeyStatus の seasonalTheme・DHT.debug.seasonalTheme / setSeasonalTheme（?debug=1）・debug 枠へ)
+modified js/scheduledebug.js              (+2 行：SCHEDULE DEBUG 枠の「Seasonal Theme」行)
+※ 既存の行は 1 行も書き換えていない（足した行はすべて【Phase C】の印つき。戻すと Phase B の md5 に一致）
+
+tests
+added    tests/seasonal_decor_phaseC.test.mjs      (13 tests)
+added    tests/fixtures/phaseC/revert.mjs          (【Phase C】の行を戻す関数)
+added    tests/qa_phaseC_seasonal_browser.py       (browser QA。production には影響なし)
+modified tests/lounge_extension_phaseA.test.mjs    (train.js の検査を Phase C の行を戻してから行う + 理由コメント)
+modified tests/seasonal_slots_phaseB.test.mjs      (train.js・main.js の検査を Phase C の行を戻してから行う + 理由コメント)
+modified tests/smokepolish_phase4f7_1.test.mjs     (train.js の期待 md5 + 理由コメント)
+modified tests/kyoto_rivers_phase4f4.test.mjs      (production 集約 md5 の EXCLUDE に scheduledebug.js と新規 2 ファイル。残り 68 ファイルの md5 は Phase B と同一)
+
+docs
+added    REPORT_PHASE_C_SEASONAL_THEMES.md
+added    docs/phaseC_validation.json
+added    changed_files_phaseC.txt
+
+character GLB・MAP data・ship / lounge / slot の定義・schedule・Room Lock・meal・New Year mode（calendarmode.js）は無変更

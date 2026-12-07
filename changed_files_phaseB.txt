@@ -1,0 +1,24 @@
+Phase B Seasonal Decoration Slots — changed files (vs Phase A production ZIP)
+
+production（4 files）
+added    js/interior/seasonalslots.js     (Train / Ship の季節装飾スロットの定義と API。three.js・DOM 非依存。装飾・日付ロジックなし)
+modified js/interior/lounge.js            (延長区画の吊りランプ 1 つ・lights に 1 つ追加・天井のリブを前後の余りが同じになるよう配置・埋め込み灯をリブの真ん中へ)
+modified js/interior/train.js             (列車の PointLight 6 -> 7・?debug=1 のときだけの showSeasonalSlots（ShipInterior も継承）・乗車時の ?seasonalSlots=1・dispose)
+modified js/main.js                       (DHT.debug.seasonalSlots(on)。既存の ?debug=1 の DHT.debug の中だけ)
+
+tests（step 0：asset hash の正常化）
+modified tests/residentmovement_phase4c.test.mjs   (monkey.glb・squirrel.glb の期待 md5 を polished 版へ + 理由コメント)
+modified tests/mealprops_phase4f7.test.mjs         (models/ 全 GLB の集約 md5 を現行へ + 理由コメント。GLB の数 14 は不変)
+
+tests（Phase B）
+added    tests/seasonal_slots_phaseB.test.mjs      (17 tests)
+added    tests/fixtures/phaseB/revert.mjs          (Phase B の差分を戻す関数。差分がスロット・照明・リブ・debug の箱だけであることの確認用)
+added    tests/qa_phaseB_slots_browser.py          (browser QA。production には影響なし)
+modified tests/lounge_extension_phaseA.test.mjs    (Phase A の照明・空き床・train.js の検査を Phase B の追加分に合わせて更新 + 理由コメント)
+modified tests/kyoto_rivers_phase4f4.test.mjs      (production 集約 md5 の EXCLUDE に新規 seasonalslots.js を追加。残り 69 ファイルの md5 は不変)
+modified tests/smokepolish_phase4f7_1.test.mjs     (train.js の期待 md5 + 理由コメント。戻すと Phase A の値になることを新規テストで確認)
+
+docs
+added    REPORT_PHASE_B_SEASONAL_SLOTS.md
+added    docs/phaseB_validation.json
+added    changed_files_phaseB.txt

@@ -27,6 +27,7 @@ const ROWS = [
   ['journey', 'Journey'], // 【Phase 4F-1】currentJourneyState
   ['jdate', 'Date'], // 【Phase 4F-1】GSS today（?date= のときは URL）
   ['jdist', 'Dist raw/T/S'], // 【Phase 4F-1】rawDistance / effectiveTrainDistance / effectiveShipDistance
+  ['season', 'Seasonal Theme'], // 【Phase C】季節テーマ（seasonaltheme.js）
   ['vehicle', 'Vehicle'],
   ['time', 'Schedule Time'],
   ['override', 'Override'],
@@ -236,6 +237,7 @@ export class ScheduleDebug {
     this._set('journey', js ? js.state : 'PENDING');
     this._set('jdate', js ? `${js.date ?? 'unknown'} (${js.dateSource})` : '–');
     this._set('jdist', js ? `${js.raw ?? '–'} / ${js.train ?? '–'} / ${js.ship ?? '–'}` : '–');
+    this._set('season', o.seasonalTheme?.() ?? '–'); // 【Phase C】
     if (js && this.el.dataset.journey !== js.state) this.el.dataset.journey = js.state;
     this.el.classList.toggle('is-override', t.overridden);
     // 【Phase 2.5】いまの乗り物（室内 = boarding.kind / MAP = 既存の vehicles.plan.ship.active。main.js の setVehicleProvider）

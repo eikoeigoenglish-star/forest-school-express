@@ -41,11 +41,13 @@ import { Hologram } from './hologram.js';
 import { signageFor } from './data/signage.js';
 import { sharedDohentai } from './data/dohentai.js';
 import { RESIDENTS } from './data/residents.js';
-import { H, WALL, COMP, COMPARTMENTS, CORRIDOR, DOOR, LOUNGE, LOUNGE_DOOR, CREW_DOOR, SPAWN, ZONES, JUMP_POINTS, MENU_ZONES, VIEW, STAIR, CROSS, zoneAt } from './layout.js';
+import { H, WALL, COMP, COMPARTMENTS, CORRIDOR, DOOR, LOUNGE, LOUNGE_DOOR, LOUNGE_BAY, CREW_DOOR, SPAWN, ZONES, JUMP_POINTS, MENU_ZONES, VIEW, STAIR, CROSS, zoneAt } from './layout.js';
 import { TouchControls } from './touch.js';
 import { REASON_TEXT } from './roomaccess.js';
 import { JourneyResidentPlacer, JourneyRoomAccess } from './journeyinterior.js'; // 【Phase 4F-1】入力だけ journey state 込み（Phase 4A / Phase 3 の本体は無変更）
 import { MealPropLayer } from './mealvisual.js'; // 【Phase 4F-7】食事の場面の料理（固定 meal slot・赤／緑の煙。collider・interaction なし）
+import { getSeasonalDecorationSlot, seasonalSlotBox } from './seasonalslots.js'; // 【Phase B】季節装飾スロット（?debug=1 の確認用の箱だけ。装飾は置かない）
+import { SeasonalDecorLayer } from './seasonaldecor.js'; // 【Phase C】日付 → 季節テーマ → 共通の装飾を季節装飾スロットへ（Train / Ship 共通）
 import { isTouchUI, onTouchUIChange } from '../device.js';
 
 const PLAYER = { radius: 0.15, walk: 1.4, run: 2.4, back: 0.8, turn: 2.2, turnRun: 2.6 };
@@ -134,6 +136,7 @@ export class TrainInterior {
     this._buildScenery();
     this._buildHologram();
     this._buildCharacters();
+    this.seasonalDecor = new SeasonalDecorLayer(this); // 【Phase C】装飾は区画 'lounge' の子。テーマが NONE なら何も作らない
     this.doorById = Object.fromEntries(this.doors.map((d) => [d.id, d]));
     this.walls = this.colliders.filter((c) => c.wall);
     this.modestChars = Object.values(this.characters).filter((c) => c.def.modestyRadius);
@@ -380,6 +383,44 @@ export class TrainInterior {
     return true;
   }
 
+  /**
+   * 【Phase B】?debug=1 のときだけ：季節装飾スロットの上限の箱（半透明の箱 + 水色の枠 + 床の外形 + 正面の矢印 + 軸）。
+   *   DHT.debug.seasonalSlots(true / false)、または URL の ?debug=1&seasonalSlots=1 で乗車時に表示。通常表示では作らない（false で破棄）
+   */
+  showSeasonalSlots(on) {
+    if (this._seasonalSlotDebug) {
+      this.scene.remove(this._seasonalSlotDebug);
+      this._seasonalSlotDebug.traverse((o) => {
+        o.geometry?.dispose();
+        o.material?.dispose?.();
+      });
+      this._seasonalSlotDebug = null;
+    }
+    const s = getSeasonalDecorationSlot(this.kind);
+    if (!on || !s || !/[?&]debug=1\b/.test(location.search)) return false;
+    const g = new THREE.Group();
+    g.name = 'phaseB-seasonal-slot-debug';
+    const k = new THREE.Group(); // スロットのローカル（原点 = 足元の中心、正面 = +Z）
+    k.position.set(s.position.x, s.floorY, s.position.z);
+    k.rotation.y = s.rotationY;
+    const geo = new THREE.BoxGeometry(s.width, s.height, s.depth).translate(0, s.height / 2, 0);
+    const fill = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#36c5ff', transparent: true, opacity: 0.16, depthWrite: false }));
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: '#00e5ff' }));
+    const foot = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(s.width, s.depth).rotateX(-Math.PI / 2).translate(0, 0.012, 0)), new THREE.LineBasicMaterial({ color: '#ffd400', depthTest: false }));
+    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 10), new THREE.MeshBasicMaterial({ color: '#ffd400', depthTest: false }));
+    arrow.rotation.x = Math.PI / 2; // 先端をローカル +Z（正面 = slot.facing）へ
+    arrow.position.set(0, 0.03, s.depth / 2 - 0.16);
+    const axes = new THREE.AxesHelper(0.35);
+    for (const o of [foot, arrow, axes]) o.renderOrder = 9;
+    k.add(fill, edges, foot, arrow, axes);
+    g.add(k);
+    g.userData.slot = s;
+    g.userData.box = seasonalSlotBox(s);
+    this.scene.add(g);
+    this._seasonalSlotDebug = g;
+    return true;
+  }
+
   _makeMaterials() {
     const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, vertexColors: true, ...o });
     const tx = (this.tex = {
@@ -501,7 +542,7 @@ export class TrainInterior {
   }
 
   /**
-   * 照明：環境光 + 太陽（月） + PointLight 6 つ + 夕方・夜の室内の回り込み光（interiorFill）。
+   * 照明：環境光 + 太陽（月） + PointLight 6 つ（【Phase B】列車は 7 つ） + 夕方・夜の室内の回り込み光（interiorFill）。
    * PointLight は「葉っぱがいるゾーン」の照明の位置へ移す（数を変えないのでシェーダの再コンパイルなし）。
    */
   _buildLights() {
@@ -510,7 +551,9 @@ export class TrainInterior {
     this.sun.target.position.set(6, 0.5, 1.5);
     this.scene.add(this.hemi, this.sun, this.sun.target);
     this.lamps = [];
-    for (let i = 0; i < 6; i++) {
+    // 【Phase B】列車は 7 つ（Dining & Lounge の延長区画の吊りランプの分）。船は 6 つのまま。数は乗り物ごとに固定（シェーダの再コンパイルなし）
+    const n = this.kind === 'train' ? 7 : 6;
+    for (let i = 0; i < n; i++) {
       const l = new THREE.PointLight(0xffc985, 2.4, 9, 2);
       this.scene.add(l);
       this.lamps.push(l);
@@ -522,7 +565,8 @@ export class TrainInterior {
     const L = this._lookApplied ?? this.look;
     const p = this.player.pos;
     let pts;
-    if (zone.id === 'lounge') pts = [...this.lounge.lights, new THREE.Vector3(10.3, 2.3, 1.6), new THREE.Vector3(20.2, 2.2, 2.6)];
+    // 【Phase A】Dining & Lounge の最後部の回り込み光は、延長した 1 区画（LOUNGE_BAY）ぶん後ろへ
+    if (zone.id === 'lounge') pts = [...this.lounge.lights, new THREE.Vector3(10.3, 2.3, 1.6), new THREE.Vector3(20.2 + LOUNGE_BAY, 2.2, 2.6)];
     else if (zone.id === 'viewroom') pts = [...this.view.lights, new THREE.Vector3(-5.5, 2.35, 3.7), new THREE.Vector3(-12.6, 1.4, 2.15)];
     else if (zone.id === 'corridor' && p.x < CROSS.x1 + 0.6) {
       // 【v16】先頭側の横通路・階段の降り口：横通路 + View Room の後ろ + 廊下の先頭
@@ -699,7 +743,7 @@ export class TrainInterior {
   }
 
   /* ==================================================================== */
-  /* 窓から床に落ちる光だまり（個室 3 + ラウンジ右舷 3）                     */
+  /* 窓から床に落ちる光だまり（個室 3 + ラウンジ右舷 4。窓の一覧から作る）    */
   /* ==================================================================== */
   _buildSunPatch() {
     this.sunPatch = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ map: this.tex.soft, color: '#fff2cf', transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -949,9 +993,11 @@ export class TrainInterior {
     if (brand) brand.textContent = this.kind === 'ship' ? 'FOREST SCHOOL EXPRESS · SHIP' : 'FOREST SCHOOL EXPRESS';
     this.hud.hidden = false;
     this.touch.showGuide(true, 7000); // タッチ端末：乗車直後だけ操作ガイド（? ボタンでいつでも出せる）
+    if (/[?&]seasonalSlots=1\b/.test(location.search)) this.showSeasonalSlots(true); // 【Phase B】?debug=1&seasonalSlots=1 のときだけ（debug でなければ何もしない）
     this.update(0);
   }
 
+  seasonalDecorSnapshot() { return this.seasonalDecor?.snapshot() ?? null; } // 【Phase C】QA：いまの季節装飾
   exit() {
     if (!this.active) return;
     this.active = false;
@@ -1562,6 +1608,7 @@ export class TrainInterior {
 
   update(dt) {
     if (!this.active) return;
+    this.seasonalDecor?.update(); // 【Phase C】テーマ（effective date・debug override）が変わったときだけ作り直す
     for (const d of this.doors) {
       if (d.open !== d.target) {
         d.open = THREE.MathUtils.clamp(d.open + Math.sign(d.target - d.open) * dt * 1.6, 0, 1);
@@ -1795,6 +1842,8 @@ export class TrainInterior {
     this.hologram?.tex.dispose();
     this.envMap?.dispose();
     this.showPlacementMarkers(false); // 【Phase 4A】Debug の印
+    this.showSeasonalSlots(false); // 【Phase B】Debug の季節装飾スロットの箱
+    this.seasonalDecor?.dispose(); // 【Phase C】季節装飾
     this.placer?.dispose();
     this.placer = null;
     this.mover?.dispose(); // 【Phase 4B】route / movement state

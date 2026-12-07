@@ -22,6 +22,7 @@
  * 将来の拡張（ドングリ・ニンジン・個別メニュー）は MEAL_RULES に 1 行足し、mealvisual.js に形を 1 つ足すだけ。
  */
 import { resolvePlacement } from './interior/residentplacement.js';
+import { LOUNGE_BAY } from './interior/layout.js'; // 【Phase A】列車 Dining & Lounge の延長（家具・席と同じだけ slot も平行移動）
 
 /** meal type（mealvisual.js の形と 1 対 1） */
 export const MEAL_TYPES = Object.freeze(['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green']);
@@ -84,7 +85,8 @@ export function resolveMealType(state, { mode = 'schedule' } = {}) {
  * 住人の手には持たせない。住人の座る slot（residentplacement.js の placement.slot）ごとに、
  * 既存の家具（卓・小卓・座面・床）の上の 1 点を決めておき、その slot の住人が食事中のときだけ表示する。
  * 同じ placement slot を時間帯で共有する住人（列車 lounge-3 の C・H など）は同じ meal slot を使う。
- *   列車 Dining & Lounge … 丸テーブル（20.3, 2.15・天板 0.60）・窓辺の小卓（17.95, 0.85・0.55）・大テーブル（天板 0.76。既存の皿の上）・床
+ *   列車 Dining & Lounge … 丸テーブル（20.3 + BAY, 2.15・天板 0.60）・窓辺の小卓（17.95 + BAY, 0.85・0.55）・大テーブル（天板 0.76。既存の皿の上）・床
+ *                          【Phase A】ラウンジの延長で家具が +LOUNGE_BAY（3.6 m）平行移動したので、slot も x だけ +LOUNGE_BAY
  *   列車 View Room       … ソファーの座面（0.49。C の隣）
  *   船 Dining & Lounge   … コーヒーテーブル（11.95, 6.35・天板 0.46）・食卓 table4（8.3, 2.05・0.76。既存の皿の上）・床
  *   船 View Room         … ソファーの座面（0.49）
@@ -95,14 +97,14 @@ const PLATE = 0.777; // 大テーブル・食卓：既存の白い皿の上面
 export const MEAL_SLOTS = Object.freeze({
   train: Object.freeze({
     'Dining & Lounge': Object.freeze({
-      'lounge-4': S(20.3, 0.6, 2.4, 0), // リンさん（丸テーブルのリンさん側）
-      'lounge-3': S(20.3, 0.6, 1.9, Math.PI), // C・H（丸テーブルの向かい側）
-      'floor-roundtable': S(19.72, 0, 2.15, -Math.PI / 2), // S（丸テーブルの横の床。S の正面）
-      'lounge-2': S(18.08, 0.55, 0.99, Math.PI / 2), // Y（窓辺の小卓）
-      'dining-s1': S(12.35, PLATE, 1.62, Math.PI), // A
-      'dining-s2': S(13.4, PLATE, 1.62, Math.PI), // Sy
-      'dining-p2': S(13.4, PLATE, 2.28, 0), // M
-      'floor-mid': S(15.15, 0, 2.4, Math.PI / 2), // D（伏せた仔馬の頭の前の床）
+      'lounge-4': S(20.3 + LOUNGE_BAY, 0.6, 2.4, 0), // リンさん（丸テーブルのリンさん側）
+      'lounge-3': S(20.3 + LOUNGE_BAY, 0.6, 1.9, Math.PI), // C・H（丸テーブルの向かい側）
+      'floor-roundtable': S(19.72 + LOUNGE_BAY, 0, 2.15, -Math.PI / 2), // S（丸テーブルの横の床。S の正面）
+      'lounge-2': S(18.08 + LOUNGE_BAY, 0.55, 0.99, Math.PI / 2), // Y（窓辺の小卓）
+      'dining-s1': S(12.35 + LOUNGE_BAY, PLATE, 1.62, Math.PI), // A
+      'dining-s2': S(13.4 + LOUNGE_BAY, PLATE, 1.62, Math.PI), // Sy
+      'dining-p2': S(13.4 + LOUNGE_BAY, PLATE, 2.28, 0), // M
+      'floor-mid': S(15.15 + LOUNGE_BAY, 0, 2.4, Math.PI / 2), // D（伏せた仔馬の頭の前の床）
     }),
     'View Room': Object.freeze({
       'sofa-2': S(-10.64, 0.49, 1.62, Math.PI / 2), // C のバナナ（ソファーの隣の座面）
