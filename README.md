@@ -30,6 +30,8 @@
 
 > **Phase 4F-8（Regional Map Fidelity Patch・4 地域だけ）**：v10 / v17 と同じ詳細地形パッチ方式（`data/terrain/detail/`）で、**川崎・横浜・横須賀・三浦半島 / 静岡市 清水区・駿河区 / 名古屋市南部・名古屋港 / 沖縄本島南部** の 4 つを追加しました。海岸線は国土数値情報 行政区域 N03（2020）、標高は既存の 1 km 地形（Copernicus DEM）。全国の地形・既存 11 パッチ・河川・ランドマーク・ルートは変更なし。`js/terrain.js` は切り抜き枠 12 → 16 と、新規パッチの色を 1 km タイルにそろえる処理（manifest の `colorJitter: '1km-lattice'` で opt-in）だけ。再生成は `python3 -I tools/terrain_detail/build_phase4f8_patches.py --n03 <N03 GeoJSON のディレクトリ> --write`。詳細は [REPORT_PHASE4F8_REGIONAL_MAP_FIDELITY.md](REPORT_PHASE4F8_REGIONAL_MAP_FIDELITY.md)。
 
+> **Snapshot Mode（Journey Progress の 3 つ目の表示状態・SNS 用スクリーンショット）**：吹き出しの ⛶（記号だけのボタン）で、画面の半分を Journey Progress の dark HUD のペインにして「累積距離・駅・現在地」を大きく出します（横長 = 右半分、縦長 = 上半分。CSS と同じ `(orientation: portrait)` で切替）。列車・船は残りの景観ペインの中央に見えます（カメラの投影だけを `setViewOffset` でずらす。距離・route・車両の位置は不変）。ペイン上部の ↩ または Esc で吹き出しへ戻ります。値は吹き出しと同じ文字列を同じタイミングで書くだけ（独自の計算なし）。確認は `?snapshot=1` または `?debug=1` の `DHT.debug.snapshotMode(true)`。`npm test` = **297 件**（詳細は [REPORT_SNAPSHOT_MODE.md](REPORT_SNAPSHOT_MODE.md)）。
+
 > **QA 用の日付 override `?date=YYYY-MM-DD`**（例 `?date=2026-12-26`、`?date=2027-01-01&km=1326`）：GSS の today の代わりにその日付で判定します（実在する暦日の `YYYY-MM-DD` だけ有効。不正な値は console に警告して無視し、GSS の today を使います）。`?km=` と同じく確認専用で、通常の利用では GSS の today を使います。`?km=` だけのときも日付は GSS の today（取れなければ安全側の `PRELAUNCH_EMPTY`）なので、状態の確認は `?date=` と併用してください。`?debug=1` では SCHEDULE DEBUG に Journey / Date / Dist（raw / 列車 / 船）が出て、`DHT.journeyStatus()` で machine-readable に、`DHT.debug.setJourney({ date, km })` で reload なしに切り替えられます。
 
 北緯 **37°40′23″（37.6731°N）以南** の日本（本州南部・四国・九州・南西諸島〜沖縄・先島）を、

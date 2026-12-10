@@ -159,6 +159,30 @@ export function todayCounterKm(prevKm, curKm, liveKm) {
 /* ---------------------------------------------------------------------- */
 const fmt = (km) => displayKm(km).toLocaleString('ja-JP');
 const MIN_KEY = 'dht.journeyProgress.minimized';
+/* 【Snapshot:begin】
+ * 【Snapshot Mode】Journey Progress の表示状態（概念上の 3 状態）
+ *   MINIMIZED … 右上の compact today（既存）
+ *   BUBBLE    … 列車／船の吹き出し（既存）
+ *   SNAPSHOT  … SNS 用スクリーンショットの半画面ペイン（新規。入口は BUBBLE からだけ）
+ * 既存の minimized フラグはそのまま。SNAPSHOT は BUBBLE の上に重ねる別フラグ（snapshot）として持つ。
+ */
+export const JP_VIEW_MODES = Object.freeze({ MINIMIZED: 'MINIMIZED', BUBBLE: 'BUBBLE', SNAPSHOT: 'SNAPSHOT' });
+
+/**
+ * 状態遷移（純関数）。定義の無い組み合わせは状態を変えない。
+ *   BUBBLE    --minimize--> MINIMIZED    MINIMIZED --expand--> BUBBLE   （既存）
+ *   BUBBLE    --snapshot--> SNAPSHOT     SNAPSHOT  --bubble--> BUBBLE   （新規）
+ *   MINIMIZED → SNAPSHOT・SNAPSHOT → MINIMIZED の直接遷移は無い
+ */
+export function nextJourneyViewMode(current, action) {
+  const M = JP_VIEW_MODES;
+  if (current === M.BUBBLE && action === 'minimize') return M.MINIMIZED;
+  if (current === M.MINIMIZED && action === 'expand') return M.BUBBLE;
+  if (current === M.BUBBLE && action === 'snapshot') return M.SNAPSHOT;
+  if (current === M.SNAPSHOT && action === 'bubble') return M.BUBBLE;
+  return current;
+}
+/* 【Snapshot:end】 */
 
 export class ProgressHud {
   /**
@@ -183,6 +207,24 @@ export class ProgressHud {
     this.$miniKm = this.$('.jp__mini-km');
     this.$body = this.$('.jp__body');
     this._last = {};
+    // 【Snapshot:begin】半画面ペイン（同じ値を同じタイミングで書く。独自の計算はしない）
+    this.snapshot = false;
+    this.onSnapshotChange = opts.onSnapshotChange ?? null;
+    this.$snap = opts.snapshotEl ?? null;
+    const sq = (sel) => this.$snap?.querySelector(sel) ?? null;
+    this.$snapKm = sq('[data-snap=km]');
+    this.$snapAnn = sq('[data-snap=ann]');
+    this.$snapTgt = sq('[data-snap=target]');
+    this.$snapPlace = sq('[data-snap=place]');
+    this.$snapStation = sq('.snap__station');
+    this.$snapBtn = this.$('[data-act=snapshot]');
+    this.$snapBack = sq('[data-act=bubble]');
+    this.$snapBtn?.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      this.setSnapshot(true, true);
+    });
+    this.$snapBack?.addEventListener('click', () => this.setSnapshot(false, true));
+    // 【Snapshot:end】
     this.$('[data-act=replay]').addEventListener('click', (e) => {
       e.currentTarget.blur();
       opts.onReplay();
@@ -214,6 +256,34 @@ export class ProgressHud {
     if (this._st) this._st.init = false; // 位置は次のフレームで直接置く
     if (focus) (on ? this.$mini : this.$('[data-act=minimize]')).focus({ preventScroll: true });
   }
+  // 【Snapshot:begin】
+  /** 【Snapshot Mode】いまの表示状態（MINIMIZED / BUBBLE / SNAPSHOT） */
+  get viewMode() {
+    if (this.snapshot) return JP_VIEW_MODES.SNAPSHOT;
+    return this.minimized ? JP_VIEW_MODES.MINIMIZED : JP_VIEW_MODES.BUBBLE;
+  }
+
+  /**
+   * 【Snapshot Mode】BUBBLE ⇔ SNAPSHOT。入口は BUBBLE からだけ（MINIMIZED からは何もしない）。
+   * 最小化の状態（localStorage）には触らない。Snapshot は保存しない（再読み込みで BUBBLE）。
+   * @returns {boolean} 状態が変わったか
+   */
+  setSnapshot(on, focus) {
+    const next = nextJourneyViewMode(this.viewMode, on ? 'snapshot' : 'bubble');
+    const want = next === JP_VIEW_MODES.SNAPSHOT;
+    if (want === this.snapshot || !this.$snap) return false;
+    this.snapshot = want;
+    this.el.classList.toggle('is-snapshot', want);
+    this.$snap.hidden = !want;
+    this.$snapBtn?.setAttribute('aria-pressed', String(want));
+    if (typeof document !== 'undefined') document.body?.classList.toggle('is-snapshot', want);
+    this._w = null;
+    if (this._st) this._st.init = false; // 戻ったとき、吹き出しは次のフレームで直接置く
+    this.onSnapshotChange?.(want);
+    if (focus) (want ? this.$snapBack : this.$snapBtn)?.focus({ preventScroll: true });
+    return true;
+  }
+  // 【Snapshot:end】
 
   /* ------------------------------------------------------------------ */
   /* v15: 列車／船に紐づく 3D アクリルの吹き出し                              */
@@ -335,6 +405,7 @@ export class ProgressHud {
     this.$('.dht-hud__today b').textContent = '…';
     this._last.today = '…';
     this.$miniKm.textContent = '…';
+    this._snapSet(this.$snapKm, 'snapKm', '…'); // 【Snapshot】
   }
 
   setError(msg) {
@@ -353,6 +424,7 @@ export class ProgressHud {
     this._last.today = fmt(p.currentKm);
     this.$('.dht-hud__today b').textContent = this._last.today;
     this.$miniKm.textContent = fmt(p.currentKm);
+    this._snapSet(this.$snapKm, 'snapKm', this._last.today); // 【Snapshot】Today と同じ文字列
     this.el.setAttribute('aria-label', `Journey Progress：昨日 ${fmt(p.previousKm)} km、今日 ${fmt(p.currentKm)} km`);
     // 以下はデバッグ表示（?debug=1）
     const delta = p.currentKm - p.previousKm;
@@ -369,6 +441,7 @@ export class ProgressHud {
     if (this._curKm == null) return; // setProgress 前（読み込み中・エラー表示）は触らない
     const v = playing ? todayCounterKm(this._prevKm, this._curKm, km) : this._curKm;
     this._set(this.$('.dht-hud__today b'), 'today', fmt(v));
+    this._snapSet(this.$snapKm, 'snapKm', this._last.today); // 【Snapshot】Today の数字と同じ文字列（カウントアップ中も同じフレーム）
   }
 
   /** アニメーション中の現在 km（電光掲示板・デバッグ表示） */
@@ -381,13 +454,19 @@ export class ProgressHud {
     if (b.mode !== this._last.mode) {
       this._last.mode = b.mode;
       this.$led.dataset.mode = b.mode;
+      if (this.$snapStation) this.$snapStation.dataset.mode = b.mode; // 【Snapshot】
     }
     this._set(this.$ann, 'ann', b.announce);
     this._set(this.$tgt, 'tgt', b.target);
     this._set(this.$place, 'place', b.place);
+    // 【Snapshot】電光掲示板と同じ guide.board(km) の結果をそのまま（独自の駅・現在地の判定はしない）
+    this._snapSet(this.$snapAnn, 'snapAnn', b.announce); // 【Snapshot】
+    this._snapSet(this.$snapTgt, 'snapTgt', b.target); // 【Snapshot】
+    this._snapSet(this.$snapPlace, 'snapPlace', b.place); // 【Snapshot】
     if (b.announce !== this._last.annCls) {
       this._last.annCls = b.announce;
       this.$led.dataset.announce = b.announce === 'ただ今' ? 'now' : b.announce === 'まもなく' ? 'soon' : 'next';
+      if (this.$snapStation) this.$snapStation.dataset.announce = this.$led.dataset.announce; // 【Snapshot】
     }
     // 長い地名は少し小さく（幅に収める）
     const long = b.place.length > 9 || b.target.length > 7;
@@ -403,4 +482,22 @@ export class ProgressHud {
     this._last[key] = text;
     node.textContent = text;
   }
+  // 【Snapshot:begin】
+  /** 【Snapshot】ペインの値（吹き出しと同じ文字列。ペインが無ければ何もしない） */
+  _snapSet(node, key, text) {
+    if (!node) return;
+    this._set(node, key, text);
+  }
+
+  /** 【Snapshot】QA・テスト用：ペインに出している値と、吹き出し（既存 Journey Progress）の値 */
+  snapshotValues() {
+    return {
+      km: this._last.snapKm ?? null,
+      announce: this._last.snapAnn ?? null,
+      target: this._last.snapTgt ?? null,
+      place: this._last.snapPlace ?? null,
+      bubble: { km: this._last.today ?? null, announce: this._last.ann ?? null, target: this._last.tgt ?? null, place: this._last.place ?? null },
+    };
+  }
+  // 【Snapshot:end】
 }
