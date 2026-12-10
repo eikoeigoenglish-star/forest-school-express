@@ -10,6 +10,7 @@ import { register } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertSnapshot, SNAPSHOT_NEW_FILES } from './fixtures/snapshot/revert.mjs'; // 【Snapshot Mode】Snapshot の行（【Snapshot】印・begin〜end）を戻してから確かめる
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const vendor = pathToFileURL(root + 'js/vendor/').href;
@@ -275,7 +276,6 @@ test('TANABATA：笹の葉は中央に折り目のある V 字（2 枚の三角�
 test('差分：production の変更は seasonaltheme.js・interior/seasonaldecor.js だけ（train.js・main.js・debug 枠・スロット・lounge・ship・New Year mode は Phase C と同一）', () => {
   for (const [f, h] of [
     ['js/interior/train.js', 'c890a244b6e6d2b60ac7c0bafa49dd49'],
-    ['js/main.js', 'c9b0a3e024efa96eb03c77165701a209'],
     ['js/scheduledebug.js', 'b308af3637dc076ad741eba79d31e114'],
     ['js/interior/seasonalslots.js', '941c288fef9030fb2e05e0ce2c9a8cda'],
     ['js/interior/lounge.js', '825bd1a872ff2b8362ae61e0aeae1ac4'],
@@ -283,6 +283,8 @@ test('差分：production の変更は seasonaltheme.js・interior/seasonaldecor
     ['js/calendarmode.js', '8bd5a39403e81b93c4f345f187438d89'],
     ['js/journeystate.js', '353ab0318d66b1227cd729076d4eac29'],
   ]) assert.equal(md5f(f), h, f);
+  // 【Snapshot Mode】main.js は Snapshot の行（【Snapshot】印・begin〜end）を戻すと Phase C と同一
+  assert.equal(createHash('md5').update(revertSnapshot(read('js/main.js'))).digest('hex'), 'c9b0a3e024efa96eb03c77165701a209', 'js/main.js');
   // 装飾にアニメーション・光源・クリック・住人との interaction は無い
   const code = read('js/interior/seasonaldecor.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   assert.doesNotMatch(code, /PointLight|SpotLight|AnimationMixer|requestAnimationFrame|addEventListener|onClick|Raycaster|Date\.now|performance\.now/);

@@ -75,6 +75,7 @@ import * as journeyState from './journeystate.js';
 import * as journeyResidents from './journeyresidents.js';
 import * as calendarMode from './calendarmode.js';
 import * as seasonal from './seasonaltheme.js'; // 【Phase C】季節テーマ（Journey State の date から。Train / Ship の装飾が読む）
+import { SnapshotFraming, SNAPSHOT_LAYOUTS } from './snapshotframing.js'; // 【Snapshot】景観ペインの中央に車両を見せる投影のずらし
 
 const canvas = document.getElementById('scene');
 
@@ -408,6 +409,8 @@ async function setupJourney() {
 const hud = new ProgressHud(document.getElementById('dht-progress'), {
   onReplay: () => vehicles.play(0.2),
   guide,
+  snapshotEl: document.getElementById('dht-snapshot'), // 【Snapshot】
+  onSnapshotChange: (on) => onSnapshotChange(on), // 【Snapshot】
 });
 hud.setLoading();
 vehicles.onLive = (km) => {
@@ -464,6 +467,7 @@ async function setupVehicles() {
   vehicleReady = true;
   const fly = mode === 'vehicle' ? enterVehicleView() : 0;
   vehicles.play(1.2 + fly);
+  if (new URLSearchParams(location.search).get('snapshot') === '1' && !hud.minimized) hud.setSnapshot(true, false); // 【Snapshot】確認用 ?snapshot=1（吹き出しが最小化されていなければ起動時に Snapshot。保存しない）
 }
 
 /* ---------------------------------------------------------------------- */
@@ -572,6 +576,51 @@ function journeyStatus() {
   };
 }
 
+/* 【Snapshot:begin】 ---------------------------------------------------- */
+/* 【Snapshot Mode】Journey Progress の 3 つ目の表示状態（SNS 用スクリーンショット）  */
+/*   ・入るとき MAP / EXPLORE なら VEHICLE VIEW へ（車両を追う既存のカメラ）。戻ると元のモード */
+/*   ・車両は景観ペインの中央へ：カメラの投影だけをずらす（snapshotframing.js。world 座標は不変） */
+/*   ・Snapshot 中は乗車しない（canBoard を包む。乗車ダイアログ・車内では通常の投影へ戻す） */
+/* ---------------------------------------------------------------------- */
+const snapFraming = new SnapshotFraming(camera);
+const portraitMQ = matchMedia('(orientation: portrait)'); // CSS の .snap と同じ media query
+let snapPrevMode = null;
+function snapshotLayout() {
+  return portraitMQ.matches ? SNAPSHOT_LAYOUTS.STACK : SNAPSHOT_LAYOUTS.SIDE;
+}
+function onSnapshotChange(on) {
+  snapFraming.setActive(on);
+  if (on) {
+    snapPrevMode = mode !== 'vehicle' ? mode : null;
+    if (mode !== 'vehicle') setMode('vehicle');
+  } else {
+    const back = snapPrevMode;
+    snapPrevMode = null;
+    if (back && mode === 'vehicle' && !rig.animating) setMode(back);
+  }
+}
+const _canBoardBase = boarding.o.canBoard;
+boarding.o.canBoard = () => !hud.snapshot && _canBoardBase();
+const _sv = new THREE.Vector3();
+function snapshotVehicleScreen(cam) {
+  const t = vehicleReady ? vehicles.followTarget() : null;
+  if (!t) return null;
+  _sv.set(t.x, t.y + 0.02, t.z).project(cam);
+  return { x: (_sv.x + 1) * 0.5 * innerWidth, y: (1 - _sv.y) * 0.5 * innerHeight, behind: _sv.z > 1 || _sv.z < -1 };
+}
+function snapshotFrame(dt) {
+  if (boarding.state !== 'map' && (hud.snapshot || snapFraming.weight > 0)) {
+    hud.setSnapshot(false, false);
+    snapFraming.reset();
+  }
+}
+addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && hud.snapshot && !boarding.inRoom) {
+    e.preventDefault();
+    hud.setSnapshot(false, true);
+  }
+});
+/* 【Snapshot:end】 */
 /** v15: 追跡中の乗り物（再生中は動いている方、乗換中は乗換線上）の画面座標 → hud.anchor */
 const _hv = new THREE.Vector3();
 function hudAnchor(dt) {
@@ -634,6 +683,7 @@ async function start() {
     const rawDt = timer.getDelta();
     const dt = Math.min(0.1, rawDt);
     // v11: Room 1 表示中は Room 1 だけを更新・描画（MAP の地形・都市・列車の再生は止めたまま保持）
+    snapshotFrame(dt); // 【Snapshot】乗車ダイアログ・車内では Snapshot を閉じて通常の投影
     if (boarding.frame(dt)) return;
     if (!rig.update(dt)) {
       if (mode === 'map') mapCtl.update(dt);
@@ -654,6 +704,7 @@ async function start() {
     const vdt = Math.min(0.25, rawDt);
     vehicles.update(camera, vdt, innerHeight, innerWidth); // v7
     if (mode === 'vehicle' && !rig.animating) follow.update(vdt); // v8
+    snapFraming.update(snapshotVehicleScreen, snapshotLayout(), innerWidth, innerHeight, dt); // 【Snapshot】投影のずらし（Snapshot でないときは何もしない）
     // v15: Journey Progress の吹き出しを列車／船の画面位置へ（ノッチの先端が乗り物を指す）
     hudAnchor(dt);
     if (mode === 'vehicle' && vehicleReady) {
@@ -681,6 +732,7 @@ addEventListener('resize', () => {
 // 将来の拡張・デバッグ用ハンドル（コンソールから window.DHT で触れる）
 export const app = { guide, sceneryPlan, renderer, scene, camera, terrain, env, rig, mapCtl, exploreCtl, labels, cities, stations, landmarks, water, journeyLayer, journey: null, route: null, vehicles, follow, beacons, progress: null, tod, boarding, get interior() { return boarding.room; }, get room1() { return boarding.room; }, schedule, residents, scheduleDebug: null, mode: () => mode, layers: { actors, fx }, geo, presets: CAMERA_PRESETS, setMode, goPreset };
 window.DHT = app;
+Object.assign(app, { hud, snapFraming }); // 【Snapshot】
 // 【Phase 4F-1】journey state（決まるまで null。DHT.journeyStatus() で machine-readable に読める）
 app.journeyState = null;
 app.calendar = null; // 【Phase 4F-6】calendar special resident mode（applyJourney で決まる）
@@ -721,6 +773,23 @@ if (ui.debug) {
   // 【Phase B】季節装飾スロットの上限の箱（乗っている乗り物の Dining & Lounge）。true / false。?debug=1&seasonalSlots=1 なら乗車時に表示
   seasonalSlots: (on = true) => (boarding.inRoom ? boarding.room?.showSeasonalSlots?.(on) ?? false : false) };
 }
+/* 【Snapshot:begin】 ?debug=1 のときだけ：DHT.debug.snapshotMode(true / false)。BUBBLE からだけ入れる（MINIMIZED なら先に開く） */
+if (ui.debug) Object.assign(app.debug, { snapshotMode: (on = true) => {
+  if (on && hud.minimized) hud.setMinimized(false, false);
+  hud.setSnapshot(!!on, false);
+  return app.snapshotStatus();
+} });
+// QA 用の状態（読み取りだけ）。vehicle は描画に使っている投影（ずらし込み）での車両の画面位置
+app.snapshotStatus = () => {
+  const t = vehicleReady ? vehicles.followTarget() : null;
+  let vehicle = null;
+  if (t) {
+    _sv.set(t.x, t.y + 0.02, t.z).project(camera);
+    vehicle = { kind: t.kind, x: (_sv.x + 1) * 0.5 * innerWidth, y: (1 - _sv.y) * 0.5 * innerHeight };
+  }
+  return { viewMode: hud.viewMode, layout: snapshotLayout(), weight: snapFraming.weight, offset: { x: snapFraming.ox, y: snapFraming.oy }, values: hud.snapshotValues(), vehicle };
+};
+/* 【Snapshot:end】 */
 // 【Phase C】?debug=1 のときだけ：季節テーマの確認（DHT.debug.seasonalTheme()）と固定（DHT.debug.setSeasonalTheme('CHRISTMAS') / null で解除）
 if (ui.debug) Object.assign(app.debug, { seasonalTheme: () => seasonal.seasonalThemeStatus(), setSeasonalTheme: (t = null) => seasonal.setSeasonalThemeOverride(t) }); // 【Phase C】
 

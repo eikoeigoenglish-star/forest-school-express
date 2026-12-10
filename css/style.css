@@ -542,6 +542,16 @@ body.is-touch .room-hud__menu button { min-height: 44px; font-size: 15px; }
   transition: background 0.15s, color 0.15s;
 }
 .jp__min svg { width: 16px; height: 16px; display: block; }
+/* 【Snapshot:begin】吹き出し → Snapshot（記号 ⛶ だけ。最小化ボタンと同じ形） */
+.jp__snap {
+  appearance: none; flex: none; cursor: pointer; width: 28px; height: 24px; padding: 0; display: grid; place-items: center;
+  border-radius: var(--hud-radius-sm); border: 0; color: var(--hud-muted); background: transparent;
+  transition: background 0.15s, color 0.15s;
+}
+.jp__snap svg { width: 16px; height: 16px; display: block; }
+.jp__snap:hover { color: var(--hud-accent); background: var(--hud-hover); }
+.jp__snap:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
+/* 【Snapshot:end】 */
 .jp__min:hover { color: var(--hud-text); background: var(--hud-hover); }
 .jp__min:focus-visible, .jp__play:focus-visible, .jp__mini:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
 
@@ -656,6 +666,7 @@ body.debug .jp .dht-hud__debug { display: block; }
 }
 /* タッチ端末：最小化・再展開ボタンは指で押せる大きさ（44px 相当の当たり） */
 body.is-touch .jp__min { width: 36px; height: 34px; }
+body.is-touch .jp__snap { width: 36px; height: 34px; } /* 【Snapshot】 */
 body.is-touch .jp__mini { padding: 6px 6px 8px 13px; min-height: 46px; }
 body.is-touch .jp__mini-btn { width: 36px; height: 34px; }
 body.is-touch .jp__play.dht-play { min-height: 38px; }
@@ -747,3 +758,74 @@ body.is-interior .sched-debug { z-index: 9; }
   .sched-debug__reshead { display: none; } /* 住人の行の上に区切り線だけ残す（1 行ぶん詰める） */
   .sched-debug__residents { margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 }
+/* 【Snapshot:begin】 ======================================================================
+   【Snapshot Mode】SNS 投稿用スクリーンショットの半画面ペイン（#dht-snapshot）
+   ----------------------------------------------------------------------
+   横長（landscape）= 右半分、縦長（portrait）= 上半分。画面の端までつなげた専用ペイン（浮いたカードにしない）。
+   色・形は Journey Progress の dark HUD（--hud-dark-bg-strong・--hud-dark-border・--hud-accent・せのびゴシック）。
+   文字の大きさはペインの大きさ（container query units）で決める：累積距離 > 駅 > 現在地。
+   切替は既存の media query（orientation）と同じ。js/snapshotframing.js の snapshotLayoutFor も同じ判定。
+   ====================================================================== */
+.snap {
+  position: absolute; z-index: 6; top: 0; right: 0; bottom: 0; left: 50%;
+  display: flex; container-type: size; container-name: snap;
+  background: var(--hud-dark-bg-strong);
+  border-left: var(--hud-border-width) solid var(--hud-dark-border);
+  box-shadow: inset 3px 0 0 var(--hud-accent-line), var(--hud-shadow);
+  color: var(--hud-text); font-family: var(--font); user-select: none;
+}
+.snap[hidden] { display: none; }
+.snap__inner {
+  flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  padding: max(16px, min(5cqh, 5cqw)) max(18px, 7cqw) max(14px, 3.6cqh);
+  padding-top: max(max(16px, min(5cqh, 5cqw)), env(safe-area-inset-top));
+  padding-right: max(max(18px, 7cqw), env(safe-area-inset-right));
+}
+.snap__head { display: flex; align-items: center; gap: 12px; }
+.snap__back {
+  appearance: none; flex: none; cursor: pointer; width: 44px; height: 40px; padding: 0; display: grid; place-items: center;
+  border-radius: var(--hud-radius); color: var(--hud-accent); background: transparent;
+  border: var(--hud-border-width) solid var(--hud-accent-line); transition: background 0.15s, color 0.15s;
+}
+.snap__back svg { width: 22px; height: 22px; display: block; }
+.snap__back:hover { background: var(--hud-accent); color: var(--hud-accent-ink); }
+.snap__back:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
+.snap__title { margin: 0; font: var(--hud-caps); font-size: max(10px, min(1.9cqw, 2.4cqh)); letter-spacing: var(--hud-caps-track); text-transform: uppercase; color: var(--hud-muted); white-space: nowrap; }
+.snap__main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: max(8px, 3cqh); text-align: center; }
+/* 1. 累積距離（最大） */
+.snap__dist { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.snap__cap { font: var(--hud-caps); font-size: max(11px, min(2.6cqw, 3.2cqh)); letter-spacing: var(--hud-caps-track); text-transform: uppercase; color: var(--hud-accent); margin-bottom: max(4px, 1.2cqh); }
+.snap__km { display: inline-flex; align-items: baseline; justify-content: center; max-width: 100%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.snap__km b { font: var(--hud-num-weight) min(23cqw, 27cqh)/0.9 var(--hud-num-font); letter-spacing: -0.035em; color: var(--hud-text); }
+.snap__km small { font: 700 min(6.4cqw, 7.4cqh)/1 var(--font); margin-left: 0.22em; color: var(--hud-text-soft); letter-spacing: 0.02em; }
+/* 2. 駅・港（次は / まもなく / ただ今）・3. 現在地：長い名前は折り返す（はみ出さない） */
+.snap__station, .snap__place { margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.45em; min-width: 0; }
+.snap__station { font: 800 min(6.6cqw, 7.6cqh)/1.25 var(--font); letter-spacing: 0.04em; color: var(--hud-text); padding-top: max(8px, 2.6cqh); border-top: var(--hud-border-width) solid var(--hud-dark-border); }
+.snap__place { font: 700 min(4.4cqw, 5.2cqh)/1.3 var(--font); letter-spacing: 0.03em; color: var(--hud-text-soft); }
+.snap__station-text, .snap__place-text { min-width: 0; overflow-wrap: anywhere; word-break: normal; text-wrap: balance; }
+.snap__icon { flex: none; width: 0.95em; height: 0.95em; color: var(--hud-muted); }
+.snap__icon svg { width: 100%; height: 100%; display: block; }
+.snap__station .snap__ico-ship { display: none; }
+.snap__station[data-mode="ship"] .snap__ico-rail { display: none; }
+.snap__station[data-mode="ship"] .snap__ico-ship { display: block; }
+.snap__ann { margin-right: 0.5em; font-size: 0.72em; font-weight: 700; color: var(--hud-muted); }
+.snap__station[data-announce="now"] .snap__ann { color: var(--hud-accent); }
+.snap__tgt { color: var(--hud-accent); }
+.snap__lab { font-size: 0.82em; color: var(--hud-muted); }
+.snap__brand { margin: 0; text-align: center; font: var(--hud-caps); font-size: max(9px, min(1.7cqw, 2.2cqh)); letter-spacing: 0.24em; color: var(--hud-muted); opacity: 0.85; }
+/* 縦長（スマホ・縦のタブレット）：上半分。下端だけ境界線 */
+@media (orientation: portrait) {
+  .snap { left: 0; right: 0; bottom: 50%; border-left: 0; border-bottom: var(--hud-border-width) solid var(--hud-dark-border); box-shadow: inset 0 -3px 0 var(--hud-accent-line), var(--hud-shadow); }
+  .snap__inner { padding: max(12px, 3.4cqh) max(16px, 5cqw) max(10px, 2.6cqh); padding-top: max(max(12px, 3.4cqh), env(safe-area-inset-top)); padding-left: max(max(16px, 5cqw), env(safe-area-inset-left)); padding-right: max(max(16px, 5cqw), env(safe-area-inset-right)); }
+  .snap__main { gap: max(6px, 2.4cqh); }
+  .snap__km b { font-size: min(24cqw, 26cqh); }
+  .snap__station { font-size: min(7.2cqw, 7.6cqh); }
+  .snap__place { font-size: min(5cqw, 5.4cqh); }
+}
+/* Snapshot 中：吹き出しと、Snapshot Pane・景観にかかる操作 HUD（左上の mode・CAMERA・CONTROLS）を隠す。
+   景観の操作（ドラッグ・ホイール）はそのまま。戻ると元どおり */
+body.is-snapshot #dht-progress,
+body.is-snapshot .panel--top,
+body.is-snapshot #presets,
+body.is-snapshot #help { visibility: hidden; pointer-events: none; }
+/* 【Snapshot:end】 */

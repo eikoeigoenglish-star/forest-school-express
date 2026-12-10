@@ -1,0 +1,19 @@
+# Snapshot Mode（Journey Progress の 3 つ目の表示状態）— baseline: Phase D
+# production
+M index.html
+M css/style.css
+M js/main.js
+M js/progress.js
+A js/snapshotframing.js
+# tests
+A tests/snapshot_mode.test.mjs
+A tests/qa_snapshot_browser.py
+A tests/fixtures/snapshot/revert.mjs
+M tests/kyoto_rivers_phase4f4.test.mjs
+M tests/seasonal_decor_phaseC.test.mjs
+M tests/seasonal_slots_phaseB.test.mjs
+M tests/seasonal_year_phaseD.test.mjs
+# docs
+M README.md
+A REPORT_SNAPSHOT_MODE.md
+A changed_files_snapshot.txt
