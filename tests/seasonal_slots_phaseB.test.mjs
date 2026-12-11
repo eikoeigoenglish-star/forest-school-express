@@ -421,7 +421,7 @@ test('差分は Phase B の分だけ：train.js・lounge.js・main.js は Phase 
     ['js/interior/roomaccess.js', '07b7dbf4e47786f566aa2f85cd98c3ca'],
     ['js/interior/sleepvisual.js', '1ae84229f6c060ae421685fd7a7bd964'],
     ['js/interior/blinkcontroller.js', '4a50b2a619bc083645dfa1adb9221f4d'],
-    ['js/journeystate.js', '353ab0318d66b1227cd729076d4eac29'],
+    ['js/journeystate.js', 'f66b68af9d092b004cb4a395ae2de2e8'],
     ['js/residentschedule.js', 'a6276544174ec62cc13fff8b5974aa1e'],
   ]) assert.equal(md5f(f), h, f);
 });

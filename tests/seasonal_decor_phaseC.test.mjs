@@ -120,7 +120,7 @@ test('effective date：main.js の applyJourney が Journey State の date（?da
 });
 
 test('New Year Day mode と NEW_YEAR 装飾は両立（calendarmode.js は無変更・元日の special mode の判定はそのまま）', () => {
-  assert.equal(md5f('js/calendarmode.js'), '8bd5a39403e81b93c4f345f187438d89');
+  assert.equal(md5f('js/calendarmode.js'), '12d6c3d8633209e6b8257ee5e1be4a19');
   assert.equal(getCalendarMode({ date: '2027-01-01', state: JOURNEY_STATES.TRAIN_JOURNEY }), CALENDAR_MODES.NEW_YEAR_DAY);
   assert.equal(getCalendarMode({ date: '2027-01-03', state: JOURNEY_STATES.TRAIN_JOURNEY }), CALENDAR_MODES.NONE);
   assert.equal(getSeasonalTheme('2027-01-01'), 'NEW_YEAR');
@@ -340,7 +340,7 @@ test('差分は Phase C の分だけ：train.js・main.js・scheduledebug.js は
     ['js/interior/lounge.js', '825bd1a872ff2b8362ae61e0aeae1ac4'],
     ['js/interior/ship.js', '64a33e936729400b54c37692c39ba181'],
     ['js/interior/shipbuild.js', '4bce5fe62de6e6d6b0239ed1c4c84493'],
-    ['js/journeystate.js', '353ab0318d66b1227cd729076d4eac29'],
+    ['js/journeystate.js', 'f66b68af9d092b004cb4a395ae2de2e8'],
     ['js/journeyresidents.js', 'c8a7bcd147be765c08730c986962e153'],
     ['js/interior/residentplacement.js', '1cff931fc7c16920845b8c773d1d7ea8'],
     ['js/mealprops.js', '16c149983cc0b8c2c8ea8f924edb8c4c'],

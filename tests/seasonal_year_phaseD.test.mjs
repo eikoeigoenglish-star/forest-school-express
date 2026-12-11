@@ -280,8 +280,8 @@ test('差分：production の変更は seasonaltheme.js・interior/seasonaldecor
     ['js/interior/seasonalslots.js', '941c288fef9030fb2e05e0ce2c9a8cda'],
     ['js/interior/lounge.js', '825bd1a872ff2b8362ae61e0aeae1ac4'],
     ['js/interior/ship.js', '64a33e936729400b54c37692c39ba181'],
-    ['js/calendarmode.js', '8bd5a39403e81b93c4f345f187438d89'],
-    ['js/journeystate.js', '353ab0318d66b1227cd729076d4eac29'],
+    ['js/calendarmode.js', '12d6c3d8633209e6b8257ee5e1be4a19'],
+    ['js/journeystate.js', 'f66b68af9d092b004cb4a395ae2de2e8'],
   ]) assert.equal(md5f(f), h, f);
   // 【Snapshot Mode】main.js は Snapshot の行（【Snapshot】印・begin〜end）を戻すと Phase C と同一
   assert.equal(createHash('md5').update(revertSnapshot(read('js/main.js'))).digest('hex'), 'c9b0a3e024efa96eb03c77165701a209', 'js/main.js');

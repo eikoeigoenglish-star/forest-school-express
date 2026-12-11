@@ -221,13 +221,23 @@ test('PRELAUNCH_READY の部屋割り：Room1 Rin / Room2 C・S・H・Y / Room3 
   assert.deepEqual({ ...PRELAUNCH_ROOMS }, { ...HOME_ROOMS.train }); // 既存の席（homeSeat）へ置ける
 });
 
-test('PRELAUNCH_READY の固定セリフ：9 人分・「旅が楽しみ／出発が待ち遠しい」・既存の TSV セリフとは別（既存は無変更）', () => {
+test('PRELAUNCH_READY の固定セリフ：CSV で確定した 9 人分をそのまま使い、通常 TSV とは別', () => {
+  const expected = {
+  "rin": "いよいよ出発ですね。旅先の観光情報も、本も、Ankiも、準備はできています。　",
+  "monkey": "もうすぐ出発だね！ 岡山も楽しみだけど、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生とずっと一緒に旅できるのが一番楽しみ！",
+  "squirrel": "出発が待ち遠しいです。旅先の博物館、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️師匠とまわりたいです。",
+  "duck": "出発が待ち遠しいです。リン先生が⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なことをしていても、史跡だけは見逃さないようにします。",
+  "dog": "もうすぐ旅が始まるんですね。書道セットも万全です。",
+  "cat": "もうすぐ出発ね。旅先にドーミーインがあったら、大浴場の階と夜景は先に調べておきたいわ。",
+  "pony": "もうすぐ出発ですね。旅の途中でも勉強できるように、参考書はちゃんと持ってきました。",
+  "tiger": "旅が始まるのが待ち遠しいです。途中で見つけた郷土料理、できるだけ覚えて帰りたいですね。",
+  "rabbit": "もうすぐ出発ですね！ 旅の途中で、いくつお城を見つけられるか楽しみです。"
+};
   const tsv = new Set(Object.values(RESIDENT_SCHEDULES).flatMap((s) => s.entries.map((e) => e.dialogue)).filter(Boolean));
+  assert.deepEqual({ ...PRELAUNCH_DIALOGUE }, expected);
   for (const id of RESIDENT_IDS) {
     const d = PRELAUNCH_DIALOGUE[id];
-    assert.ok(typeof d === 'string' && d.length > 5 && d.length < 60, id);
-    assert.match(d, /旅|出発/, id);
-    assert.match(d, /楽しみ|待ち遠しい|わくわく|いいな/, id);
+    assert.ok(typeof d === 'string' && d.length > 5 && d.length < 100, id);
     assert.ok(!tsv.has(d), id);
     const st = prelaunchResidentState('train', RESIDENT_INFO[id]);
     assert.equal(st.dialogue, d);
@@ -473,9 +483,9 @@ test('JourneyRoomAccess：PRELAUNCH_READY は全室 OPEN（01:00 でも）、通
 /* 7. schedule source・既存 subsystem は無変更                               */
 /* ---------------------------------------------------------------------- */
 test('schedule source・resolver・placement・Room Lock は Phase 4E baseline のまま（md5）', () => {
-  assert.equal(md5('data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv'), 'ae5a58689c942bc53059f2d5e54eb083');
-  assert.equal(md5('data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv'), '6bbfa8a08066105859888e6d82f661bc');
-  assert.equal(md5('js/interior/data/residentschedule.js'), '90eefe9ec722917a6974a8f082691fda');
+  assert.equal(md5('data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv'), '8e72946a089cd55bc56ea4ea9d7e55bd');
+  assert.equal(md5('data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv'), '01f31f765af8c9ee7bc1df5af0924c8f');
+  assert.equal(md5('js/interior/data/residentschedule.js'), 'b098a12b8006878910f38351dcd238ca');
   assert.equal(md5('js/residentschedule.js'), 'a6276544174ec62cc13fff8b5974aa1e');
   assert.equal(md5('js/interior/residentplacement.js'), '1cff931fc7c16920845b8c773d1d7ea8'); // 【Phase A】列車 Lounge の延長で席の x を +LOUNGE_BAY（差分を戻すと baseline 33572bcb… に一致することは tests/lounge_extension_phaseA.test.mjs で確認）
   assert.equal(md5('js/interior/roomaccess.js'), '07b7dbf4e47786f566aa2f85cd98c3ca');

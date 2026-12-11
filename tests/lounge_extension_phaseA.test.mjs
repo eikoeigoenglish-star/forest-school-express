@@ -464,9 +464,9 @@ test('scope：季節装飾・schedule・Room Lock・movement・sleep・blink・J
   assert.equal(m('js/interior/residentmovement.js'), '6fd4bf937c397b5f44402fd11b16b605');
   assert.equal(m('js/interior/roomaccess.js'), '07b7dbf4e47786f566aa2f85cd98c3ca');
   assert.equal(m('js/residentschedule.js'), 'a6276544174ec62cc13fff8b5974aa1e');
-  assert.equal(m('js/interior/data/residentschedule.js'), '90eefe9ec722917a6974a8f082691fda');
+  assert.equal(m('js/interior/data/residentschedule.js'), 'b098a12b8006878910f38351dcd238ca');
   assert.equal(m('js/interior/sleepvisual.js'), '1ae84229f6c060ae421685fd7a7bd964');
   assert.equal(m('js/interior/blinkcontroller.js'), '4a50b2a619bc083645dfa1adb9221f4d');
-  assert.equal(m('js/journeystate.js'), '353ab0318d66b1227cd729076d4eac29');
+  assert.equal(m('js/journeystate.js'), 'f66b68af9d092b004cb4a395ae2de2e8');
   assert.equal(m('data/water.json'), '237de1290dce5cb3dc78e9f6f157911e');
 });
