@@ -205,16 +205,26 @@ test('awake：9 人全員 sleeping = false（通常なら全員寝ている 01:0
   }
 });
 
-test('dialogue：9 人それぞれに元日専用セリフ 1 つ（新年・出発）。通常 TSV・PRELAUNCH とは別、12-31 / 01-02 では返らない', () => {
+test('dialogue：CSV で確定した元日専用セリフ 9 人分。通常 TSV・PRELAUNCH とは別、12-31 / 01-02 では返らない', () => {
+  const expected = {
+  "rin": "あけましておめでとうございます。今年もお淑やかな人であり続けたいですね。",
+  "monkey": "あけましておめでとう！ 今年も⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生にいっぱいくっついて、いっぱい困らせるからね！",
+  "squirrel": "あけましておめでとうございます。リン師匠は今年も⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️であり続けると思います。",
+  "duck": "あけましておめでとうございます。今年もリン先生の⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️史料が増えそうですね。",
+  "dog": "書き初めしました。「脱淑入変」です。リン師匠みたいに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️にならねばですね。",
+  "cat": "あけましておめでとう。元日から旅立ちなんて悪くないわね。今年もいい景色と、いいサウナに出会いたいわ。",
+  "pony": "あけましておめでとうございます。今年も何か一つ、新しい資格に挑戦したいですね。",
+  "tiger": "あけましておめでとうございます。今年は旅先の料理をたくさん覚えて、みんなに作ってみたいです。",
+  "rabbit": "あけましておめでとうございます！ 今年もたくさん走って、たくさんお城を見たいです。"
+};
+  assert.deepEqual({ ...NEW_YEAR_DIALOGUE }, expected);
   assert.deepEqual(Object.keys(NEW_YEAR_DIALOGUE).sort(), [...RESIDENT_IDS].sort());
   const lines = Object.values(NEW_YEAR_DIALOGUE);
   assert.equal(lines.length, 9);
   assert.equal(new Set(lines).size, 9, '全員違う文');
   for (const [id, d] of Object.entries(NEW_YEAR_DIALOGUE)) {
     assert.equal(typeof d, 'string', id);
-    assert.ok(d.length > 0 && d.length <= 60, `${id}：短い台詞 (${d.length})`);
-    assert.ok(/あけまして|新しい年|新年/.test(d), `${id}：新年`);
-    assert.ok(/旅|出発|旅立ち/.test(d), `${id}：旅の出発`);
+    assert.ok(d.length > 0 && d.length <= 100, `${id}：短い台詞 (${d.length})`);
     assert.notEqual(d, PRELAUNCH_DIALOGUE[id]);
   }
   const tsv = new Set(Object.values(RESIDENT_SCHEDULES).flatMap((v) => v.entries.map((e) => e.dialogue)));
@@ -552,9 +562,9 @@ test('blink regression（A・Y・リンさん）：元日 01:00（通常なら s
 /* 5. scope 外は無変更                                                       */
 /* ---------------------------------------------------------------------- */
 test('無変更：Journey State・schedule・resolver・placement・Room Lock・movement・sleep visual・blink・water（md5）', () => {
-  assert.equal(md5('js/journeystate.js'), '353ab0318d66b1227cd729076d4eac29');
+  assert.equal(md5('js/journeystate.js'), 'f66b68af9d092b004cb4a395ae2de2e8');
   assert.equal(md5('js/residentschedule.js'), 'a6276544174ec62cc13fff8b5974aa1e');
-  assert.equal(md5('js/interior/data/residentschedule.js'), '90eefe9ec722917a6974a8f082691fda');
+  assert.equal(md5('js/interior/data/residentschedule.js'), 'b098a12b8006878910f38351dcd238ca');
   assert.equal(md5('js/interior/residentplacement.js'), '1cff931fc7c16920845b8c773d1d7ea8'); // 【Phase A】列車 Lounge の延長で席の x を +LOUNGE_BAY（差分を戻すと baseline 33572bcb… に一致することは tests/lounge_extension_phaseA.test.mjs で確認）
   assert.equal(md5('js/interior/roomaccess.js'), '07b7dbf4e47786f566aa2f85cd98c3ca');
   assert.equal(md5('js/interior/residentmovement.js'), '6fd4bf937c397b5f44402fd11b16b605');

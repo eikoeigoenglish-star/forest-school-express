@@ -348,9 +348,9 @@ test('C / H placement：schedule 改定で追加した静止 placement（Corrido
 });
 
 test('schedule regression：TSV・生成物・resolver は baseline と同一。gap 0・overlap 0・定員超過 0・Lock mismatch 0・Lock 区間 unchanged・movement の在席 = 承認済みの表', () => {
-  assert.equal(md5('data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv'), 'ae5a58689c942bc53059f2d5e54eb083');
-  assert.equal(md5('data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv'), '6bbfa8a08066105859888e6d82f661bc');
-  assert.equal(md5('js/interior/data/residentschedule.js'), '90eefe9ec722917a6974a8f082691fda');
+  assert.equal(md5('data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv'), '8e72946a089cd55bc56ea4ea9d7e55bd');
+  assert.equal(md5('data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv'), '01f31f765af8c9ee7bc1df5af0924c8f');
+  assert.equal(md5('js/interior/data/residentschedule.js'), 'b098a12b8006878910f38351dcd238ca');
   assert.equal(md5('js/residentschedule.js'), 'a6276544174ec62cc13fff8b5974aa1e');
   assert.equal(md5('js/interior/roomaccess.js'), '07b7dbf4e47786f566aa2f85cd98c3ca');
   let checked = 0;

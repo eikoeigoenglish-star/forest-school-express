@@ -196,7 +196,7 @@ test('production code（JS / CSS / HTML）は Phase 4F-3.1 と同一：Journey S
   assert.equal(files.length, 68);
   const h = createHash('md5');
   for (const f of files) { h.update(f); h.update(revertSnapshot(readFileSync(root + f, 'utf8'))); }
-  assert.equal(h.digest('hex'), '289619a4239824aff5b9cd1513a2e178'); // 【Phase C】scheduledebug.js を外した 68 ファイル（Phase B と同じ中身）
+  assert.equal(h.digest('hex'), '96841150ad300dd605c3cd131118ee39'); // 【Phase C】scheduledebug.js を外した 68 ファイル（Phase B と同じ中身）
   // 東京 0 km（Phase 4F-3.1）・title・DHT ROUTE も明示的に
   assert.match(read('js/journey.js'), /name: 'FOREST SCHOOL EXPRESS 0 km'[\s\S]{0,400}wExtra: 176,/);
   assert.match(read('css/style.css'), /\.label--route-start \{ translate: calc\(-50% - 14px\) 0; \}/);

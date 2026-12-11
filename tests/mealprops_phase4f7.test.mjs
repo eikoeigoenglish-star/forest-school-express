@@ -399,16 +399,16 @@ test('decorative：料理・煙は raycast に当たらない・collider / inter
 /* 5. scope 外は無変更                                                       */
 /* ---------------------------------------------------------------------- */
 test('無変更：schedule data・resolver・placement・Room Lock・movement・sleep・blink・Journey State・calendar・water（md5）・GLB は増えない', () => {
-  assert.equal(md5('data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv'), 'ae5a58689c942bc53059f2d5e54eb083');
-  assert.equal(md5('data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv'), '6bbfa8a08066105859888e6d82f661bc');
-  assert.equal(md5('js/interior/data/residentschedule.js'), '90eefe9ec722917a6974a8f082691fda');
+  assert.equal(md5('data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv'), '8e72946a089cd55bc56ea4ea9d7e55bd');
+  assert.equal(md5('data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv'), '01f31f765af8c9ee7bc1df5af0924c8f');
+  assert.equal(md5('js/interior/data/residentschedule.js'), 'b098a12b8006878910f38351dcd238ca');
   assert.equal(md5('js/residentschedule.js'), 'a6276544174ec62cc13fff8b5974aa1e');
   assert.equal(md5('js/interior/residentplacement.js'), '1cff931fc7c16920845b8c773d1d7ea8'); // 【Phase A】列車 Lounge の延長で席の x を +LOUNGE_BAY（差分を戻すと baseline 33572bcb… に一致することは tests/lounge_extension_phaseA.test.mjs で確認）
   assert.equal(md5('js/interior/roomaccess.js'), '07b7dbf4e47786f566aa2f85cd98c3ca');
   assert.equal(md5('js/interior/residentmovement.js'), '6fd4bf937c397b5f44402fd11b16b605');
   assert.equal(md5('js/interior/sleepvisual.js'), '1ae84229f6c060ae421685fd7a7bd964');
   assert.equal(md5('js/interior/blinkcontroller.js'), '4a50b2a619bc083645dfa1adb9221f4d');
-  assert.equal(md5('js/journeystate.js'), '353ab0318d66b1227cd729076d4eac29');
+  assert.equal(md5('js/journeystate.js'), 'f66b68af9d092b004cb4a395ae2de2e8');
   assert.equal(md5('data/water.json'), '237de1290dce5cb3dc78e9f6f157911e');
   const glb = (d) => readdirSync(root + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? glb(`${d}/${e.name}`) : e.name.endsWith('.glb') ? [`${d}/${e.name}`] : []));
   const h = createHash('md5');

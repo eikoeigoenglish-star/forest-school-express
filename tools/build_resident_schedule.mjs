@@ -101,7 +101,8 @@ export function buildScheduleFromTsv(text, vehicle) {
     if (dialogue === '') throw new Error(`${at}: empty dialogue (use "-" for none)`);
     const sleeping = dialogue === '-';
     if (sleeping && !SLEEP_NOTE_RE.test(note)) throw new Error(`${at}: dialogue "-" but note has no sleep keyword: ${JSON.stringify(note)}`);
-    entries.push({ id: r.id, start, end, location, locked, sleeping, dialogue: sleeping ? null : dialogue, note: note === '' ? null : note, row });
+    const resolvedDialogue = sleeping ? null : dialogue.replace(/\\n/g, '\n');
+    entries.push({ id: r.id, start, end, location, locked, sleeping, dialogue: resolvedDialogue, note: note === '' ? null : note, row });
   }
   // 各キャラ：00:00〜24:00 を隙間・重なりなく覆うこと
   const minuteTable = new Map();

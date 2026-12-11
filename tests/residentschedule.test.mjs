@@ -41,7 +41,7 @@ test('every TSV row is preserved verbatim on both vehicles (name / time / place+
       assert.equal(s.span.replace('–', '<=t<'), r.span, `${tag} span`);
       assert.equal(s.location + (s.locked ? '(Lock)' : ''), r.place, `${tag} place`);
       assert.equal(s.locked ? 'TRUE' : 'FALSE', r.lock, `${tag} Lock`);
-      assert.equal(s.dialogue ?? '-', r.dialogue, `${tag} dialogue`);
+      assert.equal(s.dialogue ?? '-', r.dialogue.replace(/\\n/g, '\n'), `${tag} dialogue`);
       assert.equal(s.note ?? '', r.note, `${tag} note`);
       assert.equal(s.sleeping, r.dialogue === '-', `${tag} sleeping`);
     }
@@ -216,12 +216,12 @@ test('special events (12:30 red smoke / 18:30 green smoke) on both vehicles, exa
     assert.equal(at('Y', '1100', v).note, '書道');
     assert.ok(at('A', '2100', v).dialogue.includes('飛行機'));
     assert.ok(at('D', '1900', v).dialogue.includes('資格'));
-    assert.ok(at('Sy', '1700', v).dialogue.includes('料理'));
+    assert.ok(/献立|作ろう/.test(at('Sy', '1700', v).dialogue));
     assert.ok(at('M', '0730', v).dialogue.includes('ニンジン'));
     assert.ok(at('M', '2000', v).dialogue.includes('お城'));
   }
-  assert.equal(at('Sy', '0230', 'ship').dialogue, 'この時間なら甲板も空いています。少し歩いてきます。');
-  assert.equal(at('Sy', '0230', 'train').dialogue, 'この時間なら廊下も空いています。少し歩いてきます。');
+  assert.equal(at('Sy', '0230', 'ship').dialogue, 'この時間なら誰もいませんね。少し歩いて、お腹を空かせてきます。');
+  assert.equal(at('Sy', '0230', 'train').dialogue, 'この時間なら誰もいませんね。少し歩いて、お腹を空かせてきます。');
 });
 
 test('vehicle selection: explicit train/ship, invalid → null (never silently train), omitted → provider context', () => {
@@ -261,8 +261,8 @@ test('API: shared resident IDs, aliases, invalid minutes, caching per vehicle, n
   assert.notEqual(R.getAllResidentStates(1005, 'train'), R.getAllResidentStates(1005, 'ship'));
   const s = R.getResidentState('S', 1005, 'train');
   // 【schedule 改定】列車の S は 15:00–16:00 Corridor、16:00–17:00 は Room2 で運動後の休憩（16:45 は Room2）
-  assert.deepEqual([s.location, s.startMinutes, s.endMinutes, s.dialogue], ['Room2', 960, 1020, '今日はもう十分歩きました。少し休みます。']);
-  assert.deepEqual([R.getResidentState('S', 930, 'train').location, R.getResidentState('S', 930, 'train').dialogue], ['Corridor', '最近ちょっと運動不足なんです。もう少し往復してきます。']);
+  assert.deepEqual([s.location, s.startMinutes, s.endMinutes, s.dialogue], ['Room2', 960, 1020, '今日はもう十分歩きました。齧歯類らしさの体型は保てたと思います。']);
+  assert.deepEqual([R.getResidentState('S', 930, 'train').location, R.getResidentState('S', 930, 'train').dialogue], ['Corridor', '最近ちょっと運動不足なんです。もう少し往復してきます。それにしてもリン師匠、たまに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️な距離を歩くんですよ、凄い。']);
   assert.equal(R.getResidentState('S', 1005, 'ship').location, 'Aft Observation Deck');
   const c = createScheduleClock({ search: '?time=1645&km=750' }).getScheduleTime();
   assert.equal(R.getAllResidentStates(c.minutesOfDay, 'ship'), R.getAllResidentStates(1005, 'ship'));
