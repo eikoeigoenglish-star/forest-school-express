@@ -1,6 +1,6 @@
 {
- "phase": "Full Voice + Audio Settings UI",
- "generatedAt": "2026-12-12T06:42:40.321Z",
+ "phase": "Full Voice + Audio Settings UI + BGM",
+ "generatedAt": "2026-12-12T09:39:15.187Z",
  "manifest": {
   "voiceIds": 99,
   "unique": 99,
@@ -35,7 +35,23 @@
   }
  },
  "bgm": {
-  "tracks": {
+  "sources": {
+   "map": "./audio/bgm/map.mp3",
+   "train": "./audio/bgm/interior.mp3",
+   "ship": "./audio/bgm/interior.mp3"
+  },
+  "files": {
+   "./audio/bgm/map.mp3": {
+    "bytes": 3295238,
+    "sha256": "ad7777ef6ae4bdf6bcb8ede71bcfab29fe955a265df110578681389869406597"
+   },
+   "./audio/bgm/interior.mp3": {
+    "bytes": 4530461,
+    "sha256": "24f0e5feb3321e24497f86ff0263060e5cb7c4f4064c50c1b6e3be4e45e71e33"
+   }
+  },
+  "playback": "<audio loop> streaming → MediaElementAudioSourceNode → GainNode（AudioBuffer に展開しない）",
+  "controllerDefaultTracks": {
    "map": null,
    "train": null,
    "ship": null
@@ -72,7 +88,7 @@
   },
   "voiceMarkedLines": {
    "index.html": 3,
-   "js/main.js": 5,
+   "js/main.js": 6,
    "js/interior/train.js": 8
   },
   "audioModules": [
@@ -87,270 +103,66 @@
   ]
  },
  "tests": {
-  "total": 348,
-  "pass": 348,
+  "total": 365,
+  "pass": 365,
   "fail": 0
  },
- "browserQA": {
+ "browserQA": null,
+ "bgmBrowserQA": {
   "summary": {
-   "checks": 208,
-   "passed": 208,
+   "checks": 37,
+   "passed": 37,
    "failed": 0
   },
   "failures": [],
-  "gear": {
-   "pc": {
-    "map": {
-     "x": 16,
-     "y": 692,
-     "w": 40,
-     "h": 40,
-     "vis": true,
-     "top": true,
-     "label": "設定",
-     "text": ""
-    },
-    "train": {
-     "x": 16,
-     "y": 692,
-     "w": 40,
-     "h": 40,
-     "vis": true,
-     "top": true,
-     "label": "設定",
-     "text": ""
-    },
-    "ship": {
-     "x": 16,
-     "y": 692,
-     "w": 40,
-     "h": 40,
-     "vis": true,
-     "top": true,
-     "label": "設定",
-     "text": ""
-    }
-   },
-   "sp": {
-    "map": {
-     "x": 16,
-     "y": 632,
-     "w": 44,
-     "h": 44,
-     "vis": true,
-     "top": true,
-     "label": "設定",
-     "text": ""
-    },
-    "train": {
-     "x": 16,
-     "y": 632,
-     "w": 44,
-     "h": 44,
-     "vis": true,
-     "top": true,
-     "label": "設定",
-     "text": ""
-    },
-    "ship": {
-     "x": 16,
-     "y": 632,
-     "w": 44,
-     "h": 44,
-     "vis": true,
-     "top": true,
-     "label": "設定",
-     "text": ""
-    }
-   }
-  },
   "runtime": {
-   "fix:pc": {
+   "bgm:pc": {
     "errors": [],
     "rejections": [],
-    "nanText": false,
-    "nanAudio": false,
-    "audio404": [],
-    "other404": [],
-    "audioRequests": 12,
-    "warnings": []
-   },
-   "fix:sp": {
-    "errors": [],
-    "rejections": [],
-    "nanText": false,
-    "nanAudio": false,
-    "audio404": [],
-    "other404": [],
-    "audioRequests": 12,
-    "warnings": []
-   },
-   "ui:pc": {
-    "errors": [],
-    "rejections": [],
-    "nanText": false,
-    "nanAudio": false,
-    "audio404": [],
-    "other404": [],
-    "audioRequests": 18,
-    "warnings": []
-   },
-   "ui:sp": {
-    "errors": [],
-    "rejections": [],
-    "nanText": false,
-    "nanAudio": false,
-    "audio404": [],
-    "other404": [],
-    "audioRequests": 18,
-    "warnings": []
-   },
-   "voice:pc:train": {
-    "errors": [],
-    "rejections": [],
-    "nanText": false,
-    "nanAudio": false,
-    "audio404": [],
-    "other404": [],
-    "audioRequests": 21,
-    "warnings": []
-   },
-   "voice:pc": {
-    "errors": [],
-    "rejections": [],
-    "nanText": false,
-    "nanAudio": false,
-    "audio404": [],
-    "other404": [],
-    "audioRequests": 23,
-    "warnings": []
-   },
-   "voice:sp:train": {
-    "errors": [],
-    "rejections": [],
-    "nanText": false,
-    "nanAudio": false,
-    "audio404": [],
-    "other404": [],
-    "audioRequests": 21,
-    "warnings": []
-   },
-   "voice:sp": {
-    "errors": [],
-    "rejections": [],
-    "nanText": false,
-    "nanAudio": false,
-    "audio404": [],
-    "other404": [],
-    "audioRequests": 23,
-    "warnings": []
-   },
-   "fail:pc": {
-    "errors": [],
-    "rejections": [],
-    "nanText": false,
-    "nanAudio": false,
-    "audio404": [
-     "404 http://localhost:8000/audio/voice/01_rin_normal_04.mp3"
+    "nan": false,
+    "bgmResponses": [
+     [
+      206,
+      "map.mp3",
+      "audio/mpeg"
+     ],
+     [
+      206,
+      "interior.mp3",
+      "audio/mpeg"
+     ],
+     [
+      206,
+      "map.mp3",
+      "audio/mpeg"
+     ],
+     [
+      206,
+      "map.mp3",
+      "audio/mpeg"
+     ]
     ],
-    "other404": [],
-    "audioRequests": 12,
-    "warnings": [
-     "[voice] 音声を読み込めませんでした（テキスト会話は通常どおり）: 01_rin_normal_04 http://localhost:8000/audio/voice/01_rin_normal_04.mp3 Error: HTTP 404 http://localhost:8000/audio/voice/01_rin_normal_04.mp3\n    at WebAudioBackend.load (http://localhost:8000/js/audio/webaudiobackend.js:37:24)\n    at async Promise.all (index 0)"
-    ],
-    "note": "01_rin_normal_04 は意図的に 404 を返す（fallback の確認用）。他の part の 404 音声は 0",
-    "expected404BrowserLogs": 1
+    "other404": []
    },
-   "fail:sp": {
+   "bgm:sp": {
     "errors": [],
     "rejections": [],
-    "nanText": false,
-    "nanAudio": false,
-    "audio404": [
-     "404 http://localhost:8000/audio/voice/01_rin_normal_04.mp3"
+    "nan": false,
+    "bgmResponses": [
+     [
+      206,
+      "map.mp3",
+      "audio/mpeg"
+     ],
+     [
+      206,
+      "interior.mp3",
+      "audio/mpeg"
+     ]
     ],
-    "other404": [],
-    "audioRequests": 12,
-    "warnings": [
-     "[voice] 音声を読み込めませんでした（テキスト会話は通常どおり）: 01_rin_normal_04 http://localhost:8000/audio/voice/01_rin_normal_04.mp3 Error: HTTP 404 http://localhost:8000/audio/voice/01_rin_normal_04.mp3\n    at WebAudioBackend.load (http://localhost:8000/js/audio/webaudiobackend.js:37:24)\n    at async Promise.all (index 0)"
-    ],
-    "note": "01_rin_normal_04 は意図的に 404 を返す（fallback の確認用）。他の part の 404 音声は 0",
-    "expected404BrowserLogs": 1
+    "other404": []
    }
   }
  },
- "regressionQA": {
-  "summary": {
-   "scenarios": 13,
-   "identical": 13,
-   "failures": []
-  },
-  "scenarios": {
-   "pc:prelaunch_empty": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "pc:prelaunch_ready": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "pc:train_lunch": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "pc:train_night_lock": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "pc:train_walk": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "pc:new_year": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "pc:ship_lunch": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "pc:ship_evening": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "pc:journey_complete": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "pc:seasonal_xmas": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "sp:prelaunch_ready": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "sp:train_lunch": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   },
-   "sp:ship_lunch": {
-    "identical": true,
-    "diff": [],
-    "errorsAfter": []
-   }
-  }
- }
+ "regressionQA": null
 }

@@ -102,6 +102,7 @@ async def main():
         b = await p.chromium.launch(executable_path=CHROME, args=ARGS)
         for vp in ['pc', 'sp']:
             for name, q, rooms in SCEN:
+                if OPT.get('only') and name not in OPT['only'].split(','): continue  # 再確認用：only=train_night_lock など
                 if vp == 'sp' and name not in ('train_lunch', 'ship_lunch', 'prelaunch_ready'): continue
                 tag = f'{vp}:{name}'
                 print('==', tag, flush=True)

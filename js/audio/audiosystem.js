@@ -6,6 +6,9 @@
  *   attachTalkVoice(interior)… train.js の build() から（system が無くても安全に何もしない）
  *   onSceneChange(scene)     … 画面遷移（'map' | 'train' | 'ship'）：ボイス即停止 → ダッキング解除 → BGM フェードアウト → フェードイン
  * 停止の条件のうち、画面に依らないもの（タブ非表示・ボイス OFF）はここで扱う。タブを再表示しても自動再開しない。
+ * 【BGM】bgmBackend（webaudiobackend.js の mediaBgm()）と bgmTracks（bgm.js の BGM_SOURCES）を渡すと BGM が鳴る。
+ *   autoplay 制限：最初のユーザー操作（pointerdown / keydown / touchend）で backend.unlock() → bgm.retry()。
+ *   ダッキングは既存の onActivity → bgm.setDucked をそのまま使う（BGM 用に別の仕組みは作らない）。
  */
 import { AudioSettings } from './audiosettings.js';
 import { VoiceCatalog, VOICE_MANIFEST_URL } from './voicecatalog.js';
@@ -24,7 +27,7 @@ export class AudioSystem {
     this.manifestStatus = this.catalog ? 'ready' : 'idle';
     this.talkVoices = new Set();
     this.scene = null;
-    this.bgm = new BgmController({ settings: this.settings, backend: this.backend?.loop ? this.backend : null, tracks: opts.bgmTracks, wait: opts.wait });
+    this.bgm = new BgmController({ settings: this.settings, backend: opts.bgmBackend ?? (this.backend?.loop ? this.backend : null), tracks: opts.bgmTracks, wait: opts.wait });
     this.player = new VoicePlayer({
       backend: this.backend,
       resolveUrl: (id) => this.catalog?.urlFor(id) ?? null,
@@ -34,6 +37,15 @@ export class AudioSystem {
     });
     this._unsub = this.settings.subscribe((v, prev, changed) => this._onSettings(changed));
     const doc = 'doc' in opts ? opts.doc : globalThis.document ?? null;
+    // 【BGM】autoplay 制限：ユーザー操作のたびに（止まっているときだけ）今の画面の BGM を始める。警告・ダイアログは出さない
+    const win = 'win' in opts ? opts.win : globalThis.window ?? null;
+    if (win?.addEventListener) {
+      this._onGesture = () => {
+        this.backend?.unlock?.();
+        this.bgm.retry();
+      };
+      for (const t of ['pointerdown', 'keydown', 'touchend']) win.addEventListener(t, this._onGesture, { capture: true, passive: true });
+    }
     if (doc?.addEventListener) {
       this._onVisibility = () => {
         if (doc.visibilityState === 'hidden') this.player.stop('tab-hidden'); // 再表示しても再開しない
