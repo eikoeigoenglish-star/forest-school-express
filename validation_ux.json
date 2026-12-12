@@ -1,0 +1,334 @@
+{
+ "phase": "UX 5 points",
+ "generatedAt": "2026-12-12T11:28:55.142Z",
+ "bgmDefault": {
+  "localStorageKey": "forestSchoolExpress.audioSettings.v1",
+  "defaults": {
+   "bgmEnabled": true,
+   "bgmVolume": 20,
+   "voiceEnabled": true,
+   "voiceVolume": 100
+  },
+  "rule": "保存なしのときだけ既定値（BGM 20%）。保存済みの値は書き換えない（migration なし）"
+ },
+ "snapshot": {
+  "playButton": "#dht-snapshot [data-act=snap-replay] → #dht-progress [data-act=replay] を click（同じ処理）",
+  "boarding": "boarding.o.canBoard = _canBoardBase（Snapshot の除外を外す）・ダイアログの間は Snapshot を閉じない・ダイアログの Esc で Snapshot を閉じない"
+ },
+ "boardingHint": {
+  "delaySec": 2,
+  "text": {
+   "train": {
+    "pc": "列車をクリックして乗車できます",
+    "touch": "列車をタップして乗車できます"
+   },
+   "ship": {
+    "pc": "船をクリックして乗船できます",
+    "touch": "船をタップして乗船できます"
+   }
+  },
+  "trigger": "MAP 上で「今日の乗り物があり乗れる・止まっている（vehicles.playing false）・Snapshot Mode ではない・ダイアログ / 車内ではない・canBoard」が実時間で 2 秒続いたら（Journey の再生や移動の有無は見ない。当日 0 km でも出す）",
+  "dismiss": [
+   "動き始めた",
+   "乗車 / 乗船ダイアログを開いた",
+   "乗車 / 乗船した・MAP を離れた"
+  ],
+  "hiddenIn": [
+   "Snapshot Mode（終了後、条件がそろってから 2 秒で表示）"
+  ],
+  "noReshow": "確認ダイアログを一度開いた乗り物には、そのページにいる間は再表示しない（保存しない・再読み込みでリセット）"
+ },
+ "trainLounge": {
+  "removedChairs": [
+   "dining-p1",
+   "dining-p2",
+   "dining-p3"
+  ],
+  "removalLine": "if (s.kind === 'dining' && s.z > (T0.z0 + T0.z1) / 2) continue; // 【UX】左舷側（+Z）の食卓の椅子 3 脚（dining-p1〜p3）は置かない（最後部へ通りやすく。当たり判定も作らない）",
+  "rabbit": {
+   "before": {
+    "x": 17,
+    "y": 0.52,
+    "z": 2.95,
+    "facing": 0,
+    "slot": "dining-p2",
+    "note": "13.4 + LOUNGE_BAY（3.6）= 17.0・左舷の食卓の椅子"
+   },
+   "after": {
+    "x": 20.75,
+    "y": 0.49,
+    "z": 0.85,
+    "facing": -1.5708,
+    "slot": "lounge-1"
+   },
+   "mealSlot": {
+    "x": 21.42,
+    "y": 0.55,
+    "z": 0.99,
+    "yaw": -1.5707963267948966
+   }
+  },
+  "dog": {
+   "x": 22.35,
+   "y": 0.49,
+   "z": 0.85,
+   "facing": 1.5708,
+   "slot": "lounge-2"
+  },
+  "shipRabbit": {
+   "x": 8.62,
+   "y": 0.52,
+   "z": 2.8,
+   "facing": 0,
+   "slot": "table1-p2"
+  }
+ },
+ "scope": {
+  "newFiles": [
+   "js/boardinghint.js"
+  ],
+  "changedFiles": [
+   "index.html",
+   "css/style.css",
+   "js/main.js",
+   "js/interior/lounge.js",
+   "js/interior/residentplacement.js",
+   "js/mealprops.js",
+   "js/audio/audiosettings.js"
+  ],
+  "replacedLines": 9
+ },
+ "tests": {
+  "total": 382,
+  "pass": 382,
+  "fail": 0
+ },
+ "browserQA": {
+  "summary": {
+   "checks": 69,
+   "passed": 69,
+   "failed": 0
+  },
+  "failures": [],
+  "runtime": {
+   "pc:bgm": {
+    "errors": [],
+    "rejections": [],
+    "nan": false,
+    "bad": []
+   },
+   "pc:train": {
+    "errors": [],
+    "rejections": [],
+    "nan": false,
+    "bad": []
+   },
+   "pc:ship": {
+    "errors": [],
+    "rejections": [],
+    "nan": false,
+    "bad": []
+   },
+   "sp:train": {
+    "errors": [],
+    "rejections": [],
+    "nan": false,
+    "bad": []
+   },
+   "sp:0km": {
+    "errors": [],
+    "rejections": [],
+    "nan": false,
+    "bad": []
+   },
+   "sp:ship": {
+    "errors": [],
+    "rejections": [],
+    "nan": false,
+    "bad": []
+   }
+  },
+  "aisleTrack": [
+   [
+    10.54,
+    3
+   ],
+   [
+    10.77,
+    3
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    11.24,
+    3
+   ],
+   [
+    11.48,
+    3
+   ],
+   [
+    11.72,
+    3
+   ],
+   [
+    11.96,
+    3
+   ],
+   [
+    12.2,
+    3
+   ],
+   [
+    12.44,
+    3
+   ],
+   [
+    12.68,
+    3
+   ],
+   [
+    12.92,
+    3
+   ],
+   [
+    13.16,
+    3
+   ],
+   [
+    13.4,
+    3
+   ],
+   [
+    13.64,
+    3
+   ],
+   [
+    13.88,
+    3
+   ],
+   [
+    14.12,
+    3
+   ],
+   [
+    14.36,
+    3
+   ],
+   [
+    14.6,
+    3
+   ],
+   [
+    14.84,
+    3
+   ],
+   [
+    15.08,
+    3
+   ],
+   [
+    15.32,
+    3
+   ],
+   [
+    15.56,
+    3
+   ],
+   [
+    15.8,
+    3
+   ],
+   [
+    16.04,
+    3
+   ],
+   [
+    16.28,
+    3
+   ],
+   [
+    16.52,
+    3
+   ],
+   [
+    16.76,
+    3
+   ],
+   [
+    17,
+    3
+   ],
+   [
+    17.24,
+    3
+   ],
+   [
+    17.48,
+    3
+   ],
+   [
+    17.72,
+    3
+   ],
+   [
+    17.96,
+    3
+   ],
+   [
+    18.2,
+    3
+   ],
+   [
+    18.44,
+    3
+   ],
+   [
+    18.68,
+    3
+   ],
+   [
+    18.92,
+    3
+   ],
+   [
+    19.16,
+    3
+   ],
+   [
+    19.4,
+    3
+   ],
+   [
+    19.64,
+    3
+   ],
+   [
+    19.88,
+    3
+   ],
+   [
+    20.12,
+    3
+   ],
+   [
+    20.36,
+    3
+   ],
+   [
+    20.6,
+    3
+   ],
+   [
+    20.84,
+    3
+   ],
+   [
+    21.08,
+    3
+   ]
+  ]
+ }
+}

@@ -162,7 +162,7 @@ async def ui_part(browser):
         m = await P.ev(MODAL)
         await pg.screenshot(path=f'{OUT}/{vp}_map_modal.png')
         expect(tag, m['open'] and m['card']['x'] >= 0 and m['card']['y'] >= 0 and m['card']['r'] <= m['vw'] and m['card']['b'] <= m['vh'], 'モーダルが画面内（はみ出さない）', m['card'])
-        expect(tag, m['bgm'] == {'on': 'true', 'state': 'ON', 'value': '50', 'disabled': False, 'pct': '50%', 'grey': False} and m['voice'] == {'on': 'true', 'state': 'ON', 'value': '100', 'disabled': False, 'pct': '100%', 'grey': False}, '初期設定：BGM ON 50% / ボイス ON 100%', [m['bgm'], m['voice']])
+        expect(tag, m['bgm'] == {'on': 'true', 'state': 'ON', 'value': '20', 'disabled': False, 'pct': '20%', 'grey': False} and m['voice'] == {'on': 'true', 'state': 'ON', 'value': '100', 'disabled': False, 'pct': '100%', 'grey': False}, '初期設定：BGM ON 20% / ボイス ON 100%（【UX】BGM の初期値 20%）', [m['bgm'], m['voice']])
         expect(tag, m['focusIn'], 'フォーカスはモーダルの中')
         # --- モーダル中はゲーム操作を止める（MAP のショートカット 1 / 2 / H・矢印）
         mode0 = await P.ev("DHT.mode()")

@@ -829,3 +829,33 @@ body.is-snapshot .panel--top,
 body.is-snapshot #presets,
 body.is-snapshot #help { visibility: hidden; pointer-events: none; }
 /* 【Snapshot:end】 */
+/* 【UX:begin】Snapshot Mode の再生ボタン（ペイン上部の右端。Journey Progress の再生ボタンと同じ pill の意匠）・乗車案内のバルーン */
+.snap__play.dht-play {
+  appearance: none; cursor: pointer; flex: none; margin-left: auto; display: grid; place-items: center; padding: 0;
+  width: 64px; height: 40px; border-radius: var(--hud-radius-pill); color: var(--hud-accent); font: inherit;
+  border: var(--hud-border-width) solid var(--hud-accent-line); background: transparent; transition: background 0.15s, color 0.15s;
+}
+.snap__play svg { width: 18px; height: 18px; display: block; }
+.snap__play:hover { background: var(--hud-accent); color: var(--hud-accent-ink); }
+.snap__play:active { transform: translateY(1px); }
+.snap__play:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
+/* 乗車案内（列車・船が止まって 2 秒後。js/boardinghint.js）：車両の近くの小さな吹き出し。操作は受けない（下の車両をそのまま押せる） */
+.board-hint {
+  position: absolute; left: 0; top: 0; z-index: 7; pointer-events: none; will-change: transform;
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px 7px 10px; max-width: calc(100vw - 16px); box-sizing: border-box;
+  border-radius: var(--hud-radius-pill); background: var(--hud-dark-bg-strong); color: var(--hud-text);
+  border: var(--hud-border-width) solid var(--hud-accent-line); box-shadow: var(--hud-shadow);
+  font: 700 13px/1.25 var(--font); white-space: nowrap; animation: board-hint-in 0.28s ease-out;
+}
+.board-hint[hidden] { display: none; }
+.board-hint__icon { flex: none; width: 18px; height: 18px; color: var(--hud-accent); }
+.board-hint__icon svg { width: 100%; height: 100%; display: block; }
+.board-hint::after { content: ""; position: absolute; width: 9px; height: 9px; background: inherit; border: inherit; border-width: 0 var(--hud-border-width) var(--hud-border-width) 0; }
+.board-hint[data-side="below"]::after { left: calc(var(--ax, 50%) - 5px); top: -5px; transform: rotate(225deg); }
+.board-hint[data-side="above"]::after { left: calc(var(--ax, 50%) - 5px); bottom: -5px; transform: rotate(45deg); }
+.board-hint[data-side="right"]::after { top: calc(var(--ay, 50%) - 5px); left: -5px; transform: rotate(135deg); }
+.board-hint[data-side="left"]::after { top: calc(var(--ay, 50%) - 5px); right: -5px; transform: rotate(-45deg); }
+body.is-touch .board-hint { font-size: 12.5px; padding: 6px 11px 6px 9px; }
+@keyframes board-hint-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .board-hint { animation: none; } }
+/* 【UX:end】 */

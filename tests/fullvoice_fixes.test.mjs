@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertUX, readRevertedUX, UX_NEW_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の行（【UX】印・begin〜end・UX_REPLACEMENTS）を先に戻してから従来どおり md5 を確かめる（期待値は変更なし）
 import { revertVoice, VOICE_REPLACEMENTS } from './fixtures/voice/revert.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -39,7 +40,7 @@ test('案内文の書き換えは 1 行だけ：VOICE_REPLACEMENTS で baseline 
   assert.equal(VOICE_REPLACEMENTS.length, 1);
   assert.ok(html.includes(VOICE_REPLACEMENTS[0][0]));
   assert.ok(!html.includes(VOICE_REPLACEMENTS[0][1]));
-  assert.equal(createHash('md5').update(revertVoice(html)).digest('hex'), 'c768f9c7f08f74227c6229503f9928b8');
+  assert.equal(createHash('md5').update(revertVoice(revertUX(html))).digest('hex'), 'c768f9c7f08f74227c6229503f9928b8'); // 【UX】Snapshot の再生ボタンの 1 行・BGM 初期値の表示を戻してから
   // 他の文言（hint の外）は変えていない
   assert.match(talk, /<b data-room1="talk-name"><\/b>\n\s*<p data-room1="talk-text"><\/p>/);
 });

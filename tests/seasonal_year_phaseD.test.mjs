@@ -10,6 +10,7 @@ import { register } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertUX, readRevertedUX, UX_NEW_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の行（【UX】印・begin〜end・UX_REPLACEMENTS）を先に戻してから従来どおり md5 を確かめる（期待値は変更なし）
 import { revertSnapshot, SNAPSHOT_NEW_FILES } from './fixtures/snapshot/revert.mjs'; // 【Snapshot Mode】Snapshot の行（【Snapshot】印・begin〜end）を戻してから確かめる
 import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
 
@@ -29,7 +30,7 @@ const { createSeasonalDecoration, SeasonalDecorLayer, DECOR_LIMIT, DECORATED_THE
 const { getSeasonalDecorationSlot, seasonalSlotBox, fitsSeasonalSlot } = await import('../js/interior/seasonalslots.js');
 
 const read = (f) => readFileSync(root + f, 'utf8');
-const md5f = (f) => createHash('md5').update(readFileSync(root + f)).digest('hex');
+const md5f = (f) => createHash('md5').update(readRevertedUX(root + f)).digest('hex'); // 【UX】
 const NEW11 = ['WINTER', 'SETSUBUN', 'UME_EARLY_SPRING', 'HINAMATSURI', 'NEW_GREEN', 'CHILDRENS_DAY', 'RAINY_SEASON', 'MIDSUMMER', 'SUMMER_FESTIVAL', 'TSUKIMI', 'AUTUMN_LEAVES'];
 const OLD6 = ['NEW_YEAR', 'SAKURA', 'TANABATA', 'HALLOWEEN', 'CHRISTMAS', 'YEAR_END'];
 const days = (y) => {
@@ -283,9 +284,9 @@ test('差分：production の変更は seasonaltheme.js・interior/seasonaldecor
     ['js/interior/ship.js', '64a33e936729400b54c37692c39ba181'],
     ['js/calendarmode.js', '12d6c3d8633209e6b8257ee5e1be4a19'],
     ['js/journeystate.js', 'f66b68af9d092b004cb4a395ae2de2e8'],
-  ]) assert.equal(createHash('md5').update(revertVoice(read(f))).digest('hex'), h, f); // 【Voice】train.js はフルボイスの 8 行を戻してから（他のファイルは印が無いので md5f と同じ値）
+  ]) assert.equal(createHash('md5').update(revertVoice(revertUX(read(f)))).digest('hex'), h, f); // 【Voice】train.js はフルボイスの 8 行を戻してから（他のファイルは印が無いので md5f と同じ値）
   // 【Snapshot Mode】main.js は Snapshot の行（【Snapshot】印・begin〜end）を戻すと Phase C と同一
-  assert.equal(createHash('md5').update(revertSnapshot(revertVoice(read('js/main.js')))).digest('hex'), 'c9b0a3e024efa96eb03c77165701a209', 'js/main.js');
+  assert.equal(createHash('md5').update(revertSnapshot(revertVoice(revertUX(read('js/main.js'))))).digest('hex'), 'c9b0a3e024efa96eb03c77165701a209', 'js/main.js');
   // 装飾にアニメーション・光源・クリック・住人との interaction は無い
   const code = read('js/interior/seasonaldecor.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   assert.doesNotMatch(code, /PointLight|SpotLight|AnimationMixer|requestAnimationFrame|addEventListener|onClick|Raycaster|Date\.now|performance\.now/);

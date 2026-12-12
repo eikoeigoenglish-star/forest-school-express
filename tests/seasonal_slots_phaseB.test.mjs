@@ -11,6 +11,7 @@ import { register } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertUX, readRevertedUX, UX_NEW_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の行（【UX】印・begin〜end・UX_REPLACEMENTS）を先に戻してから従来どおり md5 を確かめる（期待値は変更なし）
 import { revertPhaseC } from './fixtures/phaseC/revert.mjs'; // 【Phase C】Phase C の行（季節テーマ・装飾の組み込み）を戻してから確かめる
 import { revertSnapshot, SNAPSHOT_NEW_FILES } from './fixtures/snapshot/revert.mjs'; // 【Snapshot Mode】Snapshot の行（【Snapshot】印・begin〜end）を戻してから確かめる
 import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
@@ -39,7 +40,7 @@ const { ROUTES } = await import('../js/interior/residentmovement.js');
 
 const read = (f) => readFileSync(root + f, 'utf8');
 const md5 = (s) => createHash('md5').update(s).digest('hex');
-const md5f = (f) => md5(readFileSync(root + f));
+const md5f = (f) => md5(readRevertedUX(root + f)); // 【UX】
 const PLAYER_R = 0.15; // train.js の PLAYER.radius
 
 /* ---------------------------------------------------------------------- */
@@ -409,8 +410,8 @@ test('Train 天井のリブ：既存のピッチ 1.5 m のまま、前後の余�
 
 test('差分は Phase B の分だけ：train.js・lounge.js・main.js は Phase B の差分を戻すと Phase A と同一（md5）。layout・residentplacement・mealprops・ship は無変更', () => {
   assert.equal(md5(revertTrainJs(revertPhaseC(revertVoice(read('js/interior/train.js'))))), '7cc664993c1c99ba606e44e8f8dc4215'); // 【Voice】
-  assert.equal(md5(revertLoungeJs(read('js/interior/lounge.js'))), 'b666d5b088d43f19a11d596d2e4c620d');
-  assert.equal(md5(revertMainJs(revertPhaseC(revertSnapshot(revertVoice(read('js/main.js')))))), '1a47cff217fd3c8629d37258da7b6e69'); // 【Voice】 // 【Snapshot Mode】Snapshot の行も戻す
+  assert.equal(md5(revertLoungeJs(revertUX(read('js/interior/lounge.js')))), 'b666d5b088d43f19a11d596d2e4c620d');
+  assert.equal(md5(revertMainJs(revertPhaseC(revertSnapshot(revertVoice(revertUX(read('js/main.js'))))))), '1a47cff217fd3c8629d37258da7b6e69'); // 【Voice】 // 【Snapshot Mode】Snapshot の行も戻す
   assert.equal(md5f('js/interior/layout.js'), '0fe6d0e7419d1e31c1dbfec143dc13a8');
   assert.equal(md5f('js/interior/shiplayout.js'), '577d93bf972b660a774eb1cb8103b081');
   assert.equal(md5f('js/interior/shipbuild.js'), '4bce5fe62de6e6d6b0239ed1c4c84493');

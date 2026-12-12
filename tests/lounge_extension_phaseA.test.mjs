@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { revertPhaseC } from './fixtures/phaseC/revert.mjs'; // 【Phase C】Phase C の行（季節テーマ・装飾の組み込み）を戻してから確かめる
+import { revertUX } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の差分を先に戻す（md5 の期待値は変更なし）
 import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
 import { revertTrainJs } from './fixtures/phaseB/revert.mjs'; // 【Phase B】train.js の Phase B の差分（スロットの debug の箱・PointLight 7 つ）を戻してから Phase A を確かめる
 
@@ -140,7 +141,10 @@ test('寸法：Dining & Lounge は x 9.12〜24.72（長手方向へ 1 区画 = 3
 /* 2. 家具：作り直さず平行移動だけ                                             */
 /* ---------------------------------------------------------------------- */
 test('家具の当たり判定 = baseline の値（x ≥ 11.5 の家具だけ +3.6・側壁は延長・最後部の壁は +3.6）。数も名前も同じ', () => {
-  const exp = BASE_COLLIDERS.map(([name, x0, x1, z0, z1, wall]) => {
+  // 【UX】左舷側（+Z）の食卓の椅子 3 脚（dining-p1〜p3）を撤去した（最後部への通路。仕様変更）→ baseline からその 3 つの当たり判定だけを除く
+  const portChairs = BASE_COLLIDERS.filter(([name, , , z0]) => name === 'lounge:chair' && z0 > (DINING_TABLE.z0 + DINING_TABLE.z1) / 2 - LOUNGE.z0);
+  assert.equal(portChairs.length, 3);
+  const exp = BASE_COLLIDERS.filter((c) => !portChairs.includes(c)).map(([name, x0, x1, z0, z1, wall]) => {
     if (name === 'lounge:starboard' || name === 'lounge:port') x1 += LOUNGE_BAY;
     else if (name === 'lounge:rear' || (!wall && x0 >= LOUNGE_SHIFT_X)) [x0, x1] = [x0 + LOUNGE_BAY, x1 + LOUNGE_BAY];
     return [name, +x0.toFixed(3), +x1.toFixed(3), z0, z1, wall];
@@ -339,7 +343,7 @@ const BASE_PLACEMENTS = [
   ['dog', 18.75, 0.49, 0.85, Math.PI / 2, 'lounge-2'],
   ['cat', 12.35, 0.52, 0.95, Math.PI, 'dining-s1'],
   ['tiger', 13.4, 0.52, 0.95, Math.PI, 'dining-s2'],
-  ['rabbit', 13.4, 0.52, 2.95, 0, 'dining-p2'],
+  ['rabbit', 17.15, 0.49, 0.85, -Math.PI / 2, 'lounge-1'], // 【UX】M の食事位置：左舷の椅子 dining-p2（13.4, 0.52, 2.95, 0）→ 窓辺のアームチェアの先頭側 lounge-1（仕様変更）
   ['pony', 15.9, 0, 2.4, Math.PI / 2, 'floor-mid'],
 ];
 /** baseline の列車 Dining & Lounge の meal slot [slot, x, y, z, yaw] */
@@ -350,7 +354,7 @@ const BASE_MEALS = [
   ['lounge-2', 18.08, 0.55, 0.99, Math.PI / 2],
   ['dining-s1', 12.35, 0.777, 1.62, Math.PI],
   ['dining-s2', 13.4, 0.777, 1.62, Math.PI],
-  ['dining-p2', 13.4, 0.777, 2.28, 0],
+  ['lounge-1', 17.82, 0.55, 0.99, -Math.PI / 2], // 【UX】M の料理：dining-p2（13.4, 0.777, 2.28, 0）→ 窓辺の小卓の先頭側 lounge-1（仕様変更）
   ['floor-mid', 15.15, 0, 2.4, Math.PI / 2],
 ];
 
@@ -392,12 +396,12 @@ test('料理の slot：列車 Dining & Lounge の 8 slot は x だけ +3.6。丸
   }
   // 小さな丸テーブル（lounge.js の当たり判定 = 天板の外接正方形）の天板の上
   const rounds = P.colls.filter((c) => c.name === 'lounge:side-table').map((c) => ({ x: (c.x0 + c.x1) / 2, z: (c.z0 + c.z1) / 2, r: (c.x1 - c.x0) / 2 }));
-  for (const [slot, round] of [['lounge-4', 1], ['lounge-3', 1], ['lounge-2', 0]]) {
+  for (const [slot, round] of [['lounge-4', 1], ['lounge-3', 1], ['lounge-2', 0], ['lounge-1', 0]]) { // 【UX】lounge-1（M）も窓辺の小卓の上
     const s = M[slot];
     const t = rounds.sort((a, b) => a.x - b.x)[round];
     assert.ok(Math.hypot(s.x - t.x, s.z - t.z) + 0.09 <= t.r + 0.035, `${slot} は丸テーブル（${t.x}, ${t.z}）の上`);
   }
-  for (const slot of ['dining-s1', 'dining-s2', 'dining-p2']) {
+  for (const slot of ['dining-s1', 'dining-s2']) { // 【UX】dining-p2 は lounge-1 へ移した
     const s = M[slot];
     assert.ok(s.x > DINING_TABLE.x0 && s.x < DINING_TABLE.x1 && s.z > DINING_TABLE.z0 && s.z < DINING_TABLE.z1, `${slot} は大テーブルの上`);
   }
@@ -426,7 +430,7 @@ const revert = (s, pairs = []) => {
 test('residentplacement.js・mealprops.js・train.js は Phase A の差分（席・slot・光の x + LOUNGE_BAY と説明）を戻すと baseline と同一（md5）', () => {
   assert.equal(
     md5(
-      revert(read('js/interior/residentplacement.js'), [
+      revert(revertUX(read('js/interior/residentplacement.js')), [
         ['// Dining & Lounge（x 9.12〜24.72・z 0〜4.3）。', '// Dining & Lounge（x 9.12〜21.12・z 0〜4.3）。'],
         ['最後部の丸テーブル（20.3 + BAY, 2.15）', '最後部の丸テーブル（20.3, 2.15）'],
       ]),
@@ -434,7 +438,7 @@ test('residentplacement.js・mealprops.js・train.js は Phase A の差分（席
     '33572bcbb02ff05b852542f600c13727',
   );
   assert.equal(
-    md5(revert(read('js/mealprops.js'), [['丸テーブル（20.3 + BAY, 2.15・天板 0.60）・窓辺の小卓（17.95 + BAY, 0.85・0.55）', '丸テーブル（20.3, 2.15・天板 0.60）・窓辺の小卓（17.95, 0.85・0.55）']])),
+    md5(revert(revertUX(read('js/mealprops.js')), [['丸テーブル（20.3 + BAY, 2.15・天板 0.60）・窓辺の小卓（17.95 + BAY, 0.85・0.55）', '丸テーブル（20.3, 2.15・天板 0.60）・窓辺の小卓（17.95, 0.85・0.55）']])),
     'b4f5900074641c5f2c562bd962206d48',
   );
   assert.equal(

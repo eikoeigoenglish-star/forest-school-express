@@ -101,9 +101,9 @@ export const MEAL_SLOTS = Object.freeze({
       'lounge-3': S(20.3 + LOUNGE_BAY, 0.6, 1.9, Math.PI), // C・H（丸テーブルの向かい側）
       'floor-roundtable': S(19.72 + LOUNGE_BAY, 0, 2.15, -Math.PI / 2), // S（丸テーブルの横の床。S の正面）
       'lounge-2': S(18.08 + LOUNGE_BAY, 0.55, 0.99, Math.PI / 2), // Y（窓辺の小卓）
+      'lounge-1': S(17.82 + LOUNGE_BAY, 0.55, 0.99, -Math.PI / 2), // 【UX】M（窓辺の小卓の先頭側。食卓の左舷の椅子を撤去したため）
       'dining-s1': S(12.35 + LOUNGE_BAY, PLATE, 1.62, Math.PI), // A
       'dining-s2': S(13.4 + LOUNGE_BAY, PLATE, 1.62, Math.PI), // Sy
-      'dining-p2': S(13.4 + LOUNGE_BAY, PLATE, 2.28, 0), // M
       'floor-mid': S(15.15 + LOUNGE_BAY, 0, 2.4, Math.PI / 2), // D（伏せた仔馬の頭の前の床）
     }),
     'View Room': Object.freeze({

@@ -86,7 +86,7 @@ const TRAIN_PUBLIC = {
     dog: P(18.75 + LOUNGE_BAY, ARM, 0.85, HALF, 'lounge-2'), // 窓辺のアームチェア（ラウンジの方を向く）
     cat: P(12.35 + LOUNGE_BAY, CHAIR, 0.95, PI, 'dining-s1'), // 大テーブルの右舷側の椅子（テーブルを向く）
     tiger: P(13.4 + LOUNGE_BAY, CHAIR, 0.95, PI, 'dining-s2'),
-    rabbit: P(13.4 + LOUNGE_BAY, CHAIR, 2.95, 0, 'dining-p2'), // 左舷側の椅子
+    rabbit: P(17.15 + LOUNGE_BAY, ARM, 0.85, -HALF, 'lounge-1'), // 窓辺のアームチェアの先頭側（Y の lounge-2 と小卓を挟んで向かい合う）
     pony: P(15.9 + LOUNGE_BAY, 0, 2.4, HALF, 'floor-mid', { footprint: true }), // 大テーブルと窓辺の席の間の床（体は前後方向・頭は食卓の方）
   },
   // View Room（x -13.3〜-8.12・z 0〜4.3）。前面展望窓（-X）の方を向く

@@ -19,7 +19,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(root + 'audio/voice_manifest.json', 'utf8'));
 
 /** 列車 Dining & Lounge 12:00（リンさん・C・S が昼食）・Room2 などの場面を作る */
-function setup({ storage = new FakeStorage(), mode = 'immediate', kind = 'train', minute = 720, zone = 'lounge' } = {}) {
+// 【UX】BGM の初期音量は 20% になった。ここの BGM の例（50% → 15% など）は「BGM 50% を保存済みのユーザー」として確かめる（新規ユーザーの 20% は tests/ux_phase.test.mjs）
+const saved50 = () => new FakeStorage({ [AUDIO_SETTINGS_KEY]: JSON.stringify({ bgmEnabled: true, bgmVolume: 50, voiceEnabled: true, voiceVolume: 100 }) });
+function setup({ storage = saved50(), mode = 'immediate', kind = 'train', minute = 720, zone = 'lounge' } = {}) {
   const backend = new FakeBackend();
   backend.mode = mode;
   const doc = new FakeDoc();
@@ -452,8 +454,8 @@ test('manifest が読めない（system.catalog = null）：会話はテキス�
 /* ---------------------------------------------------------------------- */
 /* 設定の保存・復元                                                           */
 /* ---------------------------------------------------------------------- */
-test('初期設定：BGM ON / 50%・ボイス ON / 100%（保存なし・壊れた値）', async () => {
-  assert.deepEqual(AUDIO_DEFAULTS, { bgmEnabled: true, bgmVolume: 50, voiceEnabled: true, voiceVolume: 100 });
+test('初期設定：BGM ON / 20%・ボイス ON / 100%（保存なし・壊れた値）', async () => {
+  assert.deepEqual(AUDIO_DEFAULTS, { bgmEnabled: true, bgmVolume: 20, voiceEnabled: true, voiceVolume: 100 }); // 【UX】BGM の初期音量 50% → 20%（仕様変更）
   assert.deepEqual(new AudioSettings({ storage: new FakeStorage() }).snapshot(), AUDIO_DEFAULTS);
   assert.deepEqual(new AudioSettings({ storage: new FakeStorage({ [AUDIO_SETTINGS_KEY]: '{broken' }) }).snapshot(), AUDIO_DEFAULTS);
   assert.deepEqual(new AudioSettings({ storage: null }).snapshot(), AUDIO_DEFAULTS);
@@ -516,7 +518,7 @@ test('BGM ダッキング：ボイス再生中は「設定音量 × 30%」（50%
 
 test('BGM（音源を入れた将来の動き）：ダッキングの ramp・BGM OFF は即停止でボイス後も戻らない・音量は即時反映・画面遷移はフェードアウト → フェードイン', async () => {
   const backend = new FakeBackend();
-  const settings = new AudioSettings({ storage: null });
+  const settings = new AudioSettings({ storage: saved50() }); // 【UX】BGM 50% を保存済み
   const waits = [];
   const bgm = new BgmController({ settings, backend, tracks: { map: 'm.mp3', train: 't.mp3', ship: 's.mp3' }, wait: async (ms) => { waits.push(ms); } });
   await bgm.setScene('map');
@@ -591,7 +593,7 @@ test('設定 UI の markup：歯車は文字ラベルなし・aria-label="設定
   assert.equal(gear[1].replace(/<svg[\s\S]*?<\/svg>/, '').trim(), '', '記号（SVG）だけ');
   assert.match(html, /id="audio-settings" role="dialog" aria-modal="true"/);
   assert.match(html, /class="aset__close" data-act="close" aria-label="閉じる"/);
-  for (const [sw, vol, pct] of [['bgmEnabled', 'bgmVolume', '50%'], ['voiceEnabled', 'voiceVolume', '100%']]) {
+  for (const [sw, vol, pct] of [['bgmEnabled', 'bgmVolume', '20%'], ['voiceEnabled', 'voiceVolume', '100%']]) { // 【UX】初期表示 20%
     assert.match(html, new RegExp(`role="switch" aria-checked="true" data-aset="${sw}"`));
     assert.match(html, new RegExp(`type="range" class="aset__range" min="0" max="100" step="1" value="\\d+" data-aset="${vol}"`));
     assert.match(html, new RegExp(`data-aset-out="${vol}">${pct}<`));

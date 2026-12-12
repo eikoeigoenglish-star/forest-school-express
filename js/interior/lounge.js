@@ -240,6 +240,7 @@ export function buildLounge(b) {
     b.coll(T0.x0 - 0.02, T0.x1 + 0.02, T0.z0 - 0.02, T0.z1 + 0.02, { y1: 1.0, occlude: true, name: 'lounge:table' });
   }
   for (const s of LOUNGE_SEATS) {
+    if (s.kind === 'dining' && s.z > (T0.z0 + T0.z1) / 2) continue; // 【UX】左舷側（+Z）の食卓の椅子 3 脚（dining-p1〜p3）は置かない（最後部へ通りやすく。当たり判定も作らない）
     if (s.kind === 'dining') diningChair(b, s.x, s.z, s.yaw);
     else armchair(b, s.x, s.z, s.yaw);
   }

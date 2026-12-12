@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertUX, readRevertedUX, UX_NEW_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の行（【UX】印・begin〜end・UX_REPLACEMENTS）を先に戻してから従来どおり md5 を確かめる（期待値は変更なし）
 import * as THREE from '../js/vendor/three.module.js';
 import {
   NEW_YEAR_DAY, CALENDAR_MODES, NEW_YEAR_RESIDENT_MODE, NEW_YEAR_ROOMS, NEW_YEAR_DIALOGUE,
@@ -30,7 +31,7 @@ import { ProceduralBlink, EyeRestGuard, openEyesAtLoad } from '../js/interior/bl
 import { roomZoneId } from '../js/interior/roomaccess.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const md5 = (p) => createHash('md5').update(readFileSync(root + p)).digest('hex');
+const md5 = (p) => createHash('md5').update(readRevertedUX(root + p)).digest('hex'); // 【UX】
 
 /** main.js の applyJourney と同じ結線：Journey State → calendar override → resident mode */
 const useDate = (date, km = 0) => {

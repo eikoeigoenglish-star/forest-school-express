@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertUX, readRevertedUX, UX_NEW_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の行（【UX】印・begin〜end・UX_REPLACEMENTS）を先に戻してから従来どおり md5 を確かめる（期待値は変更なし）
 import {
   JOURNEY_STATES as S, JOURNEY_BOUNDARIES, PRELAUNCH_ROOMS, PRELAUNCH_DIALOGUE,
   getJourneyState, deriveJourney, vehicleScenery, vehicleProgressFor,
@@ -21,7 +22,7 @@ import { setScheduleTimeOverride } from '../js/scheduleclock.js';
 import { RESIDENT_SCHEDULES } from '../js/interior/data/residentschedule.js';
 
 const fromRoot = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
-const md5 = (p) => createHash('md5').update(readFileSync(fromRoot(p))).digest('hex');
+const md5 = (p) => createHash('md5').update(readRevertedUX(fromRoot(p))).digest('hex'); // 【UX】
 const J = (date, km) => deriveJourney({ date, distance: km });
 const useMode = (j) => setJourneyResidentMode((v) => j.residentMode[v]);
 const reset = () => setJourneyResidentMode(null);

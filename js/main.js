@@ -76,6 +76,7 @@ import * as journeyResidents from './journeyresidents.js';
 import * as calendarMode from './calendarmode.js';
 import * as seasonal from './seasonaltheme.js'; // 【Phase C】季節テーマ（Journey State の date から。Train / Ship の装飾が読む）
 import { SnapshotFraming, SNAPSHOT_LAYOUTS } from './snapshotframing.js'; // 【Snapshot】景観ペインの中央に車両を見せる投影のずらし
+import { BoardingHint, createBoardingHintElement } from './boardinghint.js'; // 【UX】止まって乗れる状態が 2 秒続いたら乗車案内
 import { initAudioSystem } from './audio/audiosystem.js'; // 【Voice】フルボイス（設定・manifest・会話ボイス・BGM の状態）
 import { WebAudioBackend } from './audio/webaudiobackend.js'; // 【Voice】
 import { AudioSettingsUI } from './audio/settingsui.js'; // 【Voice】歯車 → 音声設定モーダル
@@ -605,6 +606,7 @@ function onSnapshotChange(on) {
 }
 const _canBoardBase = boarding.o.canBoard;
 boarding.o.canBoard = () => !hud.snapshot && _canBoardBase();
+boarding.o.canBoard = _canBoardBase; // 【UX】Snapshot Mode でも列車・船のクリック / タップで乗車確認（通常の MAP と同じ乗車フロー）
 const _sv = new THREE.Vector3();
 function snapshotVehicleScreen(cam) {
   const t = vehicleReady ? vehicles.followTarget() : null;
@@ -613,13 +615,13 @@ function snapshotVehicleScreen(cam) {
   return { x: (_sv.x + 1) * 0.5 * innerWidth, y: (1 - _sv.y) * 0.5 * innerHeight, behind: _sv.z > 1 || _sv.z < -1 };
 }
 function snapshotFrame(dt) {
-  if (boarding.state !== 'map' && (hud.snapshot || snapFraming.weight > 0)) {
+  if (boarding.state !== 'map' && boarding.state !== 'dialog' && (hud.snapshot || snapFraming.weight > 0)) {
     hud.setSnapshot(false, false);
     snapFraming.reset();
   }
 }
 addEventListener('keydown', (e) => {
-  if (e.code === 'Escape' && hud.snapshot && !boarding.inRoom) {
+  if (e.code === 'Escape' && hud.snapshot && !boarding.inRoom && !e.defaultPrevented && boarding.state === 'map') {
     e.preventDefault();
     hud.setSnapshot(false, true);
   }
@@ -711,6 +713,7 @@ async function start() {
     snapFraming.update(snapshotVehicleScreen, snapshotLayout(), innerWidth, innerHeight, dt); // 【Snapshot】投影のずらし（Snapshot でないときは何もしない）
     // v15: Journey Progress の吹き出しを列車／船の画面位置へ（ノッチの先端が乗り物を指す）
     hudAnchor(dt);
+    boardHintFrame(rawDt); // 【UX】止まって乗れる状態が 2 秒続いたら乗車案内（実時間で 2 秒。表示中だけ位置を更新）
     if (mode === 'vehicle' && vehicleReady) {
       const k = vehicles.followTarget()?.kind;
       ui.setVehicleKind(k === 'transfer' ? 'ship' : k); // v9: 左上の新幹線／船アイコン
@@ -825,6 +828,43 @@ app.scheduleDebug = new ScheduleDebug(document.getElementById('schedule-debug'),
   journey: () => (app.journeyState ? { state: app.journeyState.state, date: app.journeyState.date, dateSource: app.journeyMeta.dateSource, raw: app.journeyState.rawDistance, train: app.journeyState.effectiveTrainDistance, ship: app.journeyState.effectiveShipDistance } : null),
 });
 
+/* 【UX:begin】(2) Snapshot Mode の再生ボタン：Journey Progress の再生ボタンと同じ処理（同じボタンを押す）
+ *   (4) MAP の列車・船が止まって乗れる状態が 2 秒続いたら乗車案内（js/boardinghint.js。要素は 1 つ。Snapshot Mode では出さない） */
+document.querySelector('#dht-snapshot [data-act="snap-replay"]')?.addEventListener('click', (e) => {
+  e.currentTarget.blur();
+  document.querySelector('#dht-progress [data-act="replay"]').click();
+});
+const boardHint = new BoardingHint({ el: createBoardingHintElement(document.getElementById('app')), isTouch: isTouchUI });
+const _bh = new THREE.Vector3();
+const boardHintRects = () => ['#dht-progress', '#dht-snapshot', '.panel--top', '#presets', '#help', '#audio-gear']
+  .map((q) => document.querySelector(q))
+  .filter((n) => n && !n.hidden && n.offsetParent !== null && getComputedStyle(n).visibility !== 'hidden')
+  .map((n) => n.getBoundingClientRect());
+function boardHintFrame(dt) {
+  if (!vehicleReady) return;
+  boardHint.step(dt, {
+    playing: vehicles.playing,
+    kind: vehicles.plan ? (vehicles.plan.ship.active ? 'ship' : 'train') : null, // 今日の乗り物（再生していなくても・0 km でも）
+    snapshot: hud.snapshot, // Snapshot Mode の間は出さない
+    onMap: boarding.state === 'map',
+    dialogKind: boarding.state === 'dialog' ? boarding.kind : null, // 乗車 / 乗船確認ダイアログを開いた乗り物（このページではもう案内しない）
+    canBoard: boarding.o.canBoard(),
+    available: (k) => !boarding.o.vehicleAvailable || boarding.o.vehicleAvailable(k),
+    screen: (k) => {
+      const o = vehicles[k];
+      if (!o || !o.visible) return null;
+      _bh.set(o.position.x, (o.userData.baseY ?? o.position.y) + 0.02, o.position.z).project(camera);
+      const x = (_bh.x + 1) * 0.5 * innerWidth;
+      const y = (1 - _bh.y) * 0.5 * innerHeight;
+      return { x, y, behind: _bh.z > 1 || _bh.z < -1 || x < 0 || x > innerWidth || y < 0 || y > innerHeight };
+    },
+    avoid: boardHintRects,
+    vw: innerWidth,
+    vh: innerHeight,
+  });
+}
+Object.assign(app, { boardHint });
+/* 【UX:end】 */
 /* 【Voice:begin】フルボイス・音声設定（js/audio/*）。boarding.js は変えず、board / leave を包んで画面遷移を音声へ知らせるだけ
  *   画面遷移の順序：ボイス即停止 → ダッキング解除 → 今の BGM をフェードアウト → 遷移先の BGM をフェードイン（audio/audiosystem.js） */
 const audioBackend = new WebAudioBackend();

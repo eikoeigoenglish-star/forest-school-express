@@ -40,7 +40,9 @@ class FakeWin {
 }
 
 /** 本番と同じ組み立て（bgmBackend + BGM_SOURCES）。wait は手動で進められる */
-function setup({ storage = new FakeStorage(), media = new FakeMedia(), manualWait = false } = {}) {
+// 【UX】BGM の初期音量は 20% になった。ここの例（50% → 15% など）は「BGM 50% を保存済みのユーザー」として確かめる（新規ユーザーの 20% は tests/ux_phase.test.mjs）
+const saved50 = () => new FakeStorage({ [AUDIO_SETTINGS_KEY]: JSON.stringify({ bgmEnabled: true, bgmVolume: 50, voiceEnabled: true, voiceVolume: 100 }) });
+function setup({ storage = saved50(), media = new FakeMedia(), manualWait = false } = {}) {
   const waits = [];
   const wait = manualWait ? (ms) => new Promise((r) => waits.push({ ms, r })) : async () => {};
   const voiceBackend = new FakeBackend();
@@ -243,7 +245,7 @@ test('Autoplay 拒否：エラーにせず BGM 設定は ON のまま待ち、�
     await sys.onSceneChange('map');
     assert.equal(sys.bgm.phase, 'blocked');
     assert.equal(settings.bgmEnabled, true);
-    assert.equal(storage.getItem(AUDIO_SETTINGS_KEY), null, '設定は書き換えない');
+    assert.equal(storage.getItem(AUDIO_SETTINGS_KEY), JSON.stringify({ bgmEnabled: true, bgmVolume: 50, voiceEnabled: true, voiceVolume: 100 }), '設定は書き換えない'); // 【UX】保存済み 50% のまま
     assert.equal(media.loads.length, 1, '読み込みは済ませておく');
     assert.equal(media.loops?.length ?? 0, 0);
     // 画面が変わってから操作しても「今の画面」の BGM

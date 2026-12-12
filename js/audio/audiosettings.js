@@ -2,7 +2,7 @@
  * audio/audiosettings.js — 【Voice】音声設定（BGM / キャラクターボイス）の状態・保存・復元
  * ---------------------------------------------------------------------------
  * 設定は 4 つだけ：BGM ON/OFF・BGM 音量・ボイス ON/OFF・ボイス音量（音量は 0〜100 の整数 %）。
- *   初回（保存なし・壊れた値）：BGM ON / 50%・ボイス ON / 100%
+ *   初回（保存なし・壊れた値）：BGM ON / 20%・ボイス ON / 100%（【UX】BGM の初期音量 50% → 20%。保存済みの値はそのまま使う）
  *   変更は set() の時点で即時反映（購読者へ通知）・即時保存（localStorage）。「保存」「適用」は無い
  *   localStorage が使えない環境（プライベートモード・容量超過・Node）でも例外を外へ出さない（メモリ上の値で動く）
  * 会話・吹き出しなどの状態は保存しない（リロード後に復元するのは音声設定だけ）。
@@ -12,7 +12,7 @@ export const AUDIO_SETTINGS_KEY = 'forestSchoolExpress.audioSettings.v1';
 
 export const AUDIO_DEFAULTS = Object.freeze({
   bgmEnabled: true,
-  bgmVolume: 50,
+  bgmVolume: 20, // 【UX】初回だけの既定値（50 → 20）。localStorage に保存済みの音量は書き換えない
   voiceEnabled: true,
   voiceVolume: 100,
 });

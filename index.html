@@ -152,6 +152,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6 4.5 11l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11h9.5a5 5 0 0 1 0 10H12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
           </button>
           <p class="snap__title">Journey Progress</p>
+          <button type="button" class="dht-play snap__play" data-act="snap-replay" title="昨日 → 今日 を再生" aria-label="昨日から今日を再生"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .7.8 1.1 1.4.7l9.6-6.4c.5-.3.5-1.1 0-1.4L9.4 4.9C8.8 4.5 8 4.9 8 5.6z" fill="currentColor"/></svg></button><!-- 【UX】Snapshot Mode でも再生ボタン（押すと Journey Progress の再生ボタンと同じ処理） -->
         </header>
         <div class="snap__main">
           <div class="snap__dist">
@@ -284,8 +285,8 @@
             <button type="button" class="aset__switch" role="switch" aria-checked="true" data-aset="bgmEnabled" aria-labelledby="aset-bgm-label"><span class="aset__knob" aria-hidden="true"></span><span class="aset__state">ON</span></button>
           </div>
           <div class="aset__line aset__line--vol">
-            <input type="range" class="aset__range" min="0" max="100" step="1" value="50" data-aset="bgmVolume" aria-label="BGM 音量" />
-            <output class="aset__pct" data-aset-out="bgmVolume">50%</output>
+            <input type="range" class="aset__range" min="0" max="100" step="1" value="20" data-aset="bgmVolume" aria-label="BGM 音量" />
+            <output class="aset__pct" data-aset-out="bgmVolume">20%</output>
           </div>
         </section>
         <section class="aset__row" aria-labelledby="aset-voice-label">
