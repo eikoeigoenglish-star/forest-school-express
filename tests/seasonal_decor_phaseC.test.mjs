@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { revertPhaseC } from './fixtures/phaseC/revert.mjs';
 import { revertSnapshot, SNAPSHOT_NEW_FILES } from './fixtures/snapshot/revert.mjs'; // 【Snapshot Mode】Snapshot の行（【Snapshot】印・begin〜end）を戻してから確かめる
+import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const vendor = pathToFileURL(root + 'js/vendor/').href;
@@ -333,8 +334,8 @@ test('船の窓：左舷の窓（7.9〜9.9 × 0.85〜2.25）を部屋の中か�
 /* 6. 差分                                                                    */
 /* ---------------------------------------------------------------------- */
 test('差分は Phase C の分だけ：train.js・main.js・scheduledebug.js は【Phase C】の行を戻すと Phase B と同一（md5）。ほかの production は無変更', () => {
-  assert.equal(md5(revertPhaseC(read('js/interior/train.js'))), '326b0ddbede93a1106f175ed0f97eb10');
-  assert.equal(md5(revertPhaseC(revertSnapshot(read('js/main.js')))), '6beac5c3cf3396d2ed0e8fa91f3a57c2'); // 【Snapshot Mode】Snapshot の行も戻す
+  assert.equal(md5(revertPhaseC(revertVoice(read('js/interior/train.js')))), '326b0ddbede93a1106f175ed0f97eb10'); // 【Voice】
+  assert.equal(md5(revertPhaseC(revertSnapshot(revertVoice(read('js/main.js'))))), '6beac5c3cf3396d2ed0e8fa91f3a57c2'); // 【Voice】 // 【Snapshot Mode】Snapshot の行も戻す
   assert.equal(md5(revertPhaseC(read('js/scheduledebug.js'))), 'fd7c058b24d4ffc33ddc360f2c7d2816');
   for (const [f, h] of [
     ['js/interior/lounge.js', '825bd1a872ff2b8362ae61e0aeae1ac4'],

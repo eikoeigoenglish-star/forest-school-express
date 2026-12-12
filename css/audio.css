@@ -1,0 +1,112 @@
+/*
+ * css/audio.css — 【Voice】歯車アイコン（音声設定）と設定モーダル
+ * ---------------------------------------------------------------------------
+ * 歯車：MAP・Train・Ship のすべてで同じ位置（左下。タッチ端末の仮想スティック 136px・MAP の CONTROLS の 1 段上）。
+ *   右上は Journey Progress の吹き出しの退避先・追従先と重なりやすいので使わない（吹き出しの位置計算 progress.js は変えない）。
+ *   既存の HUD の位置・見た目は変えない（このファイルは新しい要素だけを扱う）。
+ *   z-index：車内 HUD（10）・乗車ダイアログ（20）より上、画面遷移のフェード（30）より下。モーダルは最前面（40）。
+ * PC・スマートフォン両対応（モーダルは画面幅・高さに収まる。小さい画面では内側をスクロール）。
+ */
+.audio-gear {
+  position: absolute; z-index: 25;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 152px);
+  left: max(16px, env(safe-area-inset-left));
+  width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+  appearance: none; cursor: pointer; border-radius: 50%;
+  background: var(--hud-dark-bg-strong, rgba(12, 22, 36, 0.95)); color: var(--hud-text, #eef3f8);
+  border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 4px 16px rgba(10, 14, 20, 0.28);
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+  touch-action: manipulation;
+}
+.audio-gear svg { width: 22px; height: 22px; display: block; }
+.audio-gear:hover { color: var(--hud-accent, #ffc24a); }
+.audio-gear:active { transform: scale(0.94); }
+.audio-gear:focus-visible { outline: 2px solid var(--hud-accent, #ffc24a); outline-offset: 2px; }
+.audio-gear[aria-expanded="true"] { color: var(--hud-accent, #ffc24a); }
+body.is-touch .audio-gear { width: 44px; height: 44px; }
+/* Snapshot Mode（SNS 用の画面キャプチャ）の間だけ隠す。Snapshot Mode が他の HUD を隠すのと同じ方法（visibility）で、
+   レイアウトは動かさない。body.is-snapshot は progress.js（Snapshot Mode 本体）が付け外しする既存のクラス */
+body.is-snapshot .audio-gear { visibility: hidden; pointer-events: none; }
+body.is-touch .audio-gear svg { width: 24px; height: 24px; }
+
+/* モーダル（全画面の背景 = ゲーム操作を受け止める） */
+.aset {
+  position: absolute; inset: 0; z-index: 40; display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(6, 10, 16, 0); transition: background 0.18s ease;
+  touch-action: none; overscroll-behavior: contain;
+}
+.aset[hidden] { display: none; }
+.aset.is-on { background: rgba(6, 10, 16, 0.42); }
+.aset__card {
+  box-sizing: border-box; width: min(400px, 100%); max-height: 100%; overflow: auto; touch-action: pan-y;
+  padding: 18px 20px 20px; border-radius: 16px;
+  background: rgba(12, 22, 36, 0.97); color: #eef3f8;
+  border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  font-family: var(--font); opacity: 0; transform: translateY(6px) scale(0.98); transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.aset.is-on .aset__card { opacity: 1; transform: none; }
+.aset__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.aset__title { margin: 0; font: 700 11px/1.2 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; color: #cfd9e4; }
+.aset__close {
+  appearance: none; cursor: pointer; width: 36px; height: 36px; padding: 0; margin: -6px -8px 0 0; display: grid; place-items: center;
+  border-radius: 10px; border: 0; background: transparent; color: #cfd9e4;
+}
+.aset__close svg { width: 18px; height: 18px; }
+.aset__close:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.aset__close:focus-visible { outline: 2px solid #ffc24a; outline-offset: 1px; }
+
+.aset__row { padding: 14px 0 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.aset__row:first-of-type { border-top: 0; }
+.aset__line { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.aset__line--vol { margin-top: 12px; }
+.aset__label { font: 700 15px/1.3 var(--font); color: #eef3f8; }
+
+/* ON / OFF トグル（role="switch"） */
+.aset__switch {
+  appearance: none; cursor: pointer; flex: none; position: relative; display: inline-flex; align-items: center;
+  width: 78px; height: 32px; padding: 0 12px 0 0; justify-content: flex-end; border-radius: 999px;
+  border: 1px solid rgba(255, 194, 74, 0.7); background: #ffc24a; color: #1b1405; font: 700 12px/1 var(--mono); letter-spacing: 0.06em;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.aset__knob {
+  position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #1b1405;
+  transform: translateX(46px); transition: transform 0.16s ease, background 0.15s;
+}
+.aset__switch[aria-checked="true"] .aset__knob { transform: translateX(0); }
+.aset__switch[aria-checked="true"] { padding: 0 12px 0 0; justify-content: flex-end; }
+.aset__switch[aria-checked="false"] { justify-content: flex-start; padding: 0 0 0 12px; background: rgba(255, 255, 255, 0.06); color: #9fb0c2; border-color: rgba(255, 255, 255, 0.18); }
+.aset__switch[aria-checked="false"] .aset__knob { background: #9fb0c2; }
+.aset__switch:focus-visible { outline: 2px solid #ffc24a; outline-offset: 2px; }
+
+/* 音量スライダー（0〜100%）。OFF の側はグレーアウト・操作不可（disabled） */
+.aset__range {
+  --aset-fill: 50%;
+  flex: 1; min-width: 0; height: 28px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-x;
+  -webkit-appearance: none; appearance: none;
+}
+.aset__range::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, #ffc24a 0 var(--aset-fill), rgba(255, 255, 255, 0.16) var(--aset-fill) 100%);
+}
+.aset__range::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); }
+.aset__range::-moz-range-progress { height: 6px; border-radius: 3px; background: #ffc24a; }
+.aset__range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%;
+  background: #f6efd8; border: 2px solid #ffc24a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.aset__range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #f6efd8; border: 2px solid #ffc24a; }
+.aset__range:focus-visible { outline: 2px solid #ffc24a; outline-offset: 3px; border-radius: 4px; }
+.aset__range:disabled { cursor: not-allowed; }
+.aset__pct { flex: none; min-width: 48px; text-align: right; font: 700 15px/1 var(--mono); color: #ffc24a; font-variant-numeric: tabular-nums; }
+.aset__row.is-off .aset__line--vol { opacity: 0.38; filter: grayscale(1); }
+.aset__row.is-off .aset__pct { color: #9fb0c2; }
+
+@media (max-height: 420px) {
+  .aset__card { padding: 12px 16px 14px; }
+  .aset__row { padding: 9px 0 8px; }
+  .aset__line--vol { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aset, .aset__card, .aset__knob, .audio-gear { transition: none; }
+}

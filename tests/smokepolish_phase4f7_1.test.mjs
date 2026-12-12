@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
 import * as THREE from '../js/vendor/three.module.js';
 import { SmokePlume, SMOKE_STYLE, puffTexture, MealPropLayer } from '../js/interior/mealvisual.js';
 import { MEAL_SMOKE, MEAL_TYPES, listMealSlots, assignMeals } from '../js/mealprops.js';
@@ -189,7 +190,7 @@ test('煙以外は Phase 4F-7 のまま：meal resolver・slot（mealprops.js）
   // 【Phase B】train.js：季節装飾スロットの debug の箱（?debug=1 のときだけ）・列車の PointLight 7 つ。差分を戻すと Phase A の 7cc66499… に一致することは
   //   tests/seasonal_slots_phaseB.test.mjs で確認（meal・煙のコードは無変更）
   // 【Phase C】train.js：季節装飾の組み込み（【Phase C】の 5 行だけ）。戻すと Phase B の 326b0ddb… に一致することは tests/seasonal_decor_phaseC.test.mjs で確認
-  assert.equal(md5(readFileSync(root + 'js/interior/train.js')), 'c890a244b6e6d2b60ac7c0bafa49dd49');
+  assert.equal(md5(revertVoice(readFileSync(root + 'js/interior/train.js', 'utf8'))), 'c890a244b6e6d2b60ac7c0bafa49dd49'); // 【Voice】フルボイスの 8 行を戻してから
   const s = readFileSync(root + 'js/interior/mealvisual.js', 'utf8');
   const shapes = s.slice(s.indexOf('/* 料理の形'), s.indexOf('/* ---', s.indexOf('export function buildMealGeometry')));
   const layer = s.slice(s.indexOf('const geometryCache'));

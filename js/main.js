@@ -76,6 +76,9 @@ import * as journeyResidents from './journeyresidents.js';
 import * as calendarMode from './calendarmode.js';
 import * as seasonal from './seasonaltheme.js'; // 【Phase C】季節テーマ（Journey State の date から。Train / Ship の装飾が読む）
 import { SnapshotFraming, SNAPSHOT_LAYOUTS } from './snapshotframing.js'; // 【Snapshot】景観ペインの中央に車両を見せる投影のずらし
+import { initAudioSystem } from './audio/audiosystem.js'; // 【Voice】フルボイス（設定・manifest・会話ボイス・BGM の状態）
+import { WebAudioBackend } from './audio/webaudiobackend.js'; // 【Voice】
+import { AudioSettingsUI } from './audio/settingsui.js'; // 【Voice】歯車 → 音声設定モーダル
 
 const canvas = document.getElementById('scene');
 
@@ -821,4 +824,24 @@ app.scheduleDebug = new ScheduleDebug(document.getElementById('schedule-debug'),
   journey: () => (app.journeyState ? { state: app.journeyState.state, date: app.journeyState.date, dateSource: app.journeyMeta.dateSource, raw: app.journeyState.rawDistance, train: app.journeyState.effectiveTrainDistance, ship: app.journeyState.effectiveShipDistance } : null),
 });
 
+/* 【Voice:begin】フルボイス・音声設定（js/audio/*）。boarding.js は変えず、board / leave を包んで画面遷移を音声へ知らせるだけ
+ *   画面遷移の順序：ボイス即停止 → ダッキング解除 → 今の BGM をフェードアウト → 遷移先の BGM をフェードイン（audio/audiosystem.js） */
+const audio = initAudioSystem({ backend: new WebAudioBackend() });
+audio.loadManifest(); // 小さい JSON 1 つだけ（音声は乗車後、今いる部屋の住人の分だけ preload）
+audio.onSceneChange('map'); // リロード後は MAP から（復元するのは音声設定だけ）
+const audioUI = new AudioSettingsUI({ settings: audio.settings });
+const _boardBase = boarding.board.bind(boarding);
+boarding.board = async () => {
+  if (boarding.state === 'dialog') audio.onSceneChange(boarding.kind);
+  const r = await _boardBase();
+  if (!boarding.inRoom && audio.scene !== 'map') audio.onSceneChange('map'); // 乗車に失敗して MAP のまま
+  return r;
+};
+const _leaveBase = boarding.leave.bind(boarding);
+boarding.leave = async () => {
+  if (boarding.state === 'room') audio.onSceneChange('map');
+  return _leaveBase();
+};
+Object.assign(app, { audio, audioUI });
+/* 【Voice:end】 */
 start();

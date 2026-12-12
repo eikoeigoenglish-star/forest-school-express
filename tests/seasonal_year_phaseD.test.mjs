@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { revertSnapshot, SNAPSHOT_NEW_FILES } from './fixtures/snapshot/revert.mjs'; // 【Snapshot Mode】Snapshot の行（【Snapshot】印・begin〜end）を戻してから確かめる
+import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const vendor = pathToFileURL(root + 'js/vendor/').href;
@@ -282,9 +283,9 @@ test('差分：production の変更は seasonaltheme.js・interior/seasonaldecor
     ['js/interior/ship.js', '64a33e936729400b54c37692c39ba181'],
     ['js/calendarmode.js', '12d6c3d8633209e6b8257ee5e1be4a19'],
     ['js/journeystate.js', 'f66b68af9d092b004cb4a395ae2de2e8'],
-  ]) assert.equal(md5f(f), h, f);
+  ]) assert.equal(createHash('md5').update(revertVoice(read(f))).digest('hex'), h, f); // 【Voice】train.js はフルボイスの 8 行を戻してから（他のファイルは印が無いので md5f と同じ値）
   // 【Snapshot Mode】main.js は Snapshot の行（【Snapshot】印・begin〜end）を戻すと Phase C と同一
-  assert.equal(createHash('md5').update(revertSnapshot(read('js/main.js'))).digest('hex'), 'c9b0a3e024efa96eb03c77165701a209', 'js/main.js');
+  assert.equal(createHash('md5').update(revertSnapshot(revertVoice(read('js/main.js')))).digest('hex'), 'c9b0a3e024efa96eb03c77165701a209', 'js/main.js');
   // 装飾にアニメーション・光源・クリック・住人との interaction は無い
   const code = read('js/interior/seasonaldecor.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   assert.doesNotMatch(code, /PointLight|SpotLight|AnimationMixer|requestAnimationFrame|addEventListener|onClick|Raycaster|Date\.now|performance\.now/);
