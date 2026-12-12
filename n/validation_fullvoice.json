@@ -1,0 +1,168 @@
+{
+ "phase": "Full Voice + Audio Settings UI + BGM",
+ "generatedAt": "2026-12-12T09:39:15.187Z",
+ "manifest": {
+  "voiceIds": 99,
+  "unique": 99,
+  "filesExisting": 99,
+  "sha256Match": 99,
+  "missing": [],
+  "duplicates": 0,
+  "scenes": {
+   "newyear": 9,
+   "normal": 81,
+   "prelaunch": 9
+  },
+  "catalogErrors": [],
+  "mp3OnDisk": 99,
+  "pass": true
+ },
+ "resolution": {
+  "talkStates": 158,
+  "sleepingStates": 57,
+  "unresolved": [],
+  "voicesReachable": 99,
+  "voicesUnreachable": [],
+  "pass": true
+ },
+ "settings": {
+  "localStorageKey": "forestSchoolExpress.audioSettings.v1",
+  "defaults": {
+   "bgmEnabled": true,
+   "bgmVolume": 50,
+   "voiceEnabled": true,
+   "voiceVolume": 100
+  }
+ },
+ "bgm": {
+  "sources": {
+   "map": "./audio/bgm/map.mp3",
+   "train": "./audio/bgm/interior.mp3",
+   "ship": "./audio/bgm/interior.mp3"
+  },
+  "files": {
+   "./audio/bgm/map.mp3": {
+    "bytes": 3295238,
+    "sha256": "ad7777ef6ae4bdf6bcb8ede71bcfab29fe955a265df110578681389869406597"
+   },
+   "./audio/bgm/interior.mp3": {
+    "bytes": 4530461,
+    "sha256": "24f0e5feb3321e24497f86ff0263060e5cb7c4f4064c50c1b6e3be4e45e71e33"
+   }
+  },
+  "playback": "<audio loop> streaming → MediaElementAudioSourceNode → GainNode（AudioBuffer に展開しない）",
+  "controllerDefaultTracks": {
+   "map": null,
+   "train": null,
+   "ship": null
+  },
+  "duckRatio": 0.3,
+  "duckSec": 0.4,
+  "fadeOutSec": 0.8,
+  "fadeInSec": 0.8,
+  "transition": "fade-out → fade-in（sequential）"
+ },
+ "scope": {
+  "changedExistingFiles": [
+   "index.html",
+   "js/main.js",
+   "js/interior/train.js"
+  ],
+  "newProductionFiles": [
+   "js/audio/audiosettings.js",
+   "js/audio/audiosystem.js",
+   "js/audio/bgm.js",
+   "js/audio/settingsui.js",
+   "js/audio/talkvoice.js",
+   "js/audio/voicecatalog.js",
+   "js/audio/voiceplayer.js",
+   "js/audio/webaudiobackend.js",
+   "css/audio.css",
+   "audio/voice_manifest.json",
+   "audio/voice/*.mp3 (99)"
+  ],
+  "revertedEqualsBaseline": {
+   "index.html": "c768f9c7f08f74227c6229503f9928b8",
+   "js/main.js": "5cc11104accfe3f05d435b1bef71e8cd",
+   "js/interior/train.js": "c890a244b6e6d2b60ac7c0bafa49dd49"
+  },
+  "voiceMarkedLines": {
+   "index.html": 3,
+   "js/main.js": 6,
+   "js/interior/train.js": 8
+  },
+  "audioModules": [
+   "js/audio/audiosettings.js",
+   "js/audio/audiosystem.js",
+   "js/audio/bgm.js",
+   "js/audio/settingsui.js",
+   "js/audio/talkvoice.js",
+   "js/audio/voicecatalog.js",
+   "js/audio/voiceplayer.js",
+   "js/audio/webaudiobackend.js"
+  ]
+ },
+ "tests": {
+  "total": 365,
+  "pass": 365,
+  "fail": 0
+ },
+ "browserQA": null,
+ "bgmBrowserQA": {
+  "summary": {
+   "checks": 37,
+   "passed": 37,
+   "failed": 0
+  },
+  "failures": [],
+  "runtime": {
+   "bgm:pc": {
+    "errors": [],
+    "rejections": [],
+    "nan": false,
+    "bgmResponses": [
+     [
+      206,
+      "map.mp3",
+      "audio/mpeg"
+     ],
+     [
+      206,
+      "interior.mp3",
+      "audio/mpeg"
+     ],
+     [
+      206,
+      "map.mp3",
+      "audio/mpeg"
+     ],
+     [
+      206,
+      "map.mp3",
+      "audio/mpeg"
+     ]
+    ],
+    "other404": []
+   },
+   "bgm:sp": {
+    "errors": [],
+    "rejections": [],
+    "nan": false,
+    "bgmResponses": [
+     [
+      206,
+      "map.mp3",
+      "audio/mpeg"
+     ],
+     [
+      206,
+      "interior.mp3",
+      "audio/mpeg"
+     ]
+    ],
+    "other404": []
+   }
+  }
+ },
+ "regressionQA": null
+}

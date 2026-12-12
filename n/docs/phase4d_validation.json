@@ -1,0 +1,864 @@
+{
+ "phase": "4D",
+ "baseline": "Phase 4C (dht-express-phase4c-seven-walkers.zip)",
+ "result": "PASS",
+ "passed": 40,
+ "total": 40,
+ "runtimeBehaviorChanged": false,
+ "conditions": [
+  {
+   "no": 1,
+   "condition": "Phase 4C を唯一の baseline",
+   "pass": true,
+   "evidence": "dht-express-phase4c-seven-walkers.zip md5 8a5c37a7…"
+  },
+  {
+   "no": 2,
+   "condition": "runtime behavior を変更しない",
+   "pass": true,
+   "evidence": {
+    "productionDiffVsPhase4C": []
+   }
+  },
+  {
+   "no": 3,
+   "condition": "schedule 変更なし",
+   "pass": true,
+   "evidence": {
+    "data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv": "ae5a58689c942bc53059f2d5e54eb083",
+    "data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv": "6bbfa8a08066105859888e6d82f661bc",
+    "js/interior/data/residentschedule.js": "90eefe9ec722917a6974a8f082691fda",
+    "js/residentschedule.js": "a6276544174ec62cc13fff8b5974aa1e"
+   }
+  },
+  {
+   "no": 4,
+   "condition": "Lock 変更なし",
+   "pass": true,
+   "evidence": {
+    "js/interior/roomaccess.js": "07b7dbf4e47786f566aa2f85cd98c3ca"
+   }
+  },
+  {
+   "no": 5,
+   "condition": "route 変更なし",
+   "pass": true,
+   "evidence": {
+    "js/interior/residentmovement.js": "6fd4bf937c397b5f44402fd11b16b605"
+   }
+  },
+  {
+   "no": 6,
+   "condition": "tuning 変更なし",
+   "pass": true,
+   "evidence": {
+    "js/interior/residentmovement.js": "6fd4bf937c397b5f44402fd11b16b605"
+   }
+  },
+  {
+   "no": 7,
+   "condition": "GLB animation 変更なし",
+   "pass": true,
+   "evidence": {
+    "models/characters/baby_tiger.glb": "25ab47d7675dd5a1fd6a3ade5115e68d",
+    "models/characters/hachiware_cat.glb": "c8cdc21faf0c9594c7649f93b1ba0224",
+    "models/characters/rabbit.glb": "399b82b3c4b3ffa8786a90d3ddd64f3d",
+    "models/characters/dog.glb": "f55d93b60865bd0d7efc95d9d9fc3d1d",
+    "models/characters/squirrel.glb": "4aef79fadd5101d26e169c976d773b2c",
+    "models/characters/monkey.glb": "f6f78abaef8540b4bdabf19d2901bc8d",
+    "models/characters/duck.glb": "3949686d175ffd3eba010869ab72a923",
+    "models/characters/kouma.glb": "a7c91888698879dfc7cb9f979d37a68e",
+    "models/characters/rin.glb": "4b32ff38c39c2b82e071670989e4406f"
+   }
+  },
+  {
+   "no": 8,
+   "condition": "古い Phase 4A test 3 件を現仕様へ更新",
+   "pass": true,
+   "evidence": {
+    "part2Steps": [
+     [
+      "0759",
+      [],
+      0,
+      [
+       "dog"
+      ]
+     ],
+     [
+      "0800",
+      [
+       "cat",
+       "rabbit",
+       "tiger"
+      ],
+      3,
+      [
+       "dog"
+      ]
+     ],
+     [
+      "1200",
+      [
+       "dog",
+       "duck",
+       "monkey",
+       "pony",
+       "rabbit",
+       "rin",
+       "squirrel"
+      ],
+      7,
+      []
+     ],
+     [
+      "1230",
+      [],
+      0,
+      []
+     ],
+     [
+      "1500",
+      [
+       "dog",
+       "monkey",
+       "pony",
+       "rin",
+       "squirrel"
+      ],
+      5,
+      []
+     ],
+     [
+      "1600",
+      [
+       "duck",
+       "rabbit",
+       "squirrel"
+      ],
+      3,
+      []
+     ],
+     [
+      "1830 (tick path)",
+      null,
+      null,
+      null
+     ],
+     [
+      "0230",
+      [
+       "duck",
+       "monkey",
+       "rin",
+       "tiger"
+      ],
+      4,
+      []
+     ],
+     [
+      "0830",
+      [
+       "dog",
+       "duck",
+       "pony",
+       "rabbit",
+       "tiger"
+      ],
+      5,
+      []
+     ],
+     [
+      "1830 (tick path)",
+      null,
+      null,
+      null
+     ],
+     [
+      "0759",
+      [
+       "cat",
+       "dog",
+       "duck",
+       "monkey",
+       "pony",
+       "rabbit",
+       "rin",
+       "tiger"
+      ],
+      8,
+      []
+     ],
+     [
+      "0800",
+      [
+       "cat",
+       "rabbit",
+       "tiger"
+      ],
+      3,
+      [
+       "dog"
+      ]
+     ],
+     [
+      "1200",
+      [
+       "dog",
+       "duck",
+       "monkey",
+       "pony",
+       "rabbit",
+       "rin",
+       "squirrel"
+      ],
+      7,
+      []
+     ],
+     [
+      "1230",
+      [],
+      0,
+      []
+     ],
+     [
+      "1500",
+      [
+       "dog",
+       "monkey",
+       "pony",
+       "rin",
+       "squirrel"
+      ],
+      5,
+      []
+     ],
+     [
+      "1600",
+      [
+       "duck",
+       "rabbit"
+      ],
+      2,
+      [
+       "squirrel"
+      ]
+     ],
+     [
+      "1830 (tick path)",
+      null,
+      null,
+      null
+     ]
+    ],
+    "ship0830pony": [
+     "lounge",
+     14.15,
+     2,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "no": 9,
+   "condition": "test を削除して誤魔化さない",
+   "pass": true,
+   "evidence": "unit 77（4C と同数）、4A part 2 のステップ数も同じ"
+  },
+  {
+   "no": 10,
+   "condition": "known expected failure = 0",
+   "pass": true,
+   "evidence": 0
+  },
+  {
+   "no": 11,
+   "condition": "unexpected failure = 0",
+   "pass": true,
+   "evidence": 0
+  },
+  {
+   "no": 12,
+   "condition": "全 test PASS",
+   "pass": true,
+   "evidence": {
+    "unitRepoRoot": {
+     "residentmovement": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0
+     },
+     "residentmovement_phase4c": {
+      "tests": 22,
+      "pass": 22,
+      "fail": 0
+     },
+     "residentplacement": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0
+     },
+     "residentschedule": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0
+     },
+     "roomaccess": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0
+     },
+     "scheduleclock": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0
+     }
+    },
+    "scheduleCheck": true
+   }
+  },
+  {
+   "no": 13,
+   "condition": "既知 path issue を整理",
+   "pass": true,
+   "evidence": {
+    "unitFromOutsideRepo(/tmp)": {
+     "residentmovement": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0
+     },
+     "residentmovement_phase4c": {
+      "tests": 22,
+      "pass": 22,
+      "fail": 0
+     },
+     "residentplacement": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0
+     },
+     "residentschedule": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0
+     },
+     "roomaccess": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0
+     },
+     "scheduleclock": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0
+     }
+    }
+   }
+  },
+  {
+   "no": 14,
+   "condition": "production ZIP から重い QA 証跡を分離",
+   "pass": true,
+   "evidence": {
+    "baselineZipMiB": 41.8,
+    "qaZipMiB": 319.1
+   }
+  },
+  {
+   "no": 15,
+   "condition": "runtime に必要な asset を削除しない",
+   "pass": true,
+   "evidence": "baseline ZIP を展開して配信 → smoke 不一致 0"
+  },
+  {
+   "no": 16,
+   "condition": "baseline ZIP を作成",
+   "pass": true,
+   "evidence": "dht-express-phase4d-baseline.zip"
+  },
+  {
+   "no": 17,
+   "condition": "QA archive を作成",
+   "pass": true,
+   "evidence": "phase4d-qa-artifacts.zip"
+  },
+  {
+   "no": 18,
+   "condition": "正式仕様を documentation 化",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「Walk resident」"
+  },
+  {
+   "no": 19,
+   "condition": "7 walkers を明記",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「C / S / H / Y / A / Sy / M」"
+  },
+  {
+   "no": 20,
+   "condition": "D non-walker を明記",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「D / Rin」"
+  },
+  {
+   "no": 21,
+   "condition": "Train 1 route 仕様",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「shared route = 1」"
+  },
+  {
+   "no": 22,
+   "condition": "Ship PORT / STARBOARD 仕様",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「完全非交差」"
+  },
+  {
+   "no": 23,
+   "condition": "WALK_TUNING 一覧",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「WALK_TUNING（正式値）」"
+  },
+  {
+   "no": 24,
+   "condition": "schedule 制約",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「Train Corridor <= 1」"
+  },
+  {
+   "no": 25,
+   "condition": "Lock rule",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「A room is locked iff」"
+  },
+  {
+   "no": 26,
+   "condition": "debug 機能",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「DHT.debug.setTime('HHMM')」"
+  },
+  {
+   "no": 27,
+   "condition": "test 実行方法",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「npm test」"
+  },
+  {
+   "no": 28,
+   "condition": "performance baseline",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「performance baseline」"
+  },
+  {
+   "no": 29,
+   "condition": "known issues",
+   "pass": true,
+   "evidence": "docs/PHASE4C_BASELINE.md に「known issues」"
+  },
+  {
+   "no": 30,
+   "condition": "asset integrity",
+   "pass": true,
+   "evidence": {
+    "baby_tiger.glb": "25ab47d7675dd5a1fd6a3ade5115e68d",
+    "hachiware_cat.glb": "c8cdc21faf0c9594c7649f93b1ba0224",
+    "rabbit.glb": "399b82b3c4b3ffa8786a90d3ddd64f3d",
+    "dog.glb": "f55d93b60865bd0d7efc95d9d9fc3d1d",
+    "squirrel.glb": "4aef79fadd5101d26e169c976d773b2c",
+    "monkey.glb": "f6f78abaef8540b4bdabf19d2901bc8d",
+    "duck.glb": "3949686d175ffd3eba010869ab72a923",
+    "kouma.glb": "a7c91888698879dfc7cb9f979d37a68e",
+    "rin.glb": "4b32ff38c39c2b82e071670989e4406f"
+   }
+  },
+  {
+   "no": 31,
+   "condition": "browser smoke test PASS",
+   "pass": true,
+   "evidence": {
+    "train_1130": [
+     "C"
+    ],
+    "train_2030": [
+     "H"
+    ],
+    "train_1030": [
+     "M"
+    ],
+    "ship_0530": [
+     "A",
+     "M"
+    ],
+    "ship_1630": [
+     "M",
+     "S"
+    ],
+    "ship_2230": [
+     "Sy"
+    ]
+   }
+  },
+  {
+   "no": 32,
+   "condition": "schedule validation PASS",
+   "pass": true,
+   "evidence": "25,920 resident-minute、gap 0、overlap 0、Lock mismatch 0"
+  },
+  {
+   "no": 33,
+   "condition": "movement validation PASS",
+   "pass": true,
+   "evidence": {
+    "pairs": {
+     "ship_0530": {
+      "a": "rabbit",
+      "b": "cat",
+      "gap": 2.331,
+      "centerDist": 2.859,
+      "at": [
+       [
+        16.9,
+        2.67
+       ],
+       [
+        16.9,
+        5.53
+       ]
+      ]
+     },
+     "ship_1630": {
+      "a": "squirrel",
+      "b": "rabbit",
+      "gap": 2.347,
+      "centerDist": 2.772,
+      "at": [
+       [
+        16.9,
+        5.45
+       ],
+       [
+        17.23,
+        2.7
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "no": 34,
+   "condition": "placement validation PASS",
+   "pass": true,
+   "evidence": "qa_phase4a parts 1-4 + unit 10"
+  },
+  {
+   "no": 35,
+   "condition": "Lock regression PASS",
+   "pass": true,
+   "evidence": "qa_phase3 urls 15 × train/ship"
+  },
+  {
+   "no": 36,
+   "condition": "Door regression PASS",
+   "pass": true,
+   "evidence": [
+    "train_room3",
+    "ship_room2",
+    "ship_room4"
+   ]
+  },
+  {
+   "no": 37,
+   "condition": "Warp regression PASS",
+   "pass": true,
+   "evidence": [
+    "portrait",
+    "landscape"
+   ]
+  },
+  {
+   "no": 38,
+   "condition": "culling regression PASS",
+   "pass": true,
+   "evidence": {
+    "train": {
+     "hidden": true,
+     "updatedWhileCulled": 0,
+     "movementFrozen": true,
+     "animationFrozen": true,
+     "resumed": true
+    },
+    "ship": {
+     "hidden": true,
+     "updatedWhileCulled": 0,
+     "movementFrozen": true,
+     "animationFrozen": true,
+     "resumed": true
+    }
+   }
+  },
+  {
+   "no": 39,
+   "condition": "完成 ZIP を出力",
+   "pass": true,
+   "evidence": [
+    "dht-express-phase4d-baseline.zip",
+    "phase4d-qa-artifacts.zip"
+   ]
+  },
+  {
+   "no": 40,
+   "condition": "REPORT を出力",
+   "pass": true,
+   "evidence": "REPORT_PHASE4D_STABILIZATION.md"
+  }
+ ],
+ "tests": {
+  "unitRepoRoot": {
+   "residentmovement": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+   },
+   "residentmovement_phase4c": {
+    "tests": 22,
+    "pass": 22,
+    "fail": 0
+   },
+   "residentplacement": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0
+   },
+   "residentschedule": {
+    "tests": 17,
+    "pass": 17,
+    "fail": 0
+   },
+   "roomaccess": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+   },
+   "scheduleclock": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0
+   }
+  },
+  "unitOutsideRepo": {
+   "residentmovement": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+   },
+   "residentmovement_phase4c": {
+    "tests": 22,
+    "pass": 22,
+    "fail": 0
+   },
+   "residentplacement": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0
+   },
+   "residentschedule": {
+    "tests": 17,
+    "pass": 17,
+    "fail": 0
+   },
+   "roomaccess": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+   },
+   "scheduleclock": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0
+   }
+  },
+  "scheduleCheck": true,
+  "browserSmoke": {
+   "mismatches": 0,
+   "pageErrors": 0,
+   "probes": {
+    "train_0530": [
+     "S"
+    ],
+    "train_1030": [
+     "M"
+    ],
+    "train_1130": [
+     "C"
+    ],
+    "train_1630": [
+     "M"
+    ],
+    "train_2030": [
+     "H"
+    ],
+    "train_2230": [
+     "Sy"
+    ],
+    "ship_0530": [
+     "A",
+     "M"
+    ],
+    "ship_1030": [
+     "C"
+    ],
+    "ship_1630": [
+     "M",
+     "S"
+    ],
+    "ship_2030": [
+     "H"
+    ],
+    "ship_2230": [
+     "Sy"
+    ]
+   }
+  },
+  "baselineZipSmoke": {
+   "mismatches": 0,
+   "pageErrors": 0
+  },
+  "phase4a": {
+   "mismatches": 0,
+   "pageErrors": 0
+  },
+  "phase3": {
+   "mismatches": 0,
+   "pageErrors": 0
+  }
+ },
+ "packages": {
+  "dht-express-phase4d-baseline.zip MiB": 41.8,
+  "phase4d-qa-artifacts.zip MiB": 319.1,
+  "phase4c zip MiB": {
+   "first": 414.4,
+   "delivered": 346.7
+  }
+ },
+ "glbMd5": {
+  "baby_tiger.glb": "25ab47d7675dd5a1fd6a3ade5115e68d",
+  "hachiware_cat.glb": "c8cdc21faf0c9594c7649f93b1ba0224",
+  "rabbit.glb": "399b82b3c4b3ffa8786a90d3ddd64f3d",
+  "dog.glb": "f55d93b60865bd0d7efc95d9d9fc3d1d",
+  "squirrel.glb": "4aef79fadd5101d26e169c976d773b2c",
+  "monkey.glb": "f6f78abaef8540b4bdabf19d2901bc8d",
+  "duck.glb": "3949686d175ffd3eba010869ab72a923",
+  "kouma.glb": "a7c91888698879dfc7cb9f979d37a68e",
+  "rin.glb": "4b32ff38c39c2b82e071670989e4406f"
+ },
+ "performancePhase4D": {
+  "train_0530": {
+   "fps": 1.72,
+   "draws": 68,
+   "tris": 336802,
+   "activeMixers": 1,
+   "walkers": [
+    "squirrel"
+   ],
+   "movementUpdateMsAvgFrame": 0.0182,
+   "movementUpdateMsUnit": 0.0062,
+   "perWalkerMs": 0.0062,
+   "tickResidentsMs": 0.017
+  },
+  "train_1030": {
+   "fps": 1.65,
+   "draws": 69,
+   "tris": 335686,
+   "activeMixers": 1,
+   "walkers": [
+    "rabbit"
+   ],
+   "movementUpdateMsAvgFrame": 0.02,
+   "movementUpdateMsUnit": 0.0022,
+   "perWalkerMs": 0.0022,
+   "tickResidentsMs": 0.0345
+  },
+  "train_1130": {
+   "fps": 1.71,
+   "draws": 68,
+   "tris": 323744,
+   "activeMixers": 1,
+   "walkers": [
+    "monkey"
+   ],
+   "movementUpdateMsAvgFrame": 0.0182,
+   "movementUpdateMsUnit": 0.0021,
+   "perWalkerMs": 0.0021,
+   "tickResidentsMs": 0.024
+  },
+  "train_2030": {
+   "fps": 1.68,
+   "draws": 68,
+   "tris": 311689,
+   "activeMixers": 1,
+   "walkers": [
+    "duck"
+   ],
+   "movementUpdateMsAvgFrame": 0.0273,
+   "movementUpdateMsUnit": 0.0022,
+   "perWalkerMs": 0.0022,
+   "tickResidentsMs": 0.012
+  },
+  "ship_0530": {
+   "fps": 3.26,
+   "draws": 51,
+   "tris": 227361,
+   "activeMixers": 2,
+   "walkers": [
+    "rabbit",
+    "cat"
+   ],
+   "movementUpdateMsAvgFrame": 0.03,
+   "movementUpdateMsUnit": 0.0031,
+   "perWalkerMs": 0.00155,
+   "tickResidentsMs": 0.032
+  },
+  "ship_1630": {
+   "fps": 3.32,
+   "draws": 32,
+   "tris": 155302,
+   "activeMixers": 2,
+   "walkers": [
+    "squirrel",
+    "rabbit"
+   ],
+   "movementUpdateMsAvgFrame": 0.03,
+   "movementUpdateMsUnit": 0.0038,
+   "perWalkerMs": 0.0019,
+   "tickResidentsMs": 0.022
+  },
+  "ship_1030": {
+   "fps": 3.25,
+   "draws": 33,
+   "tris": 222148,
+   "activeMixers": 2,
+   "walkers": [
+    "monkey"
+   ],
+   "movementUpdateMsAvgFrame": 0.03,
+   "movementUpdateMsUnit": 0.00335,
+   "perWalkerMs": 0.00335,
+   "tickResidentsMs": 0.016
+  },
+  "ship_2030": {
+   "fps": 3.51,
+   "draws": 29,
+   "tris": 61235,
+   "activeMixers": 1,
+   "walkers": [
+    "duck"
+   ],
+   "movementUpdateMsAvgFrame": 0.0227,
+   "movementUpdateMsUnit": 0.00285,
+   "perWalkerMs": 0.00285,
+   "tickResidentsMs": 0.0175
+  }
+ }
+}

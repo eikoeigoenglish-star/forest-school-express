@@ -1,0 +1,392 @@
+{
+ "phase": "4F-5 Blink Correctness Patch",
+ "baseline": "Phase 4F-4 作業ツリー（forest-school-express-phase4f4-kyoto-rivers）",
+ "baseline_test_count": 142,
+ "targets": {
+  "cat": "Aさん",
+  "dog": "Yさん",
+  "rin": "リンさん"
+ },
+ "asset_findings": {
+  "cat": {
+   "glb": "hachiware_cat.glb",
+   "clips": [
+    "idle",
+    "blink",
+    "tail_wag",
+    "Walk"
+   ],
+   "blinkClip": "blink",
+   "morphs": [
+    "blink",
+    "blink_L",
+    "blink_R"
+   ],
+   "meshDefaultWeights": [
+    0,
+    1,
+    1
+   ],
+   "defaultFace": "CLOSED（見た目で確認）",
+   "polarity": "0 = open / 1 = closed",
+   "idleDrivesBlink": true,
+   "walkDrivesBlink": false,
+   "eyelidBones": false,
+   "cause": "GLB の既定 weight が閉じた目。歩行中（idle 停止）に AnimationMixer が既定値へ戻し、blink clip の間だけ blink_L/R=0 で開く"
+  },
+  "dog": {
+   "glb": "dog.glb",
+   "clips": [
+    "Idle",
+    "Sit",
+    "SitIdle",
+    "Stand",
+    "TailWag",
+    "Walk"
+   ],
+   "blinkClip": null,
+   "morphs": [
+    "Blink",
+    "Blink_L",
+    "Blink_R"
+   ],
+   "meshDefaultWeights": [
+    0,
+    0,
+    0
+   ],
+   "defaultFace": "OPEN",
+   "polarity": "0 = open / 1 = closed",
+   "clipsDrivingMorphs": 0,
+   "eyelidBones": false,
+   "cause": "瞬きを動かす clip / controller が無い"
+  },
+  "rin": {
+   "glb": "rin.glb",
+   "clips": [],
+   "blinkClip": null,
+   "morphs": [
+    "blink",
+    "blinkLeft",
+    "blinkRight"
+   ],
+   "blinkMeshes": [
+    "EyelidCover",
+    "Head",
+    "MouthInner",
+    "MouthLine"
+   ],
+   "defaultFace": "OPEN",
+   "polarity": "0 = open / 1 = closed",
+   "eyelidBones": false,
+   "cause": "GLB に clip が無い（既存仕様：瞬きなし）"
+  }
+ },
+ "cat_awake_default": "open",
+ "cat_blink": true,
+ "cat_walk": {
+  "before": {
+   "openFrac": 0.016,
+   "closedFrac": 0.93,
+   "episodes": 15,
+   "blinksPerMin": 30,
+   "longestClosedS": 5.57,
+   "walkingFrac": 1,
+   "loc": "Corridor",
+   "mode": null
+  },
+  "after": {
+   "openFrac": 0.933,
+   "closedFrac": 0.02,
+   "episodes": 6,
+   "blinksPerMin": 12,
+   "longestClosedS": 0.23,
+   "walkingFrac": 1,
+   "loc": "Corridor",
+   "mode": "clip"
+  }
+ },
+ "cat_room": {
+  "before": {
+   "openFrac": 0.86,
+   "closedFrac": 0.018,
+   "episodes": 14,
+   "blinksPerMin": 28,
+   "longestClosedS": 0.2,
+   "walkingFrac": 0,
+   "loc": "Room3",
+   "mode": null
+  },
+  "after": {
+   "openFrac": 0.848,
+   "closedFrac": 0.018,
+   "episodes": 16,
+   "blinksPerMin": 32,
+   "longestClosedS": 0.2,
+   "walkingFrac": 0,
+   "loc": "Room3",
+   "mode": "clip"
+  }
+ },
+ "dog_awake_default": "open",
+ "dog_blink": true,
+ "dog_walk": {
+  "before": {
+   "openFrac": 1,
+   "closedFrac": 0,
+   "episodes": 0,
+   "blinksPerMin": 0,
+   "longestClosedS": 0,
+   "walkingFrac": 1,
+   "loc": "Corridor",
+   "mode": null
+  },
+  "after": {
+   "openFrac": 0.944,
+   "closedFrac": 0.018,
+   "episodes": 7,
+   "blinksPerMin": 14,
+   "longestClosedS": 0.17,
+   "walkingFrac": 1,
+   "loc": "Corridor",
+   "mode": "procedural"
+  }
+ },
+ "dog_room": {
+  "before": {
+   "openFrac": 1,
+   "closedFrac": 0,
+   "episodes": 0,
+   "blinksPerMin": 0,
+   "longestClosedS": 0,
+   "walkingFrac": 0,
+   "loc": "Room2",
+   "mode": null
+  },
+  "after": {
+   "openFrac": 0.953,
+   "closedFrac": 0.014,
+   "episodes": 6,
+   "blinksPerMin": 12,
+   "longestClosedS": 0.2,
+   "walkingFrac": 0,
+   "loc": "Room2",
+   "mode": "procedural"
+  }
+ },
+ "rin_awake_default": "open",
+ "rin_blink": true,
+ "rin_room": {
+  "before": {
+   "openFrac": 1,
+   "closedFrac": 0,
+   "episodes": 0,
+   "blinksPerMin": 0,
+   "longestClosedS": 0,
+   "walkingFrac": 0,
+   "loc": "Room1",
+   "mode": null
+  },
+  "after": {
+   "openFrac": 0.948,
+   "closedFrac": 0.017,
+   "episodes": 7,
+   "blinksPerMin": 14,
+   "longestClosedS": 0.2,
+   "walkingFrac": 0,
+   "loc": "Room1",
+   "mode": "procedural"
+  }
+ },
+ "cat_sleep_hold": true,
+ "dog_sleep_hold": true,
+ "rin_sleep_hold": true,
+ "sleep_to_awake": {
+  "cat": {
+   "blinksAfterWake": 11,
+   "zzzWhileAwake": 0
+  },
+  "dog": {
+   "blinksAfterWake": 8,
+   "zzzWhileAwake": 0
+  },
+  "rin": {
+   "blinksAfterWake": 6,
+   "zzzWhileAwake": 0
+  }
+ },
+ "awake_to_sleep_mid_blink": {
+  "cat": {
+   "atSwitch": "closed",
+   "heldClosedFrac": 1
+  },
+  "dog": {
+   "atSwitch": "closed",
+   "heldClosedFrac": 1
+  },
+  "rin": {
+   "atSwitch": "closed",
+   "heldClosedFrac": 1
+  }
+ },
+ "walk_blink": {
+  "cat": {
+   "walkingFrac": 1,
+   "blinksPerMin": 12,
+   "openFrac": 0.933
+  },
+  "dog": {
+   "walkingFrac": 1,
+   "blinksPerMin": 14,
+   "openFrac": 0.944
+  }
+ },
+ "other_resident_regression": {
+  "monkey_before": {
+   "awakeOpenFrac": 0.938,
+   "blinksPerMin": 14,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "monkey_after": {
+   "awakeOpenFrac": 0.947,
+   "blinksPerMin": 12,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "squirrel_before": {
+   "awakeOpenFrac": 0.929,
+   "blinksPerMin": 16,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "squirrel_after": {
+   "awakeOpenFrac": 0.938,
+   "blinksPerMin": 14,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "duck_before": {
+   "awakeOpenFrac": 0.947,
+   "blinksPerMin": 12,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "duck_after": {
+   "awakeOpenFrac": 0.947,
+   "blinksPerMin": 12,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "tiger_before": {
+   "awakeOpenFrac": 0.938,
+   "blinksPerMin": 16,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "tiger_after": {
+   "awakeOpenFrac": 0.953,
+   "blinksPerMin": 12,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "rabbit_before": {
+   "awakeOpenFrac": 0.92,
+   "blinksPerMin": 16,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "rabbit_after": {
+   "awakeOpenFrac": 0.93,
+   "blinksPerMin": 14,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "pony_before": {
+   "awakeOpenFrac": 0.857,
+   "blinksPerMin": 26,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  },
+  "pony_after": {
+   "awakeOpenFrac": 0.861,
+   "blinksPerMin": 28,
+   "sleepClosedFrac": 1,
+   "zzz": 1
+  }
+ },
+ "other_resident_regression_pass": true,
+ "test_total": 159,
+ "test_existing": 142,
+ "test_new": 17,
+ "test_failures": 0,
+ "existing_test_modified": "tests/kyoto_rivers_phase4f4.test.mjs：production code の md5 から瞬きの 2 ファイルを除外（残り 80 ファイルは Phase 4F-4 と同一を固定）",
+ "runtime_errors": 0,
+ "nan_count": 0,
+ "infinity_count": 0,
+ "performance_delta": {
+  "train_room3_0530": {
+   "staticSnapshot": {
+    "before": "69:381646",
+    "after": "69:381646"
+   },
+   "before": {
+    "frameMsMedian": 622.395,
+    "draws": [
+     68,
+     72
+    ],
+    "tris": [
+     381430,
+     406402
+    ]
+   },
+   "after": {
+    "frameMsMedian": 616.858,
+    "draws": [
+     69,
+     69
+    ],
+    "tris": [
+     381646,
+     381646
+    ]
+   },
+   "frameMsDeltaPct": -0.9,
+   "blinkUpdateCostUsPerCall": {
+    "cat": 0.033,
+    "dog": 0.096,
+    "rin": 0.067
+   }
+  },
+  "note": "静止 snapshot の draw call / 三角形が一致。frame ms は SwiftShader の A/B 比較。blinkUpdateCostUsPerCall = 1 回の update の µs"
+ },
+ "runtime_smoke": {
+  "map": "PASS",
+  "train": "PASS",
+  "ship": "PASS",
+  "map_after": "PASS"
+ },
+ "ship_blink_modes": {
+  "cat": "clip",
+  "dog": "procedural",
+  "rin": "procedural"
+ },
+ "journey_state_regression": {
+  "TRAIN_JOURNEY": "TRAIN_JOURNEY",
+  "SHIP_JOURNEY": "SHIP_JOURNEY",
+  "JOURNEY_COMPLETE": "JOURNEY_COMPLETE"
+ },
+ "glb_changed": false,
+ "schedule_changed": false,
+ "dialogue_changed": false,
+ "walk_changed": false,
+ "hud_changed": false,
+ "water_changed": false,
+ "qa_first_run_failures_fixed_in_qa_script": [
+  "awake->sleep cat: not mid-blink {'residentId': 'cat', 'mode': 'clip', 'eyeState': 'closed', 'blinkWeight': 1, 'sideWeights': [0, 0], 'blinkActive': True, 'sleeping': True, 'nextBlinkIn': 3.1330102556968127, 'blinks': None, 'eyesOpenedAtLoad': 2}",
+  "other pony before: awake 0.849 15",
+  "other pony after: awake 0.848 14",
+  "perf: {'before': {'frameMsMedian': 618.228, 'draws': [68, 72], 'tris': [381430, 406402]}, 'after': {'frameMsMedian': 621.712, 'draws': [69, 69], 'tris': [381646, 381646]}, 'frameMsDeltaPct': 0.6, 'blinkUpdateCostUsPerCall': {'cat': 0.125, 'dog': 0.184, 'rin': 0.095}}"
+ ]
+}

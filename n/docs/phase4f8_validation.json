@@ -1,0 +1,1131 @@
+{
+ "phase": "4F-8 Regional Map Fidelity Patch",
+ "baseline": "Phase 4F-7.1 Smoke Visibility Polish (forest-school-express-phase4f7-1-smoke-polish.zip)",
+ "baseline_test_count": 197,
+ "baseline_test_failures": 0,
+ "target_region_count": 4,
+ "target_regions": [
+  "Kawasaki-Yokohama-Miura",
+  "Shizuoka",
+  "Nagoya",
+  "Southern Okinawa Main Island"
+ ],
+ "additional_regions": "NONE",
+ "detail_patches_total": 15,
+ "detail_patches_existing_unchanged": 11,
+ "kawasaki_yokohama_miura": {
+  "patch_id": "kawasaki-yokohama-miura",
+  "region_tag": "Kawasaki-Yokohama-Miura",
+  "name": "川崎・横浜・横須賀・三浦半島（川崎港・京浜運河・横浜港・本牧・根岸・八景島・横須賀・観音崎・猿島・三浦半島・城ヶ島・相模湾側の葉山〜長者ヶ崎）",
+  "window": {
+   "x0": 636.5,
+   "z0": -503.19999999999993,
+   "maxX": 661.46,
+   "maxZ": -457.96,
+   "lat": [
+    35.1185,
+    35.5254
+   ],
+   "lon": [
+    139.4981,
+    139.8092
+   ],
+   "widthKm": 24.96,
+   "heightKm": 45.24
+  },
+  "step_km": 0.12,
+  "patch_vertex_count": 79002,
+  "patch_vertex_count_with_skirt": 80176,
+  "triangle_count": 159172,
+  "data_bytes": 160360,
+  "coastline_point_count_n03": 84058,
+  "coastline_grid_edges": 3052,
+  "n03_rings": 1054,
+  "n03_municipalities": [
+   "12226 富津市",
+   "13111 大田区",
+   "14101 横浜市鶴見区",
+   "14102 横浜市神奈川区",
+   "14103 横浜市西区",
+   "14104 横浜市中区",
+   "14105 横浜市南区",
+   "14106 横浜市保土ケ谷区",
+   "14107 横浜市磯子区",
+   "14108 横浜市金沢区",
+   "14109 横浜市港北区",
+   "14110 横浜市戸塚区",
+   "14111 横浜市港南区",
+   "14112 横浜市旭区",
+   "14113 横浜市緑区",
+   "14114 横浜市瀬谷区",
+   "14115 横浜市栄区",
+   "14116 横浜市泉区",
+   "14117 横浜市青葉区",
+   "14118 横浜市都筑区",
+   "14131 川崎市川崎区",
+   "14132 川崎市幸区",
+   "14201 横須賀市",
+   "14204 鎌倉市",
+   "14205 藤沢市",
+   "14208 逗子市",
+   "14210 三浦市",
+   "14213 大和市",
+   "14301 三浦郡葉山町"
+  ],
+  "land_ratio_before_1km": 0.495,
+  "land_ratio_after": 0.441,
+  "vertices_land_to_sea": 4843,
+  "vertices_sea_to_land": 576,
+  "new_inland_water_vertices": 43,
+  "land_water_invalid_overlap": 0,
+  "terrain_cracks": 0,
+  "edge_lip_max_m": 2.86,
+  "edge_lifted_vertices": 1174,
+  "max_neighbour_step_m": 46.0,
+  "rivers_touched": [
+   "river-tama"
+  ],
+  "river_carved_vertices": 6,
+  "dropped_offshore_islets": 0,
+  "nan": 0,
+  "infinity": 0,
+  "min_m": -76,
+  "max_m": 162,
+  "landmarks": [
+   {
+    "id": "yokohama-landmark-tower",
+    "name": "横浜ランドマークタワー",
+    "before_m": 10.1,
+    "after_m": 10.3
+   },
+   {
+    "id": "cosmo-clock-21",
+    "name": "コスモクロック21",
+    "before_m": 7.1,
+    "after_m": 3.9
+   },
+   {
+    "id": "yokohama-akarenga",
+    "name": "横浜赤レンガ倉庫",
+    "before_m": 4.0,
+    "after_m": 3.6
+   },
+   {
+    "id": "yokohama-marine-tower",
+    "name": "横浜マリンタワー",
+    "before_m": 13.3,
+    "after_m": 14.7
+   },
+   {
+    "id": "yamashita-hikawamaru",
+    "name": "山下公園・氷川丸",
+    "before_m": 2.0,
+    "after_m": -6.1
+   },
+   {
+    "id": "yokohama-bay-bridge",
+    "name": "横浜ベイブリッジ",
+    "before_m": -3.5,
+    "after_m": -4.0
+   },
+   {
+    "id": "pacifico-yokohama",
+    "name": "パシフィコ横浜",
+    "before_m": 6.3,
+    "after_m": -1.8
+   },
+   {
+    "id": "kamakura-daibutsu",
+    "name": "鎌倉大仏",
+    "before_m": 38.0,
+    "after_m": 35.9
+   },
+   {
+    "id": "tsurugaoka-hachimangu",
+    "name": "鶴岡八幡宮",
+    "before_m": 35.7,
+    "after_m": 33.2
+   },
+   {
+    "id": "hakkeijima-sea-paradise",
+    "name": "八景島シーパラダイス",
+    "before_m": -1.8,
+    "after_m": -4.0
+   },
+   {
+    "id": "yokosuka-naval-port",
+    "name": "横須賀軍港",
+    "before_m": 3.8,
+    "after_m": 3.7
+   },
+   {
+    "id": "kannonzaki-lighthouse",
+    "name": "観音埼灯台",
+    "before_m": 0.5,
+    "after_m": 2.1
+   },
+   {
+    "id": "jogashima-lighthouse",
+    "name": "城ヶ島灯台",
+    "before_m": -2.9,
+    "after_m": 1.8
+   }
+  ],
+  "buildings": {
+   "before": {
+    "buildings": 1695,
+    "onN03Water": 109,
+    "onN03WaterBeyond60m": 72,
+    "terrainSeaUnder": 0
+   },
+   "after": {
+    "buildings": 1485,
+    "onN03Water": 1,
+    "onN03WaterBeyond60m": 0,
+    "terrainSeaUnder": 0
+   }
+  },
+  "qa_views": {
+   "A_overview": {
+    "before": "45:298839",
+    "after": "46:457731"
+   },
+   "A_yokohama": {
+    "before": "34:295400",
+    "after": "35:453092"
+   },
+   "A_kawasaki": {
+    "before": "29:308154",
+    "after": "30:465896"
+   },
+   "A_miura": {
+    "before": "32:149884",
+    "after": "33:307996"
+   }
+  }
+ },
+ "shizuoka": {
+  "patch_id": "shizuoka",
+  "region_tag": "Shizuoka",
+  "name": "静岡市 清水区・駿河区（清水港・三保半島・折戸湾・興津・久能海岸・大浜・安倍川河口・用宗）",
+  "window": {
+   "x0": 533.5,
+   "z0": -452.1,
+   "maxX": 553.02,
+   "maxZ": -432.5,
+   "lat": [
+    34.8896,
+    35.0658
+   ],
+   "lon": [
+    138.3492,
+    138.5763
+   ],
+   "widthKm": 19.52,
+   "heightKm": 19.6
+  },
+  "step_km": 0.08,
+  "patch_vertex_count": 60270,
+  "patch_vertex_count_with_skirt": 61252,
+  "triangle_count": 121516,
+  "data_bytes": 122512,
+  "coastline_point_count_n03": 9845,
+  "coastline_grid_edges": 914,
+  "n03_rings": 57,
+  "n03_municipalities": [
+   "22101 静岡市葵区",
+   "22102 静岡市駿河区",
+   "22103 静岡市清水区",
+   "22212 焼津市"
+  ],
+  "land_ratio_before_1km": 0.529,
+  "land_ratio_after": 0.499,
+  "vertices_land_to_sea": 2053,
+  "vertices_sea_to_land": 244,
+  "new_inland_water_vertices": 0,
+  "land_water_invalid_overlap": 0,
+  "terrain_cracks": 0,
+  "edge_lip_max_m": 9.78,
+  "edge_lifted_vertices": 982,
+  "max_neighbour_step_m": 49.0,
+  "rivers_touched": [
+   "river-abe"
+  ],
+  "river_carved_vertices": 276,
+  "dropped_offshore_islets": 0,
+  "nan": 0,
+  "infinity": 0,
+  "min_m": -82,
+  "max_m": 663,
+  "landmarks": [
+   {
+    "id": "miho-matsubara",
+    "name": "三保松原",
+    "before_m": 0.9,
+    "after_m": 3.7
+   },
+   {
+    "id": "kunozan-toshogu",
+    "name": "久能山東照宮",
+    "before_m": 108.5,
+    "after_m": 107.4
+   }
+  ],
+  "buildings": {
+   "before": {
+    "buildings": 415,
+    "onN03Water": 24,
+    "onN03WaterBeyond60m": 14,
+    "terrainSeaUnder": 0
+   },
+   "after": {
+    "buildings": 356,
+    "onN03Water": 0,
+    "onN03WaterBeyond60m": 0,
+    "terrainSeaUnder": 0
+   }
+  },
+  "qa_views": {
+   "B_overview": {
+    "before": "26:121420",
+    "after": "27:242686"
+   },
+   "B_miho": {
+    "before": "23:108822",
+    "after": "24:229748"
+   }
+  }
+ },
+ "nagoya": {
+  "patch_id": "nagoya",
+  "region_tag": "Nagoya",
+  "name": "名古屋市南部・名古屋港（金城ふ頭・ガーデンふ頭・潮見・空見・飛島・弥富ふ頭・東海市の埋立地・庄内川／新川河口・伊勢湾奥）",
+  "window": {
+   "x0": 388.5,
+   "z0": -461.0,
+   "maxX": 404.34,
+   "maxZ": -444.28,
+   "lat": [
+    34.9955,
+    35.1459
+   ],
+   "lon": [
+    136.765,
+    136.9471
+   ],
+   "widthKm": 15.84,
+   "heightKm": 16.72
+  },
+  "step_km": 0.08,
+  "patch_vertex_count": 41790,
+  "patch_vertex_count_with_skirt": 42608,
+  "triangle_count": 84392,
+  "data_bytes": 85224,
+  "coastline_point_count_n03": 3862,
+  "coastline_grid_edges": 1316,
+  "n03_rings": 15,
+  "n03_municipalities": [
+   "23101 名古屋市千種区",
+   "23105 名古屋市中村区",
+   "23106 名古屋市中区",
+   "23107 名古屋市昭和区",
+   "23108 名古屋市瑞穂区",
+   "23109 名古屋市熱田区",
+   "23110 名古屋市中川区",
+   "23111 名古屋市港区",
+   "23112 名古屋市南区",
+   "23114 名古屋市緑区",
+   "23116 名古屋市天白区",
+   "23208 津島市",
+   "23222 東海市",
+   "23223 大府市",
+   "23224 知多市",
+   "23232 愛西市",
+   "23235 弥富市",
+   "23237 あま市",
+   "23424 海部郡大治町",
+   "23425 海部郡蟹江町",
+   "23427 海部郡飛島村",
+   "23442 知多郡東浦町"
+  ],
+  "land_ratio_before_1km": 0.852,
+  "land_ratio_after": 0.803,
+  "vertices_land_to_sea": 2950,
+  "vertices_sea_to_land": 894,
+  "new_inland_water_vertices": 288,
+  "land_water_invalid_overlap": 0,
+  "terrain_cracks": 0,
+  "edge_lip_max_m": 2.36,
+  "edge_lifted_vertices": 818,
+  "max_neighbour_step_m": 11.0,
+  "rivers_touched": [],
+  "river_carved_vertices": 0,
+  "dropped_offshore_islets": 0,
+  "nan": 0,
+  "infinity": 0,
+  "min_m": -23,
+  "max_m": 37,
+  "landmarks": [
+   {
+    "id": "atsuta-jingu",
+    "name": "熱田神宮",
+    "before_m": 10.0,
+    "after_m": 10.0
+   },
+   {
+    "id": "nagoya-port-aquarium",
+    "name": "名古屋港水族館",
+    "before_m": 2.0,
+    "after_m": 2.0
+   }
+  ],
+  "buildings": {
+   "before": {
+    "buildings": 456,
+    "onN03Water": 2,
+    "onN03WaterBeyond60m": 1,
+    "terrainSeaUnder": 0
+   },
+   "after": {
+    "buildings": 446,
+    "onN03Water": 0,
+    "onN03WaterBeyond60m": 0,
+    "terrainSeaUnder": 0
+   }
+  },
+  "qa_views": {
+   "C_overview": {
+    "before": "26:118358",
+    "after": "27:202700"
+   },
+   "C_port": {
+    "before": "22:125826",
+    "after": "23:210118"
+   }
+  }
+ },
+ "southern_okinawa": {
+  "patch_id": "southern-okinawa",
+  "region_tag": "Southern Okinawa Main Island",
+  "name": "沖縄本島南部（那覇・那覇港・那覇空港・瀬長島・豊見城・糸満・喜屋武岬・八重瀬・南城・奥武島・知念岬・与那原・浦添の南部）",
+  "window": {
+   "x0": -486.5,
+   "z0": 525.9,
+   "maxX": -464.66,
+   "maxZ": 547.58,
+   "lat": [
+    26.0755,
+    26.2705
+   ],
+   "lon": [
+    127.6209,
+    127.8477
+   ],
+   "widthKm": 21.84,
+   "heightKm": 21.68
+  },
+  "step_km": 0.08,
+  "patch_vertex_count": 74528,
+  "patch_vertex_count_with_skirt": 75620,
+  "triangle_count": 150142,
+  "data_bytes": 151248,
+  "coastline_point_count_n03": 36360,
+  "coastline_grid_edges": 1956,
+  "n03_rings": 252,
+  "n03_municipalities": [
+   "47201 那覇市",
+   "47205 宜野湾市",
+   "47208 浦添市",
+   "47210 糸満市",
+   "47212 豊見城市",
+   "47215 南城市",
+   "47327 中頭郡北中城村",
+   "47328 中頭郡中城村",
+   "47329 中頭郡西原町",
+   "47348 島尻郡与那原町",
+   "47350 島尻郡南風原町",
+   "47362 島尻郡八重瀬町"
+  ],
+  "land_ratio_before_1km": 0.577,
+  "land_ratio_after": 0.524,
+  "vertices_land_to_sea": 4934,
+  "vertices_sea_to_land": 974,
+  "new_inland_water_vertices": 0,
+  "land_water_invalid_overlap": 0,
+  "terrain_cracks": 0,
+  "edge_lip_max_m": 3.22,
+  "edge_lifted_vertices": 1092,
+  "max_neighbour_step_m": 30.0,
+  "rivers_touched": [],
+  "river_carved_vertices": 0,
+  "dropped_offshore_islets": 7,
+  "nan": 0,
+  "infinity": 0,
+  "min_m": -61,
+  "max_m": 167,
+  "landmarks": [
+   {
+    "id": "shurijo",
+    "name": "首里城",
+    "before_m": 105.4,
+    "after_m": 109.6
+   },
+   {
+    "id": "shureimon",
+    "name": "守礼門",
+    "before_m": 91.2,
+    "after_m": 92.9
+   },
+   {
+    "id": "okinawa-peace-park",
+    "name": "平和祈念公園（糸満）",
+    "before_m": 36.0,
+    "after_m": 19.7
+   },
+   {
+    "id": "sefa-utaki",
+    "name": "斎場御嶽",
+    "before_m": -2.5,
+    "after_m": 5.0
+   },
+   {
+    "id": "naha-airport",
+    "name": "那覇空港",
+    "before_m": 7.9,
+    "after_m": 6.3
+   }
+  ],
+  "buildings": {
+   "before": {
+    "buildings": 262,
+    "onN03Water": 5,
+    "onN03WaterBeyond60m": 2,
+    "terrainSeaUnder": 0
+   },
+   "after": {
+    "buildings": 250,
+    "onN03Water": 1,
+    "onN03WaterBeyond60m": 0,
+    "terrainSeaUnder": 0
+   }
+  },
+  "qa_views": {
+   "D_overview": {
+    "before": "22:109730",
+    "after": "23:259736"
+   },
+   "D_naha": {
+    "before": "23:114882",
+    "after": "24:264904"
+   }
+  }
+ },
+ "geographic_data_source": {
+  "coastline": "MLIT 国土数値情報 行政区域 N03 (2020-01-01), municipality polygons unioned at full precision; fetched as GeoJSON from github.com/niiyz/JapanCityGeoJson (ogr2ogr conversion of N03-20_200101, no simplification) because nlftp.mlit.go.jp was not reachable from the build environment",
+  "elevation": "existing 1 km terrain in this repository (Copernicus DEM GLO-90), bicubic; unchanged 1 km lattice values",
+  "sea_floor": "synthetic, same formula as tools/build_terrain.py (distance from coast)",
+  "google_maps_images": "visual QA / scope reference only (not used as geometry)",
+  "hand_drawn_coastline": false
+ },
+ "coastline_validation": {
+  "method": "every patch vertex classified by N03 point-in-polygon; vertices outside the 1.2 km edge blend band must have h > 0 on N03 land and h <= 0 on N03 sea",
+  "invalid_vertices": 0,
+  "n03_coastline_points": {
+   "kawasaki_yokohama_miura": 84058,
+   "shizuoka": 9845,
+   "nagoya": 3862,
+   "southern_okinawa": 36360
+  },
+  "grid_coastline_edges": {
+   "kawasaki_yokohama_miura": 3052,
+   "shizuoka": 914,
+   "nagoya": 1316,
+   "southern_okinawa": 1956
+  }
+ },
+ "patch_boundary_validation": {
+  "reference": "mesh surface actually drawn next to the patch (1 km tile triangles; tokyo-bay patch on the Kawasaki north edge)",
+  "edge_rule": "patch edge >= neighbour surface + 1 m at every vertex and on 16 sub-samples per edge segment; lift tapered over 0.6 km inward",
+  "clip_inset_km": 0.05,
+  "edge_lip_max_m": {
+   "kawasaki_yokohama_miura": 2.86,
+   "shizuoka": 9.78,
+   "nagoya": 2.36,
+   "southern_okinawa": 3.22
+  },
+  "overlaps_with_other_patches": 0,
+  "kawasaki_touches_tokyo_bay_exactly": true
+ },
+ "terrain_cracks": {
+  "total": 0,
+  "kawasaki_yokohama_miura": 0,
+  "shizuoka": 0,
+  "nagoya": 0,
+  "southern_okinawa": 0
+ },
+ "land_water_overlap": {
+  "invalid_total": 0,
+  "kawasaki_yokohama_miura": 0,
+  "shizuoka": 0,
+  "nagoya": 0,
+  "southern_okinawa": 0
+ },
+ "route_regression": {
+  "route_files_changed": 0,
+  "shinkansen_points_in_patches": {
+   "kawasaki-yokohama-miura": 12,
+   "shizuoka": 25,
+   "nagoya": 17
+  },
+  "shinkansen_points_on_sea_after": 0,
+  "ferry_kagoshima_naha_points_in_patches": {
+   "n": 2,
+   "seaBefore": 2,
+   "seaAfter": 1,
+   "landBefore": 0,
+   "landAfter": 1,
+   "newlySea": [],
+   "newlyLand": [
+    [
+     26.2408,
+     127.6765,
+     -3.0,
+     2.0
+    ]
+   ]
+  },
+  "finding": "ferry end point (那覇, stageLat/Lon 26.2408,127.6765) is 60 m inside the N03 quay line at Naha port; ship is drawn at sea level 0, so the hull touches the 2-3 m quay. Route not changed (reported only)."
+ },
+ "landmark_regression": {
+  "landmark_files_changed": 0,
+  "checked": [
+   {
+    "id": "yokohama-landmark-tower",
+    "name": "横浜ランドマークタワー",
+    "kind": "lmTower",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": 10.1,
+    "after_m": 10.3,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "cosmo-clock-21",
+    "name": "コスモクロック21",
+    "kind": "cosmoClock",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": 7.1,
+    "after_m": 3.9,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "yokohama-akarenga",
+    "name": "横浜赤レンガ倉庫",
+    "kind": "akarenga",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": 4.0,
+    "after_m": 3.6,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "yokohama-marine-tower",
+    "name": "横浜マリンタワー",
+    "kind": "marineTower",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": 13.3,
+    "after_m": 14.7,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "yamashita-hikawamaru",
+    "name": "山下公園・氷川丸",
+    "kind": "hikawaMaru",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": 2.0,
+    "after_m": -6.1,
+    "landBefore": true,
+    "landAfter": false
+   },
+   {
+    "id": "yokohama-bay-bridge",
+    "name": "横浜ベイブリッジ",
+    "kind": "bridge",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": -3.5,
+    "after_m": -4.0,
+    "landBefore": false,
+    "landAfter": false,
+    "pathEnds": [
+     {
+      "before_m": 1.0,
+      "after_m": -4.0
+     },
+     {
+      "before_m": 1.6,
+      "after_m": 0.2
+     }
+    ]
+   },
+   {
+    "id": "pacifico-yokohama",
+    "name": "パシフィコ横浜",
+    "kind": "pacifico",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": 6.3,
+    "after_m": -1.8,
+    "landBefore": true,
+    "landAfter": false
+   },
+   {
+    "id": "kamakura-daibutsu",
+    "name": "鎌倉大仏",
+    "kind": "daibutsu",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": 38.0,
+    "after_m": 35.9,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "tsurugaoka-hachimangu",
+    "name": "鶴岡八幡宮",
+    "kind": "tsurugaoka",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": 35.7,
+    "after_m": 33.2,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "hakkeijima-sea-paradise",
+    "name": "八景島シーパラダイス",
+    "kind": "hakkeijima",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": -1.8,
+    "after_m": -4.0,
+    "landBefore": false,
+    "landAfter": false
+   },
+   {
+    "id": "yokosuka-naval-port",
+    "name": "横須賀軍港",
+    "kind": "yokosukaPort",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": 3.8,
+    "after_m": 3.7,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "miho-matsubara",
+    "name": "三保松原",
+    "kind": "beach",
+    "patch": "shizuoka",
+    "before_m": 0.9,
+    "after_m": 3.7,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "kunozan-toshogu",
+    "name": "久能山東照宮",
+    "kind": "shrine",
+    "patch": "shizuoka",
+    "before_m": 108.5,
+    "after_m": 107.4,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "atsuta-jingu",
+    "name": "熱田神宮",
+    "kind": "shrine",
+    "patch": "nagoya",
+    "before_m": 10.0,
+    "after_m": 10.0,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "nagoya-port-aquarium",
+    "name": "名古屋港水族館",
+    "kind": "aquarium",
+    "patch": "nagoya",
+    "before_m": 2.0,
+    "after_m": 2.0,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "shurijo",
+    "name": "首里城",
+    "kind": "shuri",
+    "patch": "southern-okinawa",
+    "before_m": 105.4,
+    "after_m": 109.6,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "shureimon",
+    "name": "守礼門",
+    "kind": "shureimon",
+    "patch": "southern-okinawa",
+    "before_m": 91.2,
+    "after_m": 92.9,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "okinawa-peace-park",
+    "name": "平和祈念公園（糸満）",
+    "kind": "peaceParkOkinawa",
+    "patch": "southern-okinawa",
+    "before_m": 36.0,
+    "after_m": 19.7,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "sefa-utaki",
+    "name": "斎場御嶽",
+    "kind": "sefaUtaki",
+    "patch": "southern-okinawa",
+    "before_m": -2.5,
+    "after_m": 5.0,
+    "landBefore": false,
+    "landAfter": true
+   },
+   {
+    "id": "kannonzaki-lighthouse",
+    "name": "観音埼灯台",
+    "kind": "lighthouseV8",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": 0.5,
+    "after_m": 2.1,
+    "landBefore": true,
+    "landAfter": true
+   },
+   {
+    "id": "jogashima-lighthouse",
+    "name": "城ヶ島灯台",
+    "kind": "lighthouseV8",
+    "patch": "kawasaki-yokohama-miura",
+    "before_m": -2.9,
+    "after_m": 1.8,
+    "landBefore": false,
+    "landAfter": true
+   },
+   {
+    "id": "naha-airport",
+    "name": "那覇空港",
+    "kind": "airport",
+    "patch": "southern-okinawa",
+    "before_m": 7.9,
+    "after_m": 6.3,
+    "landBefore": true,
+    "landAfter": true
+   }
+  ],
+  "findings": [
+   "横浜ベイブリッジ: path south end (35.4405,139.671) is 90 m off the N03 Honmoku quay -> ramp ends over water (path unchanged)",
+   "パシフィコ横浜: point is 23 m seaward of the N03 waterfront -> base at sea level (was 6.3 m)",
+   "山下公園・氷川丸: now on water (moored ship; was on 1 km land)",
+   "八景島シーパラダイス: point was already offshore in the baseline (1.3 km east of the island)",
+   "斎場御嶽・城ヶ島灯台・観音埼灯台・三保松原: were on sea / shoreline in the baseline, now on land"
+  ]
+ },
+ "building_regression": {
+  "kawasaki-yokohama-miura": {
+   "before": {
+    "buildings": 1695,
+    "onN03Water": 109,
+    "onN03WaterBeyond60m": 72,
+    "terrainSeaUnder": 0
+   },
+   "after": {
+    "buildings": 1485,
+    "onN03Water": 1,
+    "onN03WaterBeyond60m": 0,
+    "terrainSeaUnder": 0
+   }
+  },
+  "shizuoka": {
+   "before": {
+    "buildings": 415,
+    "onN03Water": 24,
+    "onN03WaterBeyond60m": 14,
+    "terrainSeaUnder": 0
+   },
+   "after": {
+    "buildings": 356,
+    "onN03Water": 0,
+    "onN03WaterBeyond60m": 0,
+    "terrainSeaUnder": 0
+   }
+  },
+  "nagoya": {
+   "before": {
+    "buildings": 456,
+    "onN03Water": 2,
+    "onN03WaterBeyond60m": 1,
+    "terrainSeaUnder": 0
+   },
+   "after": {
+    "buildings": 446,
+    "onN03Water": 0,
+    "onN03WaterBeyond60m": 0,
+    "terrainSeaUnder": 0
+   }
+  },
+  "southern-okinawa": {
+   "before": {
+    "buildings": 262,
+    "onN03Water": 5,
+    "onN03WaterBeyond60m": 2,
+    "terrainSeaUnder": 0
+   },
+   "after": {
+    "buildings": 250,
+    "onN03Water": 1,
+    "onN03WaterBeyond60m": 0,
+    "terrainSeaUnder": 0
+   }
+  }
+ },
+ "river_regression": {
+  "water_json_changed": false,
+  "kyoto_rivers_changed": false,
+  "abe_river": "ribbon crosses the new coastline and ends 0.86 km offshore (no gap); hand-digitized course is ~2 km west of the real mouth (unchanged)",
+  "shonai_river": "not in data/water.json (no change); 藤前干潟 / 庄内川・新川河口 water now appears from N03"
+ },
+ "draw_calls_before": {
+  "A_overview": 45,
+  "B_overview": 26,
+  "C_overview": 26,
+  "D_overview": 22,
+  "tokyo-center": 79,
+  "kansai": 107
+ },
+ "draw_calls_after": {
+  "A_overview": 46,
+  "B_overview": 27,
+  "C_overview": 27,
+  "D_overview": 23,
+  "tokyo-center": 79,
+  "kansai": 108
+ },
+ "triangles_before": {
+  "A_overview": 298839,
+  "B_overview": 121420,
+  "C_overview": 118358,
+  "D_overview": 109730,
+  "tokyo-center": 453417,
+  "kansai": 511204
+ },
+ "triangles_after": {
+  "A_overview": 457731,
+  "B_overview": 242686,
+  "C_overview": 202700,
+  "D_overview": 259736,
+  "tokyo-center": 611911,
+  "kansai": 595596
+ },
+ "frame_ms_median": {
+  "A_overview": {
+   "before": 154.04,
+   "after": 231.81,
+   "delta_pct": 50.5
+  },
+  "B_overview": {
+   "before": 93.33,
+   "after": 158.97,
+   "delta_pct": 70.3
+  },
+  "C_overview": {
+   "before": 91.94,
+   "after": 140.92,
+   "delta_pct": 53.3
+  },
+  "D_overview": {
+   "before": 96.34,
+   "after": 177.6,
+   "delta_pct": 84.3
+  },
+  "tokyo-center": {
+   "before": 300.94,
+   "after": 373.77,
+   "delta_pct": 24.2
+  },
+  "kansai": {
+   "before": 260.6,
+   "after": 299.88,
+   "delta_pct": 15.1
+  }
+ },
+ "data_size_bytes_added": 519344,
+ "night_check": {
+  "A_overview": {
+   "before": {
+    "cameraPinned": [
+     649.11906,
+     60.64515,
+     -468.0282,
+     -0.62932,
+     0,
+     0,
+     0.77715
+    ],
+    "snap": "51:298977",
+    "detailVisible": [
+     "tokyo-bay"
+    ],
+    "patchCount": 11,
+    "camera": [
+     649.119,
+     60.645,
+     -468.028
+    ],
+    "nan": false,
+    "undef": false
+   },
+   "after": {
+    "cameraPinned": [
+     649.11906,
+     60.64515,
+     -468.0282,
+     -0.62932,
+     0,
+     0,
+     0.77715
+    ],
+    "snap": "52:457869",
+    "detailVisible": [
+     "tokyo-bay",
+     "kawasaki-yokohama-miura",
+     "shizuoka",
+     "nagoya"
+    ],
+    "patchCount": 15,
+    "camera": [
+     649.119,
+     60.645,
+     -468.028
+    ],
+    "nan": false,
+    "undef": false
+   }
+  },
+  "A_kawasaki": {
+   "before": {
+    "cameraPinned": [
+     654.91224,
+     10.3923,
+     -494.93384,
+     -0.5,
+     0,
+     0,
+     0.86603
+    ],
+    "snap": "33:308288",
+    "detailVisible": [
+     "tokyo-bay"
+    ],
+    "patchCount": 11,
+    "camera": [
+     654.912,
+     10.392,
+     -494.934
+    ],
+    "nan": false,
+    "undef": false
+   },
+   "after": {
+    "cameraPinned": [
+     654.91224,
+     10.3923,
+     -494.93384,
+     -0.5,
+     0,
+     0,
+     0.86603
+    ],
+    "snap": "34:466030",
+    "detailVisible": [
+     "tokyo-bay",
+     "kawasaki-yokohama-miura",
+     "shizuoka",
+     "nagoya"
+    ],
+    "patchCount": 15,
+    "camera": [
+     654.912,
+     10.392,
+     -494.934
+    ],
+    "nan": false,
+    "undef": false
+   }
+  },
+  "A_yokohama": {
+   "before": {
+    "cameraPinned": [
+     648.97938,
+     13.85641,
+     -487.37408,
+     -0.5,
+     0,
+     0,
+     0.86603
+    ],
+    "snap": "38:295534",
+    "detailVisible": [
+     "tokyo-bay"
+    ],
+    "patchCount": 11,
+    "camera": [
+     648.979,
+     13.856,
+     -487.374
+    ],
+    "nan": false,
+    "undef": false
+   },
+   "after": {
+    "cameraPinned": [
+     648.97938,
+     13.85641,
+     -487.37408,
+     -0.5,
+     0,
+     0,
+     0.86603
+    ],
+    "snap": "39:453226",
+    "detailVisible": [
+     "tokyo-bay",
+     "kawasaki-yokohama-miura",
+     "shizuoka",
+     "nagoya"
+    ],
+    "patchCount": 15,
+    "camera": [
+     648.979,
+     13.856,
+     -487.374
+    ],
+    "nan": false,
+    "undef": false
+   }
+  }
+ },
+ "test_total": 211,
+ "test_failures": 0,
+ "runtime_errors": 0,
+ "nan_count": 0,
+ "infinity_count": 0,
+ "qa_failures": []
+}

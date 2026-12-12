@@ -1,0 +1,1513 @@
+{
+ "phase": "4F-1 Journey State Control",
+ "generated_by": "tools/build_phase4f1_validation.mjs",
+ "boundaries": {
+  "boardingDate": "2026-12-26",
+  "departureDate": "2027-01-01",
+  "trainEndKm": 1325,
+  "shipStartKm": 1326,
+  "shipLastKm": 2061,
+  "shipEndKm": 2062
+ },
+ "priority": "date before distance: t < 2026-12-26 EMPTY; t < 2027-01-01 READY; d <= 1325 TRAIN; d <= 2061 SHIP; else COMPLETE",
+ "date_unknown": "PRELAUNCH_EMPTY (safe side)",
+ "states": [
+  {
+   "date": "2026-12-25",
+   "raw_distance": 0,
+   "journey_state": "PRELAUNCH_EMPTY",
+   "train_available": true,
+   "ship_available": false,
+   "ship_button_visible": false,
+   "train_resident_count": 0,
+   "ship_resident_count": 0,
+   "train_effective_distance": 0,
+   "ship_effective_distance": null,
+   "train_scenery": {
+    "km": 0,
+    "moving": false
+   },
+   "ship_scenery": null,
+   "resident_mode": {
+    "train": "absent",
+    "ship": "absent"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "browser": {
+    "query": "?date=2026-12-25&debug=1&time=0100",
+    "state": "PRELAUNCH_EMPTY",
+    "ship_button_display": "none",
+    "ship_model_visible": false,
+    "map_train_km": 0,
+    "follow_default": "train",
+    "ship_boarding_blocked": true,
+    "train_0100": {
+     "placed": 0,
+     "visible": 0,
+     "colliders_enabled": 0,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 0,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "train_day": {
+     "placed": 0,
+     "visible": 0,
+     "colliders_enabled": 0,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 0,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_0100": null,
+    "ship_day": null
+   }
+  },
+  {
+   "date": "2026-12-26",
+   "raw_distance": 0,
+   "journey_state": "PRELAUNCH_READY",
+   "train_available": true,
+   "ship_available": false,
+   "ship_button_visible": false,
+   "train_resident_count": 9,
+   "ship_resident_count": 0,
+   "train_effective_distance": 0,
+   "ship_effective_distance": null,
+   "train_scenery": {
+    "km": 0,
+    "moving": false
+   },
+   "ship_scenery": null,
+   "resident_mode": {
+    "train": "prelaunch",
+    "ship": "absent"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 9,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 9,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "browser": {
+    "query": "?date=2026-12-26&debug=1&time=0100",
+    "state": "PRELAUNCH_READY",
+    "ship_button_display": "none",
+    "ship_model_visible": false,
+    "map_train_km": 0,
+    "follow_default": "train",
+    "ship_boarding_blocked": true,
+    "train_0100": {
+     "placed": 9,
+     "visible": 0,
+     "colliders_enabled": 3,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 0,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "train_day": {
+     "placed": 9,
+     "visible": 0,
+     "colliders_enabled": 3,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 0,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_0100": null,
+    "ship_day": null
+   }
+  },
+  {
+   "date": "2026-12-31",
+   "raw_distance": 0,
+   "journey_state": "PRELAUNCH_READY",
+   "train_available": true,
+   "ship_available": false,
+   "ship_button_visible": false,
+   "train_resident_count": 9,
+   "ship_resident_count": 0,
+   "train_effective_distance": 0,
+   "ship_effective_distance": null,
+   "train_scenery": {
+    "km": 0,
+    "moving": false
+   },
+   "ship_scenery": null,
+   "resident_mode": {
+    "train": "prelaunch",
+    "ship": "absent"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 9,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 9,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "browser": {
+    "query": "?date=2026-12-31&debug=1&time=0100",
+    "state": "PRELAUNCH_READY",
+    "ship_button_display": "none",
+    "ship_model_visible": false,
+    "map_train_km": 0,
+    "follow_default": "train",
+    "ship_boarding_blocked": true,
+    "train_0100": {
+     "placed": 9,
+     "visible": 0,
+     "colliders_enabled": 3,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 0,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "train_day": {
+     "placed": 9,
+     "visible": 0,
+     "colliders_enabled": 3,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 0,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_0100": null,
+    "ship_day": null
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 0,
+   "journey_state": "TRAIN_JOURNEY",
+   "train_available": true,
+   "ship_available": false,
+   "ship_button_visible": false,
+   "train_resident_count": 9,
+   "ship_resident_count": 0,
+   "train_effective_distance": 0,
+   "ship_effective_distance": null,
+   "train_scenery": {
+    "km": 0,
+    "moving": true
+   },
+   "ship_scenery": null,
+   "resident_mode": {
+    "train": "schedule",
+    "ship": "absent"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3"
+     ]
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room3"
+     ]
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "browser": {
+    "query": "?date=2027-01-01&km=0&debug=1&time=0100",
+    "state": "TRAIN_JOURNEY",
+    "ship_button_display": "none",
+    "ship_model_visible": false,
+    "map_train_km": 0,
+    "follow_default": "train",
+    "ship_boarding_blocked": true,
+    "train_0100": {
+     "placed": 9,
+     "visible": 0,
+     "colliders_enabled": 3,
+     "talk_targets": 0,
+     "sleeping": 8,
+     "zzz": 8,
+     "walking": 0,
+     "locks": {
+      "Room1": true,
+      "Room2": true,
+      "Room3": true
+     },
+     "journey_km": 0,
+     "scenery_frozen": false,
+     "scenery_delta_1_2s": 7.2,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "train_day": {
+     "placed": 9,
+     "visible": 3,
+     "colliders_enabled": 3,
+     "talk_targets": 3,
+     "sleeping": 2,
+     "zzz": 2,
+     "walking": 1,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": true
+     },
+     "journey_km": 0,
+     "scenery_frozen": false,
+     "scenery_delta_1_2s": 7.2,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_0100": null,
+    "ship_day": null
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 1324,
+   "journey_state": "TRAIN_JOURNEY",
+   "train_available": true,
+   "ship_available": false,
+   "ship_button_visible": false,
+   "train_resident_count": 9,
+   "ship_resident_count": 0,
+   "train_effective_distance": 1324,
+   "ship_effective_distance": null,
+   "train_scenery": {
+    "km": 1324,
+    "moving": true
+   },
+   "ship_scenery": null,
+   "resident_mode": {
+    "train": "schedule",
+    "ship": "absent"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3"
+     ]
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room3"
+     ]
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 1325,
+   "journey_state": "TRAIN_JOURNEY",
+   "train_available": true,
+   "ship_available": false,
+   "ship_button_visible": false,
+   "train_resident_count": 9,
+   "ship_resident_count": 0,
+   "train_effective_distance": 1325,
+   "ship_effective_distance": null,
+   "train_scenery": {
+    "km": 1325,
+    "moving": true
+   },
+   "ship_scenery": null,
+   "resident_mode": {
+    "train": "schedule",
+    "ship": "absent"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3"
+     ]
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room3"
+     ]
+    },
+    "ship": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    }
+   },
+   "browser": {
+    "query": "?date=2027-01-01&km=1325&debug=1&time=0100",
+    "state": "TRAIN_JOURNEY",
+    "ship_button_display": "none",
+    "ship_model_visible": false,
+    "map_train_km": 1325,
+    "follow_default": "train",
+    "ship_boarding_blocked": true,
+    "train_0100": {
+     "placed": 9,
+     "visible": 0,
+     "colliders_enabled": 3,
+     "talk_targets": 0,
+     "sleeping": 8,
+     "zzz": 8,
+     "walking": 0,
+     "locks": {
+      "Room1": true,
+      "Room2": true,
+      "Room3": true
+     },
+     "journey_km": 1325,
+     "scenery_frozen": false,
+     "scenery_delta_1_2s": 7.2,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "train_day": {
+     "placed": 9,
+     "visible": 3,
+     "colliders_enabled": 3,
+     "talk_targets": 3,
+     "sleeping": 2,
+     "zzz": 2,
+     "walking": 1,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": true
+     },
+     "journey_km": 1325,
+     "scenery_frozen": false,
+     "scenery_delta_1_2s": 7.2,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_0100": null,
+    "ship_day": null
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 1326,
+   "journey_state": "SHIP_JOURNEY",
+   "train_available": true,
+   "ship_available": true,
+   "ship_button_visible": true,
+   "train_resident_count": 0,
+   "ship_resident_count": 9,
+   "train_effective_distance": 1325,
+   "ship_effective_distance": 1326,
+   "train_scenery": {
+    "km": 1325,
+    "moving": false
+   },
+   "ship_scenery": {
+    "km": 1326,
+    "moving": true
+   },
+   "resident_mode": {
+    "train": "absent",
+    "ship": "schedule"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3",
+      "Room4"
+     ]
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room4"
+     ]
+    }
+   },
+   "browser": {
+    "query": "?date=2027-01-01&km=1326&debug=1&time=0100",
+    "state": "SHIP_JOURNEY",
+    "ship_button_display": "grid",
+    "ship_model_visible": true,
+    "map_train_km": 1325.9,
+    "follow_default": "ship",
+    "ship_boarding_blocked": null,
+    "train_0100": {
+     "placed": 0,
+     "visible": 0,
+     "colliders_enabled": 0,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 1325,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "train_day": {
+     "placed": 0,
+     "visible": 0,
+     "colliders_enabled": 0,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 1325,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_0100": {
+     "placed": 9,
+     "visible": 0,
+     "colliders_enabled": 3,
+     "talk_targets": 0,
+     "sleeping": 8,
+     "zzz": 8,
+     "walking": 0,
+     "locks": {
+      "Room1": true,
+      "Room2": true,
+      "Room3": true,
+      "Room4": true
+     },
+     "journey_km": 1328,
+     "scenery_frozen": false,
+     "scenery_delta_1_2s": 2.88,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_day": {
+     "placed": 9,
+     "visible": 2,
+     "colliders_enabled": 3,
+     "talk_targets": 2,
+     "sleeping": 2,
+     "zzz": 2,
+     "walking": 1,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false,
+      "Room4": true
+     },
+     "journey_km": 1328,
+     "scenery_frozen": false,
+     "scenery_delta_1_2s": 2.88,
+     "duplicate_groups": 0,
+     "nan": false
+    }
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 1327,
+   "journey_state": "SHIP_JOURNEY",
+   "train_available": true,
+   "ship_available": true,
+   "ship_button_visible": true,
+   "train_resident_count": 0,
+   "ship_resident_count": 9,
+   "train_effective_distance": 1325,
+   "ship_effective_distance": 1327,
+   "train_scenery": {
+    "km": 1325,
+    "moving": false
+   },
+   "ship_scenery": {
+    "km": 1327,
+    "moving": true
+   },
+   "resident_mode": {
+    "train": "absent",
+    "ship": "schedule"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3",
+      "Room4"
+     ]
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room4"
+     ]
+    }
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 2060,
+   "journey_state": "SHIP_JOURNEY",
+   "train_available": true,
+   "ship_available": true,
+   "ship_button_visible": true,
+   "train_resident_count": 0,
+   "ship_resident_count": 9,
+   "train_effective_distance": 1325,
+   "ship_effective_distance": 2060,
+   "train_scenery": {
+    "km": 1325,
+    "moving": false
+   },
+   "ship_scenery": {
+    "km": 2060,
+    "moving": true
+   },
+   "resident_mode": {
+    "train": "absent",
+    "ship": "schedule"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3",
+      "Room4"
+     ]
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room4"
+     ]
+    }
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 2061,
+   "journey_state": "SHIP_JOURNEY",
+   "train_available": true,
+   "ship_available": true,
+   "ship_button_visible": true,
+   "train_resident_count": 0,
+   "ship_resident_count": 9,
+   "train_effective_distance": 1325,
+   "ship_effective_distance": 2061,
+   "train_scenery": {
+    "km": 1325,
+    "moving": false
+   },
+   "ship_scenery": {
+    "km": 2061,
+    "moving": true
+   },
+   "resident_mode": {
+    "train": "absent",
+    "ship": "schedule"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3",
+      "Room4"
+     ]
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room4"
+     ]
+    }
+   },
+   "browser": {
+    "query": "?date=2027-01-01&km=2061&debug=1&time=0100",
+    "state": "SHIP_JOURNEY",
+    "ship_button_display": "grid",
+    "ship_model_visible": true,
+    "map_train_km": 1325.9,
+    "follow_default": "ship",
+    "ship_boarding_blocked": null,
+    "train_0100": {
+     "placed": 0,
+     "visible": 0,
+     "colliders_enabled": 0,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 1325,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "train_day": {
+     "placed": 0,
+     "visible": 0,
+     "colliders_enabled": 0,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 1325,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_0100": {
+     "placed": 9,
+     "visible": 0,
+     "colliders_enabled": 3,
+     "talk_targets": 0,
+     "sleeping": 8,
+     "zzz": 8,
+     "walking": 0,
+     "locks": {
+      "Room1": true,
+      "Room2": true,
+      "Room3": true,
+      "Room4": true
+     },
+     "journey_km": 2061,
+     "scenery_frozen": false,
+     "scenery_delta_1_2s": 2.88,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_day": {
+     "placed": 9,
+     "visible": 2,
+     "colliders_enabled": 3,
+     "talk_targets": 2,
+     "sleeping": 2,
+     "zzz": 2,
+     "walking": 1,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false,
+      "Room4": true
+     },
+     "journey_km": 2061,
+     "scenery_frozen": false,
+     "scenery_delta_1_2s": 2.88,
+     "duplicate_groups": 0,
+     "nan": false
+    }
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 2062,
+   "journey_state": "JOURNEY_COMPLETE",
+   "train_available": true,
+   "ship_available": true,
+   "ship_button_visible": true,
+   "train_resident_count": 0,
+   "ship_resident_count": 9,
+   "train_effective_distance": 1325,
+   "ship_effective_distance": 2062,
+   "train_scenery": {
+    "km": 1325,
+    "moving": false
+   },
+   "ship_scenery": {
+    "km": 2062,
+    "moving": false
+   },
+   "resident_mode": {
+    "train": "absent",
+    "ship": "schedule"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3",
+      "Room4"
+     ]
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room4"
+     ]
+    }
+   },
+   "browser": {
+    "query": "?date=2027-01-01&km=2062&debug=1&time=0100",
+    "state": "JOURNEY_COMPLETE",
+    "ship_button_display": "grid",
+    "ship_model_visible": true,
+    "map_train_km": 1325.9,
+    "follow_default": "ship",
+    "ship_boarding_blocked": null,
+    "train_0100": {
+     "placed": 0,
+     "visible": 0,
+     "colliders_enabled": 0,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 1325,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "train_day": {
+     "placed": 0,
+     "visible": 0,
+     "colliders_enabled": 0,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 1325,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_0100": {
+     "placed": 9,
+     "visible": 0,
+     "colliders_enabled": 3,
+     "talk_targets": 0,
+     "sleeping": 8,
+     "zzz": 8,
+     "walking": 0,
+     "locks": {
+      "Room1": true,
+      "Room2": true,
+      "Room3": true,
+      "Room4": true
+     },
+     "journey_km": 2062,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_day": {
+     "placed": 9,
+     "visible": 2,
+     "colliders_enabled": 3,
+     "talk_targets": 2,
+     "sleeping": 2,
+     "zzz": 2,
+     "walking": 1,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false,
+      "Room4": true
+     },
+     "journey_km": 2062,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    }
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 2063,
+   "journey_state": "JOURNEY_COMPLETE",
+   "train_available": true,
+   "ship_available": true,
+   "ship_button_visible": true,
+   "train_resident_count": 0,
+   "ship_resident_count": 9,
+   "train_effective_distance": 1325,
+   "ship_effective_distance": 2062,
+   "train_scenery": {
+    "km": 1325,
+    "moving": false
+   },
+   "ship_scenery": {
+    "km": 2062,
+    "moving": false
+   },
+   "resident_mode": {
+    "train": "absent",
+    "ship": "schedule"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3",
+      "Room4"
+     ]
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room4"
+     ]
+    }
+   },
+   "browser": {
+    "query": "?date=2027-01-01&km=2063&debug=1&time=0100",
+    "state": "JOURNEY_COMPLETE",
+    "ship_button_display": "grid",
+    "ship_model_visible": true,
+    "map_train_km": 1325.9,
+    "follow_default": "ship",
+    "ship_boarding_blocked": null,
+    "train_0100": {
+     "placed": 0,
+     "visible": 0,
+     "colliders_enabled": 0,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 1325,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "train_day": {
+     "placed": 0,
+     "visible": 0,
+     "colliders_enabled": 0,
+     "talk_targets": 0,
+     "sleeping": 0,
+     "zzz": 0,
+     "walking": 0,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false
+     },
+     "journey_km": 1325,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_0100": {
+     "placed": 9,
+     "visible": 0,
+     "colliders_enabled": 3,
+     "talk_targets": 0,
+     "sleeping": 8,
+     "zzz": 8,
+     "walking": 0,
+     "locks": {
+      "Room1": true,
+      "Room2": true,
+      "Room3": true,
+      "Room4": true
+     },
+     "journey_km": 2062,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    },
+    "ship_day": {
+     "placed": 9,
+     "visible": 2,
+     "colliders_enabled": 3,
+     "talk_targets": 2,
+     "sleeping": 2,
+     "zzz": 2,
+     "walking": 1,
+     "locks": {
+      "Room1": false,
+      "Room2": false,
+      "Room3": false,
+      "Room4": true
+     },
+     "journey_km": 2062,
+     "scenery_frozen": true,
+     "scenery_delta_1_2s": 0,
+     "duplicate_groups": 0,
+     "nan": false
+    }
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 2500,
+   "journey_state": "JOURNEY_COMPLETE",
+   "train_available": true,
+   "ship_available": true,
+   "ship_button_visible": true,
+   "train_resident_count": 0,
+   "ship_resident_count": 9,
+   "train_effective_distance": 1325,
+   "ship_effective_distance": 2062,
+   "train_scenery": {
+    "km": 1325,
+    "moving": false
+   },
+   "ship_scenery": {
+    "km": 2062,
+    "moving": false
+   },
+   "resident_mode": {
+    "train": "absent",
+    "ship": "schedule"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3",
+      "Room4"
+     ]
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room4"
+     ]
+    }
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "raw_distance": 5000,
+   "journey_state": "JOURNEY_COMPLETE",
+   "train_available": true,
+   "ship_available": true,
+   "ship_button_visible": true,
+   "train_resident_count": 0,
+   "ship_resident_count": 9,
+   "train_effective_distance": 1325,
+   "ship_effective_distance": 2062,
+   "train_scenery": {
+    "km": 1325,
+    "moving": false
+   },
+   "ship_scenery": {
+    "km": 2062,
+    "moving": false
+   },
+   "resident_mode": {
+    "train": "absent",
+    "ship": "schedule"
+   },
+   "at_0100": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 8,
+     "locked_rooms": [
+      "Room1",
+      "Room2",
+      "Room3",
+      "Room4"
+     ]
+    }
+   },
+   "at_1130": {
+    "train": {
+     "residents": 0,
+     "sleeping": 0,
+     "locked_rooms": []
+    },
+    "ship": {
+     "residents": 9,
+     "sleeping": 2,
+     "locked_rooms": [
+      "Room4"
+     ]
+    }
+   }
+  }
+ ],
+ "browser_transitions": {
+  "1231_to_0101": {
+   "before": {
+    "placed": 9,
+    "sleeping": 0,
+    "zzz": 0,
+    "locks": {
+     "Room1": false,
+     "Room2": false,
+     "Room3": false
+    },
+    "frozen": true
+   },
+   "after": {
+    "placed": 9,
+    "sleeping": 8,
+    "zzz": 8,
+    "locks": {
+     "Room1": true,
+     "Room2": true,
+     "Room3": true
+    },
+    "frozen": false,
+    "sceneryDelta": 7.2
+   },
+   "state": "TRAIN_JOURNEY"
+  },
+  "1325_to_1326_in_train": {
+   "before": {
+    "placed": 9,
+    "walking": 1,
+    "journeyKm": 1325,
+    "frozen": false
+   },
+   "after": {
+    "placed": 0,
+    "visible": 0,
+    "collidersEnabled": 0,
+    "talkTargets": 0,
+    "walking": 0,
+    "zzz": 0,
+    "journeyKm": 1325,
+    "frozen": true,
+    "sceneryDelta": 0
+   },
+   "inRoom": true,
+   "shipBtn": "grid"
+  },
+  "vehicle_switch": [
+   {
+    "ship": {
+     "placed": 9,
+     "charGroups": 9,
+     "dupGroups": [],
+     "walking": 0,
+     "frozen": false,
+     "journeyKm": 1328
+    },
+    "train": {
+     "placed": 0,
+     "charGroups": 9,
+     "collidersEnabled": 0,
+     "talkTargets": 0,
+     "walking": 0,
+     "frozen": true,
+     "journeyKm": 1325
+    }
+   },
+   {
+    "ship": {
+     "placed": 9,
+     "charGroups": 9,
+     "dupGroups": [],
+     "walking": 0,
+     "frozen": false,
+     "journeyKm": 1328
+    },
+    "train": {
+     "placed": 0,
+     "charGroups": 9,
+     "collidersEnabled": 0,
+     "talkTargets": 0,
+     "walking": 0,
+     "frozen": true,
+     "journeyKm": 1325
+    }
+   },
+   {
+    "ship": {
+     "placed": 9,
+     "charGroups": 9,
+     "dupGroups": [],
+     "walking": 0,
+     "frozen": false,
+     "journeyKm": 1328
+    },
+    "train": {
+     "placed": 0,
+     "charGroups": 9,
+     "collidersEnabled": 0,
+     "talkTargets": 0,
+     "walking": 0,
+     "frozen": true,
+     "journeyKm": 1325
+    }
+   }
+  ],
+  "2061_to_2062_in_ship": {
+   "before": {
+    "placed": 9,
+    "walking": 0,
+    "journeyKm": 2061,
+    "frozen": false,
+    "sceneryDelta": 2.88
+   },
+   "after": {
+    "placed": 9,
+    "walking": 0,
+    "journeyKm": 2062,
+    "frozen": true,
+    "sceneryDelta": 0,
+    "sceneId": "okinawa_left"
+   }
+  },
+  "5000_in_ship": {
+   "placed": 9,
+   "journeyKm": 2062,
+   "frozen": true,
+   "sceneryDelta": 0
+  },
+  "ship_to_1325": {
+   "state": "TRAIN_JOURNEY",
+   "shipBtn": "none",
+   "shipVisible": false,
+   "follow": "train"
+  },
+  "back_to_train_1325": {
+   "placed": 9,
+   "walking": 1,
+   "frozen": false,
+   "journeyKm": 1325
+  }
+ },
+ "browser_fallback": {
+  "?date=2026-13-40&km=1500&debug=1": {
+   "currentJourneyState": "PRELAUNCH_EMPTY",
+   "date": null,
+   "dateSource": "GSS unavailable → unknown (safe: PRELAUNCH_EMPTY)",
+   "rawDistance": 1500,
+   "distanceSource": "url (?km=)",
+   "effectiveTrainDistance": 0,
+   "shipAvailable": false
+  },
+  "?km=1500&debug=1": {
+   "currentJourneyState": "PRELAUNCH_EMPTY",
+   "date": null,
+   "dateSource": "GSS unavailable → unknown (safe: PRELAUNCH_EMPTY)",
+   "rawDistance": 1500,
+   "distanceSource": "url (?km=)",
+   "effectiveTrainDistance": 0,
+   "shipAvailable": false
+  },
+  "?date=2027-01-01&debug=1": {
+   "currentJourneyState": "TRAIN_JOURNEY",
+   "date": "2027-01-01",
+   "dateSource": "url (?date=)",
+   "rawDistance": null,
+   "distanceSource": "GSS unavailable (fallback 0 km)",
+   "effectiveTrainDistance": 0,
+   "shipAvailable": false
+  }
+ },
+ "browser_summary": {
+  "failures": 0,
+  "runtime_errors": 0
+ }
+}

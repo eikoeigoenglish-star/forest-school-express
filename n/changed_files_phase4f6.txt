@@ -1,0 +1,26 @@
+Phase 4F-6 New Year's Day Special Mode — changed files (baseline: Phase 4F-5 ZIP, 159 / 159 PASS)
+
+added
+  js/calendarmode.js                     NEW_YEAR_DAY = '2027-01-01' (only definition), getCalendarMode, resolveResidentModes,
+                                         NEW_YEAR_DIALOGUE (9 lines, 1 per resident), newYearResidentState
+  tests/newyearday_phase4f6.test.mjs     15 tests
+  tests/qa_phase4f6_browser.py           browser QA script
+  docs/phase4f6_validation.json
+  REPORT_PHASE4F6_NEW_YEAR_DAY.md
+  changed_files_phase4f6.txt
+
+modified
+  js/journeyresidents.js                 resident mode 'newyear' (shares the fixed-state path with 'prelaunch')
+  js/main.js                             applyJourney: Journey State mode -> calendar override -> setJourneyResidentMode;
+                                         journeyStatus: + calendarMode / newYearDaySpecial / finalResidentMode (existing fields unchanged)
+  js/interior/journeyinterior.js         comment only (mode 'newyear' documented; code unchanged)
+  tests/kyoto_rivers_phase4f4.test.mjs   production-code md5 guard now also excludes the 4 files above (other 77 files still pinned)
+  README.md                              one paragraph (Phase 4F-6 note)
+
+removed
+  (none)
+
+unchanged
+  models/** (all GLB) · index.html · css/style.css · js/journeystate.js · js/residentschedule.js · schedule TSV / dialogue data
+  js/interior/residentplacement.js · roomaccess.js · residentmovement.js · sleepvisual.js · blinkcontroller.js · characters.js
+  data/water.json · all other JS files

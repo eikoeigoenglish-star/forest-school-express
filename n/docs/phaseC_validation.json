@@ -1,0 +1,679 @@
+{
+ "phase": "C Seasonal theme -> decoration in Train / Ship seasonal decoration slots",
+ "baseline": "Phase B production ZIP (forest-school-express-phaseB-seasonal-slots.zip)",
+ "baseline_tests": {
+  "tests": 258,
+  "pass": 258,
+  "fail": 0
+ },
+ "final_tests": {
+  "tests": 271,
+  "pass": 271,
+  "fail": 0,
+  "new_file": "tests/seasonal_decor_phaseC.test.mjs",
+  "new_tests": 13
+ },
+ "themes": [
+  {
+   "theme": "NEW_YEAR",
+   "from": "01-01",
+   "to": "01-07"
+  },
+  {
+   "theme": "SAKURA",
+   "from": "03-20",
+   "to": "04-15"
+  },
+  {
+   "theme": "TANABATA",
+   "from": "07-01",
+   "to": "07-07"
+  },
+  {
+   "theme": "HALLOWEEN",
+   "from": "10-01",
+   "to": "10-31"
+  },
+  {
+   "theme": "CHRISTMAS",
+   "from": "12-01",
+   "to": "12-25"
+  },
+  {
+   "theme": "YEAR_END",
+   "from": "12-26",
+   "to": "12-31"
+  },
+  {
+   "theme": "NONE",
+   "note": "それ以外の日・日付不明・不正な値。何も表示しない"
+  }
+ ],
+ "resolver": {
+  "module": "js/seasonaltheme.js",
+  "pure_function": "getSeasonalTheme(date)",
+  "year_independent": true,
+  "date_source": "Journey State の date（?date= ＞ GSS today）を main.js applyJourney が setSeasonalDate で渡す。ブラウザの時計は読まない",
+  "invalid_input": "NONE（例外・NaN なし）",
+  "debug": [
+   "DHT.debug.seasonalTheme()",
+   "DHT.debug.setSeasonalTheme(theme|null)（?debug=1 のときだけ）",
+   "SCHEDULE DEBUG 枠の Seasonal Theme 行"
+  ]
+ },
+ "placement": {
+  "factory": "js/interior/seasonaldecor.js createSeasonalDecoration(theme)（Train / Ship 共通。three.js primitive・PartBin で材質ごとに結合）",
+  "layer": "SeasonalDecorLayer（TrainInterior.build で作成、ShipInterior も継承）",
+  "slot_source": "getSeasonalDecorationSlot(interior.kind) + placeInSeasonalSlot（Phase B の seasonalslots.js。座標の再ハードコードなし）",
+  "parent": "区画 lounge の Group（見えるときだけ描く）",
+  "collider": "装飾の床の外形 1 つ（テーマがあるときだけ）",
+  "rebuild": "seasonalThemeVersion が変わったときだけ"
+ },
+ "decor_limit": {
+  "width": 1.2,
+  "depth": 1.1,
+  "height": 1.95,
+  "slot": {
+   "width": 1.3,
+   "depth": 1.2,
+   "height": 2.1
+  }
+ },
+ "decorations": {
+  "NEW_YEAR": {
+   "width": 1.175,
+   "depth": 0.881,
+   "height": 1.213,
+   "local_box": {
+    "x": [
+     -0.588,
+     0.581
+    ],
+    "y": [
+     -0.0,
+     1.213
+    ],
+    "z": [
+     -0.329,
+     0.44
+    ]
+   },
+   "triangles": 2682,
+   "meshes": 3
+  },
+  "SAKURA": {
+   "width": 0.972,
+   "depth": 0.978,
+   "height": 1.899,
+   "local_box": {
+    "x": [
+     -0.457,
+     0.486
+    ],
+    "y": [
+     -0.0,
+     1.899
+    ],
+    "z": [
+     -0.429,
+     0.489
+    ]
+   },
+   "triangles": 4148,
+   "meshes": 3
+  },
+  "TANABATA": {
+   "width": 0.946,
+   "depth": 0.977,
+   "height": 1.93,
+   "local_box": {
+    "x": [
+     -0.473,
+     0.464
+    ],
+    "y": [
+     0.0,
+     1.93
+    ],
+    "z": [
+     -0.489,
+     0.475
+    ]
+   },
+   "triangles": 906,
+   "meshes": 3
+  },
+  "HALLOWEEN": {
+   "width": 1.09,
+   "depth": 0.836,
+   "height": 1.24,
+   "local_box": {
+    "x": [
+     -0.463,
+     0.545
+    ],
+    "y": [
+     -0.0,
+     1.24
+    ],
+    "z": [
+     -0.335,
+     0.418
+    ]
+   },
+   "triangles": 1527,
+   "meshes": 3
+  },
+  "CHRISTMAS": {
+   "width": 0.985,
+   "depth": 1.021,
+   "height": 1.835,
+   "local_box": {
+    "x": [
+     -0.492,
+     0.492
+    ],
+    "y": [
+     -0.0,
+     1.835
+    ],
+    "z": [
+     -0.47,
+     0.51
+    ]
+   },
+   "triangles": 5052,
+   "meshes": 3
+  },
+  "YEAR_END": {
+   "width": 1.05,
+   "depth": 0.56,
+   "height": 1.0,
+   "local_box": {
+    "x": [
+     -0.525,
+     0.5
+    ],
+    "y": [
+     -0.0,
+     1.0
+    ],
+    "z": [
+     -0.28,
+     0.18
+    ]
+   },
+   "triangles": 2422,
+   "meshes": 3
+  }
+ },
+ "ship_window_occlusion_fraction": {
+  "note": "左舷の窓（7.9–9.9 × 0.85–2.25）を通路の正面・ラウンジ・入口の 3 点から見たレイのうち遮られる割合",
+  "debug_box": 0.805,
+  "NEW_YEAR": 0.02,
+  "SAKURA": 0.174,
+  "TANABATA": 0.043,
+  "HALLOWEEN": 0.022,
+  "CHRISTMAS": 0.132,
+  "YEAR_END": 0.002
+ },
+ "browser_qa": {
+  "train 2027-01-03 NEW_YEAR": {
+   "residentMinDistance": 2.069,
+   "mealMinDistance": 2.082,
+   "walk": "21/21",
+   "theme": "NEW_YEAR",
+   "collidersOverlap": [],
+   "top_y": 1.2132999897003174,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-03-25 SAKURA": {
+   "residentMinDistance": 2.164,
+   "mealMinDistance": 2.171,
+   "walk": "21/21",
+   "theme": "SAKURA",
+   "collidersOverlap": [],
+   "top_y": 1.8992737531661987,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-07-05 TANABATA": {
+   "residentMinDistance": 2.186,
+   "mealMinDistance": 2.195,
+   "walk": "21/21",
+   "theme": "TANABATA",
+   "collidersOverlap": [],
+   "top_y": 1.9299999475479126,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-10-15 HALLOWEEN": {
+   "residentMinDistance": 2.105,
+   "mealMinDistance": 2.12,
+   "walk": "21/21",
+   "theme": "HALLOWEEN",
+   "collidersOverlap": [],
+   "top_y": 1.240470051765442,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-12-20 CHRISTMAS": {
+   "residentMinDistance": 2.158,
+   "mealMinDistance": 2.163,
+   "walk": "21/21",
+   "theme": "CHRISTMAS",
+   "collidersOverlap": [],
+   "top_y": 1.8350000381469727,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-12-28 YEAR_END": {
+   "residentMinDistance": 2.15,
+   "mealMinDistance": 2.205,
+   "walk": "21/21",
+   "theme": "YEAR_END",
+   "collidersOverlap": [],
+   "top_y": 1,
+   "ceiling_y": 2.8133832724875147
+  },
+  "train 2027-08-15 NONE": {
+   "residentMinDistance": null,
+   "mealMinDistance": null,
+   "walk": null,
+   "theme": "NONE",
+   "collidersOverlap": [],
+   "top_y": null,
+   "ceiling_y": 2.8133832724875147
+  },
+  "ship 2027-01-03 NEW_YEAR": {
+   "residentMinDistance": 1.312,
+   "mealMinDistance": 2.467,
+   "walk": "22/22",
+   "theme": "NEW_YEAR",
+   "collidersOverlap": [],
+   "top_y": 1.2132999897003174,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-03-25 SAKURA": {
+   "residentMinDistance": 1.443,
+   "mealMinDistance": 2.596,
+   "walk": "22/22",
+   "theme": "SAKURA",
+   "collidersOverlap": [],
+   "top_y": 1.8992737531661987,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-07-05 TANABATA": {
+   "residentMinDistance": 1.427,
+   "mealMinDistance": 2.58,
+   "walk": "22/22",
+   "theme": "TANABATA",
+   "collidersOverlap": [],
+   "top_y": 1.9299999475479126,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-10-15 HALLOWEEN": {
+   "residentMinDistance": 1.437,
+   "mealMinDistance": 2.594,
+   "walk": "22/22",
+   "theme": "HALLOWEEN",
+   "collidersOverlap": [],
+   "top_y": 1.240470051765442,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-12-20 CHRISTMAS": {
+   "residentMinDistance": 1.408,
+   "mealMinDistance": 2.559,
+   "walk": "22/22",
+   "theme": "CHRISTMAS",
+   "collidersOverlap": [],
+   "top_y": 1.8350000381469727,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-12-28 YEAR_END": {
+   "residentMinDistance": 1.375,
+   "mealMinDistance": 2.559,
+   "walk": "22/22",
+   "theme": "YEAR_END",
+   "collidersOverlap": [],
+   "top_y": 1,
+   "ceiling_y": 2.7
+  },
+  "ship 2027-08-15 NONE": {
+   "residentMinDistance": null,
+   "mealMinDistance": null,
+   "walk": null,
+   "theme": "NONE",
+   "collidersOverlap": [],
+   "top_y": null,
+   "ceiling_y": 2.7
+  }
+ },
+ "journey_regression": {
+  "2026-12-20": {
+   "state": "PRELAUNCH_EMPTY",
+   "seasonalTheme": "CHRISTMAS",
+   "calendarMode": "NONE",
+   "diff_vs_phaseB_except_seasonalTheme": []
+  },
+  "2026-12-28": {
+   "state": "PRELAUNCH_READY",
+   "seasonalTheme": "YEAR_END",
+   "calendarMode": "NONE",
+   "diff_vs_phaseB_except_seasonalTheme": []
+  },
+  "2027-01-01": {
+   "state": "TRAIN_JOURNEY",
+   "seasonalTheme": "NEW_YEAR",
+   "calendarMode": "NEW_YEAR_DAY",
+   "diff_vs_phaseB_except_seasonalTheme": []
+  },
+  "2027-01-03": {
+   "state": "TRAIN_JOURNEY",
+   "seasonalTheme": "NEW_YEAR",
+   "calendarMode": "NONE",
+   "diff_vs_phaseB_except_seasonalTheme": []
+  },
+  "2027-02-01": {
+   "state": "SHIP_JOURNEY",
+   "seasonalTheme": "NONE",
+   "calendarMode": "NONE",
+   "diff_vs_phaseB_except_seasonalTheme": []
+  },
+  "2027-03-01": {
+   "state": "JOURNEY_COMPLETE",
+   "seasonalTheme": "NONE",
+   "calendarMode": "NONE",
+   "diff_vs_phaseB_except_seasonalTheme": []
+  },
+  "2027-12-20": {
+   "state": "TRAIN_JOURNEY",
+   "seasonalTheme": "CHRISTMAS",
+   "calendarMode": "NONE",
+   "diff_vs_phaseB_except_seasonalTheme": []
+  }
+ },
+ "debug_qa": {
+  "noDebug": {
+   "api": "undefined",
+   "theme": "CHRISTMAS",
+   "decor": "CHRISTMAS",
+   "panel": false
+  },
+  "status": {
+   "theme": "CHRISTMAS",
+   "date": "2027-12-20",
+   "fromDate": "CHRISTMAS",
+   "override": null,
+   "version": 1
+  },
+  "panel": [
+   "Seasonal Theme: CHRISTMAS"
+  ],
+  "override": [
+   {
+    "set": "HALLOWEEN",
+    "ok": true,
+    "decor": "HALLOWEEN",
+    "meshes": 3
+   },
+   {
+    "set": "NONE",
+    "ok": true,
+    "decor": "NONE",
+    "meshes": 0
+   },
+   {
+    "set": "NEW_YEAR",
+    "ok": true,
+    "decor": "NEW_YEAR",
+    "meshes": 3
+   },
+   {
+    "set": "BOGUS",
+    "ok": false,
+    "decor": "NEW_YEAR",
+    "meshes": 3
+   },
+   {
+    "set": null,
+    "ok": true,
+    "decor": "CHRISTMAS",
+    "meshes": 3
+   }
+  ],
+  "panelAfter": [
+   "Seasonal Theme: CHRISTMAS"
+  ],
+  "setJourney": [
+   "TANABATA",
+   "TANABATA"
+  ]
+ },
+ "time_mode_luma": {
+  "time_train_CHRISTMAS_morning": {
+   "decor": 76.09,
+   "scene": 100.01
+  },
+  "time_train_CHRISTMAS_day": {
+   "decor": 62.27,
+   "scene": 90.01
+  },
+  "time_train_CHRISTMAS_evening": {
+   "decor": 65.94,
+   "scene": 92.94
+  },
+  "time_train_CHRISTMAS_night": {
+   "decor": 64.33,
+   "scene": 81.18
+  },
+  "time_ship_TANABATA_morning": {
+   "decor": 86.31,
+   "scene": 98.0
+  },
+  "time_ship_TANABATA_day": {
+   "decor": 95.12,
+   "scene": 106.64
+  },
+  "time_ship_TANABATA_evening": {
+   "decor": 76.77,
+   "scene": 112.26
+  },
+  "time_ship_TANABATA_night": {
+   "decor": 55.68,
+   "scene": 98.88
+  },
+  "time_train_NEW_YEAR_morning": {
+   "decor": 95.34,
+   "scene": 103.17
+  },
+  "time_train_NEW_YEAR_day": {
+   "decor": 72.85,
+   "scene": 91.46
+  },
+  "time_train_NEW_YEAR_evening": {
+   "decor": 79.17,
+   "scene": 95.12
+  },
+  "time_train_NEW_YEAR_night": {
+   "decor": 77.41,
+   "scene": 83.0
+  },
+  "time_ship_NONE_morning": {
+   "decor": 87.88,
+   "scene": 98.44
+  },
+  "time_ship_NONE_day": {
+   "decor": 94.12,
+   "scene": 106.63
+  },
+  "time_ship_NONE_evening": {
+   "decor": 74.73,
+   "scene": 112.1
+  },
+  "time_ship_NONE_night": {
+   "decor": 52.63,
+   "scene": 98.47
+  }
+ },
+ "performance": {
+  "note": "headless Chrome + SwiftShader。車窓の景色を止めて計測。frame ms は CPU 描画で揺れが大きい",
+  "per_theme": {
+   "train NONE": {
+    "draws": 131,
+    "tris": 685854,
+    "frameMsMedian": 1352.3,
+    "decorMeshes": 0,
+    "decorTris": 0,
+    "deltaDraws": null,
+    "deltaTris": null
+   },
+   "train NEW_YEAR": {
+    "draws": 134,
+    "tris": 688536,
+    "frameMsMedian": 1257.5,
+    "decorMeshes": 3,
+    "decorTris": 2682,
+    "deltaDraws": 3,
+    "deltaTris": 2682
+   },
+   "train SAKURA": {
+    "draws": 134,
+    "tris": 690002,
+    "frameMsMedian": 1424.5,
+    "decorMeshes": 3,
+    "decorTris": 4148,
+    "deltaDraws": 3,
+    "deltaTris": 4148
+   },
+   "train TANABATA": {
+    "draws": 134,
+    "tris": 686760,
+    "frameMsMedian": 1437.4,
+    "decorMeshes": 3,
+    "decorTris": 906,
+    "deltaDraws": 3,
+    "deltaTris": 906
+   },
+   "train HALLOWEEN": {
+    "draws": 134,
+    "tris": 687381,
+    "frameMsMedian": 1339,
+    "decorMeshes": 3,
+    "decorTris": 1527,
+    "deltaDraws": 3,
+    "deltaTris": 1527
+   },
+   "train CHRISTMAS": {
+    "draws": 134,
+    "tris": 690906,
+    "frameMsMedian": 1433.9,
+    "decorMeshes": 3,
+    "decorTris": 5052,
+    "deltaDraws": 3,
+    "deltaTris": 5052
+   },
+   "train YEAR_END": {
+    "draws": 134,
+    "tris": 688276,
+    "frameMsMedian": 1362.5,
+    "decorMeshes": 3,
+    "decorTris": 2422,
+    "deltaDraws": 3,
+    "deltaTris": 2422
+   },
+   "train NONE (again)": {
+    "draws": 131,
+    "tris": 685854,
+    "frameMsMedian": 1334.5,
+    "decorMeshes": 0,
+    "decorTris": 0,
+    "deltaDraws": null,
+    "deltaTris": null
+   },
+   "ship NONE": {
+    "draws": 75,
+    "tris": 252231,
+    "frameMsMedian": 975.5,
+    "decorMeshes": 0,
+    "decorTris": 0,
+    "deltaDraws": null,
+    "deltaTris": null
+   },
+   "ship NEW_YEAR": {
+    "draws": 78,
+    "tris": 254913,
+    "frameMsMedian": 1065.1,
+    "decorMeshes": 3,
+    "decorTris": 2682,
+    "deltaDraws": 3,
+    "deltaTris": 2682
+   },
+   "ship SAKURA": {
+    "draws": 78,
+    "tris": 256379,
+    "frameMsMedian": 1019.5,
+    "decorMeshes": 3,
+    "decorTris": 4148,
+    "deltaDraws": 3,
+    "deltaTris": 4148
+   },
+   "ship TANABATA": {
+    "draws": 78,
+    "tris": 253137,
+    "frameMsMedian": 959.1,
+    "decorMeshes": 3,
+    "decorTris": 906,
+    "deltaDraws": 3,
+    "deltaTris": 906
+   },
+   "ship HALLOWEEN": {
+    "draws": 78,
+    "tris": 253758,
+    "frameMsMedian": 1015.3,
+    "decorMeshes": 3,
+    "decorTris": 1527,
+    "deltaDraws": 3,
+    "deltaTris": 1527
+   },
+   "ship CHRISTMAS": {
+    "draws": 78,
+    "tris": 257283,
+    "frameMsMedian": 899.8,
+    "decorMeshes": 3,
+    "decorTris": 5052,
+    "deltaDraws": 3,
+    "deltaTris": 5052
+   },
+   "ship YEAR_END": {
+    "draws": 78,
+    "tris": 254653,
+    "frameMsMedian": 960.3,
+    "decorMeshes": 3,
+    "decorTris": 2422,
+    "deltaDraws": 3,
+    "deltaTris": 2422
+   },
+   "ship NONE (again)": {
+    "draws": 75,
+    "tris": 252231,
+    "frameMsMedian": 886.4,
+    "decorMeshes": 0,
+    "decorTris": 0,
+    "deltaDraws": null,
+    "deltaTris": null
+   }
+  }
+ },
+ "runtime": {
+  "console_errors": 0,
+  "page_errors": 0,
+  "missing_resources": 0,
+  "nan": 0,
+  "infinity": 0
+ },
+ "production_changed_files": [
+  "js/seasonaltheme.js (new)",
+  "js/interior/seasonaldecor.js (new)",
+  "js/interior/train.js (+5 lines)",
+  "js/main.js (+6 lines)",
+  "js/scheduledebug.js (+2 lines)"
+ ],
+ "failures": []
+}

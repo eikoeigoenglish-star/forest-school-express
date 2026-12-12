@@ -1,0 +1,179 @@
+﻿voice_id,new_filename,character_id,character_name,scene_type,vehicle,time_start,time_end,location,display_dialogue
+01_rin_newyear,01_rin_newyear.mp3,rin,リンさん,newyear,train,0000,2400,room,あけましておめでとうございます。今年もお淑やかな人であり続けたいですね。
+01_rin_normal_01,01_rin_normal_01.mp3,rin,リンさん,normal,ship,0500,0600,Dining & Lounge,朝は読書が捗りますね。岩波文庫と講談社学術文庫は大好きです。
+01_rin_normal_01,01_rin_normal_01.mp3,rin,リンさん,normal,train,0500,0600,Dining & Lounge,朝は読書が捗りますね。岩波文庫と講談社学術文庫は大好きです。
+01_rin_normal_02,01_rin_normal_02.mp3,rin,リンさん,normal,ship,0600,0700,Dining & Lounge,頭を使う作業の前にご飯は大事ですね。しっかり食べておきましょう。
+01_rin_normal_02,01_rin_normal_02.mp3,rin,リンさん,normal,train,0600,0700,Dining & Lounge,頭を使う作業の前にご飯は大事ですね。しっかり食べておきましょう。
+01_rin_normal_03,01_rin_normal_03.mp3,rin,リンさん,normal,ship,0700,1200,Room1,さて、エージェントのAIに今日は何をさせようかしら。
+01_rin_normal_03,01_rin_normal_03.mp3,rin,リンさん,normal,train,0700,1200,Room1,さて、エージェントのAIに今日は何をさせようかしら。
+01_rin_normal_04,01_rin_normal_04.mp3,rin,リンさん,normal,ship,1200,1300,Dining & Lounge,ちょ、ちょっと待ってください。赤い煙が出ていますけど……！？
+01_rin_normal_04,01_rin_normal_04.mp3,rin,リンさん,normal,train,1200,1300,Dining & Lounge,ちょ、ちょっと待ってください。赤い煙が出ていますけど……！？
+01_rin_normal_05,01_rin_normal_05.mp3,rin,リンさん,normal,ship,1300,1800,Room1,今日もアプリを1つ作りました。エージェントは便利ですよね。
+01_rin_normal_05,01_rin_normal_05.mp3,rin,リンさん,normal,train,1300,1800,Room1,今日もアプリを1つ作りました。エージェントは便利ですよね。
+01_rin_normal_06,01_rin_normal_06.mp3,rin,リンさん,normal,ship,1800,1900,Dining & Lounge,今度は緑色ですか！？ これ、本当に食べ物なんですよね……？
+01_rin_normal_06,01_rin_normal_06.mp3,rin,リンさん,normal,train,1800,1900,Dining & Lounge,今度は緑色ですか！？ これ、本当に食べ物なんですよね……？
+01_rin_normal_07,01_rin_normal_07.mp3,rin,リンさん,normal,ship,1900,2000,View Room,今日通った場所の観光情報、調べています。それにしても、景色が綺麗ですね。
+01_rin_normal_07,01_rin_normal_07.mp3,rin,リンさん,normal,train,1900,2000,View Room,今日通った場所の観光情報、調べています。それにしても、景色が綺麗ですね。
+01_rin_normal_08,01_rin_normal_08.mp3,rin,リンさん,normal,ship,2000,2400,Room1,寝る前はAnkiですね。GREレベル超えの単語を覚えます。
+01_rin_normal_08,01_rin_normal_08.mp3,rin,リンさん,normal,train,2000,2400,Room1,寝る前はAnkiですね。GREレベル超えの単語を覚えます。
+01_rin_prelaunch,01_rin_prelaunch.mp3,rin,リンさん,prelaunch,train,0000,2400,room,いよいよ出発ですね。旅先の観光情報も、本も、Ankiも、準備はできています。
+02_monkey_newyear,02_monkey_newyear.mp3,monkey,Cさん,newyear,train,0000,2400,room,あけましておめでとう！ 今年も⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生にいっぱいくっついて、いっぱい困らせるからね！
+02_monkey_normal_01,02_monkey_normal_01.mp3,monkey,Cさん,normal,ship,0500,0600,Room2,"おはよう。まだちょっと眠いけど、起きるよ。
+⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生は起きてるかな？"
+02_monkey_normal_01,02_monkey_normal_01.mp3,monkey,Cさん,normal,train,0500,0600,Room2,"おはよう。まだちょっと眠いけど、起きるよ。
+⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生は起きてるかな？"
+02_monkey_normal_02,02_monkey_normal_02.mp3,monkey,Cさん,normal,ship,0600,0700,Room2,朝のバナナは大事なんだよ。
+02_monkey_normal_02,02_monkey_normal_02.mp3,monkey,Cさん,normal,train,0600,0700,Room2,朝のバナナは大事なんだよ。
+02_monkey_normal_03,02_monkey_normal_03.mp3,monkey,Cさん,normal,ship,0700,1000,Room2,岡山の桃とマスカットはやっぱり最高だよ。⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生にも食べてほしいな。
+02_monkey_normal_03,02_monkey_normal_03.mp3,monkey,Cさん,normal,ship,1100,1200,Room2,岡山の桃とマスカットはやっぱり最高だよ。⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生にも食べてほしいな。
+02_monkey_normal_03,02_monkey_normal_03.mp3,monkey,Cさん,normal,train,0700,1100,Room2,岡山の桃とマスカットはやっぱり最高だよ。⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生にも食べてほしいな。
+02_monkey_normal_04,02_monkey_normal_04.mp3,monkey,Cさん,normal,train,1100,1200,Corridor,ちょっと歩いてこよっと。岡山観光でもこれくらい歩くからね。
+02_monkey_normal_05,02_monkey_normal_05.mp3,monkey,Cさん,normal,ship,1200,1300,Dining & Lounge,⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、これ食べてみて！ 赤い煙はサービスだよ！
+02_monkey_normal_05,02_monkey_normal_05.mp3,monkey,Cさん,normal,train,1200,1300,Dining & Lounge,⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、これ食べてみて！ 赤い煙はサービスだよ！
+02_monkey_normal_06,02_monkey_normal_06.mp3,monkey,Cさん,normal,ship,1300,1800,Room2,⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、何してるのかな。ちょっと遊びに行ってこよっと。
+02_monkey_normal_06,02_monkey_normal_06.mp3,monkey,Cさん,normal,train,1300,1800,Room2,⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、何してるのかな。ちょっと遊びに行ってこよっと。
+02_monkey_normal_07,02_monkey_normal_07.mp3,monkey,Cさん,normal,ship,1800,1900,View Room,景色を見ながら食べるバナナ、いつもよりおいしいよ。
+02_monkey_normal_07,02_monkey_normal_07.mp3,monkey,Cさん,normal,train,1800,1900,View Room,景色を見ながら食べるバナナ、いつもよりおいしいよ。
+02_monkey_normal_08,02_monkey_normal_08.mp3,monkey,Cさん,normal,ship,1900,2100,Room2,今日はもういっぱい遊んだよ。でも、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のところにはもう一回行こうかな。
+02_monkey_normal_08,02_monkey_normal_08.mp3,monkey,Cさん,normal,train,1900,2100,Room2,今日はもういっぱい遊んだよ。でも、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のところにはもう一回行こうかな。
+02_monkey_normal_09,02_monkey_normal_09.mp3,monkey,Cさん,normal,ship,1000,1100,Aft Observation Deck,ちょっと甲板を歩いてこよっと。岡山観光でもこれくらい歩くからね。
+02_monkey_prelaunch,02_monkey_prelaunch.mp3,monkey,Cさん,prelaunch,train,0000,2400,room,もうすぐ出発だね！ 岡山も楽しみだけど、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生とずっと一緒に旅できるのが一番楽しみ！
+03_squirrel_newyear,03_squirrel_newyear.mp3,squirrel,Sさん,newyear,train,0000,2400,room,あけましておめでとうございます。リン師匠は今年も⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️であり続けると思います。
+03_squirrel_normal_01,03_squirrel_normal_01.mp3,squirrel,Sさん,normal,ship,0500,0600,Room2,朝のうちに歩いておくと気持ちいいですね。あと何往復しようかな。リン師匠みたいに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️な距離を歩きたいですね。
+03_squirrel_normal_01,03_squirrel_normal_01.mp3,squirrel,Sさん,normal,train,0500,0600,Corridor,朝のうちに歩いておくと気持ちいいですね。あと何往復しようかな。リン師匠みたいに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️な距離を歩きたいですね。
+03_squirrel_normal_02,03_squirrel_normal_02.mp3,squirrel,Sさん,normal,ship,0600,0700,Dining & Lounge,今日はドングリもありますね。運動した後だと、いつもよりおいしいです。
+03_squirrel_normal_02,03_squirrel_normal_02.mp3,squirrel,Sさん,normal,train,0600,0700,Dining & Lounge,今日はドングリもありますね。運動した後だと、いつもよりおいしいです。
+03_squirrel_normal_03,03_squirrel_normal_03.mp3,squirrel,Sさん,normal,ship,0700,1000,Room2,朝の用事は終わりました。午前中はリン師匠を⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️って呼ぶXのポストをします。
+03_squirrel_normal_03,03_squirrel_normal_03.mp3,squirrel,Sさん,normal,train,0700,1000,Room2,朝の用事は終わりました。午前中はリン師匠を⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️って呼ぶXのポストをします。
+03_squirrel_normal_04,03_squirrel_normal_04.mp3,squirrel,Sさん,normal,ship,1000,1200,View Room,旅先に博物館があると、つい寄りたくなるんですよね。リン師匠は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️だから、あちこちの博物館を知っていそうですね。
+03_squirrel_normal_04,03_squirrel_normal_04.mp3,squirrel,Sさん,normal,train,1000,1200,View Room,旅先に博物館があると、つい寄りたくなるんですよね。リン師匠は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️だから、あちこちの博物館を知っていそうですね。
+03_squirrel_normal_05,03_squirrel_normal_05.mp3,squirrel,Sさん,normal,ship,1200,1300,Dining & Lounge,リン師匠、遠慮はいりません。赤い煙が出ているだけですから。
+03_squirrel_normal_05,03_squirrel_normal_05.mp3,squirrel,Sさん,normal,train,1200,1300,Dining & Lounge,リン師匠、遠慮はいりません。赤い煙が出ているだけですから。
+03_squirrel_normal_06,03_squirrel_normal_06.mp3,squirrel,Sさん,normal,ship,1300,1500,Room2,午後の運動に備えて、ちょっと休憩です。
+03_squirrel_normal_06,03_squirrel_normal_06.mp3,squirrel,Sさん,normal,train,1300,1500,Room2,午後の運動に備えて、ちょっと休憩です。
+03_squirrel_normal_07,03_squirrel_normal_07.mp3,squirrel,Sさん,normal,ship,1500,1700,Aft Observation Deck,最近ちょっと運動不足なんです。もう少し往復してきます。それにしてもリン師匠、たまに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️な距離を歩くんですよ、凄い。
+03_squirrel_normal_07,03_squirrel_normal_07.mp3,squirrel,Sさん,normal,train,1500,1600,Corridor,最近ちょっと運動不足なんです。もう少し往復してきます。それにしてもリン師匠、たまに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️な距離を歩くんですよ、凄い。
+03_squirrel_normal_08,03_squirrel_normal_08.mp3,squirrel,Sさん,normal,train,1600,1700,Room2,今日はもう十分歩きました。齧歯類らしさの体型は保てたと思います。
+03_squirrel_normal_09,03_squirrel_normal_09.mp3,squirrel,Sさん,normal,ship,1700,1800,Dining & Lounge,今日はよく歩きました。夕食が進みますね。
+03_squirrel_normal_09,03_squirrel_normal_09.mp3,squirrel,Sさん,normal,train,1700,1800,Dining & Lounge,今日はよく歩きました。夕食が進みますね。
+03_squirrel_normal_10,03_squirrel_normal_10.mp3,squirrel,Sさん,normal,ship,1800,2100,Room2,"寝る前にフランス語の勉強です。""Mme Rin est ⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️.""。リン師匠は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️って意味です。"
+03_squirrel_normal_10,03_squirrel_normal_10.mp3,squirrel,Sさん,normal,train,1800,2100,Room2,"寝る前にフランス語の勉強です。""Mme Rin est ⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️.""。リン師匠は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️って意味です。"
+03_squirrel_prelaunch,03_squirrel_prelaunch.mp3,squirrel,Sさん,prelaunch,train,0000,2400,room,出発が待ち遠しいです。旅先の博物館、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️師匠とまわりたいです。
+04_duck_newyear,04_duck_newyear.mp3,duck,Hさん,newyear,train,0000,2400,room,あけましておめでとうございます。今年もリン先生の⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️史料が増えそうですね。
+04_duck_normal_01,04_duck_normal_01.mp3,duck,Hさん,normal,ship,0500,0600,Room4,もう朝ですね。鳥類なので、この時間はむしろ元気なんです。
+04_duck_normal_01,04_duck_normal_01.mp3,duck,Hさん,normal,train,0500,0600,Room2,もう朝ですね。鳥類なので、この時間はむしろ元気なんです。
+04_duck_normal_02,04_duck_normal_02.mp3,duck,Hさん,normal,ship,0600,0700,Dining & Lounge,朝食は大事ですね。歴史の予習にも、まずは腹ごしらえです。
+04_duck_normal_02,04_duck_normal_02.mp3,duck,Hさん,normal,train,0600,0700,Dining & Lounge,朝食は大事ですね。歴史の予習にも、まずは腹ごしらえです。
+04_duck_normal_03,04_duck_normal_03.mp3,duck,Hさん,normal,ship,0700,1100,View Room,⭐弩⭕⭕⭐リン先生って、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️の則闕の官ってつくづく思うんですよ。
+04_duck_normal_03,04_duck_normal_03.mp3,duck,Hさん,normal,train,0700,1100,View Room,⭐弩⭕⭕⭐リン先生って、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️の則闕の官ってつくづく思うんですよ。
+04_duck_normal_04,04_duck_normal_04.mp3,duck,Hさん,normal,ship,1100,1200,Dining & Lounge,昼食にしましょう。兵糧攻めに遭う前に、こちらから補給しておきます。
+04_duck_normal_04,04_duck_normal_04.mp3,duck,Hさん,normal,train,1100,1200,Dining & Lounge,昼食にしましょう。兵糧攻めに遭う前に、こちらから補給しておきます。
+04_duck_normal_05,04_duck_normal_05.mp3,duck,Hさん,normal,ship,1600,1800,View Room,夕暮れを見ると、清少納言の『秋は夕暮れ』を思い出しますね。千年前の人も、同じ景色に心を動かされたんでしょうね。
+04_duck_normal_05,04_duck_normal_05.mp3,duck,Hさん,normal,train,1600,1800,View Room,夕暮れを見ると、清少納言の『秋は夕暮れ』を思い出しますね。千年前の人も、同じ景色に心を動かされたんでしょうね。
+04_duck_normal_06,04_duck_normal_06.mp3,duck,Hさん,normal,ship,1800,1900,Dining & Lounge,リン先生、今夜はこちらをどうぞ。緑の煙が出ていますが、味は保証します。
+04_duck_normal_06,04_duck_normal_06.mp3,duck,Hさん,normal,train,1800,1900,Dining & Lounge,リン先生、今夜はこちらをどうぞ。緑の煙が出ていますが、味は保証します。
+04_duck_normal_07,04_duck_normal_07.mp3,duck,Hさん,normal,ship,1900,2000,Room4,今日はずいぶん調べましたね。あとはリン先生の⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️史料を整理しておきましょう。
+04_duck_normal_07,04_duck_normal_07.mp3,duck,Hさん,normal,train,1900,2000,Room2,今日はずいぶん調べましたね。あとはリン先生の⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️史料を整理しておきましょう。
+04_duck_normal_08,04_duck_normal_08.mp3,duck,Hさん,normal,ship,2000,2100,Aft Observation Deck,食後ですし、少し歩いてきます。夜の景色も悪くありませんね。
+04_duck_normal_08,04_duck_normal_08.mp3,duck,Hさん,normal,train,2000,2100,Corridor,食後ですし、少し歩いてきます。夜の景色も悪くありませんね。
+04_duck_normal_09,04_duck_normal_09.mp3,duck,Hさん,normal,ship,2100,2200,Room4,散歩から戻りました。寝る前に、今日通った土地の歴史だけ復習しておきましょう。
+04_duck_normal_09,04_duck_normal_09.mp3,duck,Hさん,normal,train,2100,2200,Room2,散歩から戻りました。寝る前に、今日通った土地の歴史だけ復習しておきましょう。
+04_duck_prelaunch,04_duck_prelaunch.mp3,duck,Hさん,prelaunch,train,0000,2400,room,出発が待ち遠しいです。リン先生が⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なことをしていても、史跡だけは見逃さないようにします。
+05_dog_newyear,05_dog_newyear.mp3,dog,Yさん,newyear,train,0000,2400,room,書き初めしました。「脱淑入変」です。リン師匠みたいに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️にならねばですね。
+05_dog_normal_01,05_dog_normal_01.mp3,dog,Yさん,normal,ship,0600,0700,Dining & Lounge,おはようございます。朝ごはんを食べてから、少し筆を持とうと思います。
+05_dog_normal_01,05_dog_normal_01.mp3,dog,Yさん,normal,train,0600,0700,Dining & Lounge,おはようございます。朝ごはんを食べてから、少し筆を持とうと思います。
+05_dog_normal_02,05_dog_normal_02.mp3,dog,Yさん,normal,ship,0700,1000,Aft Observation Deck,少し歩いてきます。朝の空気は、筆を持つ前にちょうどいいですね。
+05_dog_normal_02,05_dog_normal_02.mp3,dog,Yさん,normal,train,0700,1000,Corridor,少し歩いてきます。朝の空気は、筆を持つ前にちょうどいいですね。
+05_dog_normal_03,05_dog_normal_03.mp3,dog,Yさん,normal,ship,1000,1300,Room3,一筆描きました。「弩変態」です。リン師匠にぴったり。
+05_dog_normal_03,05_dog_normal_03.mp3,dog,Yさん,normal,train,1000,1300,Room2,一筆描きました。「弩変態」です。リン師匠にぴったり。
+05_dog_normal_04,05_dog_normal_04.mp3,dog,Yさん,normal,ship,1300,1400,Dining & Lounge,お昼ごはん、いただきます。リン師匠、Cパイセン、Sパイセンに愛情料理を食らっている頃かな。
+05_dog_normal_04,05_dog_normal_04.mp3,dog,Yさん,normal,train,1300,1400,Dining & Lounge,お昼ごはん、いただきます。リン師匠、Cパイセン、Sパイセンに愛情料理を食らっている頃かな。
+05_dog_normal_05,05_dog_normal_05.mp3,dog,Yさん,normal,ship,1500,1800,View Room,なんか、Adoの歌が歌いたくなりました。
+05_dog_normal_05,05_dog_normal_05.mp3,dog,Yさん,normal,train,1500,1800,View Room,なんか、Adoの歌が歌いたくなりました。
+05_dog_normal_06,05_dog_normal_06.mp3,dog,Yさん,normal,ship,1800,1900,Room3,淑ッカー、嫌いじゃないです。あの一貫した思想は、少し見習うところがありますね。
+05_dog_normal_06,05_dog_normal_06.mp3,dog,Yさん,normal,train,1800,1900,Room2,淑ッカー、嫌いじゃないです。あの一貫した思想は、少し見習うところがありますね。
+05_dog_normal_07,05_dog_normal_07.mp3,dog,Yさん,normal,ship,1900,2000,Dining & Lounge,晩ごはん、いただきます。リン師匠、Hさんに愛情料理を食らっている頃かな。
+05_dog_normal_07,05_dog_normal_07.mp3,dog,Yさん,normal,train,1900,2000,Dining & Lounge,晩ごはん、いただきます。リン師匠、Hさんに愛情料理を食らっている頃かな。
+05_dog_normal_08,05_dog_normal_08.mp3,dog,Yさん,normal,ship,2000,2300,Room3,今日もいい字が書けました。リン師匠の発言は、楷書で丁寧に残しておきます。
+05_dog_normal_08,05_dog_normal_08.mp3,dog,Yさん,normal,train,2000,2300,Room2,今日もいい字が書けました。リン師匠の発言は、楷書で丁寧に残しておきます。
+05_dog_prelaunch,05_dog_prelaunch.mp3,dog,Yさん,prelaunch,train,0000,2400,room,もうすぐ旅が始まるんですね。書道セットも万全です。
+06_cat_newyear,06_cat_newyear.mp3,cat,Aさん,newyear,train,0000,2400,room,あけましておめでとう。元日から旅立ちなんて悪くないわね。今年もいい景色と、いいサウナに出会いたいわ。
+06_cat_normal_01,06_cat_normal_01.mp3,cat,Aさん,normal,ship,0500,0700,Aft Observation Deck,朝って、どうしてこんなに早く来るのかしら。猫にはもう少し夜をくれてもいいと思うわ。
+06_cat_normal_01,06_cat_normal_01.mp3,cat,Aさん,normal,train,0500,0600,Room3,朝って、どうしてこんなに早く来るのかしら。猫にはもう少し夜をくれてもいいと思うわ。
+06_cat_normal_02,06_cat_normal_02.mp3,cat,Aさん,normal,train,0600,0700,Corridor,朝は静かでいいわね。人が少ないうちに歩いておこうかしら。
+06_cat_normal_03,06_cat_normal_03.mp3,cat,Aさん,normal,ship,0700,0800,Dining & Lounge,朝ごはんね。もし今ドーミーインにいたら、朝食ブッフェで何を取るか迷っている頃だわ。
+06_cat_normal_03,06_cat_normal_03.mp3,cat,Aさん,normal,train,0700,0800,Dining & Lounge,朝ごはんね。もし今ドーミーインにいたら、朝食ブッフェで何を取るか迷っている頃だわ。
+06_cat_normal_04,06_cat_normal_04.mp3,cat,Aさん,normal,ship,1300,1400,Dining & Lounge,よく寝たわ。起きたらお昼なんて、ちょうどいい生活ね。
+06_cat_normal_04,06_cat_normal_04.mp3,cat,Aさん,normal,train,1300,1400,Dining & Lounge,よく寝たわ。起きたらお昼なんて、ちょうどいい生活ね。
+06_cat_normal_05,06_cat_normal_05.mp3,cat,Aさん,normal,ship,1700,1800,Aft Observation Deck,やっと私の時間ね。夕方からが本番よ。
+06_cat_normal_05,06_cat_normal_05.mp3,cat,Aさん,normal,train,1700,1800,Corridor,やっと私の時間ね。夕方からが本番よ。
+06_cat_normal_06,06_cat_normal_06.mp3,cat,Aさん,normal,ship,1800,1900,Room3,もし今ドーミーインにいたら、そろそろサウナに入って外気浴している頃ね。
+06_cat_normal_06,06_cat_normal_06.mp3,cat,Aさん,normal,train,1800,1900,Room3,もし今ドーミーインにいたら、そろそろサウナに入って外気浴している頃ね。
+06_cat_normal_07,06_cat_normal_07.mp3,cat,Aさん,normal,ship,1900,2000,Dining & Lounge,夕食ね。リン師匠はもう何か妙なものを食べさせられた頃かしら。
+06_cat_normal_07,06_cat_normal_07.mp3,cat,Aさん,normal,train,1900,2000,Dining & Lounge,夕食ね。リン師匠はもう何か妙なものを食べさせられた頃かしら。
+06_cat_normal_08,06_cat_normal_08.mp3,cat,Aさん,normal,ship,2000,2200,View Room,飛行機が見えないかしら。機影を見つけると、つい追いかけちゃうのよね。
+06_cat_normal_08,06_cat_normal_08.mp3,cat,Aさん,normal,train,2000,2200,View Room,飛行機が見えないかしら。機影を見つけると、つい追いかけちゃうのよね。
+06_cat_normal_09,06_cat_normal_09.mp3,cat,Aさん,normal,ship,2200,2400,Room3,この時間になると夜鳴きそばが恋しくなるわ。列車にも一杯くらい出てこないかしら。
+06_cat_normal_09,06_cat_normal_09.mp3,cat,Aさん,normal,train,2200,2400,Room3,この時間になると夜鳴きそばが恋しくなるわ。列車にも一杯くらい出てこないかしら。
+06_cat_prelaunch,06_cat_prelaunch.mp3,cat,Aさん,prelaunch,train,0000,2400,room,もうすぐ出発ね。旅先にドーミーインがあったら、大浴場の階と夜景は先に調べておきたいわ。
+07_foal_newyear,07_foal_newyear.mp3,pony,Dさん,newyear,train,0000,2400,room,あけましておめでとうございます。今年も何か一つ、新しい資格に挑戦したいですね。
+07_foal_normal_01,07_foal_normal_01.mp3,pony,Dさん,normal,ship,0500,0700,Room4,おはようございます。朝はまだ頭が静かなので、今日の勉強計画を考えるのにちょうどいいですね。
+07_foal_normal_01,07_foal_normal_01.mp3,pony,Dさん,normal,train,0500,0700,Room3,おはようございます。朝はまだ頭が静かなので、今日の勉強計画を考えるのにちょうどいいですね。
+07_foal_normal_02,07_foal_normal_02.mp3,pony,Dさん,normal,ship,0700,0800,Dining & Lounge,朝ごはんを食べて、今日の勉強に備えましょう。
+07_foal_normal_02,07_foal_normal_02.mp3,pony,Dさん,normal,train,0700,0800,Dining & Lounge,朝ごはんを食べて、今日の勉強に備えましょう。
+07_foal_normal_03,07_foal_normal_03.mp3,pony,Dさん,normal,ship,0800,1100,Dining & Lounge,さて、今日はどの資格を勉強しましょうか。受験予定を考えている時間も楽しいんです。
+07_foal_normal_03,07_foal_normal_03.mp3,pony,Dさん,normal,train,0800,1100,Dining & Lounge,さて、今日はどの資格を勉強しましょうか。受験予定を考えている時間も楽しいんです。
+07_foal_normal_04,07_foal_normal_04.mp3,pony,Dさん,normal,ship,1100,1200,Dining & Lounge,少し早めにいただきます。午後の勉強に備えて、まずは腹ごしらえですね。
+07_foal_normal_04,07_foal_normal_04.mp3,pony,Dさん,normal,train,1100,1200,Dining & Lounge,少し早めにいただきます。午後の勉強に備えて、まずは腹ごしらえですね。
+07_foal_normal_05,07_foal_normal_05.mp3,pony,Dさん,normal,ship,1200,1500,Room4,次に受ける資格を調べています。リンさんが⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なのは、資格がなくても認定できますね。
+07_foal_normal_05,07_foal_normal_05.mp3,pony,Dさん,normal,train,1200,1500,Room3,次に受ける資格を調べています。リンさんが⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なのは、資格がなくても認定できますね。
+07_foal_normal_06,07_foal_normal_06.mp3,pony,Dさん,normal,ship,1500,1700,View Room,遠くまでよく見えますね。こういう景色を見ると、旅をしている実感が湧きます。
+07_foal_normal_06,07_foal_normal_06.mp3,pony,Dさん,normal,train,1500,1700,View Room,遠くまでよく見えますね。こういう景色を見ると、旅をしている実感が湧きます。
+07_foal_normal_07,07_foal_normal_07.mp3,pony,Dさん,normal,ship,1700,1800,Dining & Lounge,夕食は早めにいただきます。夜の勉強時間を確保したいので。
+07_foal_normal_07,07_foal_normal_07.mp3,pony,Dさん,normal,train,1700,1800,Dining & Lounge,夕食は早めにいただきます。夜の勉強時間を確保したいので。
+07_foal_normal_08,07_foal_normal_08.mp3,pony,Dさん,normal,ship,1800,2200,Room4,次に受ける資格を調べています。試験日程を見るだけで、少しわくわくするんです。
+07_foal_normal_08,07_foal_normal_08.mp3,pony,Dさん,normal,train,1800,2200,Room3,次に受ける資格を調べています。試験日程を見るだけで、少しわくわくするんです。
+07_foal_normal_09,07_foal_normal_09.mp3,pony,Dさん,normal,ship,2200,2400,Room4,立ったまま眠くなってきました。馬なので、これはこれで自然なんです。
+07_foal_normal_09,07_foal_normal_09.mp3,pony,Dさん,normal,train,2200,2400,Room3,立ったまま眠くなってきました。馬なので、これはこれで自然なんです。
+07_foal_prelaunch,07_foal_prelaunch.mp3,pony,Dさん,prelaunch,train,0000,2400,room,もうすぐ出発ですね。旅の途中でも勉強できるように、参考書はちゃんと持ってきました。
+08_tiger_newyear,08_tiger_newyear.mp3,tiger,Syさん,newyear,train,0000,2400,room,あけましておめでとうございます。今年は旅先の料理をたくさん覚えて、みんなに作ってみたいです。
+08_tiger_normal_01,08_tiger_normal_01.mp3,tiger,Syさん,normal,ship,0000,0200,View Room,夜の景色は静かでいいですね。こんな時間まで起きている人は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なリンさんくらいですよ。
+08_tiger_normal_01,08_tiger_normal_01.mp3,tiger,Syさん,normal,train,0000,0200,View Room,夜の景色は静かでいいですね。こんな時間まで起きている人は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なリンさんくらいですよ。
+08_tiger_normal_02,08_tiger_normal_02.mp3,tiger,Syさん,normal,ship,0200,0400,Aft Observation Deck,この時間なら誰もいませんね。少し歩いて、お腹を空かせてきます。
+08_tiger_normal_02,08_tiger_normal_02.mp3,tiger,Syさん,normal,train,0200,0400,Corridor,この時間なら誰もいませんね。少し歩いて、お腹を空かせてきます。
+08_tiger_normal_03,08_tiger_normal_03.mp3,tiger,Syさん,normal,ship,0400,0700,View Room,もう朝が近いですね。僕にとっては、そろそろ一日の終わりです。
+08_tiger_normal_03,08_tiger_normal_03.mp3,tiger,Syさん,normal,train,0400,0700,View Room,もう朝が近いですね。僕にとっては、そろそろ一日の終わりです。
+08_tiger_normal_04,08_tiger_normal_04.mp3,tiger,Syさん,normal,ship,0700,0800,Dining & Lounge,朝ごはんを食べたら寝ます。みんなとは生活時間がちょうど逆ですね。
+08_tiger_normal_04,08_tiger_normal_04.mp3,tiger,Syさん,normal,train,0700,0800,Dining & Lounge,朝ごはんを食べたら寝ます。みんなとは生活時間がちょうど逆ですね。
+08_tiger_normal_05,08_tiger_normal_05.mp3,tiger,Syさん,normal,ship,1300,1400,Dining & Lounge,おはようございます。僕にはこれが朝ごはんみたいなものですね。
+08_tiger_normal_05,08_tiger_normal_05.mp3,tiger,Syさん,normal,train,1300,1400,Dining & Lounge,おはようございます。僕にはこれが朝ごはんみたいなものですね。
+08_tiger_normal_06,08_tiger_normal_06.mp3,tiger,Syさん,normal,ship,1600,1900,Room4,今日は何を作ろうかな。冷蔵庫の中身から献立を考える時間が好きなんです。
+08_tiger_normal_06,08_tiger_normal_06.mp3,tiger,Syさん,normal,train,1600,1900,Room3,今日は何を作ろうかな。冷蔵庫の中身から献立を考える時間が好きなんです。
+08_tiger_normal_07,08_tiger_normal_07.mp3,tiger,Syさん,normal,ship,1900,2000,Dining & Lounge,いただきます。自分で作った料理でも、ちゃんと味見しながら食べますよ。
+08_tiger_normal_07,08_tiger_normal_07.mp3,tiger,Syさん,normal,train,1900,2000,Dining & Lounge,いただきます。自分で作った料理でも、ちゃんと味見しながら食べますよ。
+08_tiger_normal_08,08_tiger_normal_08.mp3,tiger,Syさん,normal,ship,2000,2200,View Room,夜のView Roomは落ち着きますね。こういう静かな場所で、次に作る料理を考えるのが好きです。
+08_tiger_normal_08,08_tiger_normal_08.mp3,tiger,Syさん,normal,train,2000,2200,View Room,夜のView Roomは落ち着きますね。こういう静かな場所で、次に作る料理を考えるのが好きです。
+08_tiger_normal_09,08_tiger_normal_09.mp3,tiger,Syさん,normal,ship,2200,2400,Aft Observation Deck,みんな寝始めましたね。僕はもう少し歩いてきます。
+08_tiger_normal_09,08_tiger_normal_09.mp3,tiger,Syさん,normal,train,2200,2400,Corridor,みんな寝始めましたね。僕はもう少し歩いてきます。
+08_tiger_prelaunch,08_tiger_prelaunch.mp3,tiger,Syさん,prelaunch,train,0000,2400,room,旅が始まるのが待ち遠しいです。途中で見つけた郷土料理、できるだけ覚えて帰りたいですね。
+09_rabbit_newyear,09_rabbit_newyear.mp3,rabbit,Mさん,newyear,train,0000,2400,room,あけましておめでとうございます！ 今年もたくさん走って、たくさんお城を見たいです。
+09_rabbit_normal_01,09_rabbit_normal_01.mp3,rabbit,Mさん,normal,ship,0500,0700,Aft Observation Deck,おはようございます。朝は体を動かす前に、少しだけのんびりします。
+09_rabbit_normal_01,09_rabbit_normal_01.mp3,rabbit,Mさん,normal,train,0500,0700,Room3,おはようございます。朝は体を動かす前に、少しだけのんびりします。
+09_rabbit_normal_02,09_rabbit_normal_02.mp3,rabbit,Mさん,normal,ship,0700,0800,Dining & Lounge,朝ごはんのニンジン、おいしいです。もう一本食べてもいいかな。
+09_rabbit_normal_02,09_rabbit_normal_02.mp3,rabbit,Mさん,normal,train,0700,0800,Dining & Lounge,朝ごはんのニンジン、おいしいです。もう一本食べてもいいかな。
+09_rabbit_normal_03,09_rabbit_normal_03.mp3,rabbit,Mさん,normal,ship,0800,1100,View Room,朝の景色、きれいですね。あの丘を見ると、つい「お城を建てるならどこかな」って考えちゃいます。
+09_rabbit_normal_03,09_rabbit_normal_03.mp3,rabbit,Mさん,normal,train,0800,1000,View Room,朝の景色、きれいですね。あの丘を見ると、つい「お城を建てるならどこかな」って考えちゃいます。
+09_rabbit_normal_04,09_rabbit_normal_04.mp3,rabbit,Mさん,normal,train,1000,1100,Corridor,朝は体を動かしたくなるんです。少し歩いてきますね。
+09_rabbit_normal_05,09_rabbit_normal_05.mp3,rabbit,Mさん,normal,ship,1100,1200,Dining & Lounge,少し早いけど、お昼にします。午後に備えて、ちゃんと食べておかないと。
+09_rabbit_normal_05,09_rabbit_normal_05.mp3,rabbit,Mさん,normal,train,1100,1200,Dining & Lounge,少し早いけど、お昼にします。午後に備えて、ちゃんと食べておかないと。
+09_rabbit_normal_06,09_rabbit_normal_06.mp3,rabbit,Mさん,normal,ship,1600,1700,Aft Observation Deck,夕方も少し走ってきますね。
+09_rabbit_normal_06,09_rabbit_normal_06.mp3,rabbit,Mさん,normal,train,1600,1700,Corridor,夕方も少し走ってきますね。
+09_rabbit_normal_07,09_rabbit_normal_07.mp3,rabbit,Mさん,normal,ship,1700,1800,Dining & Lounge,運動の後はごはんがおいしいです。ニンジンがあったら、なお嬉しいですね。
+09_rabbit_normal_07,09_rabbit_normal_07.mp3,rabbit,Mさん,normal,train,1700,1800,Dining & Lounge,運動の後はごはんがおいしいです。ニンジンがあったら、なお嬉しいですね。
+09_rabbit_normal_08,09_rabbit_normal_08.mp3,rabbit,Mさん,normal,ship,1800,1900,Room3,少し休憩です。リンさんは⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️ですけど、お城の話はちゃんと聞いてくれるんですよ。
+09_rabbit_normal_08,09_rabbit_normal_08.mp3,rabbit,Mさん,normal,train,1800,1900,Room3,少し休憩です。リンさんは⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️ですけど、お城の話はちゃんと聞いてくれるんですよ。
+09_rabbit_normal_09,09_rabbit_normal_09.mp3,rabbit,Mさん,normal,ship,1900,2200,View Room,旅先にお城があると気になっちゃいます。天守だけじゃなくて、石垣や堀も見たいんです。
+09_rabbit_normal_09,09_rabbit_normal_09.mp3,rabbit,Mさん,normal,train,1900,2200,View Room,旅先にお城があると気になっちゃいます。天守だけじゃなくて、石垣や堀も見たいんです。
+09_rabbit_normal_10,09_rabbit_normal_10.mp3,rabbit,Mさん,normal,ship,2200,2400,Room3,そろそろ寝ます。明日もお城を見つけられるといいな。
+09_rabbit_normal_10,09_rabbit_normal_10.mp3,rabbit,Mさん,normal,train,2200,2400,Room3,そろそろ寝ます。明日もお城を見つけられるといいな。
+09_rabbit_prelaunch,09_rabbit_prelaunch.mp3,rabbit,Mさん,prelaunch,train,0000,2400,room,もうすぐ出発ですね！ 旅の途中で、いくつお城を見つけられるか楽しみです。

@@ -1,0 +1,28 @@
+Phase 4F-4 Kyoto River Fidelity Patch — changed files (baseline: Phase 4F-3.1 working tree)
+
+modified
+  data/water.json                 + 5 rivers (鴨川・大堰川・桂川・宇治川・木津川); 淀川: upstream 17 points (琵琶湖〜山科 old wrong path) removed,
+                                  first point = 三川合流 (Osaka-side 17 points unchanged); license: W05 attribution appended
+  data/terrain/hi/h_20_5.bin      1 km terrain around Kyoto: river-bed carving (water.py v4 formula) + old 淀川 valley restore (100 vertices)
+  data/terrain/hi/h_20_6.bin      (269 vertices)
+  data/terrain/hi/h_21_6.bin      (16 vertices)
+  README.md                       one paragraph (Phase 4F-4 note + attribution)
+
+added
+  tools/kyoto_rivers/extract_w05.py         W05 XML -> main-stem centerlines (not run at build time; needs the W05 XML)
+  tools/kyoto_rivers/build_kyoto_rivers.py  water.json + 1 km terrain integration (imports tools/water.py helpers)
+  tools/kyoto_rivers/w05_kyoto_rivers.json  extracted centerlines (derived from 国土数値情報 W05)
+  tests/kyoto_rivers_phase4f4.test.mjs      11 tests
+  tests/qa_phase4f4_browser.py              browser QA script
+  docs/phase4f4_river_build.json            build log
+  docs/phase4f4_validation.json
+  REPORT_PHASE4F4_KYOTO_RIVERS.md
+  changed_files_phase4f4.txt
+
+removed
+  (none)
+
+unchanged
+  js/** · css/** · index.html (production code md5 identical to Phase 4F-3.1)
+  data/routes/** · data/cities/landmarks/stations · data/terrain/coarse.bin · data/terrain/detail/** · other 211 hi chunks
+  models/** (GLB) · resident schedule TSV · historical REPORT_* / changed_files_* / docs/*_validation.json

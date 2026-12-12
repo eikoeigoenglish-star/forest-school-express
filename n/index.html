@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>FOREST SCHOOL EXPRESS — Stage</title>
+  <meta name="description" content="DHT EXPRESS 用 広域3Dステージ（北緯37°40'23''以南の日本）" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23ffc24a%27/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/audio.css" /><!-- 【Voice】歯車・音声設定モーダル -->
+  <link rel="stylesheet" href="./css/portal.css" /><!-- 【Portal】ホログラムの車内エンタメポータル・動画 / ラジオのプレイヤー -->
+  <!-- Three.js はリポジトリ内に同梱（CDN 不要・相対パスなので GitHub Pages のサブパスでも動く） -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./js/vendor/three.module.js",
+        "three/addons/": "./js/vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" tabindex="0" aria-label="3D stage"></canvas>
+    <div id="labels-layer" aria-hidden="true"></div>
+
+    <!-- v9: 左上はアイコンだけ（新幹線 = 列車を追跡 / 船 = 船を追跡 / 地図 = MAP VIEW / 目玉 = EXPLORE VIEW） -->
+    <header class="panel panel--top hud-dark" aria-label="表示モード">
+      <div class="modes" role="tablist" aria-label="表示モード">
+        <button class="mode" data-mode="vehicle" data-vehicle="train" role="tab" title="列車を追跡（VEHICLE VIEW）  3" aria-label="列車を追跡">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15.6V10c0-1 .8-1.8 1.8-1.8h9.6c3.3 0 6.4 2.2 8.1 5.2.4.8-.1 1.8-1 1.8z" fill="currentColor"/><path d="M14.6 9.6c2 .4 3.7 1.6 4.8 3.2h-4.8z" fill="var(--icon-cut)"/><path d="M4 10.2h2.6v2.4H4zM7.6 10.2h2.6v2.4H7.6zM11.2 10.2h2.3v2.4h-2.3z" fill="var(--icon-cut)"/><path d="M2 14.1h19.4" stroke="var(--icon-cut)" stroke-width=".9"/><path d="M1.5 18.4h21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="6" cy="16.9" r=".9" fill="currentColor"/><circle cx="15.5" cy="16.9" r=".9" fill="currentColor"/></svg>
+        </button>
+        <button class="mode" data-mode="vehicle" data-vehicle="ship" role="tab" title="船を追跡（VEHICLE VIEW）" aria-label="船を追跡">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13h19l-2.4 4.1c-.3.5-.8.8-1.4.8H6.3c-.6 0-1.1-.3-1.4-.8z" fill="currentColor"/><path d="M6 12.6V9.4c0-.6.4-1 1-1h7.6c1.9 0 3.5 1.8 4 4.2z" fill="currentColor"/><path d="M7.5 9.9h1.9v1.5H7.5zM10.4 9.9h1.9v1.5h-1.9zM13.3 9.9h1.9v1.5h-1.9z" fill="var(--icon-cut)"/><path d="M8.6 8.3V5.6c0-.4.3-.7.7-.7h1.5c.4 0 .7.3.7.7v2.7z" fill="currentColor"/><path d="M1.8 21c1.4 0 1.4-.9 2.8-.9s1.4.9 2.8.9 1.4-.9 2.8-.9 1.4.9 2.8.9 1.4-.9 2.8-.9 1.4.9 2.8.9 1.4-.9 2.8-.9" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <button class="mode" data-mode="map" role="tab" title="MAP VIEW  1" aria-label="MAP VIEW">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.2 9 4l6 2.2 5.5-2.2v13.8L15 20l-6-2.2-5.5 2.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 4v13.8M15 6.2V20" stroke="currentColor" stroke-width="1.7"/></svg>
+        </button>
+        <button class="mode" data-mode="explore" role="tab" title="EXPLORE VIEW  2" aria-label="EXPLORE VIEW">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.3" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- v9: CAMERA は折りたたみ（通常は「CAMERA ▼」だけ） -->
+    <nav class="panel panel--presets fold hud-dark" id="presets" aria-label="カメラプリセット">
+      <button class="fold__head" id="presets-toggle" aria-expanded="false" aria-controls="preset-list">CAMERA <span class="fold__arrow">▼</span></button>
+      <div id="preset-list" class="presets fold__body"></div>
+    </nav>
+
+    <!-- v9: CONTROLS も折りたたみ。開くと今のモードの操作説明 -->
+    <section class="panel panel--help fold hud-dark" id="help">
+      <button class="fold__head" id="help-toggle" aria-expanded="false" title="H">CONTROLS <span class="fold__arrow">▼</span></button>
+      <div class="fold__body">
+        <div class="help help--map">
+          <p><b>左ドラッグ</b> 回転　<b>右ドラッグ</b> パン</p>
+          <p><b>ホイール</b> ズーム（カーソル位置へ）</p>
+          <p><b>中ドラッグ</b> ズーム　<b>矢印キー</b> パン</p>
+        </div>
+        <!-- v13: タッチ端末の MAP VIEW -->
+        <div class="help help--map-touch">
+          <p><b>1 本指ドラッグ</b> 回転</p>
+          <p><b>2 本指ドラッグ</b> 移動　<b>ピンチ</b> ズーム</p>
+          <p><b>列車をタップ</b> 乗車</p>
+        </div>
+        <div class="help help--explore">
+          <p><b>W / ↑</b> 前進　<b>S / ↓</b> 後退</p>
+          <p><b>A / ←</b> 左旋回　<b>D / →</b> 右旋回</p>
+          <p><b>Q</b> 下降　<b>E</b> 上昇　<b>Shift</b> 高速飛行</p>
+          <p><b>クリック</b> マウス視点ON　<b>Esc</b> 解除</p>
+        </div>
+        <div class="help help--vehicle">
+          <p><b>ドラッグ</b> 追跡の向きを調整</p>
+          <p class="only-pc"><b>ホイール</b> 追跡の距離</p>
+          <p class="only-touch"><b>列車をタップ</b> 乗車</p>
+          <p><b>列車 / 船</b>（左上のアイコン） 追跡対象を切替</p>
+        </div>
+        <p class="help__keys only-pc"><kbd>1</kbd>地図 <kbd>2</kbd>探索 <kbd>3</kbd>追跡　<kbd>L</kbd>地名 <kbd>B</kbd>都市 <kbd>R</kbd>ルート <kbd>H</kbd>操作説明</p>
+      </div>
+    </section>
+
+    <!-- v15 → 【Phase 4F-2】Journey Progress（MAP dark HUD。昨日 → 今日・電光掲示板の案内・再生・最小化） -->
+    <section class="panel panel--dht jp hud-dark" id="dht-progress" data-hud-theme="dark" aria-label="Journey Progress">
+      <div class="jp__body">
+        <div class="jp__slab">
+          <i class="jp__edge" aria-hidden="true"></i>
+          <header class="jp__head">
+            <span class="jp__rule" aria-hidden="true"></span>
+            <h2 class="jp__title">Journey Progress</h2>
+            <span class="jp__rule" aria-hidden="true"></span>
+            <!-- 【Snapshot:begin】SNS 用の半画面表示へ（画面上は記号 ⛶ だけ。名前は aria-label / title） -->
+            <button type="button" class="jp__snap" data-act="snapshot" aria-pressed="false" aria-controls="dht-snapshot" title="スナップショットモード（Snapshot mode）" aria-label="スナップショットモード">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <!-- 【Snapshot:end】 -->
+            <button type="button" class="jp__min" data-act="minimize" aria-expanded="true" aria-controls="dht-progress" title="最小化" aria-label="Journey Progress を最小化">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </header>
+          <div class="jp__dist dht-hud__grid" aria-live="polite">
+            <div class="jp__col">
+              <span class="dht-hud__cap">Yesterday</span>
+              <span class="dht-hud__prev"><b>–</b><small>km</small></span>
+            </div>
+            <span class="dht-hud__arrow" aria-label="から">
+              <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 12h21M17 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="jp__col jp__col--today">
+              <span class="dht-hud__cap dht-hud__cap--today">Today</span>
+              <span class="dht-hud__today"><b>–</b><small>km</small></span>
+            </div>
+          </div>
+          <!-- 電光掲示板（1 行目：次は / まもなく / ただ今 + 駅・港、2 行目：現在地） -->
+          <div class="jp__led" data-mode="rail" role="status" aria-live="polite">
+            <div class="jp__led-row">
+              <span class="jp__led-icon" aria-hidden="true">
+                <svg class="jp__ico-rail" viewBox="0 0 24 24"><rect x="5" y="2.8" width="14" height="15" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.2 10.4h13.6" stroke="currentColor" stroke-width="1.9"/><rect x="8" y="5.3" width="8" height="2.6" rx="1" fill="currentColor" opacity=".55"/><circle cx="8.9" cy="13.9" r="1.2" fill="currentColor"/><circle cx="15.1" cy="13.9" r="1.2" fill="currentColor"/><path d="M8.2 17.6 6 21.2M15.8 17.6 18 21.2M7.4 19.6h9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <svg class="jp__ico-ship" viewBox="0 0 24 24"><path d="M3 13.2h18l-2.3 4c-.3.5-.8.8-1.4.8H6.7c-.6 0-1.1-.3-1.4-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.4 12.8V9.6c0-.6.4-1 1-1h7.3c1.8 0 3.3 1.7 3.8 4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.2 8.4V5.6h3v2.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2.5 21.2c1.3 0 1.3-.8 2.6-.8s1.3.8 2.6.8 1.3-.8 2.6-.8 1.3.8 2.6.8 1.3-.8 2.6-.8 1.3.8 2.6.8 1.3-.8 2.6-.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </span>
+              <span class="jp__led-sep" aria-hidden="true"></span>
+              <span class="jp__led-text"><span class="jp__led-ann" data-led="ann">―</span><span class="jp__led-tgt" data-led="target"></span></span>
+            </div>
+            <div class="jp__led-row">
+              <span class="jp__led-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 21.4s-6.4-6.3-6.4-11.2a6.4 6.4 0 0 1 12.8 0c0 4.9-6.4 11.2-6.4 11.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10.1" r="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
+              </span>
+              <span class="jp__led-sep" aria-hidden="true"></span>
+              <span class="jp__led-text"><span class="jp__led-lab">現在地：</span><span class="jp__led-place" data-led="place"></span></span>
+            </div>
+          </div>
+          <button type="button" class="dht-play jp__play" data-act="replay" title="昨日 → 今日 を再生" aria-label="昨日から今日を再生">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .7.8 1.1 1.4.7l9.6-6.4c.5-.3.5-1.1 0-1.4L9.4 4.9C8.8 4.5 8 4.9 8 5.6z" fill="currentColor"/></svg>
+          </button>
+          <div class="dht-hud__msg"></div>
+          <!-- ?debug=1 のときだけ表示（API の取得方式・時間帯・区間・現在 km・scene） -->
+          <div class="dht-hud__debug"><span class="dht-hud__src"></span> <span class="dht-hud__tod"></span> <span class="dht-hud__mode"></span> <span class="dht-hud__delta"></span> <span class="dht-hud__live"></span> <span class="dht-hud__scene"></span></div>
+        </div>
+        <i class="jp__notch" aria-hidden="true"></i>
+      </div>
+      <!-- 最小化したとき：今日の距離と再展開ボタンだけ -->
+      <button type="button" class="jp__mini" data-act="expand" title="Journey Progress を開く" aria-label="Journey Progress を開く" hidden>
+        <span class="jp__mini-cap">今日</span><b class="jp__mini-km">–</b><small>km</small>
+        <span class="jp__mini-btn" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="4.5" y="4.5" width="11" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span>
+      </button>
+    </section>
+
+    <!-- 【Snapshot:begin】SNS 投稿用スクリーンショットの半画面ペイン（横長 = 右半分 / 縦長 = 上半分）。
+         値は Journey Progress（js/progress.js の ProgressHud）が吹き出しと同じ文字列を同じタイミングで書く -->
+    <section class="snap hud-dark" id="dht-snapshot" data-hud-theme="dark" aria-label="Journey Progress スナップショット" hidden>
+      <div class="snap__inner">
+        <header class="snap__head">
+          <button type="button" class="snap__back" data-act="bubble" title="吹き出しモードへ戻る（Back）" aria-label="吹き出しモードへ戻る">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6 4.5 11l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11h9.5a5 5 0 0 1 0 10H12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <p class="snap__title">Journey Progress</p>
+        </header>
+        <div class="snap__main">
+          <div class="snap__dist">
+            <span class="snap__cap">Today</span>
+            <span class="snap__km"><b data-snap="km">–</b><small>km</small></span>
+          </div>
+          <p class="snap__station" data-mode="rail">
+            <span class="snap__icon" aria-hidden="true">
+              <svg class="snap__ico-rail" viewBox="0 0 24 24"><rect x="5" y="2.8" width="14" height="15" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.2 10.4h13.6" stroke="currentColor" stroke-width="1.9"/><rect x="8" y="5.3" width="8" height="2.6" rx="1" fill="currentColor" opacity=".55"/><circle cx="8.9" cy="13.9" r="1.2" fill="currentColor"/><circle cx="15.1" cy="13.9" r="1.2" fill="currentColor"/><path d="M8.2 17.6 6 21.2M15.8 17.6 18 21.2M7.4 19.6h9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <svg class="snap__ico-ship" viewBox="0 0 24 24"><path d="M3 13.2h18l-2.3 4c-.3.5-.8.8-1.4.8H6.7c-.6 0-1.1-.3-1.4-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.4 12.8V9.6c0-.6.4-1 1-1h7.3c1.8 0 3.3 1.7 3.8 4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.2 8.4V5.6h3v2.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2.5 21.2c1.3 0 1.3-.8 2.6-.8s1.3.8 2.6.8 1.3-.8 2.6-.8 1.3.8 2.6.8 1.3-.8 2.6-.8 1.3.8 2.6.8 1.3-.8 2.6-.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </span>
+            <span class="snap__station-text"><span class="snap__ann" data-snap="ann">―</span><span class="snap__tgt" data-snap="target"></span></span>
+          </p>
+          <p class="snap__place">
+            <span class="snap__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21.4s-6.4-6.3-6.4-11.2a6.4 6.4 0 0 1 12.8 0c0 4.9-6.4 11.2-6.4 11.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10.1" r="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span>
+            <span class="snap__place-text"><span class="snap__lab">現在地：</span><span data-snap="place"></span></span>
+          </p>
+          <button type="button" class="dht-play snap__play" data-act="snap-replay" title="昨日 → 今日 を再生" aria-label="昨日から今日を再生"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .7.8 1.1 1.4.7l9.6-6.4c.5-.3.5-1.1 0-1.4L9.4 4.9C8.8 4.5 8 4.9 8 5.6z" fill="currentColor"/></svg></button><!-- 【Portal】再生ボタンは「現在地」の直下（Journey Progress と同じ縦の並び。押すと Journey Progress の再生ボタンと同じ処理） -->
+        </div>
+        <p class="snap__brand">FOREST SCHOOL EXPRESS</p>
+      </div>
+    </section>
+    <!-- 【Snapshot:end】 -->
+    <!-- 開発者向けの数値（通常は非表示。?debug=1 または I キーで表示） -->
+    <section class="panel panel--info is-hidden" id="info">
+      <div class="readout">
+        <span>FPS</span><b id="r-fps">–</b>
+        <span>DRAW</span><b id="r-draw">–</b>
+        <span>TRIS</span><b id="r-tris">–</b>
+        <span>TILES</span><b id="r-tiles">–</b>
+        <span>CITY</span><b id="r-city" title="描画中の建物数 / 都市チャンク数">–</b>
+        <span>POS</span><b id="r-pos">–</b>
+        <span>ALT</span><b id="r-alt">–</b>
+        <span>LABEL</span><b id="r-lab" title="v10: 表示中のラベル数 / 高度による表示距離（3.57√h × モード倍率）">–</b>
+        <span class="only-explore">SPD</span><b class="only-explore" id="r-spd">–</b>
+      </div>
+    </section>
+
+    <!-- Phase 1: SCHEDULE DEBUG（?debug=1 のときだけ。MAP / 車内 / 船内のどこでも見えるよう .panel ではない独立の枠。js/scheduledebug.js） -->
+    <aside class="sched-debug" id="schedule-debug" aria-label="Schedule Debug" hidden></aside>
+
+    <div class="lock-hint" id="lock-hint">クリックでマウス視点 ON ／ Esc で解除</div>
+    <div class="crosshair" aria-hidden="true"></div>
+
+    <!-- v11: 列車クリック → 乗車確認（boarding.js） -->
+    <div class="board-dialog" id="board-dialog" role="dialog" aria-modal="true" aria-labelledby="board-dialog-title" hidden>
+      <div class="board-dialog__card">
+        <p class="board-dialog__brand">FOREST SCHOOL EXPRESS</p>
+        <p class="board-dialog__title" id="board-dialog-title">FOREST SCHOOL EXPRESS に乗車しますか？</p>
+        <div class="board-dialog__actions">
+          <button type="button" class="board-btn board-btn--yes" data-act="yes">はい</button>
+          <button type="button" class="board-btn" data-act="no">いいえ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- v11/v12: FOREST SCHOOL EXPRESS 車内の HUD（interior/train.js） -->
+    <div class="room-hud hud-light" id="room1-hud" data-hud-theme="light" hidden>
+      <div class="room-hud__plate">
+        <svg class="room-hud__ship" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14.5h16l-2.6 4.6H6.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 14.5V10h10v4.5M10 10V6.5h4.5V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 21.2c1.5 0 1.5-.9 3-.9s1.5.9 3 .9 1.5-.9 3-.9 1.5.9 3 .9 1.5-.9 3-.9 1.5.9 3 .9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <svg class="room-hud__train" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 10.5h14" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="13.6" r="1.1" fill="currentColor"/><circle cx="15" cy="13.6" r="1.1" fill="currentColor"/><path d="M8 17l-2.2 3.5M16 17l2.2 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div>
+          <small data-room1="brand">FOREST SCHOOL EXPRESS</small>
+          <!-- v14: 現在地 = 移動メニュー（▾ で Room 1〜3・Corridor・Dining & Lounge へ瞬時に移動） -->
+          <button type="button" class="room-hud__zone" data-room1="zone-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="room-zone-menu" title="現在地（選ぶとその場所へ移動）"><b data-room1="zone">Room 2</b><i class="room-hud__chev" aria-hidden="true"></i></button>
+        </div>
+        <ul class="room-hud__menu" id="room-zone-menu" data-room1="zone-menu" role="menu" aria-label="移動先" hidden></ul>
+      </div>
+      <button type="button" class="room-hud__back" data-room1="back" title="マップへ戻る">← MAPへ戻る</button>
+      <div class="room-hud__keys">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 前進・後退</span>
+        <span><kbd>←</kbd><kbd>→</kbd> 旋回</span>
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動・旋回</span>
+        <span><kbd>Shift</kbd> 走る</span>
+        <span><kbd>ドラッグ</kbd> 視点（上下・左右）</span>
+        <span><kbd>E</kbd> 話す / 調べる</span>
+        <span><kbd>V</kbd> 見渡す</span>
+      </div>
+      <div class="room-hud__prompt" data-room1="prompt"></div>
+      <div class="room-hud__talk" data-room1="talk" role="dialog" aria-live="polite">
+        <b data-room1="talk-name"></b>
+        <p data-room1="talk-text"></p>
+        <small><span class="only-pc">Esc / クリックで閉じる</span><span class="only-touch">タップで閉じる</span></small>
+      </div>
+      <div class="room-hud__toast" data-room1="toast" aria-live="polite"></div>
+      <div class="room-hud__stats" data-room1="stats" hidden></div>
+      <!-- v13: タッチ端末用の操作（body.is-touch のときだけ表示。js/interior/touch.js） -->
+      <button type="button" class="room-hud__help" data-room1="help" aria-label="操作ガイド">?</button>
+      <div class="room-hud__guide" data-room1="guide" aria-live="polite">
+        <span><b>左スティック</b>移動・旋回</span>
+        <span><b>ドラッグ</b>視点</span>
+        <span><b>タップ</b>話す / 調べる</span>
+        <span><b>右上</b>MAPへ戻る</span>
+        <span class="room-hud__guide-rot">横向きにすると広く見えます</span>
+      </div>
+      <div class="room-stick" data-room1="stick" role="application" aria-label="移動スティック（上：前進　下：後退　左右：旋回）">
+        <i class="room-stick__mark room-stick__mark--u"></i><i class="room-stick__mark room-stick__mark--d"></i>
+        <i class="room-stick__mark room-stick__mark--l"></i><i class="room-stick__mark room-stick__mark--r"></i>
+        <i class="room-stick__knob" data-room1="knob"></i>
+      </div>
+      <button type="button" class="room-hud__view" data-room1="view" aria-label="見渡す" title="見渡す">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/></svg>
+      </button>
+      <button type="button" class="room-hud__act" data-room1="act" hidden></button>
+      <!-- v12: ホログラム投影機の情報 UI（ド変態カウンター）。データは js/interior/data/dohentai.js -->
+      <div class="holo-panel" data-room1="holo" role="dialog" aria-label="DOHENTAI Ranking">
+        <p class="holo-panel__brand">FOREST SCHOOL EXPRESS · HOLOGRAM</p>
+        <h2 class="holo-panel__title">DOHENTAI Ranking</h2>
+        <p class="holo-panel__sub">各動物が<span data-holo="target">リンさん</span>へ「ド変態」と言った回数</p>
+        <ol class="holo-panel__list" data-holo="list"></ol>
+        <p class="holo-panel__meta" data-holo="meta"></p>
+        <button type="button" class="holo-panel__close" data-act="close">閉じる<span class="only-pc">（E / Esc）</span></button>
+      </div>
+    </div>
+
+    <!-- 【Voice:begin】音声設定：歯車（MAP・Train・Ship で同じ位置・常時表示。文字ラベルなし）と中央モーダル（js/audio/settingsui.js） -->
+    <button type="button" class="audio-gear" id="audio-gear" aria-label="設定" title="設定" aria-haspopup="dialog" aria-controls="audio-settings" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.6h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.8c.1.7.1 1.3 0 2l2 1.8-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.8c-.1-.7-.1-1.3 0-2l-2-1.8 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+    </button>
+    <div class="aset" id="audio-settings" role="dialog" aria-modal="true" aria-labelledby="audio-settings-title" hidden>
+      <div class="aset__card">
+        <header class="aset__head">
+          <h2 class="aset__title" id="audio-settings-title">サウンド</h2>
+          <button type="button" class="aset__close" data-act="close" aria-label="閉じる" title="閉じる（Esc）">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <section class="aset__row" aria-labelledby="aset-bgm-label">
+          <div class="aset__line">
+            <span class="aset__label" id="aset-bgm-label">BGM</span>
+            <button type="button" class="aset__switch" role="switch" aria-checked="true" data-aset="bgmEnabled" aria-labelledby="aset-bgm-label"><span class="aset__knob" aria-hidden="true"></span><span class="aset__state">ON</span></button>
+          </div>
+          <div class="aset__line aset__line--vol">
+            <input type="range" class="aset__range" min="0" max="100" step="1" value="20" data-aset="bgmVolume" aria-label="BGM 音量" />
+            <output class="aset__pct" data-aset-out="bgmVolume">20%</output>
+          </div>
+        </section>
+        <section class="aset__row" aria-labelledby="aset-voice-label">
+          <div class="aset__line">
+            <span class="aset__label" id="aset-voice-label">キャラクターボイス</span>
+            <button type="button" class="aset__switch" role="switch" aria-checked="true" data-aset="voiceEnabled" aria-labelledby="aset-voice-label"><span class="aset__knob" aria-hidden="true"></span><span class="aset__state">ON</span></button>
+          </div>
+          <div class="aset__line aset__line--vol">
+            <input type="range" class="aset__range" min="0" max="100" step="1" value="100" data-aset="voiceVolume" aria-label="キャラクターボイス 音量" />
+            <output class="aset__pct" data-aset-out="voiceVolume">100%</output>
+          </div>
+        </section>
+        <!-- 【Portal:begin】SE（ホログラムの起動音など）。初回 ON / 20% -->
+        <section class="aset__row" aria-labelledby="aset-se-label">
+          <div class="aset__line">
+            <span class="aset__label" id="aset-se-label">SE</span>
+            <button type="button" class="aset__switch" role="switch" aria-checked="true" data-aset="seEnabled" aria-labelledby="aset-se-label"><span class="aset__knob" aria-hidden="true"></span><span class="aset__state">ON</span></button>
+          </div>
+          <div class="aset__line aset__line--vol">
+            <input type="range" class="aset__range" min="0" max="100" step="1" value="20" data-aset="seVolume" aria-label="SE 音量" />
+            <output class="aset__pct" data-aset-out="seVolume">20%</output>
+          </div>
+        </section>
+        <!-- 【Portal:end】 -->
+      </div>
+    </div>
+    <!-- 【Voice:end】 -->
+    <div class="scene-fade" id="scene-fade" aria-hidden="true"><p></p></div>
+
+    <div class="loading" id="loading">
+      <div class="loading__bar"><i></i></div>
+      <p>地形・都市データを読み込み中…</p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
