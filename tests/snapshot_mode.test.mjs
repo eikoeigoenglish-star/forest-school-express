@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { revertSnapshot, SNAPSHOT_NEW_FILES } from './fixtures/snapshot/revert.mjs';
+import { revertUX, readRevertedUX, UX_NEW_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の行（【UX】印・begin〜end・UX_REPLACEMENTS）を先に戻してから従来どおり md5 を確かめる（期待値は変更なし）
 import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
 import { ProgressHud, JP_VIEW_MODES, nextJourneyViewMode } from '../js/progress.js';
 import { SNAPSHOT_LAYOUTS, snapshotLayoutFor, sceneryPaneRect, snapshotPaneRect, snapshotTargetPoint, snapshotViewOffset, SnapshotFraming } from '../js/snapshotframing.js';
@@ -14,7 +15,7 @@ const fromRoot = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const html = readFileSync(fromRoot('index.html'), 'utf8');
 const css = readFileSync(fromRoot('css/style.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const progressSrc = readFileSync(fromRoot('js/progress.js'), 'utf8');
-const mainSrc = readFileSync(fromRoot('js/main.js'), 'utf8');
+const mainSrc = revertUX(readFileSync(fromRoot('js/main.js'), 'utf8')); // 【UX】Snapshot Mode の Phase の main.js として確かめる（UX で Snapshot からの乗車を許した 3 行は tests/ux_phase.test.mjs で確認）
 
 /* ------------------------------------------------------------------ */
 /* 最小の fake DOM（ProgressHud が使う分だけ）                           */
@@ -337,7 +338,7 @@ test('差分は Snapshot Mode の分だけ：【Snapshot】の行を戻すと ma
     ['js/progress.js', '245fe3e212d8eb8376252e5090c005b3'],
     ['css/style.css', 'aa8ca4fc2d4ced3a6e9bc447195e5cdb'],
     ['index.html', '006a004fe8c261890d6033cf1df3e808'],
-  ]) assert.equal(md5(revertSnapshot(revertVoice(readFileSync(fromRoot(f), 'utf8')))), h, f); // 【Voice】main.js・index.html はフルボイスの行も戻す
+  ]) assert.equal(md5(revertSnapshot(revertVoice(revertUX(readFileSync(fromRoot(f), 'utf8'))))), h, f); // 【UX】 // 【Voice】main.js・index.html はフルボイスの行も戻す
   assert.deepEqual(SNAPSHOT_NEW_FILES, ['js/snapshotframing.js']);
   // Snapshot の印がある production ファイルは上の 4 つだけ（他の JS は無変更）
   const walk = (d) => readdirSync(fromRoot(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'vendor' ? [] : walk(`${d}/${e.name}`)) : [`${d}/${e.name}`]));

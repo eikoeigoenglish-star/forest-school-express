@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertUX, readRevertedUX, UX_NEW_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の行（【UX】印・begin〜end・UX_REPLACEMENTS）を先に戻してから従来どおり md5 を確かめる（期待値は変更なし）
 import * as THREE from '../js/vendor/three.module.js';
 import {
   MEAL_TYPES, MEAL_SMOKE, MEAL_LOCATIONS, MEAL_RULES, MEAL_SLOTS, mealTimeBand,
@@ -21,7 +22,7 @@ import { LOCATION_ZONES, RESIDENT_PLACEMENTS } from '../js/interior/residentplac
 import { JourneyResidentPlacer } from '../js/interior/journeyinterior.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const md5 = (p) => createHash('md5').update(readFileSync(root + p)).digest('hex');
+const md5 = (p) => createHash('md5').update(readRevertedUX(root + p)).digest('hex'); // 【UX】
 const useDate = (date, km) => {
   const j = deriveJourney({ date, distance: km });
   const cal = resolveResidentModes(j);

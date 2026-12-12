@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertUX, readRevertedUX, UX_NEW_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の行（【UX】印・begin〜end・UX_REPLACEMENTS）を先に戻してから従来どおり md5 を確かめる（期待値は変更なし）
 import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
 import * as THREE from '../js/vendor/three.module.js';
 import { SmokePlume, SMOKE_STYLE, puffTexture, MealPropLayer } from '../js/interior/mealvisual.js';
@@ -186,7 +187,7 @@ test('煙が出るのは mystery_red / mystery_green だけ（breakfast / lunch 
 test('煙以外は Phase 4F-7 のまま：meal resolver・slot（mealprops.js）・料理の形・MealPropLayer・train.js（md5）', () => {
   // 【Phase A】列車 Lounge の延長：mealprops.js は列車 Lounge の slot の x + LOUNGE_BAY、train.js は最後部の回り込み光の x + LOUNGE_BAY（とコメント）だけ。
   //   差分を戻すと Phase 4F-7 の b4f59000… / 0dbcc58f… に一致することは tests/lounge_extension_phaseA.test.mjs で確認
-  assert.equal(md5(readFileSync(root + 'js/mealprops.js')), '16c149983cc0b8c2c8ea8f924edb8c4c');
+  assert.equal(md5(readRevertedUX(root + 'js/mealprops.js')), '16c149983cc0b8c2c8ea8f924edb8c4c'); // 【UX】M の meal slot の移動を戻してから
   // 【Phase B】train.js：季節装飾スロットの debug の箱（?debug=1 のときだけ）・列車の PointLight 7 つ。差分を戻すと Phase A の 7cc66499… に一致することは
   //   tests/seasonal_slots_phaseB.test.mjs で確認（meal・煙のコードは無変更）
   // 【Phase C】train.js：季節装飾の組み込み（【Phase C】の 5 行だけ）。戻すと Phase B の 326b0ddb… に一致することは tests/seasonal_decor_phaseC.test.mjs で確認

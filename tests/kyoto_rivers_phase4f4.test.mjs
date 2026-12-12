@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertUX, readRevertedUX, UX_NEW_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の行（【UX】印・begin〜end・UX_REPLACEMENTS）を先に戻してから従来どおり md5 を確かめる（期待値は変更なし）
 import { revertSnapshot, SNAPSHOT_NEW_FILES } from './fixtures/snapshot/revert.mjs'; // 【Snapshot Mode】Snapshot の行（【Snapshot】印・begin〜end）を戻してから確かめる
 import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
 
@@ -193,10 +194,10 @@ test('production code（JS / CSS / HTML）は Phase 4F-3.1 と同一：Journey S
   // 【Phase C】季節テーマで変える scheduledebug.js（debug 枠の 1 行）と新規の seasonaltheme.js・interior/seasonaldecor.js も除く。残りの 68 ファイルは Phase B と同一
   // 【Phase B】新規の interior/seasonalslots.js（季節装飾スロットの定義）も除く。Phase B で変える lounge.js・train.js・main.js は除外済みなので、残りの 69 ファイルは Phase A と同一（md5 も同じ）
   // 【Snapshot Mode】新規の js/snapshotframing.js を除き、css/style.css・index.html は Snapshot の行を戻してから（戻すと Phase D と同一。68 ファイル・md5 は同じ値のまま）
-  const files = walk('js').filter((f) => f.endsWith('.js') && !EXCLUDE.includes(f) && !SNAPSHOT_NEW_FILES.includes(f) && !VOICE_NEW_FILES.includes(f)).sort().concat(['css/style.css', 'index.html']);
+  const files = walk('js').filter((f) => f.endsWith('.js') && !EXCLUDE.includes(f) && !SNAPSHOT_NEW_FILES.includes(f) && !VOICE_NEW_FILES.includes(f) && !UX_NEW_FILES.includes(f)).sort().concat(['css/style.css', 'index.html']);
   assert.equal(files.length, 68);
   const h = createHash('md5');
-  for (const f of files) { h.update(f); h.update(revertSnapshot(revertVoice(readFileSync(root + f, 'utf8')))); } // 【Voice】新規の js/audio/* を除き、index.html はフルボイスの行を戻してから（68 ファイル・md5 は同じ値のまま）
+  for (const f of files) { h.update(f); h.update(revertSnapshot(revertVoice(revertUX(readFileSync(root + f, 'utf8'))))); } // 【Voice】新規の js/audio/* を除き、index.html はフルボイスの行を戻してから（68 ファイル・md5 は同じ値のまま）
   assert.equal(h.digest('hex'), '96841150ad300dd605c3cd131118ee39'); // 【Phase C】scheduledebug.js を外した 68 ファイル（Phase B と同じ中身）
   // 東京 0 km（Phase 4F-3.1）・title・DHT ROUTE も明示的に
   assert.match(read('js/journey.js'), /name: 'FOREST SCHOOL EXPRESS 0 km'[\s\S]{0,400}wExtra: 176,/);

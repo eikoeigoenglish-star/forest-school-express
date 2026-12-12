@@ -1,0 +1,34 @@
+# UX 5 点（BGM 初期音量 20%・Snapshot の再生ボタン・Snapshot からの乗車・止まって乗れる状態が 2 秒続いたら乗車案内（Snapshot では非表示）・列車の左舷の椅子 3 脚と M の食事位置）— baseline: BGM MP3（npm test 365）
+# production
+M js/audio/audiosettings.js（AUDIO_DEFAULTS.bgmVolume 50 → 20）
+M index.html（設定 UI の BGM の初期表示 20%・Snapshot のペインの再生ボタン 1 行）
+M css/style.css（【UX:begin】〜【UX:end】：Snapshot の再生ボタン・乗車案内バルーン）
+M js/main.js（Snapshot 中の乗車・ダイアログ中は Snapshot を閉じない・ダイアログの Esc・バルーンの組み込み）
+A js/boardinghint.js
+M js/interior/lounge.js（左舷の食卓の椅子 3 脚を置かない 1 行）
+M js/interior/residentplacement.js（列車 Dining & Lounge の M：dining-p2 → lounge-1）
+M js/mealprops.js（M の料理の slot：dining-p2 → lounge-1）
+# tests
+A tests/ux_phase.test.mjs
+A tests/qa_ux_browser.py
+A tests/fixtures/ux/revert.mjs
+M tests/bgm_phase.test.mjs・fullvoice_runtime.test.mjs（BGM の例は「50% を保存済み」で・既定値 20% の期待）
+M tests/fullvoice_fixes.test.mjs・fullvoice_scope.test.mjs・journeystate.test.mjs・kyoto_rivers_phase4f4.test.mjs・mealprops_phase4f7.test.mjs・newyearday_phase4f6.test.mjs・residentmovement_phase4c.test.mjs・seasonal_decor_phaseC.test.mjs・seasonal_slots_phaseB.test.mjs・seasonal_year_phaseD.test.mjs・smokepolish_phase4f7_1.test.mjs・snapshot_mode.test.mjs（md5 の前に revertUX。md5 の期待値は不変）
+M tests/lounge_extension_phaseA.test.mjs（md5 の前に revertUX・M の席 / 料理・左舷の椅子 3 脚の当たり判定を仕様変更として更新）
+M tests/qa_fullvoice_browser.py（ui part の BGM 初期値の期待 20%）
+# tools / docs
+A tools/build_ux_validation.mjs
+A validation_ux.json
+A REPORT_PHASE_UX.md
+A changed_files_ux.txt
+M README.md
+# 表示条件の修正（UX 5 点の納品後・この版で反映）
+M js/boardinghint.js（step() を「今日の乗り物があり乗れる・止まっている・Snapshot ではない・MAP・canBoard が 2 秒続いたら」に変更。移動の有無は見ない）
+M js/main.js（boardHintFrame の入力：movedKind → kind（今日の乗り物）・snapshot（hud.snapshot）。【UX:begin】〜【UX:end】の中だけ）
+M tests/ux_phase.test.mjs（バルーンのテストを書き直し・追加：0 km・未再生・停止済み・移動中・停止 2 秒・Snapshot 非表示・Snapshot 終了 2 秒・消去条件・1 個だけ）
+M tests/qa_ux_browser.py（0 km・Snapshot 非表示 / 終了 2 秒・MAP に戻って 2 秒・ダイアログ中は非表示）
+M tools/build_ux_validation.mjs・validation_ux.json・REPORT_PHASE_UX.md・README.md
+# 再表示条件の修正（この版で反映）
+M js/boardinghint.js（確認ダイアログを開いた乗り物を acknowledged に記録し、そのページでは再表示しない。保存しない）
+M js/main.js（boardHintFrame の入力に dialogKind を 1 行追加。【UX:begin】〜【UX:end】の中）
+M tests/ux_phase.test.mjs・tests/qa_ux_browser.py・tools/build_ux_validation.mjs・validation_ux.json・REPORT_PHASE_UX.md・README.md

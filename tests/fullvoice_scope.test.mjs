@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { revertVoice, VOICE_NEW_FILES, VOICE_CHANGED_FILES } from './fixtures/voice/revert.mjs';
+import { revertUX, UX_NEW_FILES, UX_CHANGED_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の差分を先に戻す（期待値は変更なし）
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const md5 = (x) => createHash('md5').update(x).digest('hex');
@@ -16,16 +17,16 @@ test('変更した既存ファイルは 3 つだけ：【Voice】の行を戻す
     ['index.html', 'c768f9c7f08f74227c6229503f9928b8'],
     ['js/main.js', '5cc11104accfe3f05d435b1bef71e8cd'],
     ['js/interior/train.js', 'c890a244b6e6d2b60ac7c0bafa49dd49'],
-  ]) assert.equal(md5(revertVoice(readFileSync(root + f, 'utf8'))), h, f);
+  ]) assert.equal(md5(revertVoice(revertUX(readFileSync(root + f, 'utf8')))), h, f); // 【UX】
 });
 
 test('production 全体（js・css・data・models・index.html・package.json の 354 ファイル）は、新規ファイルを除き【Voice】の行を戻すと baseline と同一', () => {
-  const files = ['js', 'css', 'data', 'models'].flatMap(walk).concat(['index.html', 'package.json']).filter((f) => !VOICE_NEW_FILES.includes(f)).sort();
+  const files = ['js', 'css', 'data', 'models'].flatMap(walk).concat(['index.html', 'package.json']).filter((f) => !VOICE_NEW_FILES.includes(f) && !UX_NEW_FILES.includes(f)).sort(); // 【UX】新規の js/boardinghint.js を除く
   assert.equal(files.length, 354);
   const h = createHash('md5');
   for (const f of files) {
     h.update(f);
-    h.update(VOICE_CHANGED_FILES.includes(f) ? Buffer.from(revertVoice(readFileSync(root + f, 'utf8'))) : readFileSync(root + f));
+    h.update(VOICE_CHANGED_FILES.includes(f) || UX_CHANGED_FILES.includes(f) ? Buffer.from(revertVoice(revertUX(readFileSync(root + f, 'utf8')))) : readFileSync(root + f)); // 【UX】UX で変えたファイルも戻してから
   }
   assert.equal(h.digest('hex'), 'a871d294e65a3e2da802a06afe58a610');
 });
