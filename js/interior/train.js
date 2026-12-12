@@ -48,6 +48,7 @@ import { JourneyResidentPlacer, JourneyRoomAccess } from './journeyinterior.js';
 import { MealPropLayer } from './mealvisual.js'; // 【Phase 4F-7】食事の場面の料理（固定 meal slot・赤／緑の煙。collider・interaction なし）
 import { getSeasonalDecorationSlot, seasonalSlotBox } from './seasonalslots.js'; // 【Phase B】季節装飾スロット（?debug=1 の確認用の箱だけ。装飾は置かない）
 import { SeasonalDecorLayer } from './seasonaldecor.js'; // 【Phase C】日付 → 季節テーマ → 共通の装飾を季節装飾スロットへ（Train / Ship 共通）
+import { attachTalkVoice } from '../audio/audiosystem.js'; // 【Voice】会話ボイス（判断は audio/talkvoice.js。ここは呼び出しのフックだけ）
 import { isTouchUI, onTouchUIChange } from '../device.js';
 
 const PLAYER = { radius: 0.15, walk: 1.4, run: 2.4, back: 0.8, turn: 2.2, turnRun: 2.6 };
@@ -137,6 +138,7 @@ export class TrainInterior {
     this._buildHologram();
     this._buildCharacters();
     this.seasonalDecor = new SeasonalDecorLayer(this); // 【Phase C】装飾は区画 'lounge' の子。テーマが NONE なら何も作らない
+    this.voice = attachTalkVoice(this); // 【Voice】会話ボイス（列車・船で 1 つの再生チャンネルを共有）
     this.doorById = Object.fromEntries(this.doors.map((d) => [d.id, d]));
     this.walls = this.colliders.filter((c) => c.wall);
     this.modestChars = Object.values(this.characters).filter((c) => c.def.modestyRadius);
@@ -288,7 +290,9 @@ export class TrainInterior {
    */
   _placeResident(c, seat, zone, location = null) {
     // 会話中に別の場所へ移ったら会話を閉じる（【Phase 4B】同じ movement zone の patrol を続けるだけなら閉じない）
+    this._voiceKeep = true; // 【Voice】置き直しで吹き出しが閉じてもボイスは止めない（部屋・距離の条件は talkvoice.js の tick が判定）
     if (this.talk?.ch === c && !(c.moving && zone === c.roomId)) this._closeTalk();
+    this._voiceKeep = false; // 【Voice】
     if (!seat || !zone) {
       c.unplaced = true;
       c.group.visible = false;
@@ -1265,6 +1269,7 @@ export class TrainInterior {
 
   /** E キー / 右下のボタン / 表示のタップ：会話を進める・ホログラムを閉じる・近くの相手へ話しかける（調べる） */
   _primaryAction() {
+    if (this.talk && this.voice?.onRepeatKey(this.talk.ch)) return; // 【Voice】同じ住人へ E：再生中は無視・再生後は最初から（吹き出しは開いたまま）
     if (this.talk) this._advanceTalk();
     else if (this.holoOpen) this._closeHolo();
     else this._interact();
@@ -1353,6 +1358,7 @@ export class TrainInterior {
     this.yawOffset = 0;
     this._showLine();
     this.$talk.classList.add('is-on');
+    this.voice?.onTalkOpen(ch); // 【Voice】テキストは上で即全文表示。同時にボイス（読み込み中なら完了後に自動再生）
   }
 
   _showLine() {
@@ -1373,6 +1379,7 @@ export class TrainInterior {
   _closeTalk() {
     this.talk = null;
     this.$talk?.classList.remove('is-on');
+    if (!this._voiceKeep) this.voice?.onTalkClose(); // 【Voice】ユーザーが閉じた（Esc・クリック / タップ・Warp・MAPへ戻る）→ ボイス即停止
   }
 
   /** ホログラム：情報 UI（ド変態カウンター）へ切り替え */
@@ -1638,6 +1645,7 @@ export class TrainInterior {
     this._tickResidents(dt);
     this.meals?.update(dt); // 【Phase 4F-7】分・mode が変わったときだけ判定。見えている煙だけ動かす
     this._updatePrompt();
+    this.voice?.tick(); // 【Voice】会話の条件（距離・部屋）を失ったらボイス停止・今いる部屋の音声の preload
     const st = this.stats;
     st.frames++;
     st.t += dt;

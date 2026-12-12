@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { revertPhaseC } from './fixtures/phaseC/revert.mjs'; // 【Phase C】Phase C の行（季節テーマ・装飾の組み込み）を戻してから確かめる
+import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
 import { revertTrainJs } from './fixtures/phaseB/revert.mjs'; // 【Phase B】train.js の Phase B の差分（スロットの debug の箱・PointLight 7 つ）を戻してから Phase A を確かめる
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -438,7 +439,7 @@ test('residentplacement.js・mealprops.js・train.js は Phase A の差分（席
   );
   assert.equal(
     md5(
-      revert(revertTrainJs(revertPhaseC(read('js/interior/train.js'))), [
+      revert(revertTrainJs(revertPhaseC(revertVoice(read('js/interior/train.js')))), [
         ['LOUNGE_DOOR, LOUNGE_BAY, CREW_DOOR', 'LOUNGE_DOOR, CREW_DOOR'],
         ['  /* 窓から床に落ちる光だまり（個室 3 + ラウンジ右舷 4。窓の一覧から作る）    */', '  /* 窓から床に落ちる光だまり（個室 3 + ラウンジ右舷 3）                     */'],
       ]),

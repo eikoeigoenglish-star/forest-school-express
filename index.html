@@ -7,6 +7,7 @@
   <meta name="description" content="DHT EXPRESS 用 広域3Dステージ（北緯37°40'23''以南の日本）" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23ffc24a%27/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/audio.css" /><!-- 【Voice】歯車・音声設定モーダル -->
   <!-- Three.js はリポジトリ内に同梱（CDN 不要・相対パスなので GitHub Pages のサブパスでも動く） -->
   <script type="importmap">
     {
@@ -232,7 +233,7 @@
       <div class="room-hud__talk" data-room1="talk" role="dialog" aria-live="polite">
         <b data-room1="talk-name"></b>
         <p data-room1="talk-text"></p>
-        <small><span class="only-pc">E / Enter で次へ　Esc で閉じる</span><span class="only-touch">タップで次へ</span></small>
+        <small><span class="only-pc">Esc / クリックで閉じる</span><span class="only-touch">タップで閉じる</span></small>
       </div>
       <div class="room-hud__toast" data-room1="toast" aria-live="polite"></div>
       <div class="room-hud__stats" data-room1="stats" hidden></div>
@@ -265,6 +266,41 @@
       </div>
     </div>
 
+    <!-- 【Voice:begin】音声設定：歯車（MAP・Train・Ship で同じ位置・常時表示。文字ラベルなし）と中央モーダル（js/audio/settingsui.js） -->
+    <button type="button" class="audio-gear" id="audio-gear" aria-label="設定" title="設定" aria-haspopup="dialog" aria-controls="audio-settings" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.6h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.8c.1.7.1 1.3 0 2l2 1.8-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.8c-.1-.7-.1-1.3 0-2l-2-1.8 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+    </button>
+    <div class="aset" id="audio-settings" role="dialog" aria-modal="true" aria-labelledby="audio-settings-title" hidden>
+      <div class="aset__card">
+        <header class="aset__head">
+          <h2 class="aset__title" id="audio-settings-title">サウンド</h2>
+          <button type="button" class="aset__close" data-act="close" aria-label="閉じる" title="閉じる（Esc）">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <section class="aset__row" aria-labelledby="aset-bgm-label">
+          <div class="aset__line">
+            <span class="aset__label" id="aset-bgm-label">BGM</span>
+            <button type="button" class="aset__switch" role="switch" aria-checked="true" data-aset="bgmEnabled" aria-labelledby="aset-bgm-label"><span class="aset__knob" aria-hidden="true"></span><span class="aset__state">ON</span></button>
+          </div>
+          <div class="aset__line aset__line--vol">
+            <input type="range" class="aset__range" min="0" max="100" step="1" value="50" data-aset="bgmVolume" aria-label="BGM 音量" />
+            <output class="aset__pct" data-aset-out="bgmVolume">50%</output>
+          </div>
+        </section>
+        <section class="aset__row" aria-labelledby="aset-voice-label">
+          <div class="aset__line">
+            <span class="aset__label" id="aset-voice-label">キャラクターボイス</span>
+            <button type="button" class="aset__switch" role="switch" aria-checked="true" data-aset="voiceEnabled" aria-labelledby="aset-voice-label"><span class="aset__knob" aria-hidden="true"></span><span class="aset__state">ON</span></button>
+          </div>
+          <div class="aset__line aset__line--vol">
+            <input type="range" class="aset__range" min="0" max="100" step="1" value="100" data-aset="voiceVolume" aria-label="キャラクターボイス 音量" />
+            <output class="aset__pct" data-aset-out="voiceVolume">100%</output>
+          </div>
+        </section>
+      </div>
+    </div>
+    <!-- 【Voice:end】 -->
     <div class="scene-fade" id="scene-fade" aria-hidden="true"><p></p></div>
 
     <div class="loading" id="loading">

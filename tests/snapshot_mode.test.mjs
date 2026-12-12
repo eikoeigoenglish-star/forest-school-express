@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { revertSnapshot, SNAPSHOT_NEW_FILES } from './fixtures/snapshot/revert.mjs';
+import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
 import { ProgressHud, JP_VIEW_MODES, nextJourneyViewMode } from '../js/progress.js';
 import { SNAPSHOT_LAYOUTS, snapshotLayoutFor, sceneryPaneRect, snapshotPaneRect, snapshotTargetPoint, snapshotViewOffset, SnapshotFraming } from '../js/snapshotframing.js';
 
@@ -336,7 +337,7 @@ test('差分は Snapshot Mode の分だけ：【Snapshot】の行を戻すと ma
     ['js/progress.js', '245fe3e212d8eb8376252e5090c005b3'],
     ['css/style.css', 'aa8ca4fc2d4ced3a6e9bc447195e5cdb'],
     ['index.html', '006a004fe8c261890d6033cf1df3e808'],
-  ]) assert.equal(md5(revertSnapshot(readFileSync(fromRoot(f), 'utf8'))), h, f);
+  ]) assert.equal(md5(revertSnapshot(revertVoice(readFileSync(fromRoot(f), 'utf8')))), h, f); // 【Voice】main.js・index.html はフルボイスの行も戻す
   assert.deepEqual(SNAPSHOT_NEW_FILES, ['js/snapshotframing.js']);
   // Snapshot の印がある production ファイルは上の 4 つだけ（他の JS は無変更）
   const walk = (d) => readdirSync(fromRoot(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'vendor' ? [] : walk(`${d}/${e.name}`)) : [`${d}/${e.name}`]));

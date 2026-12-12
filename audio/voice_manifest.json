@@ -1,0 +1,2246 @@
+{
+  "01_rin_newyear": {
+    "file": "voice/01_rin_newyear.mp3",
+    "character_id": "rin",
+    "character_name": "リンさん",
+    "scene_type": "newyear",
+    "display_dialogue": "あけましておめでとうございます。今年もお淑やかな人であり続けたいですね。",
+    "audio_source_text_from_filename": "あけましておめでとうございます。今年もお淑やかな人であり続けたいですね。",
+    "match_score": 1.0,
+    "sha256": "4b841a6484560e8bb1c06479a4dc7bc1554e41f1a925f105292ec5aa3e5470c3",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "01_rin_normal_01": {
+    "file": "voice/01_rin_normal_01.mp3",
+    "character_id": "rin",
+    "character_name": "リンさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝は読書が捗りますね。岩波文庫と講談社学術文庫は大好きです。",
+    "audio_source_text_from_filename": "朝は読書が捗りますね。岩波文庫と講談社学術文庫は大好きです。",
+    "match_score": 1.0,
+    "sha256": "25697f91c754139fd127f4704a677ec8cc903bdbd48d9c8302898e82d44fc24c",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 300,
+        "end": 360,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 300,
+        "end": 360,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "01_rin_normal_02": {
+    "file": "voice/01_rin_normal_02.mp3",
+    "character_id": "rin",
+    "character_name": "リンさん",
+    "scene_type": "normal",
+    "display_dialogue": "頭を使う作業の前にご飯は大事ですね。しっかり食べておきましょう。",
+    "audio_source_text_from_filename": "頭を使う作業の前にご飯は大事ですね。しっかり食べておきましょう。",
+    "match_score": 1.0,
+    "sha256": "251e8afc96f89c5eac6295d3e1d9d4a2c94860111e585971aed98900a97132fc",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 360,
+        "end": 420,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 360,
+        "end": 420,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "01_rin_normal_03": {
+    "file": "voice/01_rin_normal_03.mp3",
+    "character_id": "rin",
+    "character_name": "リンさん",
+    "scene_type": "normal",
+    "display_dialogue": "さて、エージェントのAIに今日は何をさせようかしら。",
+    "audio_source_text_from_filename": "さて、エージェントのAIに今日は何をさせようかしら。",
+    "match_score": 1.0,
+    "sha256": "b79622316b2079aba0e8cd3d0cddf15d5470e0c681b09f124a3ac33d3bf975de",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 420,
+        "end": 720,
+        "location": "Room1"
+      },
+      {
+        "vehicle": "ship",
+        "start": 420,
+        "end": 720,
+        "location": "Room1"
+      }
+    ]
+  },
+  "01_rin_normal_04": {
+    "file": "voice/01_rin_normal_04.mp3",
+    "character_id": "rin",
+    "character_name": "リンさん",
+    "scene_type": "normal",
+    "display_dialogue": "ちょ、ちょっと待ってください。赤い煙が出ていますけど……！？",
+    "audio_source_text_from_filename": "ちょ、ちょっと待ってください。赤い煙が出ていますけど……！？",
+    "match_score": 1.0,
+    "sha256": "82a6414e88626da027be9961cc1fc8686bf8ddf9e8cb7aaa3d6374be488bd792",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 720,
+        "end": 780,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 720,
+        "end": 780,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "01_rin_normal_05": {
+    "file": "voice/01_rin_normal_05.mp3",
+    "character_id": "rin",
+    "character_name": "リンさん",
+    "scene_type": "normal",
+    "display_dialogue": "今日もアプリを1つ作りました。エージェントは便利ですよね。",
+    "audio_source_text_from_filename": "今日もアプリを1つ作りました。エージェントは便利ですよね",
+    "match_score": 1.0,
+    "sha256": "a7d4f54dc6e44fa20010ef0713aa0a837f8d632aac771a60601af6c0a49b7560",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 780,
+        "end": 1080,
+        "location": "Room1"
+      },
+      {
+        "vehicle": "ship",
+        "start": 780,
+        "end": 1080,
+        "location": "Room1"
+      }
+    ]
+  },
+  "01_rin_normal_06": {
+    "file": "voice/01_rin_normal_06.mp3",
+    "character_id": "rin",
+    "character_name": "リンさん",
+    "scene_type": "normal",
+    "display_dialogue": "今度は緑色ですか！？ これ、本当に食べ物なんですよね……？",
+    "audio_source_text_from_filename": "度は緑色ですか！？-これ、本当に食べ物なんですよね……？",
+    "match_score": 0.9767,
+    "sha256": "12373814e9f51a05fe70eb1137ac2944d9514765c76560deddd552dc2bfb05f7",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1080,
+        "end": 1140,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1080,
+        "end": 1140,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "01_rin_normal_07": {
+    "file": "voice/01_rin_normal_07.mp3",
+    "character_id": "rin",
+    "character_name": "リンさん",
+    "scene_type": "normal",
+    "display_dialogue": "今日通った場所の観光情報、調べています。それにしても、景色が綺麗ですね。",
+    "audio_source_text_from_filename": "今日通った場所の観光情報、調べています。それにしても、景色が綺麗ですね。",
+    "match_score": 1.0,
+    "sha256": "861902ab5d2bf9cf45a75c0dfe63bb91896268da09cb2d982860d9c8b822b1ab",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1140,
+        "end": 1200,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1140,
+        "end": 1200,
+        "location": "View Room"
+      }
+    ]
+  },
+  "01_rin_normal_08": {
+    "file": "voice/01_rin_normal_08.mp3",
+    "character_id": "rin",
+    "character_name": "リンさん",
+    "scene_type": "normal",
+    "display_dialogue": "寝る前はAnkiですね。GREレベル超えの単語を覚えます。",
+    "audio_source_text_from_filename": "寝る前はAnkiです。GREレベル超えの単語を覚えます。",
+    "match_score": 1.0,
+    "sha256": "25f83ee26a953f8bc5917da199cd3807177f980cd3db6c7c984b7f8018eb37b1",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1200,
+        "end": 1440,
+        "location": "Room1"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1200,
+        "end": 1440,
+        "location": "Room1"
+      }
+    ]
+  },
+  "01_rin_prelaunch": {
+    "file": "voice/01_rin_prelaunch.mp3",
+    "character_id": "rin",
+    "character_name": "リンさん",
+    "scene_type": "prelaunch",
+    "display_dialogue": "いよいよ出発ですね。旅先の観光情報も、本も、Ankiも、準備はできています。",
+    "audio_source_text_from_filename": "いよいよ出発ですね。旅先の観光情報も、本も、Ankiも、準備はできています。",
+    "match_score": 1.0,
+    "sha256": "92a700a246d3b89aef9e369091abe312bcb0f896c6c1359ab510d63204b8c347",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "02_monkey_newyear": {
+    "file": "voice/02_monkey_newyear.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "newyear",
+    "display_dialogue": "あけましておめでとう！ 今年も⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生にいっぱいくっついて、いっぱい困らせるからね！",
+    "audio_source_text_from_filename": "あけましておめでとう！-今年もド変態先生にいっぱいくっついて、いっぱい困ら",
+    "match_score": 1.0,
+    "sha256": "f3fbf370306d2e90467f9b83f3fcf5572b797f9455d46fd9fc9a6ba333e61c32",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "02_monkey_normal_01": {
+    "file": "voice/02_monkey_normal_01.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "normal",
+    "display_dialogue": "おはよう。まだちょっと眠いけど、起きるよ。\n⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生は起きてるかな？",
+    "audio_source_text_from_filename": "おはよう。まだちょっと眠いけど、起きるよ。ド変態先生は起きてるかな？",
+    "match_score": 1.0,
+    "sha256": "5e035fd91efa2f8d349cb0382f16126f5f307728e3a62d503b5cf502371b7fc7",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 300,
+        "end": 360,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 300,
+        "end": 360,
+        "location": "Room2"
+      }
+    ]
+  },
+  "02_monkey_normal_02": {
+    "file": "voice/02_monkey_normal_02.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝のバナナは大事なんだよ。",
+    "audio_source_text_from_filename": "朝のバナナは大事なんだよ。",
+    "match_score": 1.0,
+    "sha256": "b13c7e543304b1bf3ad8b26db5d56915443f97ba60c6dc09c2558db51d1140dc",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 360,
+        "end": 420,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 360,
+        "end": 420,
+        "location": "Room2"
+      }
+    ]
+  },
+  "02_monkey_normal_03": {
+    "file": "voice/02_monkey_normal_03.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "normal",
+    "display_dialogue": "岡山の桃とマスカットはやっぱり最高だよ。⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生にも食べてほしいな。",
+    "audio_source_text_from_filename": "岡山の桃とマスカットはやっぱり最高だよ。ド変態先生にも食べてほしいな。",
+    "match_score": 1.0,
+    "sha256": "f3c6bb48bf345ef88d3f2a085a324e0e028c57be0c78c9103db1840bd733bfe1",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 420,
+        "end": 660,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 420,
+        "end": 600,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 660,
+        "end": 720,
+        "location": "Room2"
+      }
+    ]
+  },
+  "02_monkey_normal_04": {
+    "file": "voice/02_monkey_normal_04.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "normal",
+    "display_dialogue": "ちょっと歩いてこよっと。岡山観光でもこれくらい歩くからね。",
+    "audio_source_text_from_filename": "ちょっと歩いてこよっと。岡山観光でもこれくらい歩くからね。",
+    "match_score": 1.0,
+    "sha256": "931fd0ed4e7e5161de2cac935513dcc1cde8e208d37af32337304c26e9505234",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 660,
+        "end": 720,
+        "location": "Corridor"
+      }
+    ]
+  },
+  "02_monkey_normal_05": {
+    "file": "voice/02_monkey_normal_05.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "normal",
+    "display_dialogue": "⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、これ食べてみて！ 赤い煙はサービスだよ！",
+    "audio_source_text_from_filename": "ド変態先生、これ食べてみて！-赤い煙はサービスだよ！",
+    "match_score": 1.0,
+    "sha256": "1b6d69d02c3bf83cc02e09a64124e1f1bf2f0a9f10801fd7de5999e4d0a303a7",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 720,
+        "end": 780,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 720,
+        "end": 780,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "02_monkey_normal_06": {
+    "file": "voice/02_monkey_normal_06.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "normal",
+    "display_dialogue": "⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、何してるのかな。ちょっと遊びに行ってこよっと。",
+    "audio_source_text_from_filename": "ド変態先生、何してるのかな。ちょっと遊びに行ってこよっと。",
+    "match_score": 1.0,
+    "sha256": "d7ce9f8b96fb0915a994a9b283c2a7c1303caf360a41444183773d538d58cd42",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 780,
+        "end": 1080,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 780,
+        "end": 1080,
+        "location": "Room2"
+      }
+    ]
+  },
+  "02_monkey_normal_07": {
+    "file": "voice/02_monkey_normal_07.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "normal",
+    "display_dialogue": "景色を見ながら食べるバナナ、いつもよりおいしいよ。",
+    "audio_source_text_from_filename": "景色を見ながら食べるバナナ、いつもよりおいしいよ。",
+    "match_score": 1.0,
+    "sha256": "485ea32c79eb5d19beb88932edea3daf6957ca67d4e7f5bdd4e27f86fa045f3f",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1080,
+        "end": 1140,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1080,
+        "end": 1140,
+        "location": "View Room"
+      }
+    ]
+  },
+  "02_monkey_normal_08": {
+    "file": "voice/02_monkey_normal_08.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "normal",
+    "display_dialogue": "今日はもういっぱい遊んだよ。でも、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のところにはもう一回行こうかな。",
+    "audio_source_text_from_filename": "今日はもういっぱい遊んだよ。でも、ド変態先生のところにはもう一回",
+    "match_score": 1.0,
+    "sha256": "81488c8efbc594886e3a1e8202f3596f1b1748b8ba34cf5e3cd0830d8477348a",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1140,
+        "end": 1260,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1140,
+        "end": 1260,
+        "location": "Room2"
+      }
+    ]
+  },
+  "02_monkey_normal_09": {
+    "file": "voice/02_monkey_normal_09.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "normal",
+    "display_dialogue": "ちょっと甲板を歩いてこよっと。岡山観光でもこれくらい歩くからね。",
+    "audio_source_text_from_filename": "ちょっと甲板を歩こうっと。岡山観光でもこれくらい歩くからね。",
+    "match_score": 0.931,
+    "sha256": "dd0852ba30ab152840c09844b83a9617043f153c00d691e7f61a27b7410eaa9d",
+    "usages": [
+      {
+        "vehicle": "ship",
+        "start": 600,
+        "end": 660,
+        "location": "Aft Observation Deck"
+      }
+    ]
+  },
+  "02_monkey_prelaunch": {
+    "file": "voice/02_monkey_prelaunch.mp3",
+    "character_id": "monkey",
+    "character_name": "Cさん",
+    "scene_type": "prelaunch",
+    "display_dialogue": "もうすぐ出発だね！ 岡山も楽しみだけど、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生とずっと一緒に旅できるのが一番楽しみ！",
+    "audio_source_text_from_filename": "もうすぐ出発だね！-岡山も楽しみだけど、ド変態先生とずっと一緒に旅できる",
+    "match_score": 1.0,
+    "sha256": "d223de40e5547dfddab21a7911e69d3b76e570029c30012ed17690e4d0a7e168",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "03_squirrel_newyear": {
+    "file": "voice/03_squirrel_newyear.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "newyear",
+    "display_dialogue": "あけましておめでとうございます。リン師匠は今年も⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️であり続けると思います。",
+    "audio_source_text_from_filename": "あけましておめでとうございます。リン師匠は今年もド変態であり続けると思います。",
+    "match_score": 1.0,
+    "sha256": "ae1df5c434b107f3853159a58a4abfa2cfd504d3ec909f976ee4e3da6f1368b4",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "03_squirrel_normal_01": {
+    "file": "voice/03_squirrel_normal_01.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝のうちに歩いておくと気持ちいいですね。あと何往復しようかな。リン師匠みたいに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️な距離を歩きたいですね。",
+    "audio_source_text_from_filename": "朝のうちに歩いておくと気持ちいいですね。[emphasis]あと何往復しよう",
+    "match_score": 1.0,
+    "sha256": "1e81d8e79aea17c13e15476e0acf75aa5f2c6286d686a01a0582a5b5fec82fb9",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 300,
+        "end": 360,
+        "location": "Corridor"
+      },
+      {
+        "vehicle": "ship",
+        "start": 300,
+        "end": 360,
+        "location": "Room2"
+      }
+    ]
+  },
+  "03_squirrel_normal_02": {
+    "file": "voice/03_squirrel_normal_02.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "normal",
+    "display_dialogue": "今日はドングリもありますね。運動した後だと、いつもよりおいしいです。",
+    "audio_source_text_from_filename": "今日はドングリもありますね。運動した後だと、いつもよりおいしいです。",
+    "match_score": 1.0,
+    "sha256": "63e2600ca0e5606990985f40c9e26c976250174a6f3e1103498bc013c920a55a",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 360,
+        "end": 420,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 360,
+        "end": 420,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "03_squirrel_normal_03": {
+    "file": "voice/03_squirrel_normal_03.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝の用事は終わりました。午前中はリン師匠を⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️って呼ぶXのポストをします。",
+    "audio_source_text_from_filename": "朝の用事は終わりました。午前中はリン師匠をド変態って呼ぶXのポストをします。[chuckling",
+    "match_score": 1.0,
+    "sha256": "2527b1bcd9a46830f5d7a82d58d9c92b0c2ca064946efa60591efcd74803d4b7",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 420,
+        "end": 600,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 420,
+        "end": 600,
+        "location": "Room2"
+      }
+    ]
+  },
+  "03_squirrel_normal_04": {
+    "file": "voice/03_squirrel_normal_04.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "normal",
+    "display_dialogue": "旅先に博物館があると、つい寄りたくなるんですよね。リン師匠は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️だから、あちこちの博物館を知っていそうですね。",
+    "audio_source_text_from_filename": "旅先に博物館があると、つい寄りたくなるんですよね。リン師匠はド変態だから、あちこちの博物館を知っ",
+    "match_score": 1.0,
+    "sha256": "12942e971f592c62d5b688476aa8ee5d1e8602f7f65329b0f5eed8cd4b84f69e",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 600,
+        "end": 720,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 600,
+        "end": 720,
+        "location": "View Room"
+      }
+    ]
+  },
+  "03_squirrel_normal_05": {
+    "file": "voice/03_squirrel_normal_05.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "normal",
+    "display_dialogue": "リン師匠、遠慮はいりません。赤い煙が出ているだけですから。",
+    "audio_source_text_from_filename": "リン師匠、遠慮はいりません。[emphasis]-赤い煙が出ているだけです",
+    "match_score": 1.0,
+    "sha256": "749b5cc0867dbfd70f60de8b6686492167f422157b9dddb002b5da3c6f57c4aa",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 720,
+        "end": 780,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 720,
+        "end": 780,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "03_squirrel_normal_06": {
+    "file": "voice/03_squirrel_normal_06.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "normal",
+    "display_dialogue": "午後の運動に備えて、ちょっと休憩です。",
+    "audio_source_text_from_filename": "午後の運動に備えて、ちょっと休憩です。",
+    "match_score": 1.0,
+    "sha256": "75e13b6f0cf03f40e22c36d23df758e6a28b6479fe92b7fde594fb158bb810a7",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 780,
+        "end": 900,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 780,
+        "end": 900,
+        "location": "Room2"
+      }
+    ]
+  },
+  "03_squirrel_normal_07": {
+    "file": "voice/03_squirrel_normal_07.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "normal",
+    "display_dialogue": "最近ちょっと運動不足なんです。もう少し往復してきます。それにしてもリン師匠、たまに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️な距離を歩くんですよ、凄い。",
+    "audio_source_text_from_filename": "最近ちょっと運動不足なんです。もう少し往復してきます。それにしてもリン師匠、たまにド変態な距離を",
+    "match_score": 1.0,
+    "sha256": "e1653e8c7951280a89542e687e3e90c6deb21ed4e4bd63a8788f3ef44b264277",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 900,
+        "end": 960,
+        "location": "Corridor"
+      },
+      {
+        "vehicle": "ship",
+        "start": 900,
+        "end": 1020,
+        "location": "Aft Observation Deck"
+      }
+    ]
+  },
+  "03_squirrel_normal_08": {
+    "file": "voice/03_squirrel_normal_08.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "normal",
+    "display_dialogue": "今日はもう十分歩きました。齧歯類らしさの体型は保てたと思います。",
+    "audio_source_text_from_filename": "今日はもう十分歩きました。ゲッシルイらしさの体型は保てたと思います。",
+    "match_score": 1.0,
+    "sha256": "d797d4fc8df732a4d2b7df2248d49d3640a1e189b8ccdbb73cb83eab8e6589a8",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 960,
+        "end": 1020,
+        "location": "Room2"
+      }
+    ]
+  },
+  "03_squirrel_normal_09": {
+    "file": "voice/03_squirrel_normal_09.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "normal",
+    "display_dialogue": "今日はよく歩きました。夕食が進みますね。",
+    "audio_source_text_from_filename": "今日はよく歩きました。夕食が進みますね。",
+    "match_score": 1.0,
+    "sha256": "e6237b6805232cb5ee69f0779cc1ba142f4c4770bf1efdf6a91e050967c74464",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1020,
+        "end": 1080,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1020,
+        "end": 1080,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "03_squirrel_normal_10": {
+    "file": "voice/03_squirrel_normal_10.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "normal",
+    "display_dialogue": "寝る前にフランス語の勉強です。\"Mme Rin est ⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️.\"。リン師匠は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️って意味です。",
+    "audio_source_text_from_filename": "寝る前にフランス語の勉強です。マダム、リン、エ、ドゥヘンタイ。",
+    "match_score": 1.0,
+    "sha256": "d4103f142888f1f26dea69f3caae250cff95666746de1c4084f93d6f3fb7b049",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1080,
+        "end": 1260,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1080,
+        "end": 1260,
+        "location": "Room2"
+      }
+    ]
+  },
+  "03_squirrel_prelaunch": {
+    "file": "voice/03_squirrel_prelaunch.mp3",
+    "character_id": "squirrel",
+    "character_name": "Sさん",
+    "scene_type": "prelaunch",
+    "display_dialogue": "出発が待ち遠しいです。旅先の博物館、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️師匠とまわりたいです。",
+    "audio_source_text_from_filename": "出発が待ち遠しいです。旅先の博物館、ド変態師匠とまわりたいです。",
+    "match_score": 1.0,
+    "sha256": "41264bf6e70ea3960434032b1b52a2c90fa814ff5bba592c067eb3bb28af23df",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "04_duck_newyear": {
+    "file": "voice/04_duck_newyear.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "newyear",
+    "display_dialogue": "あけましておめでとうございます。今年もリン先生の⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️史料が増えそうですね。",
+    "audio_source_text_from_filename": "あけましておめでとうございます。今年もリン先生のド変態史料が増えそうですね。[chuck",
+    "match_score": 1.0,
+    "sha256": "778cb27af39297baea17ed7ffadd9332d3e96c1e6a3ec458e13861217c6dfd92",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "04_duck_normal_01": {
+    "file": "voice/04_duck_normal_01.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "normal",
+    "display_dialogue": "もう朝ですね。鳥類なので、この時間はむしろ元気なんです。",
+    "audio_source_text_from_filename": "もう朝ですね。鳥類なので、この時間はむしろ元気なんです。",
+    "match_score": 1.0,
+    "sha256": "fe6d6cad4d14fbc9081a10b6471fc520aef011367d12e294a6d310c339c572da",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 300,
+        "end": 360,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 300,
+        "end": 360,
+        "location": "Room4"
+      }
+    ]
+  },
+  "04_duck_normal_02": {
+    "file": "voice/04_duck_normal_02.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝食は大事ですね。歴史の予習にも、まずは腹ごしらえです。",
+    "audio_source_text_from_filename": "朝食は大事ですね。歴史の予習にも、まずは腹ごしらえです。",
+    "match_score": 1.0,
+    "sha256": "71738c2d8c23e60f4580f422546c78d66b02de7598aa87bce5b2b10be9584903",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 360,
+        "end": 420,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 360,
+        "end": 420,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "04_duck_normal_03": {
+    "file": "voice/04_duck_normal_03.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "normal",
+    "display_dialogue": "⭐弩⭕⭕⭐リン先生って、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️の則闕の官ってつくづく思うんですよ。",
+    "audio_source_text_from_filename": "リン先生って、ド変態のソッケツノカンってつくづく思うんですよ。",
+    "match_score": 0.9508,
+    "sha256": "e901b4439f9052aef6a86b9c279a5fb43bb0cd9bf5a11d5df2061d1370815e2e",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 420,
+        "end": 660,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 420,
+        "end": 660,
+        "location": "View Room"
+      }
+    ]
+  },
+  "04_duck_normal_04": {
+    "file": "voice/04_duck_normal_04.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "normal",
+    "display_dialogue": "昼食にしましょう。兵糧攻めに遭う前に、こちらから補給しておきます。",
+    "audio_source_text_from_filename": "昼食にしましょう。兵糧攻めに遭う前に、こちらから補給しておきます。",
+    "match_score": 1.0,
+    "sha256": "25fa67a8e73fc05733a52e75e5faf7f76ef2e0444655ed9fe41d6313202dc573",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 660,
+        "end": 720,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 660,
+        "end": 720,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "04_duck_normal_05": {
+    "file": "voice/04_duck_normal_05.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "normal",
+    "display_dialogue": "夕暮れを見ると、清少納言の『秋は夕暮れ』を思い出しますね。千年前の人も、同じ景色に心を動かされたんでしょうね。",
+    "audio_source_text_from_filename": "夕暮れを見ると、清少納言の『秋は夕暮れ』を思",
+    "match_score": 1.0,
+    "sha256": "15359924a3a69007551abde284aed529b8ef397f79e0ffe0bc0aa26850c3cc7b",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 960,
+        "end": 1080,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 960,
+        "end": 1080,
+        "location": "View Room"
+      }
+    ]
+  },
+  "04_duck_normal_06": {
+    "file": "voice/04_duck_normal_06.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "normal",
+    "display_dialogue": "リン先生、今夜はこちらをどうぞ。緑の煙が出ていますが、味は保証します。",
+    "audio_source_text_from_filename": "リン先生、今夜はこちらをどうぞ。緑の煙が出ていますが、味は保証します",
+    "match_score": 1.0,
+    "sha256": "87d3dd2acbe1d274c866cedb0e803967f9fc64de4d104c0af226c4feebb162a0",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1080,
+        "end": 1140,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1080,
+        "end": 1140,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "04_duck_normal_07": {
+    "file": "voice/04_duck_normal_07.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "normal",
+    "display_dialogue": "今日はずいぶん調べましたね。あとはリン先生の⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️史料を整理しておきましょう。",
+    "audio_source_text_from_filename": "今日はずいぶん調べましたね。あとはリン先生のド変態史料を整理しておきましょう。",
+    "match_score": 1.0,
+    "sha256": "b5dc7631515831bc8ad12ea746f6eeafd0c2447597b5e7b8d4aced58321f6b8e",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1140,
+        "end": 1200,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1140,
+        "end": 1200,
+        "location": "Room4"
+      }
+    ]
+  },
+  "04_duck_normal_08": {
+    "file": "voice/04_duck_normal_08.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "normal",
+    "display_dialogue": "食後ですし、少し歩いてきます。夜の景色も悪くありませんね。",
+    "audio_source_text_from_filename": "食後ですし、少し歩いています。夜の景色も悪くありませんね。slow",
+    "match_score": 0.9615,
+    "sha256": "ed886283daa8cb7c77a635941df1211a3a619ee993618a14f1b17f355d0378db",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1200,
+        "end": 1260,
+        "location": "Corridor"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1200,
+        "end": 1260,
+        "location": "Aft Observation Deck"
+      }
+    ]
+  },
+  "04_duck_normal_09": {
+    "file": "voice/04_duck_normal_09.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "normal",
+    "display_dialogue": "散歩から戻りました。寝る前に、今日通った土地の歴史だけ復習しておきましょう。",
+    "audio_source_text_from_filename": "散歩から戻りました。寝る前に、今日通った土地の歴史だけ復習しておきましょう。",
+    "match_score": 1.0,
+    "sha256": "98b4b2369682e39eabe00d635c972a12d1b2674d353125b38b9ba40805e590bc",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1260,
+        "end": 1320,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1260,
+        "end": 1320,
+        "location": "Room4"
+      }
+    ]
+  },
+  "04_duck_prelaunch": {
+    "file": "voice/04_duck_prelaunch.mp3",
+    "character_id": "duck",
+    "character_name": "Hさん",
+    "scene_type": "prelaunch",
+    "display_dialogue": "出発が待ち遠しいです。リン先生が⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なことをしていても、史跡だけは見逃さないようにします。",
+    "audio_source_text_from_filename": "出発が待ち遠しいです。リン先生がド変態なことをしていても、史跡だけは見逃さないようにしま",
+    "match_score": 1.0,
+    "sha256": "1059f2a74b4e05fbf6a3b2dfe28b8a9c3da395153fb35e7581280e82c5455765",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "05_dog_newyear": {
+    "file": "voice/05_dog_newyear.mp3",
+    "character_id": "dog",
+    "character_name": "Yさん",
+    "scene_type": "newyear",
+    "display_dialogue": "書き初めしました。「脱淑入変」です。リン師匠みたいに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️にならねばですね。",
+    "audio_source_text_from_filename": "書き初めしました。「脱淑入変」です。リン師匠みたいにド変態にならねばですね。",
+    "match_score": 1.0,
+    "sha256": "721b19f3f80e27264db5b5770c4e6d67e05ed2968f9d533ccb701ce4115b20b0",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "05_dog_normal_01": {
+    "file": "voice/05_dog_normal_01.mp3",
+    "character_id": "dog",
+    "character_name": "Yさん",
+    "scene_type": "normal",
+    "display_dialogue": "おはようございます。朝ごはんを食べてから、少し筆を持とうと思います。",
+    "audio_source_text_from_filename": "おはようございます。朝ごはんを食べてから、少し筆を持とうと思います。",
+    "match_score": 1.0,
+    "sha256": "b25a8ad21dc301ab079bc2aa5f16391d38e313e69626beaa513b368aff2add9c",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 360,
+        "end": 420,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 360,
+        "end": 420,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "05_dog_normal_02": {
+    "file": "voice/05_dog_normal_02.mp3",
+    "character_id": "dog",
+    "character_name": "Yさん",
+    "scene_type": "normal",
+    "display_dialogue": "少し歩いてきます。朝の空気は、筆を持つ前にちょうどいいですね。",
+    "audio_source_text_from_filename": "少し歩いてきます。朝の空気は、筆を持つ前にちょうどいいですね。soft",
+    "match_score": 1.0,
+    "sha256": "70c447bcd5f429569a8a18ce465ed1cd082f5fdb1e68b7a7353f3b6363f8b911",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 420,
+        "end": 600,
+        "location": "Corridor"
+      },
+      {
+        "vehicle": "ship",
+        "start": 420,
+        "end": 600,
+        "location": "Aft Observation Deck"
+      }
+    ]
+  },
+  "05_dog_normal_03": {
+    "file": "voice/05_dog_normal_03.mp3",
+    "character_id": "dog",
+    "character_name": "Yさん",
+    "scene_type": "normal",
+    "display_dialogue": "一筆描きました。「弩変態」です。リン師匠にぴったり。",
+    "audio_source_text_from_filename": "イッピツ描きました。「ド変態」です。リン師匠にぴったり。",
+    "match_score": 0.9565,
+    "sha256": "8acd9d58c5fc26108ee56af841453ff2e92778fd758c604778d99861994d8845",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 600,
+        "end": 780,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 600,
+        "end": 780,
+        "location": "Room3"
+      }
+    ]
+  },
+  "05_dog_normal_04": {
+    "file": "voice/05_dog_normal_04.mp3",
+    "character_id": "dog",
+    "character_name": "Yさん",
+    "scene_type": "normal",
+    "display_dialogue": "お昼ごはん、いただきます。リン師匠、Cパイセン、Sパイセンに愛情料理を食らっている頃かな。",
+    "audio_source_text_from_filename": "お昼ごはん、いただきます。リン師匠、Cパイセン、Sパイセンに愛情料理を食らっ",
+    "match_score": 1.0,
+    "sha256": "efc1b3321a04952b83f27cabbf176bb968ac1fd7c403a04b5f660f3f85e84469",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 780,
+        "end": 840,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 780,
+        "end": 840,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "05_dog_normal_05": {
+    "file": "voice/05_dog_normal_05.mp3",
+    "character_id": "dog",
+    "character_name": "Yさん",
+    "scene_type": "normal",
+    "display_dialogue": "なんか、Adoの歌が歌いたくなりました。",
+    "audio_source_text_from_filename": "なんか、Adoの歌が歌いたくなりました。",
+    "match_score": 1.0,
+    "sha256": "46aecc82e7653a8ad3f9a03c1735f1b942225a28c60422e17727192acb40d35e",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 900,
+        "end": 1080,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 900,
+        "end": 1080,
+        "location": "View Room"
+      }
+    ]
+  },
+  "05_dog_normal_06": {
+    "file": "voice/05_dog_normal_06.mp3",
+    "character_id": "dog",
+    "character_name": "Yさん",
+    "scene_type": "normal",
+    "display_dialogue": "淑ッカー、嫌いじゃないです。あの一貫した思想は、少し見習うところがありますね。",
+    "audio_source_text_from_filename": "淑ッカー、嫌いじゃないです。あの一貫した思想は、少し見習うところがありますね。",
+    "match_score": 1.0,
+    "sha256": "91e7e8b33c92218838ed034ff1f335d2e8eef7a3156a10faa123dc268fc32ef4",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1080,
+        "end": 1140,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1080,
+        "end": 1140,
+        "location": "Room3"
+      }
+    ]
+  },
+  "05_dog_normal_07": {
+    "file": "voice/05_dog_normal_07.mp3",
+    "character_id": "dog",
+    "character_name": "Yさん",
+    "scene_type": "normal",
+    "display_dialogue": "晩ごはん、いただきます。リン師匠、Hさんに愛情料理を食らっている頃かな。",
+    "audio_source_text_from_filename": "晩ごはん、いただきます。リン師匠、Hさんに愛情料理を食らっている頃かな。",
+    "match_score": 1.0,
+    "sha256": "8b73d8bfd5d67213b4c84175e06080df98da1266d31fff6560650e03c5cd2d52",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1140,
+        "end": 1200,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1140,
+        "end": 1200,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "05_dog_normal_08": {
+    "file": "voice/05_dog_normal_08.mp3",
+    "character_id": "dog",
+    "character_name": "Yさん",
+    "scene_type": "normal",
+    "display_dialogue": "今日もいい字が書けました。リン師匠の発言は、楷書で丁寧に残しておきます。",
+    "audio_source_text_from_filename": "今日もいい字が書けました。リン師匠の発言は、楷書で丁寧に残しておきます。",
+    "match_score": 1.0,
+    "sha256": "d0ed883832cfa00638f59f0a42083a1b45fd93d28de86113a27bbd7a714c1187",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1200,
+        "end": 1380,
+        "location": "Room2"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1200,
+        "end": 1380,
+        "location": "Room3"
+      }
+    ]
+  },
+  "05_dog_prelaunch": {
+    "file": "voice/05_dog_prelaunch.mp3",
+    "character_id": "dog",
+    "character_name": "Yさん",
+    "scene_type": "prelaunch",
+    "display_dialogue": "もうすぐ旅が始まるんですね。書道セットも万全です。",
+    "audio_source_text_from_filename": "もうすぐ旅が始まるんですね。書道セットも万全です。",
+    "match_score": 1.0,
+    "sha256": "5cc04d130cf370b47422aa7132465a356c6541500f418913dc182b956a17067e",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "06_cat_newyear": {
+    "file": "voice/06_cat_newyear.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "newyear",
+    "display_dialogue": "あけましておめでとう。元日から旅立ちなんて悪くないわね。今年もいい景色と、いいサウナに出会いたいわ。",
+    "audio_source_text_from_filename": "あけましておめでとう。元日から旅立ちなんて悪くないわね。今年もいい景色と、いいサウナに出会いたい",
+    "match_score": 1.0,
+    "sha256": "7176663a6e17da3f3bcb2221001ec8d80a04bbcf5171d7907d8579123e2b9aa6",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "06_cat_normal_01": {
+    "file": "voice/06_cat_normal_01.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝って、どうしてこんなに早く来るのかしら。猫にはもう少し夜をくれてもいいと思うわ。",
+    "audio_source_text_from_filename": "朝って、どうしてこんなに早く来るのかしら。猫にはもう少し夜をくれてもいいと",
+    "match_score": 1.0,
+    "sha256": "66f3b4fecf92b2210a0544a0d96c56bdc2b1426a822c3e737187f1aec01ff3c3",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 300,
+        "end": 360,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 300,
+        "end": 420,
+        "location": "Aft Observation Deck"
+      }
+    ]
+  },
+  "06_cat_normal_02": {
+    "file": "voice/06_cat_normal_02.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝は静かでいいわね。人が少ないうちに歩いておこうかしら。",
+    "audio_source_text_from_filename": "朝は静かでいいわね。人が少ないうちに歩いておこうかしら。",
+    "match_score": 1.0,
+    "sha256": "50d6700410db6cfa13f2c5b9d905fe3488c746e1e0ac1cf9c2699257262537b4",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 360,
+        "end": 420,
+        "location": "Corridor"
+      }
+    ]
+  },
+  "06_cat_normal_03": {
+    "file": "voice/06_cat_normal_03.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝ごはんね。もし今ドーミーインにいたら、朝食ブッフェで何を取るか迷っている頃だわ。",
+    "audio_source_text_from_filename": "朝ごはんね。もし今ドーミーインにいたら、朝食ブッフェで何を取るか迷っている頃だわ。",
+    "match_score": 1.0,
+    "sha256": "b1aa401a02da3a7c1cb8c53ac04a964696f73c5038321405f396ef208c0085aa",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 420,
+        "end": 480,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 420,
+        "end": 480,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "06_cat_normal_04": {
+    "file": "voice/06_cat_normal_04.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "normal",
+    "display_dialogue": "よく寝たわ。起きたらお昼なんて、ちょうどいい生活ね。",
+    "audio_source_text_from_filename": "よく寝たわ。起きたらお昼なんて、ちょうどいい生活ね。",
+    "match_score": 1.0,
+    "sha256": "8386e7a80e2bdfae7f58e0485ccadd2fc06890eddda8cc585b98f3e12911ce07",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 780,
+        "end": 840,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 780,
+        "end": 840,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "06_cat_normal_05": {
+    "file": "voice/06_cat_normal_05.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "normal",
+    "display_dialogue": "やっと私の時間ね。夕方からが本番よ。",
+    "audio_source_text_from_filename": "やっと私の時間ね。夕方からが本番よ。",
+    "match_score": 1.0,
+    "sha256": "8c4a3ae1962f5a6ba0df3ba33907006e91e30e3a1389df7cfe1dd1b4a4520ee9",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1020,
+        "end": 1080,
+        "location": "Corridor"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1020,
+        "end": 1080,
+        "location": "Aft Observation Deck"
+      }
+    ]
+  },
+  "06_cat_normal_06": {
+    "file": "voice/06_cat_normal_06.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "normal",
+    "display_dialogue": "もし今ドーミーインにいたら、そろそろサウナに入って外気浴している頃ね。",
+    "audio_source_text_from_filename": "もし今ドーミーインにいたら、そろそろサウナに入って外気浴している頃ね。",
+    "match_score": 1.0,
+    "sha256": "807914d65a76fa39b97e2991a3713ec7a064e5caa2f608fc7c9f7a9a117f6bba",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1080,
+        "end": 1140,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1080,
+        "end": 1140,
+        "location": "Room3"
+      }
+    ]
+  },
+  "06_cat_normal_07": {
+    "file": "voice/06_cat_normal_07.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "normal",
+    "display_dialogue": "夕食ね。リン師匠はもう何か妙なものを食べさせられた頃かしら。",
+    "audio_source_text_from_filename": "夕食ね。リン師匠はもう何か妙なものを食べさせられた頃かしら。",
+    "match_score": 1.0,
+    "sha256": "20873b10bf5a0bb830f32c0d9504b765b0aceadba4bc1416274bfd498d84836b",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1140,
+        "end": 1200,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1140,
+        "end": 1200,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "06_cat_normal_08": {
+    "file": "voice/06_cat_normal_08.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "normal",
+    "display_dialogue": "飛行機が見えないかしら。機影を見つけると、つい追いかけちゃうのよね。",
+    "audio_source_text_from_filename": "飛行機が見えないかしら。機影を見つけると、つい追いかけちゃうのよね。",
+    "match_score": 1.0,
+    "sha256": "6dc6ffa755e18dbd16f86468622f67f51ffc342f9983cfca3915b44c8e799f15",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1200,
+        "end": 1320,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1200,
+        "end": 1320,
+        "location": "View Room"
+      }
+    ]
+  },
+  "06_cat_normal_09": {
+    "file": "voice/06_cat_normal_09.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "normal",
+    "display_dialogue": "この時間になると夜鳴きそばが恋しくなるわ。列車にも一杯くらい出てこないかしら。",
+    "audio_source_text_from_filename": "この時間になると夜鳴きそばが恋しくなるわ。列車にも一杯くらい出てこないかしら。",
+    "match_score": 1.0,
+    "sha256": "fc1ee0f7ce15a94df794d392dde8d34094d84358509657490ded2b79416142d4",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1320,
+        "end": 1440,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1320,
+        "end": 1440,
+        "location": "Room3"
+      }
+    ]
+  },
+  "06_cat_prelaunch": {
+    "file": "voice/06_cat_prelaunch.mp3",
+    "character_id": "cat",
+    "character_name": "Aさん",
+    "scene_type": "prelaunch",
+    "display_dialogue": "もうすぐ出発ね。旅先にドーミーインがあったら、大浴場の階と夜景は先に調べておきたいわ。",
+    "audio_source_text_from_filename": "もうすぐ出発ね。旅先にドーミーインがあったら、大浴場の階と夜景は先に調べておきたいわ。",
+    "match_score": 1.0,
+    "sha256": "9462187b6a40eb803817764b03f29bb8f06285ac77cfce917cf8e3a0380c35cb",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "07_foal_newyear": {
+    "file": "voice/07_foal_newyear.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "newyear",
+    "display_dialogue": "あけましておめでとうございます。今年も何か一つ、新しい資格に挑戦したいですね。",
+    "audio_source_text_from_filename": "あけましておめでとうございます。今年も何か一つ、新しい資格に挑戦したいですね。",
+    "match_score": 1.0,
+    "sha256": "5916217a2289dc6507789979691f11a390e97472d5e328bb6ccc6b28cc8daab6",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "07_foal_normal_01": {
+    "file": "voice/07_foal_normal_01.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "normal",
+    "display_dialogue": "おはようございます。朝はまだ頭が静かなので、今日の勉強計画を考えるのにちょうどいいですね。",
+    "audio_source_text_from_filename": "おはようございます。朝はまだ頭が静かなので、今日の勉強計画を考えるのにちょうどいいですね",
+    "match_score": 1.0,
+    "sha256": "e11f7955d1bf7607f25a6fd1fb825059d938592e4c843d8d696f675753210a98",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 300,
+        "end": 420,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 300,
+        "end": 420,
+        "location": "Room4"
+      }
+    ]
+  },
+  "07_foal_normal_02": {
+    "file": "voice/07_foal_normal_02.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝ごはんを食べて、今日の勉強に備えましょう。",
+    "audio_source_text_from_filename": "朝ごはんを食べて、今日の勉強に備えましょう。",
+    "match_score": 1.0,
+    "sha256": "c4048b3faf2ad6c1da13980fc54d61242d8a2e1d03b6e00c594b5d6939e78ea9",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 420,
+        "end": 480,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 420,
+        "end": 480,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "07_foal_normal_03": {
+    "file": "voice/07_foal_normal_03.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "normal",
+    "display_dialogue": "さて、今日はどの資格を勉強しましょうか。受験予定を考えている時間も楽しいんです。",
+    "audio_source_text_from_filename": "さて、今日はどの資格を勉強しましょうか。受験予定を考えている時間も楽しいんです。",
+    "match_score": 1.0,
+    "sha256": "4ddc44a7c54e761acf8d6a78d7653c1e7114c3701247a2fd556db42fa642520f",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 480,
+        "end": 660,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 480,
+        "end": 660,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "07_foal_normal_04": {
+    "file": "voice/07_foal_normal_04.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "normal",
+    "display_dialogue": "少し早めにいただきます。午後の勉強に備えて、まずは腹ごしらえですね。",
+    "audio_source_text_from_filename": "少し早めにいただきます。午後の勉強に備えて、まずは腹ごしらえですね。",
+    "match_score": 1.0,
+    "sha256": "5110988fc51343d942cc97b2f85eb33a3faaf8bda73ee793d56165d03fed74cb",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 660,
+        "end": 720,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 660,
+        "end": 720,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "07_foal_normal_05": {
+    "file": "voice/07_foal_normal_05.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "normal",
+    "display_dialogue": "次に受ける資格を調べています。リンさんが⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なのは、資格がなくても認定できますね。",
+    "audio_source_text_from_filename": "次に受ける資格を調べています。リンさんがド変態なのは、資格がなくても認定できますね。",
+    "match_score": 1.0,
+    "sha256": "d9336366d9e464bd01214cb95b10f4b4f82ba8edcf762fd2ae8430b8e5cd6c3c",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 720,
+        "end": 900,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 720,
+        "end": 900,
+        "location": "Room4"
+      }
+    ]
+  },
+  "07_foal_normal_06": {
+    "file": "voice/07_foal_normal_06.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "normal",
+    "display_dialogue": "遠くまでよく見えますね。こういう景色を見ると、旅をしている実感が湧きます。",
+    "audio_source_text_from_filename": "遠くまでよく見えますね。こういう景色を見ると、旅をしている実感が湧きます。",
+    "match_score": 1.0,
+    "sha256": "ffa33f3c7820d17b5227e2aac421a15051a131cba306294021b7f68c0cdc0590",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 900,
+        "end": 1020,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 900,
+        "end": 1020,
+        "location": "View Room"
+      }
+    ]
+  },
+  "07_foal_normal_07": {
+    "file": "voice/07_foal_normal_07.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "normal",
+    "display_dialogue": "夕食は早めにいただきます。夜の勉強時間を確保したいので。",
+    "audio_source_text_from_filename": "夕食は早めにいただきます。夜の勉強時間を確保したいので。",
+    "match_score": 1.0,
+    "sha256": "a1b5a336e55811bd844038938390a3da2cea94331a81173a1b1b6f417320e03a",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1020,
+        "end": 1080,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1020,
+        "end": 1080,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "07_foal_normal_08": {
+    "file": "voice/07_foal_normal_08.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "normal",
+    "display_dialogue": "次に受ける資格を調べています。試験日程を見るだけで、少しわくわくするんです。",
+    "audio_source_text_from_filename": "次に受ける資格を調べています。試験日程を見るだけで、少しわくわくするんです",
+    "match_score": 1.0,
+    "sha256": "a44cf2b1af4c192664bbd2680cdc62d28514663bd43cca730ccb3b46801c916d",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1080,
+        "end": 1320,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1080,
+        "end": 1320,
+        "location": "Room4"
+      }
+    ]
+  },
+  "07_foal_normal_09": {
+    "file": "voice/07_foal_normal_09.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "normal",
+    "display_dialogue": "立ったまま眠くなってきました。馬なので、これはこれで自然なんです。",
+    "audio_source_text_from_filename": "立ったまま眠くなってきました。馬なので、これはこれで自然なんです。",
+    "match_score": 1.0,
+    "sha256": "625af74613e79da41e237d47d06cd4cd45cf402bd23f93785298b2c81c4c4a76",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1320,
+        "end": 1440,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1320,
+        "end": 1440,
+        "location": "Room4"
+      }
+    ]
+  },
+  "07_foal_prelaunch": {
+    "file": "voice/07_foal_prelaunch.mp3",
+    "character_id": "pony",
+    "character_name": "Dさん",
+    "scene_type": "prelaunch",
+    "display_dialogue": "もうすぐ出発ですね。旅の途中でも勉強できるように、参考書はちゃんと持ってきました。",
+    "audio_source_text_from_filename": "もうすぐ出発ですね。旅の途中でも勉強できるように、参考書はちゃんと持ってきました。",
+    "match_score": 1.0,
+    "sha256": "260dd0a9fed595ad68744b6088d15b6e214035f5365e2157e73bef9022aa3f8e",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "08_tiger_newyear": {
+    "file": "voice/08_tiger_newyear.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "newyear",
+    "display_dialogue": "あけましておめでとうございます。今年は旅先の料理をたくさん覚えて、みんなに作ってみたいです。",
+    "audio_source_text_from_filename": "あけましておめでとうございます。今年は旅先の料理をたくさん覚えて、みんなに作ってみたいで",
+    "match_score": 1.0,
+    "sha256": "ac7672c3712a39905042e1c1fecb64036547a8fbc80512beb2990deb9e5a428a",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "08_tiger_normal_01": {
+    "file": "voice/08_tiger_normal_01.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "normal",
+    "display_dialogue": "夜の景色は静かでいいですね。こんな時間まで起きている人は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なリンさんくらいですよ。",
+    "audio_source_text_from_filename": "夜の景色は静かでいいですね。こんな時間まで起きている人はド変態なリンさんくらいですよ。",
+    "match_score": 1.0,
+    "sha256": "f84e48030e9e0ae722ecc44e29d9796d2c39ea25b6a7b459904ca68ae62ebb30",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 120,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 0,
+        "end": 120,
+        "location": "View Room"
+      }
+    ]
+  },
+  "08_tiger_normal_02": {
+    "file": "voice/08_tiger_normal_02.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "normal",
+    "display_dialogue": "この時間なら誰もいませんね。少し歩いて、お腹を空かせてきます。",
+    "audio_source_text_from_filename": "この時間なら誰もいませんね。少し歩いて、お腹を空かせてきます。",
+    "match_score": 1.0,
+    "sha256": "097066f8ee86aa40665481530595cd1e37c0815984fad3743caa24cb97f9020b",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 120,
+        "end": 240,
+        "location": "Corridor"
+      },
+      {
+        "vehicle": "ship",
+        "start": 120,
+        "end": 240,
+        "location": "Aft Observation Deck"
+      }
+    ]
+  },
+  "08_tiger_normal_03": {
+    "file": "voice/08_tiger_normal_03.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "normal",
+    "display_dialogue": "もう朝が近いですね。僕にとっては、そろそろ一日の終わりです。",
+    "audio_source_text_from_filename": "もう朝が近いですね。僕にとっては、そろそろ一日の終わりです。",
+    "match_score": 1.0,
+    "sha256": "eeefb1d3a7a27b40c31790266b1ec34a09e373d2812aa3eba3e9ac3d0846204c",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 240,
+        "end": 420,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 240,
+        "end": 420,
+        "location": "View Room"
+      }
+    ]
+  },
+  "08_tiger_normal_04": {
+    "file": "voice/08_tiger_normal_04.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝ごはんを食べたら寝ます。みんなとは生活時間がちょうど逆ですね。",
+    "audio_source_text_from_filename": "朝ごはんを食べたら寝ます。みんなとは生活時間がちょうど逆ですね。",
+    "match_score": 1.0,
+    "sha256": "ef9c37eb563fa97574c6dee67c0055ba437d6c0de2c0f78a1ac6c2bcb357df58",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 420,
+        "end": 480,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 420,
+        "end": 480,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "08_tiger_normal_05": {
+    "file": "voice/08_tiger_normal_05.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "normal",
+    "display_dialogue": "おはようございます。僕にはこれが朝ごはんみたいなものですね。",
+    "audio_source_text_from_filename": "おはようございます。僕にはこれが朝ごはんみたいなものですね。",
+    "match_score": 1.0,
+    "sha256": "c8c1d38f1f6484f81b17af034e0905525edc3eaa293f165db62641e9643a90f0",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 780,
+        "end": 840,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 780,
+        "end": 840,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "08_tiger_normal_06": {
+    "file": "voice/08_tiger_normal_06.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "normal",
+    "display_dialogue": "今日は何を作ろうかな。冷蔵庫の中身から献立を考える時間が好きなんです。",
+    "audio_source_text_from_filename": "今日は何を作ろうかな。冷蔵庫の中身から献立を考える時間が好きなんです。",
+    "match_score": 1.0,
+    "sha256": "243588dcaab78d93f46de554525204acf86623838346aea7201e6dd001a9010c",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 960,
+        "end": 1140,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 960,
+        "end": 1140,
+        "location": "Room4"
+      }
+    ]
+  },
+  "08_tiger_normal_07": {
+    "file": "voice/08_tiger_normal_07.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "normal",
+    "display_dialogue": "いただきます。自分で作った料理でも、ちゃんと味見しながら食べますよ。",
+    "audio_source_text_from_filename": "いただきます。自分で作った料理でも、ちゃんと味見しながら食べますよ。",
+    "match_score": 1.0,
+    "sha256": "f31728573c4df7754bdfae446a1c3241a3f6fd0516af6573dca9baa548c8a28c",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1140,
+        "end": 1200,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1140,
+        "end": 1200,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "08_tiger_normal_08": {
+    "file": "voice/08_tiger_normal_08.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "normal",
+    "display_dialogue": "夜のView Roomは落ち着きますね。こういう静かな場所で、次に作る料理を考えるのが好きです。",
+    "audio_source_text_from_filename": "夜のView-Roomは落ち着きますね。こういう静かな場所で、次に作る料理を考えるのが好きです",
+    "match_score": 1.0,
+    "sha256": "b1831fe16beae9228e7fcdccea85c4edfc2f043dd3501309d09599c250fa6620",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1200,
+        "end": 1320,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1200,
+        "end": 1320,
+        "location": "View Room"
+      }
+    ]
+  },
+  "08_tiger_normal_09": {
+    "file": "voice/08_tiger_normal_09.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "normal",
+    "display_dialogue": "みんな寝始めましたね。僕はもう少し歩いてきます。",
+    "audio_source_text_from_filename": "みんな寝始めましたね。僕はもう少し歩いてきます。",
+    "match_score": 1.0,
+    "sha256": "e459e2e5cd5c04636fb50d23f927495e439cb7c3d9a66475438c584ae07f6699",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1320,
+        "end": 1440,
+        "location": "Corridor"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1320,
+        "end": 1440,
+        "location": "Aft Observation Deck"
+      }
+    ]
+  },
+  "08_tiger_prelaunch": {
+    "file": "voice/08_tiger_prelaunch.mp3",
+    "character_id": "tiger",
+    "character_name": "Syさん",
+    "scene_type": "prelaunch",
+    "display_dialogue": "旅が始まるのが待ち遠しいです。途中で見つけた郷土料理、できるだけ覚えて帰りたいですね。",
+    "audio_source_text_from_filename": "旅が始まるのが待ち遠しいです。途中で見つけた郷土料理、できるだけ覚えて帰りたいですね。",
+    "match_score": 1.0,
+    "sha256": "6530b49a57f0fe1337281ff7d8834797b76c14ebb70f393a7d92922497a56235",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "09_rabbit_newyear": {
+    "file": "voice/09_rabbit_newyear.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "newyear",
+    "display_dialogue": "あけましておめでとうございます！ 今年もたくさん走って、たくさんお城を見たいです。",
+    "audio_source_text_from_filename": "あけましておめでとうございます！今年もたくさん走って、たくさんお城を見たいです。",
+    "match_score": 1.0,
+    "sha256": "7700c58804a059cbb55e429f835a4d35a4a85e565f92a156a6ac82b26f2881c0",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  },
+  "09_rabbit_normal_01": {
+    "file": "voice/09_rabbit_normal_01.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "normal",
+    "display_dialogue": "おはようございます。朝は体を動かす前に、少しだけのんびりします。",
+    "audio_source_text_from_filename": "おはようございます。朝は体を動かす前に、少しだけのんびりします。",
+    "match_score": 1.0,
+    "sha256": "b179874c8cc469e0a461351cacc6be1873b3c2a684ccc95d2887889a4b649483",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 300,
+        "end": 420,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 300,
+        "end": 420,
+        "location": "Aft Observation Deck"
+      }
+    ]
+  },
+  "09_rabbit_normal_02": {
+    "file": "voice/09_rabbit_normal_02.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝ごはんのニンジン、おいしいです。もう一本食べてもいいかな。",
+    "audio_source_text_from_filename": "朝ごはんのニンジン、おいしいです。もう一本食べてもいいかな。",
+    "match_score": 1.0,
+    "sha256": "875528d9717224fb98b0665d49fbad78996d4f486fcf6b36ac2023cceb13cf94",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 420,
+        "end": 480,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 420,
+        "end": 480,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "09_rabbit_normal_03": {
+    "file": "voice/09_rabbit_normal_03.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝の景色、きれいですね。あの丘を見ると、つい「お城を建てるならどこかな」って考えちゃいます。",
+    "audio_source_text_from_filename": "朝の景色、きれいですね。あの丘を見ると、つい「お城を建てるならどこかな」って考えちゃいます。[c",
+    "match_score": 1.0,
+    "sha256": "e773f2e50c9db33afb96f4d4351ecb5e8fdf81a519f93b1ff8df6288d746d99c",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 480,
+        "end": 600,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 480,
+        "end": 660,
+        "location": "View Room"
+      }
+    ]
+  },
+  "09_rabbit_normal_04": {
+    "file": "voice/09_rabbit_normal_04.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "normal",
+    "display_dialogue": "朝は体を動かしたくなるんです。少し歩いてきますね。",
+    "audio_source_text_from_filename": "朝は体を動かしたくなるんです。少し歩いてきますね。",
+    "match_score": 1.0,
+    "sha256": "0131de6c633a82f2665ee714c63109ba4fe563fdef5ed694220de5bba3b458bd",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 600,
+        "end": 660,
+        "location": "Corridor"
+      }
+    ]
+  },
+  "09_rabbit_normal_05": {
+    "file": "voice/09_rabbit_normal_05.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "normal",
+    "display_dialogue": "少し早いけど、お昼にします。午後に備えて、ちゃんと食べておかないと。",
+    "audio_source_text_from_filename": "少し早いけど、お昼にします。午後に備えて、ちゃんと食べておかないと。",
+    "match_score": 1.0,
+    "sha256": "7e95414e839458ac4276bc9472f058518b83230b448f67e8c78518d651a3e4a0",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 660,
+        "end": 720,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 660,
+        "end": 720,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "09_rabbit_normal_06": {
+    "file": "voice/09_rabbit_normal_06.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "normal",
+    "display_dialogue": "夕方も少し走ってきますね。",
+    "audio_source_text_from_filename": "夕方も少し走ってきますね。",
+    "match_score": 1.0,
+    "sha256": "80b34ac7c398a20d0853228b39c12667b42789e2db4583709c15d76cc0c33f86",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 960,
+        "end": 1020,
+        "location": "Corridor"
+      },
+      {
+        "vehicle": "ship",
+        "start": 960,
+        "end": 1020,
+        "location": "Aft Observation Deck"
+      }
+    ]
+  },
+  "09_rabbit_normal_07": {
+    "file": "voice/09_rabbit_normal_07.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "normal",
+    "display_dialogue": "運動の後はごはんがおいしいです。ニンジンがあったら、なお嬉しいですね。",
+    "audio_source_text_from_filename": "運動の後はごはんがおいしいです。ニンジンがあったら、なお嬉しいですね。",
+    "match_score": 1.0,
+    "sha256": "9d78520a67999cc6048caa194425053c1de6000c63509525e40b61952ba77fa5",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1020,
+        "end": 1080,
+        "location": "Dining & Lounge"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1020,
+        "end": 1080,
+        "location": "Dining & Lounge"
+      }
+    ]
+  },
+  "09_rabbit_normal_08": {
+    "file": "voice/09_rabbit_normal_08.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "normal",
+    "display_dialogue": "少し休憩です。リンさんは⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️ですけど、お城の話はちゃんと聞いてくれるんですよ。",
+    "audio_source_text_from_filename": "少し休憩です。リンさんはド変態ですけど、[excited]-お城の話はちゃんと聞いてくれるんですよー",
+    "match_score": 1.0,
+    "sha256": "479dd0018f7ca9c06ec4271f12eb123f28f3ebbb36f13fdfb75bdda9ffb7fb9d",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1080,
+        "end": 1140,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1080,
+        "end": 1140,
+        "location": "Room3"
+      }
+    ]
+  },
+  "09_rabbit_normal_09": {
+    "file": "voice/09_rabbit_normal_09.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "normal",
+    "display_dialogue": "旅先にお城があると気になっちゃいます。天守だけじゃなくて、石垣や堀も見たいんです。",
+    "audio_source_text_from_filename": "旅先にお城があると気になっちゃいます。天守だけじゃなくて、石垣や堀も見たいんです。",
+    "match_score": 1.0,
+    "sha256": "62acec54e64eda40750e86b36d6d98f51a602908791e3eba901940416a65524c",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1140,
+        "end": 1320,
+        "location": "View Room"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1140,
+        "end": 1320,
+        "location": "View Room"
+      }
+    ]
+  },
+  "09_rabbit_normal_10": {
+    "file": "voice/09_rabbit_normal_10.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "normal",
+    "display_dialogue": "そろそろ寝ます。明日もお城を見つけられるといいな。",
+    "audio_source_text_from_filename": "そろそろ寝ます。明日もお城を見つけられるといいな。",
+    "match_score": 1.0,
+    "sha256": "b44b33c7d5a5dab8822e95abecef257a4ac53652b74dc6154bcb2e996b87619a",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 1320,
+        "end": 1440,
+        "location": "Room3"
+      },
+      {
+        "vehicle": "ship",
+        "start": 1320,
+        "end": 1440,
+        "location": "Room3"
+      }
+    ]
+  },
+  "09_rabbit_prelaunch": {
+    "file": "voice/09_rabbit_prelaunch.mp3",
+    "character_id": "rabbit",
+    "character_name": "Mさん",
+    "scene_type": "prelaunch",
+    "display_dialogue": "もうすぐ出発ですね！ 旅の途中で、いくつお城を見つけられるか楽しみです。",
+    "audio_source_text_from_filename": "もうすぐ出発ですね！-旅の途中で、いくつお城を見つけられるか楽しみです。",
+    "match_score": 1.0,
+    "sha256": "f36572ce6912ceff6c101300a08184cdf8b16dd21dfed946e7eb011d8711f2fb",
+    "usages": [
+      {
+        "vehicle": "train",
+        "start": 0,
+        "end": 1440,
+        "location": "room"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+// 【Voice】フルボイス：Scope Freeze の確認。既存の production は【Voice】の行を戻すと baseline（Snapshot Mode）と完全に同一
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { revertVoice, VOICE_NEW_FILES, VOICE_CHANGED_FILES } from './fixtures/voice/revert.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const md5 = (x) => createHash('md5').update(x).digest('hex');
+const walk = (d) => readdirSync(root + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]));
+
+test('変更した既存ファイルは 3 つだけ：【Voice】の行を戻すと baseline と同一（md5）', () => {
+  assert.deepEqual(VOICE_CHANGED_FILES, ['index.html', 'js/main.js', 'js/interior/train.js']);
+  for (const [f, h] of [
+    ['index.html', 'c768f9c7f08f74227c6229503f9928b8'],
+    ['js/main.js', '5cc11104accfe3f05d435b1bef71e8cd'],
+    ['js/interior/train.js', 'c890a244b6e6d2b60ac7c0bafa49dd49'],
+  ]) assert.equal(md5(revertVoice(readFileSync(root + f, 'utf8'))), h, f);
+});
+
+test('production 全体（js・css・data・models・index.html・package.json の 354 ファイル）は、新規ファイルを除き【Voice】の行を戻すと baseline と同一', () => {
+  const files = ['js', 'css', 'data', 'models'].flatMap(walk).concat(['index.html', 'package.json']).filter((f) => !VOICE_NEW_FILES.includes(f)).sort();
+  assert.equal(files.length, 354);
+  const h = createHash('md5');
+  for (const f of files) {
+    h.update(f);
+    h.update(VOICE_CHANGED_FILES.includes(f) ? Buffer.from(revertVoice(readFileSync(root + f, 'utf8'))) : readFileSync(root + f));
+  }
+  assert.equal(h.digest('hex'), 'a871d294e65a3e2da802a06afe58a610');
+});
+
+test('新規ファイルは js/audio/*・css/audio.css（と audio/ の manifest・MP3 99 本）。【Voice】の印のある既存 JS は main.js・train.js だけ', () => {
+  const audioJs = walk('js/audio').sort();
+  assert.deepEqual(audioJs, VOICE_NEW_FILES.filter((f) => f.startsWith('js/audio/')).sort());
+  const marked = walk('js').filter((f) => f.endsWith('.js') && !VOICE_NEW_FILES.includes(f) && !f.includes('/vendor/') && /【Voice(:begin|:end)?】/.test(readFileSync(root + f, 'utf8'))).sort();
+  assert.deepEqual(marked, ['js/interior/train.js', 'js/main.js']);
+  assert.equal(walk('audio/voice').filter((f) => f.endsWith('.mp3')).length, 99);
+  // css/style.css は変更なし（歯車・モーダルは css/audio.css だけ）
+  assert.doesNotMatch(readFileSync(root + 'css/style.css', 'utf8'), /【Voice/);
+});
+
+test('セリフ本文・schedule は無変更（既知の誤字「散散歩」もそのまま：今回の Scope 外）', () => {
+  const tsv = readFileSync(root + 'data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv', 'utf8');
+  assert.match(tsv, /散散歩から戻りました/);
+  assert.equal(md5(readFileSync(root + 'js/interior/data/residentschedule.js')), 'b098a12b8006878910f38351dcd238ca');
+});
