@@ -14,7 +14,8 @@ import { prelaunchResidentState } from '../js/journeystate.js';
 import { newYearResidentState } from '../js/calendarmode.js';
 import { revertVoice, VOICE_NEW_FILES, VOICE_CHANGED_FILES } from '../tests/fixtures/voice/revert.mjs';
 import { AUDIO_DEFAULTS, AUDIO_SETTINGS_KEY } from '../js/audio/audiosettings.js';
-import { BGM_DUCK_RATIO, BGM_DUCK_SEC, BGM_FADE_IN_SEC, BGM_FADE_OUT_SEC, BGM_TRACKS } from '../js/audio/bgm.js';
+import { BGM_DUCK_RATIO, BGM_DUCK_SEC, BGM_FADE_IN_SEC, BGM_FADE_OUT_SEC, BGM_TRACKS, BGM_SOURCES } from '../js/audio/bgm.js';
+import { statSync } from 'node:fs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
@@ -52,12 +53,13 @@ for (const id of RESIDENT_IDS) {
 const walk = (d) => readdirSync(root + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]));
 const readJson = (p) => (p && existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 const browser = readJson(arg('--browser'));
+const bgmQA = readJson(arg('--bgm'));
 const regression = readJson(arg('--regression'));
 const testsOut = arg('--tests') && existsSync(arg('--tests')) ? readFileSync(arg('--tests'), 'utf8') : null;
 const num = (k) => (testsOut ? Number((testsOut.match(new RegExp(`^# ${k} (\\d+)`, 'm')) ?? [])[1]) : null);
 
 const out = {
-  phase: 'Full Voice + Audio Settings UI',
+  phase: 'Full Voice + Audio Settings UI + BGM',
   generatedAt: new Date().toISOString(),
   manifest: {
     voiceIds: Object.keys(manifest).length,
@@ -73,7 +75,11 @@ const out = {
   },
   resolution: { talkStates: talk, sleepingStates: sleep, unresolved, voicesReachable: used.size, voicesUnreachable: Object.keys(manifest).filter((k) => !used.has(k)), pass: unresolved.length === 0 && used.size === 99 },
   settings: { localStorageKey: AUDIO_SETTINGS_KEY, defaults: AUDIO_DEFAULTS },
-  bgm: { tracks: BGM_TRACKS, duckRatio: BGM_DUCK_RATIO, duckSec: BGM_DUCK_SEC, fadeOutSec: BGM_FADE_OUT_SEC, fadeInSec: BGM_FADE_IN_SEC, transition: 'fade-out → fade-in（sequential）' },
+  bgm: {
+    sources: BGM_SOURCES,
+    files: Object.fromEntries([...new Set(Object.values(BGM_SOURCES))].map((u) => { const f = root + u.replace(/^\.\//, ''); return [u, existsSync(f) ? { bytes: statSync(f).size, sha256: createHash('sha256').update(readFileSync(f)).digest('hex') } : null]; })),
+    playback: '<audio loop> streaming → MediaElementAudioSourceNode → GainNode（AudioBuffer に展開しない）',
+    controllerDefaultTracks: BGM_TRACKS, duckRatio: BGM_DUCK_RATIO, duckSec: BGM_DUCK_SEC, fadeOutSec: BGM_FADE_OUT_SEC, fadeInSec: BGM_FADE_IN_SEC, transition: 'fade-out → fade-in（sequential）' },
   scope: {
     changedExistingFiles: VOICE_CHANGED_FILES,
     newProductionFiles: [...VOICE_NEW_FILES, 'audio/voice_manifest.json', 'audio/voice/*.mp3 (99)'],
@@ -83,6 +89,7 @@ const out = {
   },
   tests: testsOut ? { total: num('tests'), pass: num('pass'), fail: num('fail') } : null,
   browserQA: browser ? { summary: browser.summary, failures: browser.failures, gear: browser.gear, runtime: browser.runtime } : null,
+  bgmBrowserQA: bgmQA ? { summary: bgmQA.summary, failures: bgmQA.failures, runtime: bgmQA.runtime } : null,
   regressionQA: regression ? { summary: regression.summary, scenarios: Object.fromEntries(Object.entries(regression.scenarios).map(([k, v]) => [k, { identical: v.diff.length === 0, diff: v.diff, errorsAfter: v.errorsAfter }])) } : null,
 };
 process.stdout.write(JSON.stringify(out, null, 1) + '\n');

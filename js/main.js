@@ -79,6 +79,7 @@ import { SnapshotFraming, SNAPSHOT_LAYOUTS } from './snapshotframing.js'; // 【
 import { initAudioSystem } from './audio/audiosystem.js'; // 【Voice】フルボイス（設定・manifest・会話ボイス・BGM の状態）
 import { WebAudioBackend } from './audio/webaudiobackend.js'; // 【Voice】
 import { AudioSettingsUI } from './audio/settingsui.js'; // 【Voice】歯車 → 音声設定モーダル
+import { BGM_SOURCES } from './audio/bgm.js'; // 【Voice】【BGM】BGM の音源（MAP / Train・Ship）
 
 const canvas = document.getElementById('scene');
 
@@ -826,7 +827,8 @@ app.scheduleDebug = new ScheduleDebug(document.getElementById('schedule-debug'),
 
 /* 【Voice:begin】フルボイス・音声設定（js/audio/*）。boarding.js は変えず、board / leave を包んで画面遷移を音声へ知らせるだけ
  *   画面遷移の順序：ボイス即停止 → ダッキング解除 → 今の BGM をフェードアウト → 遷移先の BGM をフェードイン（audio/audiosystem.js） */
-const audio = initAudioSystem({ backend: new WebAudioBackend() });
+const audioBackend = new WebAudioBackend();
+const audio = initAudioSystem({ backend: audioBackend, bgmBackend: audioBackend.mediaBgm(), bgmTracks: BGM_SOURCES }); // 【BGM】MAP = map.mp3・Train / Ship = interior.mp3
 audio.loadManifest(); // 小さい JSON 1 つだけ（音声は乗車後、今いる部屋の住人の分だけ preload）
 audio.onSceneChange('map'); // リロード後は MAP から（復元するのは音声設定だけ）
 const audioUI = new AudioSettingsUI({ settings: audio.settings });
