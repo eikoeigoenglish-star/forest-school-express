@@ -170,6 +170,18 @@ export class WebAudioBackend {
             g.gain.setValueAtTime(0, ctx.currentTime);
             el.pause();
           },
+          // 【Portal】動画・ラジオの再生中の一時停止と、同じ位置からの再開（currentTime は戻さない）
+          pause: () => {
+            if (el.__fseGen !== gen) return;
+            hold();
+            g.gain.setValueAtTime(0, ctx.currentTime);
+            el.pause();
+          },
+          resume: () => {
+            if (el.__fseGen !== gen) return;
+            self.resume();
+            Promise.resolve(el.play()).catch(() => {});
+          },
         };
       },
     };

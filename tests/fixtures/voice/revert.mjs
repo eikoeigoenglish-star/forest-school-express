@@ -5,6 +5,7 @@
 //   新規ファイル（js/audio/*・css/audio.css・audio/ の manifest と MP3）は丸ごとフルボイスの追加。
 //   既存テストの md5 の確認は、この revertVoice を先に通してから従来どおり行う（期待値は 1 つも変えていない）。
 //   戻した結果がフルボイス前（Snapshot Mode baseline）と同一であることは tests/voice_phase_fullvoice.test.mjs でも md5 で確かめる。
+import { revertPortal } from '../portal/revert.mjs'; // 【Portal】
 export const VOICE_NEW_FILES = [
   'js/audio/audiosettings.js',
   'js/audio/audiosystem.js',
@@ -28,6 +29,7 @@ export const VOICE_REPLACEMENTS = [
   ],
 ];
 export function revertVoice(s) {
+  s = revertPortal(s); // 【Portal】後の Phase の差分を先に戻す（何度当てても同じ）
   for (const [now, base] of VOICE_REPLACEMENTS) s = s.split(now).join(base);
   const out = [];
   let skip = false;

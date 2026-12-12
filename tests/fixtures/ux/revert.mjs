@@ -3,7 +3,8 @@
 //   足した行には【UX】の印、まとまった追加は【UX:begin】〜【UX:end】で囲んである。既存の行を書き換えた箇所は UX_REPLACEMENTS で
 //   baseline の文字列へ戻す（[今の文字列, baseline の文字列]）。新規ファイル js/boardinghint.js は丸ごと UX の追加。
 //   既存テストの md5 の確認は、この revertUX を先に通してから従来どおり行う（期待値は変えていない）。
-export const UX_NEW_FILES = ['js/boardinghint.js'];
+import { revertPortal, PORTAL_NEW_FILES } from '../portal/revert.mjs'; // 【Portal】
+export const UX_NEW_FILES = ['js/boardinghint.js', ...PORTAL_NEW_FILES]; // 【Portal】後の Phase の新規ファイル（js/portal/*・js/audio/se.js・css/portal.css・SE / 動画 / ラジオの音源）も新規として除く
 export const UX_CHANGED_FILES = ['index.html', 'css/style.css', 'js/main.js', 'js/interior/lounge.js', 'js/interior/residentplacement.js', 'js/mealprops.js', 'js/audio/audiosettings.js'];
 export const UX_REPLACEMENTS = [
   // (1) BGM の初期音量 50% → 20%（設定 UI の markup の初期表示も）
@@ -23,6 +24,7 @@ export const UX_REPLACEMENTS = [
   ["    rabbit: P(17.15 + LOUNGE_BAY, ARM, 0.85, -HALF, 'lounge-1'), // 窓辺のアームチェアの先頭側（Y の lounge-2 と小卓を挟んで向かい合う）", "    rabbit: P(13.4 + LOUNGE_BAY, CHAIR, 2.95, 0, 'dining-p2'), // 左舷側の椅子"],
 ];
 export function revertUX(s) {
+  s = revertPortal(s); // 【Portal】次の Phase の差分を先に戻す（UX の差分はその上で戻す）
   for (const [now, base] of UX_REPLACEMENTS) s = s.split(now).join(base);
   const out = [];
   let skip = false;

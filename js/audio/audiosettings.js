@@ -5,6 +5,7 @@
  *   初回（保存なし・壊れた値）：BGM ON / 20%・ボイス ON / 100%（【UX】BGM の初期音量 50% → 20%。保存済みの値はそのまま使う）
  *   変更は set() の時点で即時反映（購読者へ通知）・即時保存（localStorage）。「保存」「適用」は無い
  *   localStorage が使えない環境（プライベートモード・容量超過・Node）でも例外を外へ出さない（メモリ上の値で動く）
+ * 【Portal】SE（効果音）の ON/OFF・音量を追加（初回 ON / 20%）。保存済みの設定に SE の項目が無い既存ユーザーは、BGM・ボイスの値はそのままで SE だけ初期値を補う。
  * 会話・吹き出しなどの状態は保存しない（リロード後に復元するのは音声設定だけ）。
  * three.js にも DOM にも依存しない（Node の単体テストから読める）。
  */
@@ -15,6 +16,8 @@ export const AUDIO_DEFAULTS = Object.freeze({
   bgmVolume: 20, // 【UX】初回だけの既定値（50 → 20）。localStorage に保存済みの音量は書き換えない
   voiceEnabled: true,
   voiceVolume: 100,
+  seEnabled: true, // 【Portal】SE（ホログラム起動音など）。初回 ON
+  seVolume: 20, // 【Portal】SE の初回音量 20%
 });
 
 const clampPct = (v, fallback) => {
@@ -32,6 +35,8 @@ export function normalizeAudioSettings(raw) {
     bgmVolume: clampPct(r.bgmVolume, AUDIO_DEFAULTS.bgmVolume),
     voiceEnabled: bool(r.voiceEnabled, AUDIO_DEFAULTS.voiceEnabled),
     voiceVolume: clampPct(r.voiceVolume, AUDIO_DEFAULTS.voiceVolume),
+    seEnabled: bool(r.seEnabled, AUDIO_DEFAULTS.seEnabled), // 【Portal】保存に無ければ ON
+    seVolume: clampPct(r.seVolume, AUDIO_DEFAULTS.seVolume), // 【Portal】保存に無ければ 20%
   };
 }
 
@@ -83,9 +88,12 @@ export class AudioSettings {
   get bgmVolume() { return this.values.bgmVolume; }
   get voiceEnabled() { return this.values.voiceEnabled; }
   get voiceVolume() { return this.values.voiceVolume; }
+  get seEnabled() { return this.values.seEnabled; } // 【Portal】
+  get seVolume() { return this.values.seVolume; } // 【Portal】
   /** 0〜1 のゲイン（BGM はユーザー設定の音量そのもの。ダッキングは bgm.js が掛ける） */
   get bgmGain() { return this.values.bgmVolume / 100; }
   get voiceGain() { return this.values.voiceVolume / 100; }
+  get seGain() { return this.values.seVolume / 100; } // 【Portal】
 
   snapshot() {
     return { ...this.values };

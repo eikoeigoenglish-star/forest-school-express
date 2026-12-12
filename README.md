@@ -34,6 +34,8 @@
 
 > **UX 5 点**：BGM の初期音量 20%（保存済みの値はそのまま）・Snapshot Mode のペインに再生ボタン・Snapshot Mode でも列車 / 船のクリック / タップで乗車確認・MAP で列車 / 船が止まって乗れる状態が 2 秒続いたら「クリック（タップ）して乗車（乗船）できます」の案内（当日 0 km でも表示・Snapshot Mode では非表示・確認ダイアログを開いた乗り物にはそのページで再表示しない。`js/boardinghint.js`）・列車 Dining & Lounge の左舷の食卓の椅子 3 脚を撤去し、M の食事位置を窓辺のアームチェアの先頭側（Y は後尾側のまま）へ。`npm test` = **382 件**（詳細は [REPORT_PHASE_UX.md](REPORT_PHASE_UX.md)）。
 
+> **車内エンタメポータル（Portal）**：ホログラムを E / 調べる → 起動音（`audio/se/hologram-open.wav`・SE 設定 ON / 20%）と同時に総合メニュー（プロモーションビデオ・DOHENTAI RANKING・旅人ラジオ・ゲーム）。動画・ラジオの再生中は BGM を一時停止し、閉じると同じ位置から再開。番組・ゲームは `js/portal/portalconfig.js` の配列へ足すだけで一覧に出る。Snapshot Mode の再生ボタンは「現在地」の直下へ。`npm test` = **413 件**（詳細は [REPORT_PHASE_PORTAL.md](REPORT_PHASE_PORTAL.md)）。
+
 > **BGM**：MAP = `audio/bgm/map.mp3`（日本各地の旅・3.3 MB）、Train / Ship = `audio/bgm/interior.mp3`（ラウンジの午後・共通・4.5 MB）。`<audio>` のループをストリーミング再生し、既存の設定（ON/OFF・音量・localStorage）・ダッキング（× 30%）・フェード（0.8 秒でフェードアウト → フェードイン）につなぎました。ブラウザの autoplay 制限中は最初のユーザー操作で開始。`npm test` = **365 件**（詳細は [REPORT_PHASE_BGM.md](REPORT_PHASE_BGM.md)）。
 
 > **Full Voice（フルボイス + 音声設定 UI）**：住人に近づいて `E：話しかける` を押したときだけ、セリフ（即全文表示）と同時にボイスを再生します（自動発話なし）。音声とセリフは `audio/voice_manifest.json` の voiceId / usages だけで紐付け（表示テキストとの文字列比較なし・99/99 本）。会話用の音声はアプリ全体で同時に 1 本、今いる部屋の住人の「今の時間帯の音声」だけを並列で preload。左下の歯車（MAP・Train・Ship で同じ位置）から BGM / キャラクターボイスの ON/OFF と音量（localStorage `forestSchoolExpress.audioSettings.v1` に即時保存）。BGM は状態管理・ダッキング（× 30%）・フェードの仕組みだけで、音源は次の Phase。実装は `js/audio/*`、既存ファイルへの追加は `index.html`・`js/main.js`・`js/interior/train.js` の【Voice】の行だけ。会話吹き出しの案内は「Esc / クリックで閉じる」（タッチ「タップで閉じる」）、Snapshot Mode の間は歯車を隠す。`npm test` = **348 件**（詳細は [REPORT_PHASE_FULLVOICE.md](REPORT_PHASE_FULLVOICE.md)）。

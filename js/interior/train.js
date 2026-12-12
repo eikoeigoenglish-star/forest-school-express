@@ -49,6 +49,8 @@ import { MealPropLayer } from './mealvisual.js'; // 【Phase 4F-7】食事の場
 import { getSeasonalDecorationSlot, seasonalSlotBox } from './seasonalslots.js'; // 【Phase B】季節装飾スロット（?debug=1 の確認用の箱だけ。装飾は置かない）
 import { SeasonalDecorLayer } from './seasonaldecor.js'; // 【Phase C】日付 → 季節テーマ → 共通の装飾を季節装飾スロットへ（Train / Ship 共通）
 import { attachTalkVoice } from '../audio/audiosystem.js'; // 【Voice】会話ボイス（判断は audio/talkvoice.js。ここは呼び出しのフックだけ）
+import { getAudioSystem } from '../audio/audiosystem.js'; // 【Portal】ホログラムの起動音（SE）
+import { getPortal } from '../portal/portal.js'; // 【Portal】ホログラムの「調べる」→ 車内エンタメポータル（総合メニュー）
 import { isTouchUI, onTouchUIChange } from '../device.js';
 
 const PLAYER = { radius: 0.15, walk: 1.4, run: 2.4, back: 0.8, turn: 2.2, turnRun: 2.6 };
@@ -1147,7 +1149,7 @@ export class TrainInterior {
         if (this.active && this._zoneMenuOpen && !e.target.closest?.('[data-room1="zone-menu"], [data-room1="zone-btn"]')) this._toggleZoneMenu(false);
       });
     }
-    this.$holo.querySelector('[data-act="close"]').addEventListener('click', () => this.active && this._closeHolo());
+    this.$holo.querySelector('[data-act="close"]').addEventListener('click', () => this.active && (getPortal()?.isOpen ? getPortal().back() : this._closeHolo())); // 【Portal】ランキングの「閉じる」→ 総合メニューへ戻る
     // 【v13】タッチ端末：仮想スティック・右下のボタン。相手の上の表示（話しかける など）もタップできる
     this.touch = new TouchControls({
       hud: this.hud,
@@ -1382,8 +1384,22 @@ export class TrainInterior {
     if (!this._voiceKeep) this.voice?.onTalkClose(); // 【Voice】ユーザーが閉じた（Esc・クリック / タップ・Warp・MAPへ戻る）→ ボイス即停止
   }
 
+  /* 【Portal:begin】ホログラム：E / 調べる → 起動音（SE）と同時に総合メニュー（車内エンタメポータル）。SE の終わりは待たない。
+     DOHENTAI RANKING はメニューの項目から（中身は下の _openRanking・_renderHoloPanel のまま） */
+  _openHolo() {
+    if (this.holoOpen) return;
+    const portal = getPortal();
+    if (!portal) return this._openRanking(); // ポータルが無い（テストなど）：従来どおりランキング
+    this.holoOpen = true;
+    this._faceTo(this.holoPos.x, this.holoPos.z);
+    this.hologram.setMode('stats');
+    getAudioSystem()?.se.play('hologramOpen'); // 鳴っている間は重ねない・SE OFF なら鳴らさない・BGM はダッキングしない
+    portal.open({ ranking: { el: this.$holo, show: () => this._openRanking(), hide: () => this.$holo.classList.remove('is-on') }, onClose: () => this._closeHolo() });
+  }
+  /* 【Portal:end】 */
+
   /** ホログラム：情報 UI（ド変態カウンター）へ切り替え */
-  async _openHolo() {
+  async _openRanking() { // 【Portal】総合メニューの「DOHENTAI RANKING」から（本体は従来の _openHolo のまま）
     this.holoOpen = true;
     this._faceTo(this.holoPos.x, this.holoPos.z);
     this.hologram.setMode('stats');
@@ -1430,6 +1446,7 @@ export class TrainInterior {
     this.holoOpen = false;
     this.hologram?.setMode('signage');
     this.$holo?.classList.remove('is-on');
+    getPortal()?.close(); // 【Portal】総合メニュー・プレイヤーも閉じる（Warp・MAPへ戻る・降車のとき。再生中の動画・ラジオも止めて BGM を戻す）
   }
 
   _toast(msg) {

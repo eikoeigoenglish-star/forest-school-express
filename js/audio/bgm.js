@@ -13,6 +13,8 @@
  *   ブラウザの autoplay 制限で再生できなかったとき（backend が NotAllowedError）は phase 'blocked' で待ち、
  *   最初のユーザー操作（audiosystem.js の gesture → retry()）で今の画面の BGM を始める。エラー表示・警告ダイアログは出さない。
  *   読み込めない BGM（404 など）は console.warn だけで phase 'silent'（アプリ本体・ボイスは通常どおり）。同じ URL は読み直さない。
+ * 【Portal】hold(true / false)：Promotion Video・旅人ラジオの再生中は BGM を一時停止し、プレイヤーを閉じたら同じ再生位置から再開する
+ *   （<audio> を pause するだけで currentTime は戻さない。頭から再生し直さない）。止めている間は autoplay の retry・ON への切り替えでも鳴らさない。
  * three.js にも DOM にも依存しない（Node の単体テストから読める）。
  */
 export const BGM_SCENES = Object.freeze(['map', 'train', 'ship']);
@@ -51,6 +53,7 @@ export class BgmController {
     this.token = 0;
     this.buffers = new Map();
     this.failed = new Set(); // 【BGM】読み込めなかった URL（読み直さない）
+    this.held = false; // 【Portal】Promotion Video・旅人ラジオの再生中は一時停止（hold）
     this.log = [];
   }
 
@@ -164,6 +167,7 @@ export class BgmController {
 
   /** 【BGM】ユーザー操作の中で呼ぶ（audiosystem.js）：autoplay 制限で止まっていた今の画面の BGM を始める */
   retry() {
+    if (this.held) return false; // 【Portal】動画・ラジオのプレイヤーを閉じるまで鳴らさない
     if (this.phase !== 'blocked' || !this.scene || !this.settings.bgmEnabled || this.track) return false;
     const url = this.tracks[this.scene];
     const buf = url && this.buffers.get(url);
@@ -199,6 +203,7 @@ export class BgmController {
         return;
       }
       this._note('on');
+      if (this.held) return; // 【Portal】プレイヤーを閉じたとき（hold(false)）に始める
       if (this.scene && !this.track) this._startScene(this.scene, ++this.token);
       return;
     }
@@ -208,7 +213,34 @@ export class BgmController {
     }
   }
 
+  /**
+   * 【Portal】動画・ラジオの再生中の一時停止（true）と再開（false）。再開は止めた位置から（約 0.8 秒でフェードイン）。
+   * backend の loop handle が pause / resume を持たない（buffer のループ・テストの fake）ときは音量 0 ⇄ 設定音量で代える。
+   */
+  hold(on) {
+    on = !!on;
+    if (on === this.held) return false;
+    this.held = on;
+    const t = this.track;
+    if (on) {
+      this._note('hold', { position: t?.loop.el?.currentTime ?? null });
+      if (t) {
+        t.loop.set(0);
+        t.loop.pause?.();
+      }
+      return true;
+    }
+    this._note('release', { position: t?.loop.el?.currentTime ?? null });
+    if (t) {
+      t.loop.resume?.();
+      t.loop.rampTo(this.targetGain(), BGM_FADE_IN_SEC);
+    } else if (this.phase === 'blocked') this.retry();
+    else if (this.scene && this.settings.bgmEnabled && this.phase !== 'silent' && this.phase !== 'fading-out') this._startScene(this.scene, ++this.token);
+    return true;
+  }
+
   snapshot() {
-    return { scene: this.scene, phase: this.phase, ducked: this.ducked, targetGain: this.targetGain(), hasTrack: !!this.track, track: this.track ? { scene: this.track.scene, url: this.track.url ?? null } : null, tracks: { ...this.tracks } };
+    // 【Portal】held：動画・ラジオの再生中の一時停止
+    return { scene: this.scene, phase: this.phase, held: this.held, ducked: this.ducked, targetGain: this.targetGain(), hasTrack: !!this.track, track: this.track ? { scene: this.track.scene, url: this.track.url ?? null } : null, tracks: { ...this.tracks } };
   }
 }

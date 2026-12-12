@@ -455,11 +455,11 @@ test('manifest が読めない（system.catalog = null）：会話はテキス�
 /* 設定の保存・復元                                                           */
 /* ---------------------------------------------------------------------- */
 test('初期設定：BGM ON / 20%・ボイス ON / 100%（保存なし・壊れた値）', async () => {
-  assert.deepEqual(AUDIO_DEFAULTS, { bgmEnabled: true, bgmVolume: 20, voiceEnabled: true, voiceVolume: 100 }); // 【UX】BGM の初期音量 50% → 20%（仕様変更）
+  assert.deepEqual(AUDIO_DEFAULTS, { bgmEnabled: true, bgmVolume: 20, voiceEnabled: true, voiceVolume: 100, seEnabled: true, seVolume: 20 }); // 【UX】BGM の初期音量 50% → 20%（仕様変更）【Portal】SE ON / 20% を追加（仕様変更）
   assert.deepEqual(new AudioSettings({ storage: new FakeStorage() }).snapshot(), AUDIO_DEFAULTS);
   assert.deepEqual(new AudioSettings({ storage: new FakeStorage({ [AUDIO_SETTINGS_KEY]: '{broken' }) }).snapshot(), AUDIO_DEFAULTS);
   assert.deepEqual(new AudioSettings({ storage: null }).snapshot(), AUDIO_DEFAULTS);
-  assert.deepEqual(normalizeAudioSettings({ bgmVolume: 140, voiceVolume: -3, bgmEnabled: 'no', voiceEnabled: false }), { bgmEnabled: true, bgmVolume: 100, voiceEnabled: false, voiceVolume: 0 });
+  assert.deepEqual(normalizeAudioSettings({ bgmVolume: 140, voiceVolume: -3, bgmEnabled: 'no', voiceEnabled: false }), { bgmEnabled: true, bgmVolume: 100, voiceEnabled: false, voiceVolume: 0, seEnabled: true, seVolume: 20 }); // 【Portal】SE は初期値で補う
   assert.deepEqual(normalizeAudioSettings({ bgmVolume: NaN, voiceVolume: Infinity }), AUDIO_DEFAULTS);
 });
 
@@ -472,11 +472,11 @@ test('localStorage：変更は即時保存（保存ボタンなし）、再訪�
   a.set({ voiceVolume: 64 });
   assert.equal(storage.writes, 4);
   assert.equal(AUDIO_SETTINGS_KEY, 'forestSchoolExpress.audioSettings.v1');
-  assert.deepEqual(JSON.parse(storage.getItem(AUDIO_SETTINGS_KEY)), { bgmEnabled: false, bgmVolume: 35, voiceEnabled: false, voiceVolume: 64 });
+  assert.deepEqual(JSON.parse(storage.getItem(AUDIO_SETTINGS_KEY)), { bgmEnabled: false, bgmVolume: 35, voiceEnabled: false, voiceVolume: 64, seEnabled: true, seVolume: 20 }); // 【Portal】SE の 2 項目も一緒に保存
   const b = new AudioSettings({ storage }); // リロード
   assert.equal(b.restored, true);
-  assert.deepEqual(b.snapshot(), { bgmEnabled: false, bgmVolume: 35, voiceEnabled: false, voiceVolume: 64 });
-  assert.deepEqual(Object.keys(JSON.parse(storage.getItem(AUDIO_SETTINGS_KEY))).sort(), ['bgmEnabled', 'bgmVolume', 'voiceEnabled', 'voiceVolume']);
+  assert.deepEqual(b.snapshot(), { bgmEnabled: false, bgmVolume: 35, voiceEnabled: false, voiceVolume: 64, seEnabled: true, seVolume: 20 }); // 【Portal】
+  assert.deepEqual(Object.keys(JSON.parse(storage.getItem(AUDIO_SETTINGS_KEY))).sort(), ['bgmEnabled', 'bgmVolume', 'seEnabled', 'seVolume', 'voiceEnabled', 'voiceVolume']); // 【Portal】SE の 2 項目を追加
   // 同じ値は保存しない・通知しない
   let n = 0;
   b.subscribe(() => n++);

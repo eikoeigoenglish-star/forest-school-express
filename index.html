@@ -8,6 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23ffc24a%27/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/audio.css" /><!-- 【Voice】歯車・音声設定モーダル -->
+  <link rel="stylesheet" href="./css/portal.css" /><!-- 【Portal】ホログラムの車内エンタメポータル・動画 / ラジオのプレイヤー -->
   <!-- Three.js はリポジトリ内に同梱（CDN 不要・相対パスなので GitHub Pages のサブパスでも動く） -->
   <script type="importmap">
     {
@@ -152,7 +153,6 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6 4.5 11l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11h9.5a5 5 0 0 1 0 10H12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
           </button>
           <p class="snap__title">Journey Progress</p>
-          <button type="button" class="dht-play snap__play" data-act="snap-replay" title="昨日 → 今日 を再生" aria-label="昨日から今日を再生"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .7.8 1.1 1.4.7l9.6-6.4c.5-.3.5-1.1 0-1.4L9.4 4.9C8.8 4.5 8 4.9 8 5.6z" fill="currentColor"/></svg></button><!-- 【UX】Snapshot Mode でも再生ボタン（押すと Journey Progress の再生ボタンと同じ処理） -->
         </header>
         <div class="snap__main">
           <div class="snap__dist">
@@ -170,6 +170,7 @@
             <span class="snap__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21.4s-6.4-6.3-6.4-11.2a6.4 6.4 0 0 1 12.8 0c0 4.9-6.4 11.2-6.4 11.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10.1" r="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span>
             <span class="snap__place-text"><span class="snap__lab">現在地：</span><span data-snap="place"></span></span>
           </p>
+          <button type="button" class="dht-play snap__play" data-act="snap-replay" title="昨日 → 今日 を再生" aria-label="昨日から今日を再生"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .7.8 1.1 1.4.7l9.6-6.4c.5-.3.5-1.1 0-1.4L9.4 4.9C8.8 4.5 8 4.9 8 5.6z" fill="currentColor"/></svg></button><!-- 【Portal】再生ボタンは「現在地」の直下（Journey Progress と同じ縦の並び。押すと Journey Progress の再生ボタンと同じ処理） -->
         </div>
         <p class="snap__brand">FOREST SCHOOL EXPRESS</p>
       </div>
@@ -299,6 +300,18 @@
             <output class="aset__pct" data-aset-out="voiceVolume">100%</output>
           </div>
         </section>
+        <!-- 【Portal:begin】SE（ホログラムの起動音など）。初回 ON / 20% -->
+        <section class="aset__row" aria-labelledby="aset-se-label">
+          <div class="aset__line">
+            <span class="aset__label" id="aset-se-label">SE</span>
+            <button type="button" class="aset__switch" role="switch" aria-checked="true" data-aset="seEnabled" aria-labelledby="aset-se-label"><span class="aset__knob" aria-hidden="true"></span><span class="aset__state">ON</span></button>
+          </div>
+          <div class="aset__line aset__line--vol">
+            <input type="range" class="aset__range" min="0" max="100" step="1" value="20" data-aset="seVolume" aria-label="SE 音量" />
+            <output class="aset__pct" data-aset-out="seVolume">20%</output>
+          </div>
+        </section>
+        <!-- 【Portal:end】 -->
       </div>
     </div>
     <!-- 【Voice:end】 -->

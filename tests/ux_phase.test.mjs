@@ -35,7 +35,7 @@ test('BGM default：保存なし（fresh localStorage）→ BGM 20%・ON。ボ�
   assert.equal(AUDIO_DEFAULTS.bgmEnabled, true);
   assert.equal(AUDIO_DEFAULTS.voiceEnabled, true);
   const s = new AudioSettings({ storage: new FakeStorage() });
-  assert.deepEqual(s.snapshot(), { bgmEnabled: true, bgmVolume: 20, voiceEnabled: true, voiceVolume: 100 });
+  assert.deepEqual(s.snapshot(), { bgmEnabled: true, bgmVolume: 20, voiceEnabled: true, voiceVolume: 100, seEnabled: true, seVolume: 20 }); // 【Portal】SE ON / 20% を追加
   assert.equal(s.bgmGain, 0.2);
   assert.equal(s.restored, false);
   // 読んだだけでは保存しない（初期値を書き込まない）
@@ -57,7 +57,7 @@ test('BGM default：保存済みの BGM 音量（30% / 80% / 50%）・ボイス�
   }
   // BGM 音量だけ欠けた古い保存値：欠けた項目だけ初期値（20%）。保存済みの他の値は維持
   const s = new AudioSettings({ storage: new FakeStorage({ [AUDIO_SETTINGS_KEY]: JSON.stringify({ bgmEnabled: false, voiceVolume: 70 }) }) });
-  assert.deepEqual(s.snapshot(), { bgmEnabled: false, bgmVolume: 20, voiceEnabled: true, voiceVolume: 70 });
+  assert.deepEqual(s.snapshot(), { bgmEnabled: false, bgmVolume: 20, voiceEnabled: true, voiceVolume: 70, seEnabled: true, seVolume: 20 }); // 【Portal】SE も欠けた項目として初期値
   // key は変えていない
   assert.equal(AUDIO_SETTINGS_KEY, 'forestSchoolExpress.audioSettings.v1');
   // 設定 UI の初期表示も 20%（JS の render で現在値に上書きされる）
@@ -75,9 +75,10 @@ const main = read('js/main.js');
 const css = read('css/style.css');
 const snapPane = html.slice(html.indexOf('<section class="snap hud-dark" id="dht-snapshot"'), html.indexOf('</section>', html.indexOf('id="dht-snapshot"')));
 
-test('Snapshot Mode の再生ボタン：ペイン上部にあり、押すと Journey Progress の再生ボタンと同じ処理（同じボタンを押す）', () => {
+test('Snapshot Mode の再生ボタン：「現在地」の直下にあり（【Portal】ペイン上部の右端から移動）、押すと Journey Progress の再生ボタンと同じ処理（同じボタンを押す）', () => {
   const head = snapPane.slice(snapPane.indexOf('<header class="snap__head">'), snapPane.indexOf('</header>'));
-  assert.match(head, /<button type="button" class="dht-play snap__play" data-act="snap-replay" title="昨日 → 今日 を再生" aria-label="昨日から今日を再生">/);
+  assert.doesNotMatch(head, /snap-replay/); // 【Portal】右上には置かない
+  assert.match(snapPane, /<span data-snap="place"><\/span><\/span>\n {10}<\/p>\n {10}<button type="button" class="dht-play snap__play" data-act="snap-replay" title="昨日 → 今日 を再生" aria-label="昨日から今日を再生">/); // 【Portal】現在地の直下
   assert.match(main, /document\.querySelector\('#dht-snapshot \[data-act="snap-replay"\]'\)\?\.addEventListener\('click', \(e\) => \{\n {2}e\.currentTarget\.blur\(\);\n {2}document\.querySelector\('#dht-progress \[data-act="replay"\]'\)\.click\(\);/);
   // Snapshot Mode で隠す規則にかからない（ペインの中・visibility の上書きなし）。通常の吹き出し・左上の HUD・歯車は従来どおり隠す
   assert.doesNotMatch(css, /snap__play[^{]*\{[^}]*(visibility:\s*hidden|display:\s*none)/);

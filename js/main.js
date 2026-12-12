@@ -80,6 +80,7 @@ import { BoardingHint, createBoardingHintElement } from './boardinghint.js'; // 
 import { initAudioSystem } from './audio/audiosystem.js'; // 【Voice】フルボイス（設定・manifest・会話ボイス・BGM の状態）
 import { WebAudioBackend } from './audio/webaudiobackend.js'; // 【Voice】
 import { AudioSettingsUI } from './audio/settingsui.js'; // 【Voice】歯車 → 音声設定モーダル
+import { initPortal } from './portal/portal.js'; // 【Portal】ホログラムの車内エンタメポータル
 import { BGM_SOURCES } from './audio/bgm.js'; // 【Voice】【BGM】BGM の音源（MAP / Train・Ship）
 
 const canvas = document.getElementById('scene');
@@ -886,4 +887,8 @@ boarding.leave = async () => {
 };
 Object.assign(app, { audio, audioUI });
 /* 【Voice:end】 */
+/* 【Portal:begin】ホログラムの「調べる」→ 車内エンタメポータル（総合メニュー・Promotion Video・DOHENTAI RANKING・旅人ラジオ・ゲーム。js/portal/*） */
+const portal = initPortal({ parent: document.getElementById('app'), getAudio: () => audio });
+Object.assign(app, { portal });
+/* 【Portal:end】 */
 start();

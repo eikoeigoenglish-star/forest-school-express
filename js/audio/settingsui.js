@@ -1,5 +1,5 @@
 /**
- * audio/settingsui.js — 【Voice】歯車アイコン → 音声設定モーダル（BGM / キャラクターボイス）
+ * audio/settingsui.js — 【Voice】歯車アイコン → 音声設定モーダル（BGM / キャラクターボイス / 【Portal】SE）
  * ---------------------------------------------------------------------------
  * 歯車（#audio-gear）は MAP・Train・Ship のすべてで同じ位置に常時表示（css/audio.css）。文字ラベルは無く aria-label="設定"。
  * モーダル（#audio-settings）
@@ -104,7 +104,7 @@ export class AudioSettingsUI {
   render() {
     if (!this.$modal) return;
     const v = this.settings.snapshot();
-    for (const [on, vol] of [['bgmEnabled', 'bgmVolume'], ['voiceEnabled', 'voiceVolume']]) {
+    for (const [on, vol] of [['bgmEnabled', 'bgmVolume'], ['voiceEnabled', 'voiceVolume'], ['seEnabled', 'seVolume']]) { // 【Portal】SE の行を追加
       const sw = this.$modal.querySelector(`[role="switch"][data-aset="${on}"]`);
       const r = this.$modal.querySelector(`input[data-aset="${vol}"]`);
       const out = this.$modal.querySelector(`[data-aset-out="${vol}"]`);

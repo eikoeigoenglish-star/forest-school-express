@@ -32,7 +32,7 @@ test('production 全体（js・css・data・models・index.html・package.json �
 });
 
 test('新規ファイルは js/audio/*・css/audio.css（と audio/ の manifest・MP3 99 本）。【Voice】の印のある既存 JS は main.js・train.js だけ', () => {
-  const audioJs = walk('js/audio').sort();
+  const audioJs = walk('js/audio').filter((f) => !UX_NEW_FILES.includes(f)).sort(); // 【Portal】後の Phase の新規 js/audio/se.js を除く
   assert.deepEqual(audioJs, VOICE_NEW_FILES.filter((f) => f.startsWith('js/audio/')).sort());
   const marked = walk('js').filter((f) => f.endsWith('.js') && !VOICE_NEW_FILES.includes(f) && !f.includes('/vendor/') && /【Voice(:begin|:end)?】/.test(readFileSync(root + f, 'utf8'))).sort();
   assert.deepEqual(marked, ['js/interior/train.js', 'js/main.js']);
