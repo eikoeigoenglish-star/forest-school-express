@@ -726,12 +726,14 @@ function coastRock(b, ctx) {
   if (t === 'island') {
     // 【MapV11】p.rx / p.rz（島の半径 km。既定は青島の 0.08 / 0.07）・p.shrine === false（社殿・鳥居なし：猿島）・p.trees（木の数）・p.rise（島の高さ km）
     const rx = p.rx ?? 0.08, rz = p.rz ?? 0.07, top = sea + (p.rise ?? 0.008); // 【MapV11】
-    drape(b, ctx, ellipse(0, 0, rx, rz, 14), C.sand, { h: () => top, step: 0.03 }); // 【MapV11】
-    skirt(b, ctx, ellipse(0, 0, rx, rz, 14), C.sand, () => top, sea - 0.05, 0.03); // 【MapV11】
+    const ground = p.color ?? C.sand; // 【MapV11.1】p.color：島の地面の色（竹生島は森の緑。既定は青島の砂の色）
+    drape(b, ctx, ellipse(0, 0, rx, rz, 14), ground, { h: () => top, step: 0.03 }); // 【MapV11】【MapV11.1】
+    skirt(b, ctx, ellipse(0, 0, rx, rz, 14), p.cliff ?? ground, () => top, sea - 0.05, 0.03); // 【MapV11】【MapV11.1】p.cliff：島の側面（岩肌）の色
     trees(b, { ...ctx, ground: () => top }, ellipse(0, 0, p.rx ? rx * 0.81 : 0.065, p.rz ? rz * 0.79 : 0.055, 10), p.trees ?? 16, 3, { r: 0.012, h: 0.035, colors: ['#2f6b2c', '#3f8a3a'] }); // 【MapV11】
     if (p.shrine !== false) { // 【MapV11】
-      hall(b, 0, sea + 0.008, -0.02, 12, 8, 5, C.shrineRed, C.roofCopper, 0.004);
-      torii(b, 0, ctx.ground(0, 0.12) - 0.002, 0.12, 0.03, 0.025, C.shrineRed);
+      hall(b, 0, top, -0.02, 12, 8, 5, C.shrineRed, C.roofCopper, p.hallScale ?? 0.004); // 【MapV11.1】島の上面に建てる（既定の高さ sea + 0.008 = top は青島と同じ）・p.hallScale
+      const tz = p.toriiZ ?? 0.12; // 【MapV11.1】p.toriiZ：鳥居の位置（竹生島は湖岸の水際）
+      torii(b, 0, ctx.ground(0, tz) - 0.002, tz, 0.03, 0.025, C.shrineRed); // 【MapV11.1】
     } // 【MapV11】
     return { height: 0.05 };
   }

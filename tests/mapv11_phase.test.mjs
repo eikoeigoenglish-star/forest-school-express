@@ -81,7 +81,7 @@ test('星空：1 draw call の点群。空のドームと同じく常に最遠�
   const pts = makeStarField(2);
   assert.ok(pts instanceof THREE.Points);
   assert.equal(pts.geometry.attributes.position.count, STAR_COUNT);
-  assert.equal(STAR_COUNT, 2200);
+  assert.equal(STAR_COUNT, 1800); // 【MapV11.1】2200 → 1800（一つ一つを明るくした分、数は少し減らす）
   const m = pts.material;
   assert.equal(m.uniforms.uPx.value, 2);
   assert.equal(m.depthTest, true);
@@ -102,11 +102,11 @@ test('星空：1 draw call の点群。空のドームと同じく常に最遠�
   assert.equal(env.stars.name, 'map-stars');
 });
 
-test('星空：落ち着いた見え方（文字・ルートを邪魔しない）。明るさの上限は車内の窓の星（夜 0.9）より控えめ・画面上 1.5〜2.8px・地平線のすぐ近くは薄い', () => {
-  assert.equal(STAR_MAX, 0.85);
-  assert.ok(STAR_MAX <= ROOM_LOOKS.night.stars, `車内の夜の星 ${ROOM_LOOKS.night.stars}`);
+test('星空：落ち着いた見え方（文字・ルートを邪魔しない）。明るさの上限は車内の窓の星（夜 0.9）と同程度・画面上 2.0〜2.8px・地平線のすぐ近くは薄い', () => {
+  assert.equal(STAR_MAX, 0.95); // 【MapV11.1】0.85 → 0.95（車内の窓の星を基準に強化。細かい確認は mapv111_phase）
+  assert.ok(Math.abs(STAR_MAX - ROOM_LOOKS.night.stars) <= 0.05, `車内の夜の星 ${ROOM_LOOKS.night.stars}`); // 【MapV11.1】
   const vs = makeStarField(1).material.vertexShader;
-  assert.match(vs, /gl_PointSize = uPx \* mix\(1\.5, 2\.8, aMag \* aMag\);/);
+  assert.match(vs, /gl_PointSize = uPx \* mix\(2\.00, 2\.80, clamp\(\(aMag - 0\.62\) \/ 0\.38, 0\.0, 1\.0\)\);/); // 【MapV11.1】
   assert.match(vs, /smoothstep\(0\.015, 0\.14, el\)/);
   assert.match(vs, /step\(0\.8, aTone\)/, '瞬くのは 2 割の星だけ（振幅 16%）');
   // 車内の窓の星（interior/scenery.js）も画面上で大きさ一定の点（1.6px）
@@ -148,8 +148,8 @@ test('地点：館山・鴨川・茂原・銚子・三浦・近江八幡は都�
 });
 
 test('地点：猿島はランドマーク（既存の小島のモデル coastRock / island を社殿なしで。1 km 格子の地形に無い小島）', () => {
-  assert.equal(V11.landmarks.length, 1);
-  const s = V11.landmarks[0];
+  assert.equal(V11.landmarks.length, 2); // 【MapV11.1】竹生島を追加（猿島はそのまま）
+  const s = V11.landmarks.find((l) => l.id === 'sarushima'); // 【MapV11.1】
   assert.deepEqual([s.id, s.name, s.kind, s.region, s.pref], ['sarushima', '猿島', 'coastRock', '横須賀', '神奈川']);
   assert.deepEqual(s.p, { type: 'island', shrine: false, rx: 0.1, rz: 0.22, rise: 0.03, trees: 26, seed: 11 });
   // 横須賀（三笠公園の沖）：横須賀の都市の中心から 3〜5 km・横須賀軍港から 2〜5 km
@@ -164,7 +164,7 @@ test('地点：猿島はランドマーク（既存の小島のモデル coastRo
   const b = read('js/landmarks-japan.js');
   assert.match(b, /const rx = p\.rx \?\? 0\.08, rz = p\.rz \?\? 0\.07, top = sea \+ \(p\.rise \?\? 0\.008\);/);
   assert.match(b, /ellipse\(0, 0, p\.rx \? rx \* 0\.81 : 0\.065, p\.rz \? rz \* 0\.79 : 0\.055, 10\), p\.trees \?\? 16, 3,/);
-  assert.match(b, /if \(p\.shrine !== false\) \{ \/\/ 【MapV11】\n {6}hall\(b, 0, sea \+ 0\.008, -0\.02, 12, 8, 5, C\.shrineRed, C\.roofCopper, 0\.004\);/);
+  assert.match(b, /if \(p\.shrine !== false\) \{ \/\/ 【MapV11】\n {6}hall\(b, 0, top, -0\.02, 12, 8, 5, C\.shrineRed, C\.roofCopper, p\.hallScale \?\? 0\.004\);/); // 【MapV11.1】高さは top（既定は sea + 0.008 のまま）
 });
 
 test('地点：都市は data/cities.json に追加の data/map-points-v11.json を重ねて読む（278 + 6 件・id の重複なし・番号は通し）', async () => {

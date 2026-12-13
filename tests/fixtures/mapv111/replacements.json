@@ -1,0 +1,27 @@
+[
+ {
+  "file": "js/environment.js",
+  "now": "/* 【MapV11:begin】---- 夜の星空（MAP）---- */\nexport const STAR_COUNT = 1800; // 上半球に一様（【MapV11.1】2200 → 1800：一つ一つを明るくした分、数は少し減らしてノイズっぽさを避ける。車内の窓の星 700 / 半球より密）\nexport const STAR_MAX = 0.95; // 一番明るい星の不透明度（【MapV11.1】0.85 → 0.95。車内の窓の星は全部 0.9）\nexport const STAR_BRIGHT = 0.06; // 【MapV11.1】明るい星（一等星級）の割合\nexport const STAR_SIZE = Object.freeze({ min: 2.0, max: 2.8 }); // 【MapV11.1】画面上の px（縁を少しぼかした丸なので、見かけは車内の窓の星＝1.6px の四角と同じくらい）\n",
+  "base": "/* 【MapV11:begin】---- 夜の星空（MAP）---- */\nexport const STAR_COUNT = 2200; // 上半球に一様。明るい星はごく少数\nexport const STAR_MAX = 0.85; // 一番明るい星の不透明度（車内の窓の星 0.9 より少し控えめ。文字・ルートの邪魔をしない）\n"
+ },
+ {
+  "file": "js/environment.js",
+  "now": "    pos.set([Math.cos(a) * r * 1000, y * 1000, Math.sin(a) * r * 1000], i * 3);\n    // 【MapV11.1】大半は 0.62〜0.8（車内の星と同じく「点だと分かる」明るさ。最大 0.92）・6% だけ明るい星（0.95〜1）。前は 0.32 が中心で弱すぎた\n    mag[i] = rnd() < STAR_BRIGHT ? 0.95 + 0.05 * rnd() : 0.62 + 0.3 * rnd() ** 3;\n    tone[i] = rnd();",
+  "base": "    pos.set([Math.cos(a) * r * 1000, y * 1000, Math.sin(a) * r * 1000], i * 3);\n    mag[i] = 0.32 + 0.68 * rnd() ** 6; // 大半は暗い星\n    tone[i] = rnd();"
+ },
+ {
+  "file": "js/environment.js",
+  "now": "        vTone = aTone;\n        gl_PointSize = uPx * mix(${STAR_SIZE.min.toFixed(2)}, ${STAR_SIZE.max.toFixed(2)}, clamp((aMag - 0.62) / 0.38, 0.0, 1.0)); // 【MapV11.1】画面上 2.0〜2.8px（大半は 2.0〜2.3px）\n      }`,",
+  "base": "        vTone = aTone;\n        gl_PointSize = uPx * mix(1.5, 2.8, aMag * aMag);        // 画面上 1.5〜2.8px（車内の窓の星 1.6px と同程度。中心だけ明るい丸）\n      }`,"
+ },
+ {
+  "file": "js/environment.js",
+  "now": "        float r = length(gl_PointCoord - 0.5);\n        float a = vA * smoothstep(0.5, 0.38, r); // 【MapV11.1】芯のある小さな点（前は縁から薄くなる丸で、1.5px ではほとんど消えていた）\n        if (a < 0.004) discard;",
+  "base": "        float r = length(gl_PointCoord - 0.5);\n        float a = vA * smoothstep(0.5, 0.18, r);\n        if (a < 0.004) discard;"
+ },
+ {
+  "file": "js/landmarks-japan.js",
+  "now": "    const rx = p.rx ?? 0.08, rz = p.rz ?? 0.07, top = sea + (p.rise ?? 0.008); // 【MapV11】\n    const ground = p.color ?? C.sand; // 【MapV11.1】p.color：島の地面の色（竹生島は森の緑。既定は青島の砂の色）\n    drape(b, ctx, ellipse(0, 0, rx, rz, 14), ground, { h: () => top, step: 0.03 }); // 【MapV11】【MapV11.1】\n    skirt(b, ctx, ellipse(0, 0, rx, rz, 14), p.cliff ?? ground, () => top, sea - 0.05, 0.03); // 【MapV11】【MapV11.1】p.cliff：島の側面（岩肌）の色\n    trees(b, { ...ctx, ground: () => top }, ellipse(0, 0, p.rx ? rx * 0.81 : 0.065, p.rz ? rz * 0.79 : 0.055, 10), p.trees ?? 16, 3, { r: 0.012, h: 0.035, colors: ['#2f6b2c', '#3f8a3a'] }); // 【MapV11】\n    if (p.shrine !== false) { // 【MapV11】\n      hall(b, 0, top, -0.02, 12, 8, 5, C.shrineRed, C.roofCopper, p.hallScale ?? 0.004); // 【MapV11.1】島の上面に建てる（既定の高さ sea + 0.008 = top は青島と同じ）・p.hallScale\n      const tz = p.toriiZ ?? 0.12; // 【MapV11.1】p.toriiZ：鳥居の位置（竹生島は湖岸の水際）\n      torii(b, 0, ctx.ground(0, tz) - 0.002, tz, 0.03, 0.025, C.shrineRed); // 【MapV11.1】\n    } // 【MapV11】",
+  "base": "    const rx = p.rx ?? 0.08, rz = p.rz ?? 0.07, top = sea + (p.rise ?? 0.008); // 【MapV11】\n    drape(b, ctx, ellipse(0, 0, rx, rz, 14), C.sand, { h: () => top, step: 0.03 }); // 【MapV11】\n    skirt(b, ctx, ellipse(0, 0, rx, rz, 14), C.sand, () => top, sea - 0.05, 0.03); // 【MapV11】\n    trees(b, { ...ctx, ground: () => top }, ellipse(0, 0, p.rx ? rx * 0.81 : 0.065, p.rz ? rz * 0.79 : 0.055, 10), p.trees ?? 16, 3, { r: 0.012, h: 0.035, colors: ['#2f6b2c', '#3f8a3a'] }); // 【MapV11】\n    if (p.shrine !== false) { // 【MapV11】\n      hall(b, 0, sea + 0.008, -0.02, 12, 8, 5, C.shrineRed, C.roofCopper, 0.004);\n      torii(b, 0, ctx.ground(0, 0.12) - 0.002, 0.12, 0.03, 0.025, C.shrineRed);\n    } // 【MapV11】"
+ }
+]

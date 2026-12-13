@@ -251,8 +251,10 @@ function makeWaveNormalTexture(size) {
 }
 
 /* 【MapV11:begin】---- 夜の星空（MAP）---- */
-export const STAR_COUNT = 2200; // 上半球に一様。明るい星はごく少数
-export const STAR_MAX = 0.85; // 一番明るい星の不透明度（車内の窓の星 0.9 より少し控えめ。文字・ルートの邪魔をしない）
+export const STAR_COUNT = 1800; // 上半球に一様（【MapV11.1】2200 → 1800：一つ一つを明るくした分、数は少し減らしてノイズっぽさを避ける。車内の窓の星 700 / 半球より密）
+export const STAR_MAX = 0.95; // 一番明るい星の不透明度（【MapV11.1】0.85 → 0.95。車内の窓の星は全部 0.9）
+export const STAR_BRIGHT = 0.06; // 【MapV11.1】明るい星（一等星級）の割合
+export const STAR_SIZE = Object.freeze({ min: 2.0, max: 2.8 }); // 【MapV11.1】画面上の px（縁を少しぼかした丸なので、見かけは車内の窓の星＝1.6px の四角と同じくらい）
 
 /** 星空の点群（1 draw call）。決まった乱数で毎回同じ配置 */
 export function makeStarField(pixelRatio = 1, count = STAR_COUNT) {
@@ -266,7 +268,8 @@ export function makeStarField(pixelRatio = 1, count = STAR_COUNT) {
     const a = rnd() * Math.PI * 2;
     const r = Math.sqrt(1 - y * y);
     pos.set([Math.cos(a) * r * 1000, y * 1000, Math.sin(a) * r * 1000], i * 3);
-    mag[i] = 0.32 + 0.68 * rnd() ** 6; // 大半は暗い星
+    // 【MapV11.1】大半は 0.62〜0.8（車内の星と同じく「点だと分かる」明るさ。最大 0.92）・6% だけ明るい星（0.95〜1）。前は 0.32 が中心で弱すぎた
+    mag[i] = rnd() < STAR_BRIGHT ? 0.95 + 0.05 * rnd() : 0.62 + 0.3 * rnd() ** 3;
     tone[i] = rnd();
   }
   const g = new THREE.BufferGeometry();
@@ -286,13 +289,13 @@ export function makeStarField(pixelRatio = 1, count = STAR_COUNT) {
         float tw = 1.0 + 0.16 * sin(uTime * (0.5 + aTone * 1.4) + aTone * 37.0) * step(0.8, aTone);
         vA = uStars * uMax * aMag * smoothstep(0.015, 0.14, el) * tw; // 地平線のすぐ近く（都市名のラベル・霞の帯）は薄く
         vTone = aTone;
-        gl_PointSize = uPx * mix(1.5, 2.8, aMag * aMag);        // 画面上 1.5〜2.8px（車内の窓の星 1.6px と同程度。中心だけ明るい丸）
+        gl_PointSize = uPx * mix(${STAR_SIZE.min.toFixed(2)}, ${STAR_SIZE.max.toFixed(2)}, clamp((aMag - 0.62) / 0.38, 0.0, 1.0)); // 【MapV11.1】画面上 2.0〜2.8px（大半は 2.0〜2.3px）
       }`,
     fragmentShader: /* glsl */ `
       varying float vA; varying float vTone;
       void main(){
         float r = length(gl_PointCoord - 0.5);
-        float a = vA * smoothstep(0.5, 0.18, r);
+        float a = vA * smoothstep(0.5, 0.38, r); // 【MapV11.1】芯のある小さな点（前は縁から薄くなる丸で、1.5px ではほとんど消えていた）
         if (a < 0.004) discard;
         vec3 c = mix(vec3(0.80, 0.86, 1.0), vec3(1.0, 0.95, 0.86), step(0.7, vTone)); // 青白い星と、少し暖かい星
         gl_FragColor = vec4(c, a);
