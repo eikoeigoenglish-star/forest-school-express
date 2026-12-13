@@ -91,6 +91,7 @@ export const LOOKS = {
     horizon: c('#d3e4f1'), zenith: c('#4a8fd2'), fog: c('#cfe1ef'),
     water: c('#2a78a2'), waterOpacity: 0.72, waterSpec: c('#1c2a33'),
     city: 0, coverage: 0, glow: 0, lighthouse: 0, landmark: 0, cityDim: 0, vehicle: 0,
+    stars: 0, // 【MapV11】MAP の星空の明るさ（0〜1）
     reef0: c('#62e6cc'), reef1: c('#36c4cc'), reef2: c('#2a8fb6'), reefAmt: 0.92,
   },
   day: {
@@ -99,6 +100,7 @@ export const LOOKS = {
     horizon: c('#bcd6ea'), zenith: c('#3f7fc0'), fog: c('#bcd6ea'),
     water: c('#1f6a96'), waterOpacity: 0.74, waterSpec: c('#0e1820'),
     city: 0, coverage: 0, glow: 0, lighthouse: 0, landmark: 0, cityDim: 0, vehicle: 0,
+    stars: 0, // 【MapV11】
     reef0: c('#3fe0a0'), reef1: c('#1fc4b4'), reef2: c('#1a8fae'), reefAmt: 1.0,
   },
   evening: {
@@ -107,6 +109,7 @@ export const LOOKS = {
     horizon: c('#f0a46d'), zenith: c('#3b5890'), fog: c('#d9a07c'),
     water: c('#25587c'), waterOpacity: 0.76, waterSpec: c('#4a2a14'),
     city: 1.0, coverage: 0.5, glow: 0.75, lighthouse: 1, landmark: 0.35, cityDim: 0.18, vehicle: 0.6,
+    stars: 0, // 【MapV11】夕方の空には出さない（夜へ移る 4 秒の補間で現れる）
     reef0: c('#58b9a2'), reef1: c('#3a9a9e'), reef2: c('#2a6f8f'), reefAmt: 0.8,
   },
   night: {
@@ -115,6 +118,7 @@ export const LOOKS = {
     horizon: c('#1d2d4c'), zenith: c('#070d20'), fog: c('#17233d'),
     water: c('#0f3150'), waterOpacity: 0.8, waterSpec: c('#1b2a40'),
     city: 1.25, coverage: 1, glow: 1, lighthouse: 1, landmark: 0.6, cityDim: 0.62, vehicle: 1,
+    stars: 1, // 【MapV11】夜：星空（明るさの上限は environment.js の STAR_MAX）
     reef0: c('#1f6f6a'), reef1: c('#195c62'), reef2: c('#14445a'), reefAmt: 0.75,
   },
 };

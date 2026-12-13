@@ -109,10 +109,13 @@ export class CitySystem {
     patchCityMaterial(this.material); // v8: 夕方 50%・夜 100% の窓の灯り（棟ごとの決定的ハッシュ）
   }
 
-  async load(url) {
+  async load(url, ...extraUrls) { // 【MapV11】extraUrls：data/map-points-v11.json などの追加の都市（同じ形の cities 配列）
     const json = await (await fetch(url)).json();
     this.meta = json;
-    this.cities = json.cities.map((c, i) => {
+    const extras = await Promise.all(extraUrls.filter(Boolean).map(async (u) => (await fetch(u)).json())); // 【MapV11】
+    const known = new Set(json.cities.map((c) => c.id)); // 【MapV11】
+    const list = json.cities.concat(...extras.map((ex) => (ex.cities ?? []).filter((c) => !known.has(c.id) && known.add(c.id)))); // 【MapV11】同じ id は重複させない
+    this.cities = list.map((c, i) => { // 【MapV11】json.cities → lis
       const w = latLonToWorld(c.lat, c.lon);
       const rk = RANK[c.rank] ?? RANK.city;
       // v5: rKm があれば人口式より優先（3D で都市と認識できる大きさを直接指定）

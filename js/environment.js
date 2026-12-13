@@ -6,7 +6,7 @@
  * 瀬戸内海・東シナ海・太平洋・日本海の雰囲気を出す。
  * 深い海（地形タイルを持たない領域）は海底プレーンで受ける。
  *
- * draw call: 空1 + 海1 + 海底1
+ * draw call: 空1 + 海1 + 海底1 + 【MapV11】星空1（夜だけ。昼・朝・夕方は visible = false）
  * 海面は同心円分割の円板（約2千三角形）。カメラ近くの深度精度のため。
  */
 import * as THREE from 'three';
@@ -21,7 +21,7 @@ export const TROPIC_Z0 = -(27.58 - 31.0) * ((6371.0088 * Math.PI) / 180);
 export const TROPIC_Z1 = -(27.47 - 31.0) * ((6371.0088 * Math.PI) / 180);
 
 export class Environment {
-  constructor(scene) {
+  constructor(scene, opts = {}) { // 【MapV11】opts.pixelRatio：星の大きさを画面の px でそろえる
     this.scene = scene;
     this.group = new THREE.Group();
     this.group.name = 'environment';
@@ -71,6 +71,14 @@ export class Environment {
     this.sky.frustumCulled = false;
     this.sky.scale.setScalar(5000);
     this.group.add(this.sky);
+
+    // 【MapV11:begin】---- 夜の星空（MAP）----
+    // 車内・船内の窓の星（interior/scenery.js：画面上 1.6px の白い点・夜の明るさ 0.9）と同じ見え方の、画面上の大きさが一定の点。
+    // 空のドームと同じく常に最遠（xyww）に置き、深度テストで地形・建物・列車 / 船の後ろへ回す（ラベル・HUD は HTML なので常に手前）。
+    // 地平線の近く（都市名のラベルが並ぶ高さ）は薄くし、明るさの上限も抑えて落ち着いた夜空にする。明るさは時間帯（LOOKS.stars）で 4 秒かけて補間。
+    this.stars = makeStarField(opts.pixelRatio ?? 1);
+    this.group.add(this.stars);
+    // 【MapV11:end】
 
     // ---- 海面 ----
     const normalTex = makeWaveNormalTexture(128);
@@ -130,6 +138,11 @@ export class Environment {
     const u = this.sky.material.uniforms;
     u.uHorizon.value.copy(L.horizon);
     u.uZenith.value.copy(L.zenith);
+    // 【MapV11:begin】星空：夜だけ表示（0 のときは描かない＝昼・朝・夕方の描画コストは増えない）
+    const st = this.stars.material.uniforms;
+    st.uStars.value = Math.max(0, L.stars ?? 0);
+    this.stars.visible = st.uStars.value > 0.01;
+    // 【MapV11:end】
     this.scene.fog.color.copy(L.fog);
     this.scene.background.copy(L.horizon);
     const wm = this.water.material;
@@ -142,6 +155,10 @@ export class Environment {
   update(camera, dt, altitudeAboveSurface) {
     const p = camera.position;
     this.sky.position.copy(p);
+    // 【MapV11:begin】星空もカメラに追従（無限遠）。ごく一部の星だけゆっくり瞬く
+    this.stars.position.copy(p);
+    this.stars.material.uniforms.uTime.value += dt;
+    // 【MapV11:end】
     // 波テクスチャの1周期単位で追従させ、模様が世界に対して動かないようにする
     this.water.position.x = Math.round(p.x / WAVE_TILE) * WAVE_TILE;
     this.water.position.z = Math.round(p.z / WAVE_TILE) * WAVE_TILE;
@@ -232,3 +249,66 @@ function makeWaveNormalTexture(size) {
   tex.needsUpdate = true;
   return tex;
 }
+
+/* 【MapV11:begin】---- 夜の星空（MAP）---- */
+export const STAR_COUNT = 2200; // 上半球に一様。明るい星はごく少数
+export const STAR_MAX = 0.85; // 一番明るい星の不透明度（車内の窓の星 0.9 より少し控えめ。文字・ルートの邪魔をしない）
+
+/** 星空の点群（1 draw call）。決まった乱数で毎回同じ配置 */
+export function makeStarField(pixelRatio = 1, count = STAR_COUNT) {
+  let seed = 20261213;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const pos = new Float32Array(count * 3);
+  const mag = new Float32Array(count);
+  const tone = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const y = 0.02 + 0.98 * rnd(); // 上半球（面積あたり一様）
+    const a = rnd() * Math.PI * 2;
+    const r = Math.sqrt(1 - y * y);
+    pos.set([Math.cos(a) * r * 1000, y * 1000, Math.sin(a) * r * 1000], i * 3);
+    mag[i] = 0.32 + 0.68 * rnd() ** 6; // 大半は暗い星
+    tone[i] = rnd();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aMag', new THREE.BufferAttribute(mag, 1));
+  g.setAttribute('aTone', new THREE.BufferAttribute(tone, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uStars: { value: 0 }, uPx: { value: pixelRatio }, uTime: { value: 0 }, uMax: { value: STAR_MAX } },
+    vertexShader: /* glsl */ `
+      attribute float aMag; attribute float aTone;
+      uniform float uStars; uniform float uPx; uniform float uTime; uniform float uMax;
+      varying float vA; varying float vTone;
+      void main(){
+        vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_Position = p.xyww;                                   // 常に最遠（空のドームと同じ）
+        float el = normalize(position).y;
+        float tw = 1.0 + 0.16 * sin(uTime * (0.5 + aTone * 1.4) + aTone * 37.0) * step(0.8, aTone);
+        vA = uStars * uMax * aMag * smoothstep(0.015, 0.14, el) * tw; // 地平線のすぐ近く（都市名のラベル・霞の帯）は薄く
+        vTone = aTone;
+        gl_PointSize = uPx * mix(1.5, 2.8, aMag * aMag);        // 画面上 1.5〜2.8px（車内の窓の星 1.6px と同程度。中心だけ明るい丸）
+      }`,
+    fragmentShader: /* glsl */ `
+      varying float vA; varying float vTone;
+      void main(){
+        float r = length(gl_PointCoord - 0.5);
+        float a = vA * smoothstep(0.5, 0.18, r);
+        if (a < 0.004) discard;
+        vec3 c = mix(vec3(0.80, 0.86, 1.0), vec3(1.0, 0.95, 0.86), step(0.7, vTone)); // 青白い星と、少し暖かい星
+        gl_FragColor = vec4(c, a);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    fog: false,
+  });
+  m.name = 'map-stars';
+  const pts = new THREE.Points(g, m);
+  pts.name = 'map-stars';
+  pts.renderOrder = -9; // 空のドーム（-10）の次・ほかの半透明（海面など）より前
+  pts.frustumCulled = false;
+  pts.visible = false;
+  return pts;
+}
+/* 【MapV11:end】 */

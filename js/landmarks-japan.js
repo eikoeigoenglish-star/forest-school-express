@@ -724,11 +724,15 @@ function coastRock(b, ctx) {
     return { height: 0.05 };
   }
   if (t === 'island') {
-    drape(b, ctx, ellipse(0, 0, 0.08, 0.07, 14), C.sand, { h: () => sea + 0.008, step: 0.03 });
-    skirt(b, ctx, ellipse(0, 0, 0.08, 0.07, 14), C.sand, () => sea + 0.008, sea - 0.05, 0.03);
-    trees(b, { ...ctx, ground: () => sea + 0.008 }, ellipse(0, 0, 0.065, 0.055, 10), 16, 3, { r: 0.012, h: 0.035, colors: ['#2f6b2c', '#3f8a3a'] });
-    hall(b, 0, sea + 0.008, -0.02, 12, 8, 5, C.shrineRed, C.roofCopper, 0.004);
-    torii(b, 0, ctx.ground(0, 0.12) - 0.002, 0.12, 0.03, 0.025, C.shrineRed);
+    // 【MapV11】p.rx / p.rz（島の半径 km。既定は青島の 0.08 / 0.07）・p.shrine === false（社殿・鳥居なし：猿島）・p.trees（木の数）・p.rise（島の高さ km）
+    const rx = p.rx ?? 0.08, rz = p.rz ?? 0.07, top = sea + (p.rise ?? 0.008); // 【MapV11】
+    drape(b, ctx, ellipse(0, 0, rx, rz, 14), C.sand, { h: () => top, step: 0.03 }); // 【MapV11】
+    skirt(b, ctx, ellipse(0, 0, rx, rz, 14), C.sand, () => top, sea - 0.05, 0.03); // 【MapV11】
+    trees(b, { ...ctx, ground: () => top }, ellipse(0, 0, p.rx ? rx * 0.81 : 0.065, p.rz ? rz * 0.79 : 0.055, 10), p.trees ?? 16, 3, { r: 0.012, h: 0.035, colors: ['#2f6b2c', '#3f8a3a'] }); // 【MapV11】
+    if (p.shrine !== false) { // 【MapV11】
+      hall(b, 0, sea + 0.008, -0.02, 12, 8, 5, C.shrineRed, C.roofCopper, 0.004);
+      torii(b, 0, ctx.ground(0, 0.12) - 0.002, 0.12, 0.03, 0.025, C.shrineRed);
+    } // 【MapV11】
     return { height: 0.05 };
   }
   for (let i = 0; i < 4; i++) {

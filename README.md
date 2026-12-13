@@ -36,6 +36,8 @@
 
 > **車内エンタメポータル（Portal）**：ホログラムを E / 調べる → 起動音（`audio/se/hologram-open.wav`・SE 設定 ON / 20%）と同時に総合メニュー（プロモーションビデオ・DOHENTAI RANKING・旅人ラジオ・ゲーム）。動画・ラジオの再生中は BGM を一時停止し、閉じると同じ位置から再開。番組・ゲームは `js/portal/portalconfig.js` の配列へ足すだけで一覧に出る。Snapshot Mode の再生ボタンは「現在地」の直下へ。`npm test` = **413 件**（詳細は [REPORT_PHASE_PORTAL.md](REPORT_PHASE_PORTAL.md)）。
 
+> **MAP の夜空・地点の追加（v11）**：夜（`?timeMode=night` / 日没〜日出）の MAP の空に星空（`js/environment.js`・1 draw call・昼 / 朝 / 夕方は描かない）。猿島（ランドマークの小島）と、館山・鴨川・茂原・銚子・三浦・近江八幡（都市 town）を `data/map-points-v11.json` で追加（表示のみ。停車駅・ルートは変えていない）。`npm test` = **425 件**（詳細は [REPORT_PHASE_MAPV11.md](REPORT_PHASE_MAPV11.md)）。
+
 > **BGM**：MAP = `audio/bgm/map.mp3`（日本各地の旅・3.3 MB）、Train / Ship = `audio/bgm/interior.mp3`（ラウンジの午後・共通・4.5 MB）。`<audio>` のループをストリーミング再生し、既存の設定（ON/OFF・音量・localStorage）・ダッキング（× 30%）・フェード（0.8 秒でフェードアウト → フェードイン）につなぎました。ブラウザの autoplay 制限中は最初のユーザー操作で開始。`npm test` = **365 件**（詳細は [REPORT_PHASE_BGM.md](REPORT_PHASE_BGM.md)）。
 
 > **Full Voice（フルボイス + 音声設定 UI）**：住人に近づいて `E：話しかける` を押したときだけ、セリフ（即全文表示）と同時にボイスを再生します（自動発話なし）。音声とセリフは `audio/voice_manifest.json` の voiceId / usages だけで紐付け（表示テキストとの文字列比較なし・99/99 本）。会話用の音声はアプリ全体で同時に 1 本、今いる部屋の住人の「今の時間帯の音声」だけを並列で preload。左下の歯車（MAP・Train・Ship で同じ位置）から BGM / キャラクターボイスの ON/OFF と音量（localStorage `forestSchoolExpress.audioSettings.v1` に即時保存）。BGM は状態管理・ダッキング（× 30%）・フェードの仕組みだけで、音源は次の Phase。実装は `js/audio/*`、既存ファイルへの追加は `index.html`・`js/main.js`・`js/interior/train.js` の【Voice】の行だけ。会話吹き出しの案内は「Esc / クリックで閉じる」（タッチ「タップで閉じる」）、Snapshot Mode の間は歯車を隠す。`npm test` = **348 件**（詳細は [REPORT_PHASE_FULLVOICE.md](REPORT_PHASE_FULLVOICE.md)）。

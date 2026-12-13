@@ -99,7 +99,7 @@ const scene = new THREE.Scene();
 const camera = createCamera();
 scene.add(camera);
 
-const env = new Environment(scene);
+const env = new Environment(scene, { pixelRatio: renderer.getPixelRatio() }); // 【MapV11】星の大きさを画面の px でそろえる
 const tod = new TimeOfDay(env); // v8: MORNING / DAY / EVENING / NIGHT（明石市の日出・日没、JST）
 const terrain = new TerrainSystem({ dir: ASSETS.terrainDir, manifestUrl: ASSETS.terrainManifest, detailManifestUrl: ASSETS.terrainDetail });
 scene.add(terrain.group);
@@ -370,7 +370,7 @@ async function setupWater() {
 }
 
 async function setupOverlays() {
-  const [st, lm] = await Promise.allSettled([stations.load(ASSETS.stations), landmarks.load(ASSETS.landmarks, ASSETS.landmarksV8, ASSETS.landmarksV10)]);
+  const [st, lm] = await Promise.allSettled([stations.load(ASSETS.stations), landmarks.load(ASSETS.landmarks, ASSETS.landmarksV8, ASSETS.landmarksV10, ASSETS.mapPointsV11)]); // 【MapV11】猿島（data/map-points-v11.json の landmarks）
   if (st.status === 'rejected') console.warn('stations', st.reason);
   if (lm.status === 'rejected') console.warn('landmarks', lm.reason);
   // 駅・ランドマークの周りには建物を建てない
@@ -651,7 +651,7 @@ async function start() {
   try {
     // 都市データは地形タイルの色付け（市街地色）に使うので地形より先に読む
     await cities
-      .load(ASSETS.cities)
+      .load(ASSETS.cities, ASSETS.mapPointsV11) // 【MapV11】追加の地点（都市 town）
       .then(() => setUrbanField((x, z) => cities.densityAt(x, z)))
       .catch((e) => console.warn('cities', e));
     await terrain.init();
