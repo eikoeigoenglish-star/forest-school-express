@@ -30,6 +30,18 @@ export const WIN = { rx0: -1.3, rx1: 1.3, y0: 0.92, y1: 2.12 }; // 個室の車�
 export const DOOR = { rx0: 0.15, rx1: 1.05, h: 2.05, slide: 0.98 }; // 個室の引き戸（cx 相対）。+X へスライド
 export const BENCH = { x0: 1.42, x1: 2.1, z1: 1.98, seatTop: 0.5 }; // 左右対称（cx 相対、左は反転）
 export const TABLE = { hx: 0.56, z1: 0.86, top: 0.76 };
+/**
+ * 【Room1Desk】Room 1（リンさん）の仕事スペースと簡易ベッド（cx 相対）。Room 2・3 は従来どおり
+ *   後方側（+X）のベンチを撤去 → オフィスチェア（腰の位置 chair・正面 = -X）。窓際のテーブルを chair の前へ寄せる（tableDx）
+ *   先頭側・廊下側の角の本棚（＋鉢植え）を撤去 → 簡易ベッド（長手方向 = 列車の進行方向 X。頭は先頭側の壁）
+ *   bedSlot：ベッドの上（将来、赤ちゃん猿（Cさん）が跳ねる場所。掛け布団の上面の中央）
+ */
+export const ROOM1_DESK = Object.freeze({
+  chair: Object.freeze({ dx: 1.8, z: 0.52 }), // 腰の位置（テーブルの手前の端から 0.39 m。座面の前の端はテーブルの端から 0.09 m 手前・膝は天板の下）
+  tableDx: 0.85, // テーブルの中心（x = cx + 0.85。範囲 cx + 0.29〜1.41。台座の円盤は cx + 1.12 まで＝リンさんの靴の先 cx + 1.15 の手前）
+  laptop: Object.freeze({ dx: 1.29, z: 0.52 }), // 本体の中心（手前の端 cx + 1.395 はテーブルの端から 0.015 m 内側・腰から 0.405 m）
+  bed: Object.freeze({ rx0: -2.02, rx1: -0.34, z0: 2.2, z1: 2.92 }), // 1.68 × 0.72 m（頭の板 0.07 m が先頭側の壁の手前に出る）
+});
 
 /** 個室の一覧（住人は characters.js の ROOM_CHARACTERS[id]） */
 export const COMPARTMENTS = [
@@ -156,7 +168,7 @@ const ROOM2_POINT = { x: 0.6, z: 1.75, heading: 0 };
  */
 export const JUMP_POINTS = {
   viewroom: { x: -12.25, z: 2.05, lookX: -14, lookZ: 2.05, pitch: -8 }, // 【v16】ソファーの前から前面展望窓の方へ
-  room1: { x: COMPARTMENTS[0].cx + 0.15, z: 1.95, lookX: COMPARTMENTS[0].cx + 1.72, lookZ: 1.3 }, // リンさんの方へ
+  room1: { x: COMPARTMENTS[0].cx + 0.15, z: 1.95, lookX: COMPARTMENTS[0].cx + 1.8, lookZ: 0.52 }, // リンさんの方へ（【Room1Desk】旧 lookX: cx + 1.72, lookZ: 1.3。オフィスチェアの位置へ）
   room2: { ...ROOM2_POINT },
   room3: { x: COMPARTMENTS[2].cx + 0.9, z: 2.25, lookX: COMPARTMENTS[2].cx - 0.9, lookZ: 1.0 }, // 扉から入ったところ。本棚の前の仔馬・窓側の猫の方へ
   corridor: { x: 0.6, z: (CORRIDOR.z0 + CORRIDOR.z1) / 2, lookX: CORRIDOR.x1, lookZ: (CORRIDOR.z0 + CORRIDOR.z1) / 2 }, // ラウンジの方へ

@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { asset } from '../config.js';
 import { bubbleTexture, nameTagTexture, radialTexture, lapBlanketTexture } from './textures.js';
-import { COMPARTMENTS, BENCH } from './layout.js';
+import { COMPARTMENTS, BENCH, ROOM1_DESK } from './layout.js'; // 【Room1Desk】ROOM1_DESK
 import { lapBlanketGeometry } from './blanket.js';
 import { applyQuadPose, filterIdle, bodyMinY, poseTail } from './quadpose.js';
 import { isTouchUI } from '../device.js';
@@ -27,6 +27,9 @@ import { BLINK_PROFILES, EyeRestGuard, ProceduralBlink, openEyesAtLoad } from '.
 const SEAT_Y = BENCH.seatTop;
 /** リンさんの席（個室の中心からの x・窓からの z）。x は背もたれの手前、z はクッション（0.92 / 1.8）の間 */
 const RIN_SEAT = { x: 1.72, z: 1.36 };
+// 【Room1Desk】Room 1 は後方側のベンチを撤去 → オフィスチェア（layout.js ROOM1_DESK.chair）。腰の位置・高さ 0.5 m・正面 -X（テーブルの PC へ向かう）
+//   talkOffset：話しかける位置（腰からのずれ）。正面はテーブルの下なので、リンさんの右前・部屋の中央側（+Z）に立って話しかける
+const RIN_CHAIR = { x: ROOM1_DESK.chair.dx, z: ROOM1_DESK.chair.z, talkOffset: Object.freeze({ dx: -0.3, dz: 0.62 }) };
 
 /** 個室のベンチの座席。side：L = -X 側のベンチ（+X を向く）、R = +X 側（-X を向く） */
 export function seatAt(roomId, side, slot) {
@@ -62,8 +65,9 @@ export const ROOM_CHARACTERS = {
       pose: 'sit',
       model: 'models/characters/rin.glb',
       // 座面の上の腰の位置。ベンチの 2 つのクッションの間、部屋の中央（-X）を向く
-      seat: { x: COMPARTMENTS[0].cx + RIN_SEAT.x, y: SEAT_Y, z: RIN_SEAT.z, facing: Math.PI / 2 },
-      seatEdge: RIN_SEAT.x - BENCH.x0, // 腰から座面の前の端までの距離（ひざ掛けの脇がここから前で垂れる）
+      // 【Room1Desk】旧：seat: { x: COMPARTMENTS[0].cx + RIN_SEAT.x, y: SEAT_Y, z: RIN_SEAT.z, facing: Math.PI / 2 }（後方側のソファー）
+      seat: { x: COMPARTMENTS[0].cx + RIN_CHAIR.x, y: SEAT_Y, z: RIN_CHAIR.z, facing: Math.PI / 2, talkOffset: RIN_CHAIR.talkOffset },
+      seatEdge: RIN_SEAT.x - BENCH.x0, // 腰から座面の前の端までの距離（ひざ掛けの脇がここから前で垂れる）【Room1Desk】オフィスチェアも同じ 0.30 m
       blanket: { halfWidth: 0.42, flap: 0.3 }, // ひざ掛け（幅 84 cm・膝から 30 cm 垂らす）
       hideMeshes: ['InnerBrief'], // スカートの内側の部品は描かない
       promptY: 0.98, // 座面からの「E：話しかける」・吹き出しの高さ
@@ -233,6 +237,7 @@ export class RoomCharacter {
   /** 【Phase 4A】置き場所へ瞬時に移す（{ x, y, z, facing }）。scale・姿勢・AnimationMixer はそのまま */
   placeAt(seat) {
     this.seat = { x: seat.x, y: seat.y, z: seat.z, facing: seat.facing ?? 0 };
+    if (seat.talkOffset) this.seat.talkOffset = seat.talkOffset; // 【Room1Desk】席ごとの話しかける位置（Room 1 のオフィスチェア）
     this.group.position.set(seat.x, seat.y, seat.z);
     this.facing = this.seat.facing;
     this.group.rotation.y = this.facing;
@@ -240,6 +245,8 @@ export class RoomCharacter {
   }
   get anchor() {
     // 座っている人は膝の前あたり（ベンチの手前）を「話しかける位置」にする
+    const o = this.seat.talkOffset; // 【Room1Desk】席に話しかける位置があればそれを使う（正面がテーブルの下になる席）
+    if (o) return new THREE.Vector3(this.seat.x + o.dx, 0, this.seat.z + o.dz);
     const k = this.def.talkAhead ?? 0;
     return new THREE.Vector3(this.seat.x - Math.sin(this.facing) * k, 0, this.seat.z - Math.cos(this.facing) * k);
   }

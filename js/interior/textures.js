@@ -707,3 +707,63 @@ export function lapBlanketTexture() {
   g.fillRect(S - 5, 0, 5, S);
   return tex(c, 1, { repeat: false, aniso: 8 });
 }
+
+/* 【Room1Desk:begin】リンさんの仕事スペース（オフィスチェアのメッシュ・ノート PC の画面） */
+/** オフィスチェアの座面・背のメッシュ（濃いグレーの細かい織り目）。tile 0.06 m */
+export function meshWeaveTexture() {
+  const S = 64;
+  const [c, g] = canvas(S);
+  g.fillStyle = '#3a3e42';
+  g.fillRect(0, 0, S, S);
+  for (let i = 0; i < S; i += 4) {
+    g.fillStyle = 'rgba(120,128,134,0.55)';
+    g.fillRect(i, 0, 1.4, S);
+    g.fillStyle = 'rgba(20,22,24,0.55)';
+    g.fillRect(0, i + 2, S, 1.2);
+  }
+  return tex(c, 0.06);
+}
+
+/** ノート PC の画面（森の緑の壁紙に、作業中の窓 2 枚と 🌳 のドック）。UV 0〜1 に 1 枚 */
+export function laptopScreenTexture() {
+  const W = 256;
+  const H = 168;
+  const [c, g] = canvas(W, H);
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#2f5d48');
+  bg.addColorStop(1, '#173329');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  const win = (x, y, w, h, light) => {
+    g.fillStyle = light ? '#f4efe2' : '#1f2a2e';
+    g.fillRect(x, y, w, h);
+    g.fillStyle = light ? '#d8cfb8' : '#2f3d42';
+    g.fillRect(x, y, w, 9);
+    for (const [k, col] of [[0, '#e06b5a'], [1, '#e8c04f'], [2, '#6fb36a']]) {
+      g.fillStyle = col;
+      g.beginPath();
+      g.arc(x + 6 + k * 7, y + 4.5, 2.2, 0, Math.PI * 2);
+      g.fill();
+    }
+    const R = rng(x * 7 + y);
+    for (let ly = y + 15; ly < y + h - 6; ly += 8) {
+      g.fillStyle = light ? 'rgba(60,70,60,0.55)' : ['#7fd1a8', '#e8c27a', '#9cc4e4', '#c9d1c9'][Math.floor(R() * 4)];
+      g.fillRect(x + 8 + (light ? 0 : Math.floor(R() * 3) * 6), ly, 20 + R() * (w - 40), 3);
+    }
+  };
+  win(14, 14, 136, 106, false); // コードを書く窓
+  win(122, 38, 120, 92, true); // メモ・地図の窓
+  // ドック（🌳）
+  g.fillStyle = 'rgba(255,255,255,0.18)';
+  g.fillRect(84, H - 22, 88, 16);
+  g.fillStyle = '#6a4a2a';
+  g.fillRect(126.5, H - 14, 3, 6);
+  g.fillStyle = '#58b05a';
+  for (const [dx, dy, r] of [[0, -16, 5], [-4, -12, 4], [4, -12, 4]]) {
+    g.beginPath();
+    g.arc(128 + dx, H + dy + 4, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  return tex(c, 1, { repeat: false });
+}
+/* 【Room1Desk:end】 */

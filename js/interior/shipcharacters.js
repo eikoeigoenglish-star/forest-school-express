@@ -8,7 +8,7 @@
  * 動物はそれぞれ自分のベッドの上（掛け布団の上面 y = 0.52）に座る。
  */
 import { ROOM_CHARACTERS } from './characters.js';
-import { CABINS, CAB, cabinXZ, cabinFacing, CABIN } from './shiplayout.js';
+import { CABINS, CAB, cabinXZ, cabinFacing, CABIN, SHIP_ROOM1_DESK } from './shiplayout.js'; // 【Room1Desk】SHIP_ROOM1_DESK
 
 const BED_TOP = 0.52;
 const T = ROOM_CHARACTERS;
@@ -28,11 +28,13 @@ export const SHIP_CHARACTERS = {
     rin: {
       ...T.room1.rin,
       // ベンチ（背は廊下側の壁）に座り、バルコニー（海）の方を向く。腰は背の壁から 0.38 m（列車の Room 1 と同じ）
+      // 【Room1Desk】旧：ベンチ（u (2.0+3.02)/2・w D-0.38、窓の方を向く）→ 船首側のオフィスチェア（背は船首、船尾を向いて丸テーブルの PC へ）
       seat: (() => {
         const c = cab('room1');
-        const bu = (CAB.bench.u0 + CAB.bench.u1) / 2;
-        const p = cabinXZ(c, bu, CABIN.depth - 0.38);
-        return { x: p.x, y: 0.5, z: p.z, facing: cabinFacing(c, 0, -1) };
+        const K = SHIP_ROOM1_DESK;
+        const p = cabinXZ(c, K.chair.u, K.chair.w);
+        const t = cabinXZ(c, K.chair.u + K.talk.du, K.chair.w + K.talk.dw);
+        return { x: p.x, y: 0.5, z: p.z, facing: cabinFacing(c, 1, 0), talkOffset: Object.freeze({ dx: t.x - p.x, dz: t.z - p.z }) };
       })(),
       lines: ['あら、葉っぱくん。船の旅もいいものね。', 'バルコニーに出ると、潮風が気持ちいいのよ。ガラス戸は E で開けられるわ。', '船のいちばん後ろの Aft Observation Deck からは、船が残していく白い航跡が見えるの。'],
     },

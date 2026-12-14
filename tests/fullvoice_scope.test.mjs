@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { revertVoice, VOICE_NEW_FILES, VOICE_CHANGED_FILES } from './fixtures/voice/revert.mjs';
 import { revertUX, UX_NEW_FILES, UX_CHANGED_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の差分を先に戻す（期待値は変更なし）
 import { MAPV11_CHANGED_FILES } from './fixtures/mapv11/revert.mjs'; // 【MapV11】
+import { ROOM1_CHANGED_FILES } from './fixtures/room1/revert.mjs'; // 【Room1Desk】
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const md5 = (x) => createHash('md5').update(x).digest('hex');
@@ -27,7 +28,7 @@ test('production 全体（js・css・data・models・index.html・package.json �
   const h = createHash('md5');
   for (const f of files) {
     h.update(f);
-    h.update(VOICE_CHANGED_FILES.includes(f) || UX_CHANGED_FILES.includes(f) || MAPV11_CHANGED_FILES.includes(f) ? Buffer.from(revertVoice(revertUX(readFileSync(root + f, 'utf8')))) : readFileSync(root + f)); // 【UX】UX で変えたファイルも戻してから【MapV11】MAP の夜空・地点の追加で変えたファイルも
+    h.update(VOICE_CHANGED_FILES.includes(f) || UX_CHANGED_FILES.includes(f) || MAPV11_CHANGED_FILES.includes(f) || ROOM1_CHANGED_FILES.includes(f) ? Buffer.from(revertVoice(revertUX(readFileSync(root + f, 'utf8')))) : readFileSync(root + f)); // 【UX】UX で変えたファイルも戻してから【MapV11】MAP の夜空・地点の追加で変えたファイルも【Room1Desk】Room 1 の家具で変えたファイルも
   }
   assert.equal(h.digest('hex'), 'a871d294e65a3e2da802a06afe58a610');
 });

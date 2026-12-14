@@ -1,0 +1,142 @@
+[
+ {
+  "file": "js/interior/furniture.js",
+  "now": "/** 小さな丸テーブル（ラウンジと同じ意匠） */\nexport function roundTable(b, x, z, r, h, name = 'side-table', { base = 0.2 } = {}) { // 【Room1Desk】base：台座の円盤の半径（既定は従来どおり 0.2）\n  b.add('woodDark', cylinder(r, r, 0.04, 28), trs(x, h - 0.02, z));",
+  "base": "/** 小さな丸テーブル（ラウンジと同じ意匠） */\nexport function roundTable(b, x, z, r, h, name = 'side-table') {\n  b.add('woodDark', cylinder(r, r, 0.04, 28), trs(x, h - 0.02, z));"
+ },
+ {
+  "file": "js/interior/furniture.js",
+  "now": "  b.add('woodDark', cylinder(0.035, 0.05, h - 0.05, 10), trs(x, (h - 0.05) / 2 + 0.02, z));\n  b.add('brass', cylinder(base - 0.02, base, 0.03, 18), trs(x, 0.015, z));\n  b.coll(x - r, x + r, z - r, z + r, { y1: h + 0.2, name });",
+  "base": "  b.add('woodDark', cylinder(0.035, 0.05, h - 0.05, 10), trs(x, (h - 0.05) / 2 + 0.02, z));\n  b.add('brass', cylinder(0.18, 0.2, 0.03, 18), trs(x, 0.015, z));\n  b.coll(x - r, x + r, z - r, z + r, { y1: h + 0.2, name });"
+ },
+ {
+  "file": "js/interior/furniture.js",
+  "now": "\n/* ====================================================================== */\n/* 【Room1Desk:begin】リンさんの仕事スペース（列車・船の Room 1）                */\n/* ====================================================================== */\n/**\n * 高機能オフィスチェア（メッシュの背・5 本脚のキャスター。いわゆるアーロンチェアを連想する形。製品の複製ではない）\n *   (x, z) = 座った人の腰の真下（リンさんの seat と同じ点）、yaw = 座った人の正面（0 = -Z、+π/2 = -X）\n *   座面の上面 0.5 m（リンさんのひざ掛け・脚の形が個室のベンチと同じになる高さ）。座面の前の端は腰から 0.30 m（ベンチと同じ）。\n *   背もたれは腰の後ろ 0.16〜0.2 m で少し後ろへ倒す。肘掛けは腰の少し後ろから前へ（ひざ掛けより上の高さ 0.7 m）。\n *   色：フレーム = グラファイト（真っ黒にしない）、座面・背 = 濃いグレーのメッシュ（textures.js meshWeaveTexture）\n *   当たり判定：脚・座面の範囲（葉っぱが通れない・カメラは手前へ寄る）\n * @returns {{ seatTop: number, seatEdge: number }}\n */\nexport function officeChair(b, x, z, yaw, { name = 'office-chair' } = {}) {\n  const put = framer(b, x, z, yaw);\n  const FR = 0x3b3f43; // フレーム（グラファイト）\n  const MT = 0x5d6266; // 金属（ガスシリンダー・脚の先）\n  // 5 本脚 + キャスター（脚の中心は座面の中心 = 腰の 0.06 m 前）\n  const cz0 = -0.06;\n  for (let i = 0; i < 5; i++) {\n    const a = (i / 5) * Math.PI * 2 + Math.PI / 5; // 真後ろ（+Z）に脚が来ないよう少し回す\n    const dx = Math.sin(a);\n    const dz = Math.cos(a);\n    put('paint', box(0.045, 0.035, 0.27), dx * 0.14, 0.085, cz0 + dz * 0.14, -0.12, a, 0, FR);\n    put('paint', cylinder(0.026, 0.026, 0.035, 10), dx * 0.27, 0.03, cz0 + dz * 0.27, Math.PI / 2, a, 0, 0x2a2d30);\n  }\n  put('paint', cylinder(0.05, 0.06, 0.05, 12), 0, 0.11, cz0, 0, 0, 0, FR);\n  put('paint', cylinder(0.024, 0.024, 0.26, 10), 0, 0.26, cz0, 0, 0, 0, MT);\n  put('paint', cylinder(0.035, 0.035, 0.08, 10), 0, 0.38, cz0, 0, 0, 0, FR);\n  // 座面：フレーム（縁）+ メッシュ（前の端は腰から 0.30 m・後ろは 0.17 m）\n  put('paint', b.rbGeo(0.24, 0.06, 0.26, 0.02), 0, 0.42, cz0, 0, 0, 0, FR);\n  put('paint', b.rbGeo(0.52, 0.045, 0.47, 0.03), 0, 0.465, -0.065, 0, 0, 0, FR);\n  put('chairMesh', b.rbGeo(0.47, 0.03, 0.42, 0.02), 0, 0.488, -0.065);\n  put('paint', b.rbGeo(0.5, 0.035, 0.05, 0.015), 0, 0.48, -0.285, -0.25, 0, 0, FR); // 前の端（滝のように少し下がる）\n  // 背：両脇のフレームを座面の後ろから立ち上げ、メッシュを張る（少し後ろへ倒し、上ほど少しすぼむ）\n  const lean = 0.16; // 上ほど後ろ（+Z）へ\n  const by = 0.86;\n  const bz = 0.2;\n  for (const s of [-1, 1]) put('paint', b.rbGeo(0.035, 0.66, 0.04, 0.012), s * 0.215, by, bz, lean, 0, s * 0.05, FR);\n  put('paint', b.rbGeo(0.42, 0.04, 0.045, 0.015), 0, by + 0.33, bz + 0.055, lean, 0, 0, FR); // 上の縁\n  put('paint', b.rbGeo(0.44, 0.035, 0.045, 0.012), 0, by - 0.31, bz - 0.05, lean, 0, 0, FR); // 下の縁\n  put('chairMesh', b.rbGeo(0.4, 0.6, 0.018, 0.02), 0, by, bz + 0.005, lean);\n  put('paint', b.rbGeo(0.3, 0.07, 0.035, 0.02), 0, 0.7, bz - 0.04, lean, 0, 0, 0x45494d); // ランバーサポート\n  put('paint', b.rbGeo(0.06, 0.32, 0.05, 0.02), 0, 0.6, bz + 0.02, 0.1, 0, 0, FR); // 背を支える背骨\n  // 肘掛け：腰の少し後ろから立ち上がり、パッドは前へ（ひざ掛けより上・高さ 0.7 m）\n  for (const s of [-1, 1]) {\n    put('paint', b.rbGeo(0.035, 0.24, 0.05, 0.012), s * 0.285, 0.58, 0.08, 0, 0, 0, FR);\n    put('paint', b.rbGeo(0.04, 0.035, 0.12, 0.012), s * 0.27, 0.47, 0.02, 0, 0, 0, FR);\n    put('paint', b.rbGeo(0.07, 0.03, 0.24, 0.014), s * 0.285, 0.71, -0.03, 0, 0, 0, 0x2f3236);\n  }\n  const [a0, a1, c0, c1] = aabb(x - Math.sin(yaw) * -0.04, z - Math.cos(yaw) * -0.04, yaw, 0.3, 0.29);\n  b.coll(a0, a1, c0, c1, { y1: 1.2, occlude: true, name });\n  return { seatTop: 0.505, seatEdge: 0.3 };\n}\n\n/**\n * ノート PC（アルミのシンプルな外観・画面は開いた状態。リンゴのロゴは無く、天板の外側に 🌳 の印）\n *   (x, z) = 本体（キーボード側）の中心、top = 置く面の高さ、yaw = 使う人の方を向く向き（画面の正面 = yaw の逆 = 使う人の方）\n *     ※ yaw は「使う人の正面の方位角」と同じ値を渡す（使う人と PC が向かい合う）\n *   幅 0.3 m・奥行き 0.21 m（13 インチ程度）。画面は 105° 開く。static prop（操作はしない）\n *   🌳 の印：天板の外側の中央に、丸い樹冠 3 つ + 幹の平らなメッシュ（緑・茶。テクスチャを使わない）\n */\nexport function laptop(b, x, top, z, yaw, { w = 0.3, d = 0.21 } = {}) {\n  // ローカル：-Z = 使う人の側（手前）。画面の蝶番は奥（+Z）。yaw + π で PC のローカル -Z を使う人へ向ける\n  const put = framer(b, x, z, yaw + Math.PI, top);\n  const AL = 0xc9cdd1;\n  put('alu', b.rbGeo(w, 0.014, d, 0.006), 0, 0.007, 0, 0, 0, 0, AL);\n  put('paint', box(w - 0.04, 0.002, d * 0.42), 0, 0.0145, 0.03, 0, 0, 0, 0x2c2f33); // キーボード\n  put('paint', box(w * 0.36, 0.0015, d * 0.26), 0, 0.0145, -d * 0.3, 0, 0, 0, 0xb8bcc1); // トラックパッド\n  // 画面：蝶番 = 本体の奥の端（z = d/2・高さ 0.014）。垂直から OPEN だけ奥へ倒す（約 105° 開いた状態）\n  const OPEN = 0.26;\n  const sh = d - 0.01; // 画面の高さ\n  const ca = Math.cos(OPEN);\n  const sa = Math.sin(OPEN);\n  /** 天板の面の座標（lx = 左右、ly = 蝶番からの高さ、lz = 面の法線方向 +奥）→ 本体のローカルへ */\n  const lid = (key, geo, lx, ly, lz, color) => put(key, geo, lx, 0.014 + ca * ly - sa * lz, d / 2 + sa * ly + ca * lz, OPEN, 0, 0, color);\n  lid('alu', b.rbGeo(w, sh, 0.007, 0.006), 0, sh / 2, 0.0035, AL); // 天板（外側はアルミ）\n  lid('paint', box(w - 0.01, sh - 0.01, 0.0015), 0, sh / 2, -0.0004, 0x15181b); // 画面の黒い縁\n  lid('screen', new THREE.PlaneGeometry(w - 0.03, sh - 0.035).rotateY(Math.PI), 0, sh / 2 + 0.003, -0.0016); // 画面（使う人の側へ向く）\n  // 🌳 の印（天板の外側の中央）：丸い樹冠 3 つ + 幹。平らなメッシュ（外側の面 = +lz から 0.5 mm 浮かせる）\n  const out = 0.0075;\n  const cy = sh / 2 + 0.006;\n  lid('paint', new THREE.PlaneGeometry(0.008, 0.02), 0, cy - 0.022, out, 0x7a4f2a); // 幹\n  for (const [dx, dy, r] of [[0, 0.012, 0.017], [-0.013, -0.002, 0.013], [0.013, -0.002, 0.013], [0, -0.006, 0.014]]) lid('paint', new THREE.CircleGeometry(r, 18), dx, cy + dy, out + 0.0002, 0x3f8a3a);\n  return { w, d, open: OPEN };\n}\n/* 【Room1Desk:end】 */\n",
+  "base": ""
+ },
+ {
+  "file": "js/interior/textures.js",
+  "now": "\n/* 【Room1Desk:begin】リンさんの仕事スペース（オフィスチェアのメッシュ・ノート PC の画面） */\n/** オフィスチェアの座面・背のメッシュ（濃いグレーの細かい織り目）。tile 0.06 m */\nexport function meshWeaveTexture() {\n  const S = 64;\n  const [c, g] = canvas(S);\n  g.fillStyle = '#3a3e42';\n  g.fillRect(0, 0, S, S);\n  for (let i = 0; i < S; i += 4) {\n    g.fillStyle = 'rgba(120,128,134,0.55)';\n    g.fillRect(i, 0, 1.4, S);\n    g.fillStyle = 'rgba(20,22,24,0.55)';\n    g.fillRect(0, i + 2, S, 1.2);\n  }\n  return tex(c, 0.06);\n}\n\n/** ノート PC の画面（森の緑の壁紙に、作業中の窓 2 枚と 🌳 のドック）。UV 0〜1 に 1 枚 */\nexport function laptopScreenTexture() {\n  const W = 256;\n  const H = 168;\n  const [c, g] = canvas(W, H);\n  const bg = g.createLinearGradient(0, 0, 0, H);\n  bg.addColorStop(0, '#2f5d48');\n  bg.addColorStop(1, '#173329');\n  g.fillStyle = bg;\n  g.fillRect(0, 0, W, H);\n  const win = (x, y, w, h, light) => {\n    g.fillStyle = light ? '#f4efe2' : '#1f2a2e';\n    g.fillRect(x, y, w, h);\n    g.fillStyle = light ? '#d8cfb8' : '#2f3d42';\n    g.fillRect(x, y, w, 9);\n    for (const [k, col] of [[0, '#e06b5a'], [1, '#e8c04f'], [2, '#6fb36a']]) {\n      g.fillStyle = col;\n      g.beginPath();\n      g.arc(x + 6 + k * 7, y + 4.5, 2.2, 0, Math.PI * 2);\n      g.fill();\n    }\n    const R = rng(x * 7 + y);\n    for (let ly = y + 15; ly < y + h - 6; ly += 8) {\n      g.fillStyle = light ? 'rgba(60,70,60,0.55)' : ['#7fd1a8', '#e8c27a', '#9cc4e4', '#c9d1c9'][Math.floor(R() * 4)];\n      g.fillRect(x + 8 + (light ? 0 : Math.floor(R() * 3) * 6), ly, 20 + R() * (w - 40), 3);\n    }\n  };\n  win(14, 14, 136, 106, false); // コードを書く窓\n  win(122, 38, 120, 92, true); // メモ・地図の窓\n  // ドック（🌳）\n  g.fillStyle = 'rgba(255,255,255,0.18)';\n  g.fillRect(84, H - 22, 88, 16);\n  g.fillStyle = '#6a4a2a';\n  g.fillRect(126.5, H - 14, 3, 6);\n  g.fillStyle = '#58b05a';\n  for (const [dx, dy, r] of [[0, -16, 5], [-4, -12, 4], [4, -12, 4]]) {\n    g.beginPath();\n    g.arc(128 + dx, H + dy + 4, r, 0, Math.PI * 2);\n    g.fill();\n  }\n  return tex(c, 1, { repeat: false });\n}\n/* 【Room1Desk:end】 */\n",
+  "base": ""
+ },
+ {
+  "file": "js/interior/train.js",
+  "now": "      deck: T.deckTexture(), // 【v16】船のチーク材の甲板\n      chairMesh: T.meshWeaveTexture(), // 【Room1Desk】オフィスチェアのメッシュ\n      laptopScreen: T.laptopScreenTexture(), // 【Room1Desk】ノート PC の画面\n    });",
+  "base": "      deck: T.deckTexture(), // 【v16】船のチーク材の甲板\n    });"
+ },
+ {
+  "file": "js/interior/train.js",
+  "now": "      glassPane: new THREE.MeshStandardMaterial({ color: '#dceee8', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),\n      // 【Room1Desk:begin】リンさんの仕事スペース（オフィスチェア・ノート PC）\n      chairMesh: std({ map: tx.chairMesh, roughness: 0.85 }),\n      alu: std({ color: '#ffffff', roughness: 0.32, metalness: 0.55 }),\n      screen: new THREE.MeshStandardMaterial({ map: tx.laptopScreen, emissive: new THREE.Color('#ffffff'), emissiveMap: tx.laptopScreen, emissiveIntensity: 0.85, roughness: 0.35 }),\n      // 【Room1Desk:end】\n    };",
+  "base": "      glassPane: new THREE.MeshStandardMaterial({ color: '#dceee8', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),\n    };"
+ },
+ {
+  "file": "js/interior/train.js",
+  "now": "    // emissive にそのマテリアルの模様（map）を掛けるので、木目や布の柄はそのまま明るくなる。\n    const own = ['glow', 'shade', 'frost', 'frostPlain', 'curtain', 'glassDome', 'glassPane', 'screen']; // 【Room1Desk】screen：画面は自分で光る\n    this.fillMats = Object.entries(this.mats).filter(([k]) => !own.includes(k)).map(([, m]) => m);",
+  "base": "    // emissive にそのマテリアルの模様（map）を掛けるので、木目や布の柄はそのまま明るくなる。\n    const own = ['glow', 'shade', 'frost', 'frostPlain', 'curtain', 'glassDome', 'glassPane'];\n    this.fillMats = Object.entries(this.mats).filter(([k]) => !own.includes(k)).map(([, m]) => m);"
+ },
+ {
+  "file": "js/interior/layout.js",
+  "now": "export const TABLE = { hx: 0.56, z1: 0.86, top: 0.76 };\n/**\n * 【Room1Desk】Room 1（リンさん）の仕事スペースと簡易ベッド（cx 相対）。Room 2・3 は従来どおり\n *   後方側（+X）のベンチを撤去 → オフィスチェア（腰の位置 chair・正面 = -X）。窓際のテーブルを chair の前へ寄せる（tableDx）\n *   先頭側・廊下側の角の本棚（＋鉢植え）を撤去 → 簡易ベッド（長手方向 = 列車の進行方向 X。頭は先頭側の壁）\n *   bedSlot：ベッドの上（将来、赤ちゃん猿（Cさん）が跳ねる場所。掛け布団の上面の中央）\n */\nexport const ROOM1_DESK = Object.freeze({\n  chair: Object.freeze({ dx: 1.8, z: 0.52 }), // 腰の位置（テーブルの手前の端から 0.39 m。座面の前の端はテーブルの端から 0.09 m 手前・膝は天板の下）\n  tableDx: 0.85, // テーブルの中心（x = cx + 0.85。範囲 cx + 0.29〜1.41。台座の円盤は cx + 1.12 まで＝リンさんの靴の先 cx + 1.15 の手前）\n  laptop: Object.freeze({ dx: 1.29, z: 0.52 }), // 本体の中心（手前の端 cx + 1.395 はテーブルの端から 0.015 m 内側・腰から 0.405 m）\n  bed: Object.freeze({ rx0: -2.02, rx1: -0.34, z0: 2.2, z1: 2.92 }), // 1.68 × 0.72 m（頭の板 0.07 m が先頭側の壁の手前に出る）\n});\n",
+  "base": "export const TABLE = { hx: 0.56, z1: 0.86, top: 0.76 };\n"
+ },
+ {
+  "file": "js/interior/layout.js",
+  "now": "  viewroom: { x: -12.25, z: 2.05, lookX: -14, lookZ: 2.05, pitch: -8 }, // 【v16】ソファーの前から前面展望窓の方へ\n  room1: { x: COMPARTMENTS[0].cx + 0.15, z: 1.95, lookX: COMPARTMENTS[0].cx + 1.8, lookZ: 0.52 }, // リンさんの方へ（【Room1Desk】旧 lookX: cx + 1.72, lookZ: 1.3。オフィスチェアの位置へ）\n  room2: { ...ROOM2_POINT },",
+  "base": "  viewroom: { x: -12.25, z: 2.05, lookX: -14, lookZ: 2.05, pitch: -8 }, // 【v16】ソファーの前から前面展望窓の方へ\n  room1: { x: COMPARTMENTS[0].cx + 0.15, z: 1.95, lookX: COMPARTMENTS[0].cx + 1.72, lookZ: 1.3 }, // リンさんの方へ\n  room2: { ...ROOM2_POINT },"
+ },
+ {
+  "file": "js/interior/compartment.js",
+  "now": "import { box, cylinder, rodX, trs, rng } from './kit.js';\nimport { H, WALL, COMP, WIN, DOOR, BENCH, TABLE, CORRIDOR, ROOM1_DESK } from './layout.js';\nimport { officeChair, laptop, bed } from './furniture.js'; // 【Room1Desk】\n",
+  "base": "import { box, cylinder, rodX, trs, rng } from './kit.js';\nimport { H, WALL, COMP, WIN, DOOR, BENCH, TABLE, CORRIDOR } from './layout.js';\n"
+ },
+ {
+  "file": "js/interior/compartment.js",
+  "now": "  const cx = def.cx;\n  const desk = def.id === 'room1'; // 【Room1Desk】リンさんの個室だけ：後方側のベンチ → オフィスチェア、本棚 → 簡易ベッド\n  const x0 = cx - COMP.hw;",
+  "base": "  const cx = def.cx;\n  const x0 = cx - COMP.hw;"
+ },
+ {
+  "file": "js/interior/compartment.js",
+  "now": "  for (const s of [-1, 1]) {\n    if (desk && s > 0) continue; // 【Room1Desk】後方側（+X）のベンチは撤去（リンさんはオフィスチェアへ）\n    const xin = cx + s * BENCH.x0;",
+  "base": "  for (const s of [-1, 1]) {\n    const xin = cx + s * BENCH.x0;"
+ },
+ {
+  "file": "js/interior/compartment.js",
+  "now": "  {\n    const cx0 = def.cx; // 【Room1Desk】部屋の中心（テーブルを寄せても他の家具は動かさない）\n    const cx = desk ? cx0 + ROOM1_DESK.tableDx : cx0; // 【Room1Desk】Room 1 はオフィスチェアの前（後方側）へ寄せる\n    const tz = TABLE.z1 / 2;",
+  "base": "  {\n    const tz = TABLE.z1 / 2;"
+ },
+ {
+  "file": "js/interior/compartment.js",
+  "now": "    vaseWithFlowers(b, R, cx - 0.06, TABLE.top, 0.3, 0.035);\n    lantern(b, cx + (desk ? 0.1 : 0.24), TABLE.top, desk ? 0.18 : 0.28, 1); // 【Room1Desk】ノート PC の場所をあける\n    b.RB('fabric', 0.2, 0.035, 0.27, 0.008, cx - (desk ? 0.3 : 0.12), TABLE.top + 0.02, 0.62, 0, 0.35, 0, 0x2f5a37);\n    b.add('brass', box(0.06, 0.004, 0.06), trs(cx - (desk ? 0.3 : 0.12), TABLE.top + 0.039, 0.62, 0, 0.35, 0));\n    b.coll(cx - TABLE.hx - 0.02, cx + TABLE.hx + 0.02, 0, TABLE.z1 + 0.02, { y1: TABLE.top + 0.25, occlude: true, name: `${def.id}:table` });\n    // 【Room1Desk】ノート PC（画面はリンさんの方 = +X 側へ向く）\n    if (desk) laptop(b, cx0 + ROOM1_DESK.laptop.dx, TABLE.top + 0.001, ROOM1_DESK.laptop.z, Math.PI / 2);\n  }\n\n  // ---- 【Room1Desk】オフィスチェア（後方側のベンチの場所。リンさんが座ってテーブルの PC へ向かう） ----\n  if (desk) officeChair(b, cx + ROOM1_DESK.chair.dx, ROOM1_DESK.chair.z, Math.PI / 2, { name: `${def.id}:chair` });\n",
+  "base": "    vaseWithFlowers(b, R, cx - 0.06, TABLE.top, 0.3, 0.035);\n    lantern(b, cx + 0.24, TABLE.top, 0.28, 1);\n    b.RB('fabric', 0.2, 0.035, 0.27, 0.008, cx - 0.12, TABLE.top + 0.02, 0.62, 0, 0.35, 0, 0x2f5a37);\n    b.add('brass', box(0.06, 0.004, 0.06), trs(cx - 0.12, TABLE.top + 0.039, 0.62, 0, 0.35, 0));\n    b.coll(cx - TABLE.hx - 0.02, cx + TABLE.hx + 0.02, 0, TABLE.z1 + 0.02, { y1: TABLE.top + 0.25, occlude: true, name: `${def.id}:table` });\n  }\n"
+ },
+ {
+  "file": "js/interior/compartment.js",
+  "now": "\n  // ---- 【Room1Desk】Room 1：本棚（＋鉢植え）の角に簡易ベッド（長手 = 列車の進行方向。頭は先頭側の壁） ----\n  if (desk) {\n    const Bd = ROOM1_DESK.bed;\n    bed(b, cx + Bd.rx0, cx + Bd.rx1, Bd.z0, Bd.z1, 'x-', { name: `${def.id}:bed`, duvet: 0x5f8f58 });\n  }\n  // ---- 左前：本棚（上に鉢植え） ----\n  if (!desk) {\n    const bx0 = x0;",
+  "base": "\n  // ---- 左前：本棚（上に鉢植え） ----\n  {\n    const bx0 = x0;"
+ },
+ {
+  "file": "js/interior/characters.js",
+  "now": "import { bubbleTexture, nameTagTexture, radialTexture, lapBlanketTexture } from './textures.js';\nimport { COMPARTMENTS, BENCH, ROOM1_DESK } from './layout.js'; // 【Room1Desk】ROOM1_DESK\nimport { lapBlanketGeometry } from './blanket.js';",
+  "base": "import { bubbleTexture, nameTagTexture, radialTexture, lapBlanketTexture } from './textures.js';\nimport { COMPARTMENTS, BENCH } from './layout.js';\nimport { lapBlanketGeometry } from './blanket.js';"
+ },
+ {
+  "file": "js/interior/characters.js",
+  "now": "const RIN_SEAT = { x: 1.72, z: 1.36 };\n// 【Room1Desk】Room 1 は後方側のベンチを撤去 → オフィスチェア（layout.js ROOM1_DESK.chair）。腰の位置・高さ 0.5 m・正面 -X（テーブルの PC へ向かう）\n//   talkOffset：話しかける位置（腰からのずれ）。正面はテーブルの下なので、リンさんの右前・部屋の中央側（+Z）に立って話しかける\nconst RIN_CHAIR = { x: ROOM1_DESK.chair.dx, z: ROOM1_DESK.chair.z, talkOffset: Object.freeze({ dx: -0.3, dz: 0.62 }) };\n",
+  "base": "const RIN_SEAT = { x: 1.72, z: 1.36 };\n"
+ },
+ {
+  "file": "js/interior/characters.js",
+  "now": "      // 座面の上の腰の位置。ベンチの 2 つのクッションの間、部屋の中央（-X）を向く\n      // 【Room1Desk】旧：seat: { x: COMPARTMENTS[0].cx + RIN_SEAT.x, y: SEAT_Y, z: RIN_SEAT.z, facing: Math.PI / 2 }（後方側のソファー）\n      seat: { x: COMPARTMENTS[0].cx + RIN_CHAIR.x, y: SEAT_Y, z: RIN_CHAIR.z, facing: Math.PI / 2, talkOffset: RIN_CHAIR.talkOffset },\n      seatEdge: RIN_SEAT.x - BENCH.x0, // 腰から座面の前の端までの距離（ひざ掛けの脇がここから前で垂れる）【Room1Desk】オフィスチェアも同じ 0.30 m\n      blanket: { halfWidth: 0.42, flap: 0.3 }, // ひざ掛け（幅 84 cm・膝から 30 cm 垂らす）",
+  "base": "      // 座面の上の腰の位置。ベンチの 2 つのクッションの間、部屋の中央（-X）を向く\n      seat: { x: COMPARTMENTS[0].cx + RIN_SEAT.x, y: SEAT_Y, z: RIN_SEAT.z, facing: Math.PI / 2 },\n      seatEdge: RIN_SEAT.x - BENCH.x0, // 腰から座面の前の端までの距離（ひざ掛けの脇がここから前で垂れる）\n      blanket: { halfWidth: 0.42, flap: 0.3 }, // ひざ掛け（幅 84 cm・膝から 30 cm 垂らす）"
+ },
+ {
+  "file": "js/interior/characters.js",
+  "now": "    this.seat = { x: seat.x, y: seat.y, z: seat.z, facing: seat.facing ?? 0 };\n    if (seat.talkOffset) this.seat.talkOffset = seat.talkOffset; // 【Room1Desk】席ごとの話しかける位置（Room 1 のオフィスチェア）\n    this.group.position.set(seat.x, seat.y, seat.z);",
+  "base": "    this.seat = { x: seat.x, y: seat.y, z: seat.z, facing: seat.facing ?? 0 };\n    this.group.position.set(seat.x, seat.y, seat.z);"
+ },
+ {
+  "file": "js/interior/characters.js",
+  "now": "    // 座っている人は膝の前あたり（ベンチの手前）を「話しかける位置」にする\n    const o = this.seat.talkOffset; // 【Room1Desk】席に話しかける位置があればそれを使う（正面がテーブルの下になる席）\n    if (o) return new THREE.Vector3(this.seat.x + o.dx, 0, this.seat.z + o.dz);\n    const k = this.def.talkAhead ?? 0;",
+  "base": "    // 座っている人は膝の前あたり（ベンチの手前）を「話しかける位置」にする\n    const k = this.def.talkAhead ?? 0;"
+ },
+ {
+  "file": "js/interior/shiplayout.js",
+  "now": "\n/**\n * 【Room1Desk】船の Room 1（リンさん）の仕事スペース（ローカル u・w）\n *   ベンチ（リンさん）と廊下側のベッド B を撤去。ベッド A（窓側）は残す（将来、赤ちゃん猿がベッドで跳ねるイベント用）\n *   chair：オフィスチェアの腰の位置（ベッド B があった船首側。背は船首、正面 = 船尾 +u）\n *   table：丸テーブル（窓辺から移す。半径・高さは従来どおり）を椅子の正面へ。laptop：PC の本体の中心\n *   窓辺の丸テーブルの椅子（diningChair）はテーブルと一緒に役目を終えるので置かない（Room 2 は従来どおり）\n *   talk：話しかける位置（腰からのずれ du・dw。正面はテーブルなので、ベッド A との間の通路側）\n */\nexport const SHIP_ROOM1_DESK = Object.freeze({\n  chair: Object.freeze({ u: 0.62, w: 2.2 }),\n  table: Object.freeze({ u: 1.43, w: 2.2, base: 0.14 }), // 天板の手前の端 u 1.17（座面の前の端 0.92 から 0.25 m）。台座の円盤（半径 base）は u 1.29〜（靴の先 u 1.27 より奥）\n  laptop: Object.freeze({ u: 1.335, w: 2.2 }), // 本体 u 1.23〜1.44（手前の角 w ±0.15 も丸い天板の内側。腰から手前の端まで 0.61 m）\n  talk: Object.freeze({ du: 0.38, dw: -0.65 }),\n});\n\n/** 歩けるゾーン（HUD の表示名・カメラの天井・照明・見える区画の切替） */",
+  "base": "\n/** 歩けるゾーン（HUD の表示名・カメラの天井・照明・見える区画の切替） */"
+ },
+ {
+  "file": "js/interior/shiplayout.js",
+  "now": "  viewroom: { x: -9.25, z: BEAM / 2, lookX: -14, lookZ: BEAM / 2, pitch: -6 },\n  room1: jp(cab(0), 2.4, 1.65, SHIP_ROOM1_DESK.chair.u, SHIP_ROOM1_DESK.chair.w, -18), // 【Room1Desk】ベッドの足元の先から、オフィスチェアのリンさんの方へ（旧：jp(cab(0), 2.05, 1.32, 2.51, 2.82, -20)）\n  room2: jp(cab(1), 3.45, 0.75, 0.5, 2.2, -18), // バルコニーのガラス戸の前から、ベッド 2 台（赤ちゃん猿・リス）の方へ",
+  "base": "  viewroom: { x: -9.25, z: BEAM / 2, lookX: -14, lookZ: BEAM / 2, pitch: -6 },\n  room1: jp(cab(0), 2.05, 1.32, 2.51, 2.82, -20), // ベッドの足元から、ベンチに座るリンさんの方へ\n  room2: jp(cab(1), 3.45, 0.75, 0.5, 2.2, -18), // バルコニーのガラス戸の前から、ベッド 2 台（赤ちゃん猿・リス）の方へ"
+ },
+ {
+  "file": "js/interior/shipbuild.js",
+  "now": "import { armchair, diningChair } from './lounge.js';\nimport { sofa, bench, bed, wardrobe, bigPlant, roundTable, sconce, ceilingLamp, stairWell, pendant, deckBench, rodBetween, officeChair, laptop } from './furniture.js'; // 【Room1Desk】officeChair・laptop\nimport { SH, SW, BEAM, CABIN, CABINS, CAB, SCORR, SVIEW, SLOUNGE, SAFT, SSTAIR, BALC, HULL, SHIP_HOLO, SHIP_NOTES, cabinXZ, cabinRect, cabinFacing, SHIP_ROOM1_DESK } from './shiplayout.js'; // 【Room1Desk】SHIP_ROOM1_DESK\n",
+  "base": "import { armchair, diningChair } from './lounge.js';\nimport { sofa, bench, bed, wardrobe, bigPlant, roundTable, sconce, ceilingLamp, stairWell, pendant, deckBench, rodBetween } from './furniture.js';\nimport { SH, SW, BEAM, CABIN, CABINS, CAB, SCORR, SVIEW, SLOUNGE, SAFT, SSTAIR, BALC, HULL, SHIP_HOLO, SHIP_NOTES, cabinXZ, cabinRect, cabinFacing } from './shiplayout.js';\n"
+ },
+ {
+  "file": "js/interior/shipbuild.js",
+  "now": "  mkBed('A', CAB.bedA, 'u-');\n  const desk = c.id === 'room1'; // 【Room1Desk】リンさんの部屋：廊下側のベッド B とベンチを撤去 → 船首側に仕事スペース\n  if (!desk) mkBed('B', CAB.bedB, 'u-');\n  // ベッドの間のナイトテーブルとランプ",
+  "base": "  mkBed('A', CAB.bedA, 'u-');\n  mkBed('B', CAB.bedB, 'u-');\n  // ベッドの間のナイトテーブルとランプ"
+ },
+ {
+  "file": "js/interior/shipbuild.js",
+  "now": "  if (c.beds >= 3) mkBed('C', CAB.bedC, 'w+');\n  else if (desk) {\n    // 【Room1Desk】オフィスチェア（背は船首側の壁、正面 = 船尾）。ベンチの上の額は壁の飾りとして残す\n    const P = SHIP_ROOM1_DESK.chair;\n    const p = cabinXZ(c, P.u, P.w);\n    officeChair(b, p.x, p.z, cabinFacing(c, 1, 0), { name: `${c.id}:chair` });\n    const bu = (CAB.bench.u0 + CAB.bench.u1) / 2;\n    const q = cabinXZ(c, bu, D - 0.015);\n    const pl = new THREE.PlaneGeometry(0.62, 0.42);\n    if (c.side < 0) pl.rotateY(Math.PI);\n    b.add('paintR', pl, trs(q.x, 1.75, q.z));\n    for (const [dy, dx, w, h] of [[0.23, 0, 0.7, 0.04], [-0.23, 0, 0.7, 0.04], [0, 0.33, 0.04, 0.46], [0, -0.33, 0.04, 0.46]]) b.add('wood', box(w, h, 0.03), trs(q.x + dx, 1.75 + dy, q.z));\n  } else {\n    const bu = (CAB.bench.u0 + CAB.bench.u1) / 2;",
+  "base": "  if (c.beds >= 3) mkBed('C', CAB.bedC, 'w+');\n  else {\n    const bu = (CAB.bench.u0 + CAB.bench.u1) / 2;"
+ },
+ {
+  "file": "js/interior/shipbuild.js",
+  "now": "    const T = CAB.table;\n    if (desk) {\n      // 【Room1Desk】丸テーブルはオフィスチェアの正面へ（PC に手が届く距離）。ランタン・花瓶は船尾側の縁へ\n      const K = SHIP_ROOM1_DESK;\n      const t = cabinXZ(c, K.table.u, K.table.w);\n      roundTable(b, t.x, t.z, T.r, 0.62, `${c.id}:table`, { base: K.table.base }); // 台座の円盤だけ小さく（リンさんの靴に当たらない）\n      const l = cabinXZ(c, K.table.u + 0.15, K.table.w - 0.13);\n      lantern(b, l.x, 0.62, l.z, 0.9);\n      const v = cabinXZ(c, K.table.u + 0.13, K.table.w + 0.15);\n      vaseWithFlowers(b, R, v.x, 0.62, v.z, 0.026, 6);\n      const k = cabinXZ(c, K.laptop.u, K.laptop.w);\n      laptop(b, k.x, 0.621, k.z, cabinFacing(c, 1, 0));\n    }\n    const p = cabinXZ(c, T.u, T.w);\n    if (!desk) roundTable(b, p.x, p.z, T.r, 0.62, `${c.id}:table`);\n    if (!desk) lantern(b, p.x - 0.08, 0.62, p.z, 0.9);\n    if (!desk) vaseWithFlowers(b, R, p.x + 0.1, 0.62, p.z + 0.04, 0.026, 6);\n    // 【v17】Room 3 も椅子を置かない（v16 は椅子がテーブルとベッド C の間の唯一の通路を塞ぎ、犬・猫へ行けなかった）\n    if (!c.roomy && c.chair !== false && !desk) { // 【Room1Desk】Room 1 は丸テーブルを PC の机にしたので窓辺の椅子は置かない\n      const q = cabinXZ(c, T.u, T.w + 0.55);",
+  "base": "    const T = CAB.table;\n    const p = cabinXZ(c, T.u, T.w);\n    roundTable(b, p.x, p.z, T.r, 0.62, `${c.id}:table`);\n    lantern(b, p.x - 0.08, 0.62, p.z, 0.9);\n    vaseWithFlowers(b, R, p.x + 0.1, 0.62, p.z + 0.04, 0.026, 6);\n    // 【v17】Room 3 も椅子を置かない（v16 は椅子がテーブルとベッド C の間の唯一の通路を塞ぎ、犬・猫へ行けなかった）\n    if (!c.roomy && c.chair !== false) {\n      const q = cabinXZ(c, T.u, T.w + 0.55);"
+ },
+ {
+  "file": "js/interior/shipcharacters.js",
+  "now": "import { ROOM_CHARACTERS } from './characters.js';\nimport { CABINS, CAB, cabinXZ, cabinFacing, CABIN, SHIP_ROOM1_DESK } from './shiplayout.js'; // 【Room1Desk】SHIP_ROOM1_DESK\n",
+  "base": "import { ROOM_CHARACTERS } from './characters.js';\nimport { CABINS, CAB, cabinXZ, cabinFacing, CABIN } from './shiplayout.js';\n"
+ },
+ {
+  "file": "js/interior/shipcharacters.js",
+  "now": "      // ベンチ（背は廊下側の壁）に座り、バルコニー（海）の方を向く。腰は背の壁から 0.38 m（列車の Room 1 と同じ）\n      // 【Room1Desk】旧：ベンチ（u (2.0+3.02)/2・w D-0.38、窓の方を向く）→ 船首側のオフィスチェア（背は船首、船尾を向いて丸テーブルの PC へ）\n      seat: (() => {\n        const c = cab('room1');\n        const K = SHIP_ROOM1_DESK;\n        const p = cabinXZ(c, K.chair.u, K.chair.w);\n        const t = cabinXZ(c, K.chair.u + K.talk.du, K.chair.w + K.talk.dw);\n        return { x: p.x, y: 0.5, z: p.z, facing: cabinFacing(c, 1, 0), talkOffset: Object.freeze({ dx: t.x - p.x, dz: t.z - p.z }) };\n      })(),",
+  "base": "      // ベンチ（背は廊下側の壁）に座り、バルコニー（海）の方を向く。腰は背の壁から 0.38 m（列車の Room 1 と同じ）\n      seat: (() => {\n        const c = cab('room1');\n        const bu = (CAB.bench.u0 + CAB.bench.u1) / 2;\n        const p = cabinXZ(c, bu, CABIN.depth - 0.38);\n        return { x: p.x, y: 0.5, z: p.z, facing: cabinFacing(c, 0, -1) };\n      })(),"
+ }
+]

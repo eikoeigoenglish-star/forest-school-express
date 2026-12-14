@@ -158,11 +158,11 @@ export function bigPlant(b, R, x, z, s = 1, name = 'plant') {
 }
 
 /** 小さな丸テーブル（ラウンジと同じ意匠） */
-export function roundTable(b, x, z, r, h, name = 'side-table') {
+export function roundTable(b, x, z, r, h, name = 'side-table', { base = 0.2 } = {}) { // 【Room1Desk】base：台座の円盤の半径（既定は従来どおり 0.2）
   b.add('woodDark', cylinder(r, r, 0.04, 28), trs(x, h - 0.02, z));
   b.add('brass', new THREE.TorusGeometry(r, 0.01, 6, 28), trs(x, h - 0.02, z, Math.PI / 2, 0, 0));
   b.add('woodDark', cylinder(0.035, 0.05, h - 0.05, 10), trs(x, (h - 0.05) / 2 + 0.02, z));
-  b.add('brass', cylinder(0.18, 0.2, 0.03, 18), trs(x, 0.015, z));
+  b.add('brass', cylinder(base - 0.02, base, 0.03, 18), trs(x, 0.015, z));
   b.coll(x - r, x + r, z - r, z + r, { y1: h + 0.2, name });
 }
 
@@ -322,3 +322,90 @@ export function rodBetween(b, key, ax, ay, az, bx, by, bz, r = 0.02, color) {
 }
 
 export { rodX, rodZ };
+
+/* ====================================================================== */
+/* 【Room1Desk:begin】リンさんの仕事スペース（列車・船の Room 1）                */
+/* ====================================================================== */
+/**
+ * 高機能オフィスチェア（メッシュの背・5 本脚のキャスター。いわゆるアーロンチェアを連想する形。製品の複製ではない）
+ *   (x, z) = 座った人の腰の真下（リンさんの seat と同じ点）、yaw = 座った人の正面（0 = -Z、+π/2 = -X）
+ *   座面の上面 0.5 m（リンさんのひざ掛け・脚の形が個室のベンチと同じになる高さ）。座面の前の端は腰から 0.30 m（ベンチと同じ）。
+ *   背もたれは腰の後ろ 0.16〜0.2 m で少し後ろへ倒す。肘掛けは腰の少し後ろから前へ（ひざ掛けより上の高さ 0.7 m）。
+ *   色：フレーム = グラファイト（真っ黒にしない）、座面・背 = 濃いグレーのメッシュ（textures.js meshWeaveTexture）
+ *   当たり判定：脚・座面の範囲（葉っぱが通れない・カメラは手前へ寄る）
+ * @returns {{ seatTop: number, seatEdge: number }}
+ */
+export function officeChair(b, x, z, yaw, { name = 'office-chair' } = {}) {
+  const put = framer(b, x, z, yaw);
+  const FR = 0x3b3f43; // フレーム（グラファイト）
+  const MT = 0x5d6266; // 金属（ガスシリンダー・脚の先）
+  // 5 本脚 + キャスター（脚の中心は座面の中心 = 腰の 0.06 m 前）
+  const cz0 = -0.06;
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + Math.PI / 5; // 真後ろ（+Z）に脚が来ないよう少し回す
+    const dx = Math.sin(a);
+    const dz = Math.cos(a);
+    put('paint', box(0.045, 0.035, 0.27), dx * 0.14, 0.085, cz0 + dz * 0.14, -0.12, a, 0, FR);
+    put('paint', cylinder(0.026, 0.026, 0.035, 10), dx * 0.27, 0.03, cz0 + dz * 0.27, Math.PI / 2, a, 0, 0x2a2d30);
+  }
+  put('paint', cylinder(0.05, 0.06, 0.05, 12), 0, 0.11, cz0, 0, 0, 0, FR);
+  put('paint', cylinder(0.024, 0.024, 0.26, 10), 0, 0.26, cz0, 0, 0, 0, MT);
+  put('paint', cylinder(0.035, 0.035, 0.08, 10), 0, 0.38, cz0, 0, 0, 0, FR);
+  // 座面：フレーム（縁）+ メッシュ（前の端は腰から 0.30 m・後ろは 0.17 m）
+  put('paint', b.rbGeo(0.24, 0.06, 0.26, 0.02), 0, 0.42, cz0, 0, 0, 0, FR);
+  put('paint', b.rbGeo(0.52, 0.045, 0.47, 0.03), 0, 0.465, -0.065, 0, 0, 0, FR);
+  put('chairMesh', b.rbGeo(0.47, 0.03, 0.42, 0.02), 0, 0.488, -0.065);
+  put('paint', b.rbGeo(0.5, 0.035, 0.05, 0.015), 0, 0.48, -0.285, -0.25, 0, 0, FR); // 前の端（滝のように少し下がる）
+  // 背：両脇のフレームを座面の後ろから立ち上げ、メッシュを張る（少し後ろへ倒し、上ほど少しすぼむ）
+  const lean = 0.16; // 上ほど後ろ（+Z）へ
+  const by = 0.86;
+  const bz = 0.2;
+  for (const s of [-1, 1]) put('paint', b.rbGeo(0.035, 0.66, 0.04, 0.012), s * 0.215, by, bz, lean, 0, s * 0.05, FR);
+  put('paint', b.rbGeo(0.42, 0.04, 0.045, 0.015), 0, by + 0.33, bz + 0.055, lean, 0, 0, FR); // 上の縁
+  put('paint', b.rbGeo(0.44, 0.035, 0.045, 0.012), 0, by - 0.31, bz - 0.05, lean, 0, 0, FR); // 下の縁
+  put('chairMesh', b.rbGeo(0.4, 0.6, 0.018, 0.02), 0, by, bz + 0.005, lean);
+  put('paint', b.rbGeo(0.3, 0.07, 0.035, 0.02), 0, 0.7, bz - 0.04, lean, 0, 0, 0x45494d); // ランバーサポート
+  put('paint', b.rbGeo(0.06, 0.32, 0.05, 0.02), 0, 0.6, bz + 0.02, 0.1, 0, 0, FR); // 背を支える背骨
+  // 肘掛け：腰の少し後ろから立ち上がり、パッドは前へ（ひざ掛けより上・高さ 0.7 m）
+  for (const s of [-1, 1]) {
+    put('paint', b.rbGeo(0.035, 0.24, 0.05, 0.012), s * 0.285, 0.58, 0.08, 0, 0, 0, FR);
+    put('paint', b.rbGeo(0.04, 0.035, 0.12, 0.012), s * 0.27, 0.47, 0.02, 0, 0, 0, FR);
+    put('paint', b.rbGeo(0.07, 0.03, 0.24, 0.014), s * 0.285, 0.71, -0.03, 0, 0, 0, 0x2f3236);
+  }
+  const [a0, a1, c0, c1] = aabb(x - Math.sin(yaw) * -0.04, z - Math.cos(yaw) * -0.04, yaw, 0.3, 0.29);
+  b.coll(a0, a1, c0, c1, { y1: 1.2, occlude: true, name });
+  return { seatTop: 0.505, seatEdge: 0.3 };
+}
+
+/**
+ * ノート PC（アルミのシンプルな外観・画面は開いた状態。リンゴのロゴは無く、天板の外側に 🌳 の印）
+ *   (x, z) = 本体（キーボード側）の中心、top = 置く面の高さ、yaw = 使う人の方を向く向き（画面の正面 = yaw の逆 = 使う人の方）
+ *     ※ yaw は「使う人の正面の方位角」と同じ値を渡す（使う人と PC が向かい合う）
+ *   幅 0.3 m・奥行き 0.21 m（13 インチ程度）。画面は 105° 開く。static prop（操作はしない）
+ *   🌳 の印：天板の外側の中央に、丸い樹冠 3 つ + 幹の平らなメッシュ（緑・茶。テクスチャを使わない）
+ */
+export function laptop(b, x, top, z, yaw, { w = 0.3, d = 0.21 } = {}) {
+  // ローカル：-Z = 使う人の側（手前）。画面の蝶番は奥（+Z）。yaw + π で PC のローカル -Z を使う人へ向ける
+  const put = framer(b, x, z, yaw + Math.PI, top);
+  const AL = 0xc9cdd1;
+  put('alu', b.rbGeo(w, 0.014, d, 0.006), 0, 0.007, 0, 0, 0, 0, AL);
+  put('paint', box(w - 0.04, 0.002, d * 0.42), 0, 0.0145, 0.03, 0, 0, 0, 0x2c2f33); // キーボード
+  put('paint', box(w * 0.36, 0.0015, d * 0.26), 0, 0.0145, -d * 0.3, 0, 0, 0, 0xb8bcc1); // トラックパッド
+  // 画面：蝶番 = 本体の奥の端（z = d/2・高さ 0.014）。垂直から OPEN だけ奥へ倒す（約 105° 開いた状態）
+  const OPEN = 0.26;
+  const sh = d - 0.01; // 画面の高さ
+  const ca = Math.cos(OPEN);
+  const sa = Math.sin(OPEN);
+  /** 天板の面の座標（lx = 左右、ly = 蝶番からの高さ、lz = 面の法線方向 +奥）→ 本体のローカルへ */
+  const lid = (key, geo, lx, ly, lz, color) => put(key, geo, lx, 0.014 + ca * ly - sa * lz, d / 2 + sa * ly + ca * lz, OPEN, 0, 0, color);
+  lid('alu', b.rbGeo(w, sh, 0.007, 0.006), 0, sh / 2, 0.0035, AL); // 天板（外側はアルミ）
+  lid('paint', box(w - 0.01, sh - 0.01, 0.0015), 0, sh / 2, -0.0004, 0x15181b); // 画面の黒い縁
+  lid('screen', new THREE.PlaneGeometry(w - 0.03, sh - 0.035).rotateY(Math.PI), 0, sh / 2 + 0.003, -0.0016); // 画面（使う人の側へ向く）
+  // 🌳 の印（天板の外側の中央）：丸い樹冠 3 つ + 幹。平らなメッシュ（外側の面 = +lz から 0.5 mm 浮かせる）
+  const out = 0.0075;
+  const cy = sh / 2 + 0.006;
+  lid('paint', new THREE.PlaneGeometry(0.008, 0.02), 0, cy - 0.022, out, 0x7a4f2a); // 幹
+  for (const [dx, dy, r] of [[0, 0.012, 0.017], [-0.013, -0.002, 0.013], [0.013, -0.002, 0.013], [0, -0.006, 0.014]]) lid('paint', new THREE.CircleGeometry(r, 18), dx, cy + dy, out + 0.0002, 0x3f8a3a);
+  return { w, d, open: OPEN };
+}
+/* 【Room1Desk:end】 */

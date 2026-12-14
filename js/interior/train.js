@@ -455,6 +455,8 @@ export class TrainInterior {
       emblem: T.emblemTexture(),
       quilt: T.fabricTexture('#ece6d8'), // 【v16】掛け布団（頂点カラーで深緑・アイボリーなどに）
       deck: T.deckTexture(), // 【v16】船のチーク材の甲板
+      chairMesh: T.meshWeaveTexture(), // 【Room1Desk】オフィスチェアのメッシュ
+      laptopScreen: T.laptopScreenTexture(), // 【Room1Desk】ノート PC の画面
     });
     this.mats = {
       wood: std({ map: tx.wood, roughness: 0.55 }),
@@ -499,10 +501,15 @@ export class TrainInterior {
       deck: std({ map: tx.deck, roughness: 0.75 }),
       paint: std({ color: '#ffffff', roughness: 0.55 }),
       glassPane: new THREE.MeshStandardMaterial({ color: '#dceee8', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
+      // 【Room1Desk:begin】リンさんの仕事スペース（オフィスチェア・ノート PC）
+      chairMesh: std({ map: tx.chairMesh, roughness: 0.85 }),
+      alu: std({ color: '#ffffff', roughness: 0.32, metalness: 0.55 }),
+      screen: new THREE.MeshStandardMaterial({ map: tx.laptopScreen, emissive: new THREE.Color('#ffffff'), emissiveMap: tx.laptopScreen, emissiveIntensity: 0.85, roughness: 0.35 }),
+      // 【Room1Desk:end】
     };
     // 室内の「電灯の回り込み光」：夕方・夜は室内の面だけを暖色で持ち上げる（車窓の景色は暗いまま）。
     // emissive にそのマテリアルの模様（map）を掛けるので、木目や布の柄はそのまま明るくなる。
-    const own = ['glow', 'shade', 'frost', 'frostPlain', 'curtain', 'glassDome', 'glassPane'];
+    const own = ['glow', 'shade', 'frost', 'frostPlain', 'curtain', 'glassDome', 'glassPane', 'screen']; // 【Room1Desk】screen：画面は自分で光る
     this.fillMats = Object.entries(this.mats).filter(([k]) => !own.includes(k)).map(([, m]) => m);
     for (const m of this.fillMats) {
       if (m.map) m.emissiveMap = m.map;

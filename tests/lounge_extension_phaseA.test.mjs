@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { revertPhaseC } from './fixtures/phaseC/revert.mjs'; // 【Phase C】Phase C の行（季節テーマ・装飾の組み込み）を戻してから確かめる
 import { revertUX } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の差分を先に戻す（md5 の期待値は変更なし）
 import { revertVoice, VOICE_NEW_FILES } from './fixtures/voice/revert.mjs'; // 【Voice】フルボイスの行（【Voice】印・begin〜end）を先に戻してから従来どおり確かめる（期待値は変更なし）
+import { revertRoom1 } from './fixtures/room1/revert.mjs'; // 【Room1Desk】
 import { revertTrainJs } from './fixtures/phaseB/revert.mjs'; // 【Phase B】train.js の Phase B の差分（スロットの debug の箱・PointLight 7 つ）を戻してから Phase A を確かめる
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -453,7 +454,7 @@ test('residentplacement.js・mealprops.js・train.js は Phase A の差分（席
 });
 
 test('layout.js は Phase A の差分（LOUNGE_BAY・LOUNGE_SHIFT_X・LOUNGE.x1・見取り図）を戻すと baseline と同一（md5）。ほかの寸法は 1 つも変えていない', () => {
-  const s = read('js/interior/layout.js');
+  const s = revertRoom1(read('js/interior/layout.js')); // 【Room1Desk】Room 1 の仕事スペースの差分（ROOM1_DESK・ジャンプ先の向き）を先に戻す
   const start = s.indexOf('/**\n * 【Phase A】');
   const end = s.indexOf('/** Dining & Lounge（最後部の車両。車体の全幅） */');
   assert.ok(start > 0 && end > start);

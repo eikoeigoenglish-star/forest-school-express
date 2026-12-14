@@ -1,0 +1,14 @@
+{
+ "changed": [
+  "js/interior/furniture.js",
+  "js/interior/textures.js",
+  "js/interior/train.js",
+  "js/interior/layout.js",
+  "js/interior/compartment.js",
+  "js/interior/characters.js",
+  "js/interior/shiplayout.js",
+  "js/interior/shipbuild.js",
+  "js/interior/shipcharacters.js"
+ ],
+ "new": []
+}

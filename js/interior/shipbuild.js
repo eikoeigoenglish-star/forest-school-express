@@ -12,8 +12,8 @@ import * as THREE from 'three';
 import { box, cylinder, rodX, rodZ, trs, rng } from './kit.js';
 import { books, vaseWithFlowers, lantern } from './compartment.js';
 import { armchair, diningChair } from './lounge.js';
-import { sofa, bench, bed, wardrobe, bigPlant, roundTable, sconce, ceilingLamp, stairWell, pendant, deckBench, rodBetween } from './furniture.js';
-import { SH, SW, BEAM, CABIN, CABINS, CAB, SCORR, SVIEW, SLOUNGE, SAFT, SSTAIR, BALC, HULL, SHIP_HOLO, SHIP_NOTES, cabinXZ, cabinRect, cabinFacing } from './shiplayout.js';
+import { sofa, bench, bed, wardrobe, bigPlant, roundTable, sconce, ceilingLamp, stairWell, pendant, deckBench, rodBetween, officeChair, laptop } from './furniture.js'; // 【Room1Desk】officeChair・laptop
+import { SH, SW, BEAM, CABIN, CABINS, CAB, SCORR, SVIEW, SLOUNGE, SAFT, SSTAIR, BALC, HULL, SHIP_HOLO, SHIP_NOTES, cabinXZ, cabinRect, cabinFacing, SHIP_ROOM1_DESK } from './shiplayout.js'; // 【Room1Desk】SHIP_ROOM1_DESK
 
 const ZC = BEAM / 2;
 const RAIL_H = 1.08;
@@ -577,7 +577,8 @@ export function buildCabin(b, c) {
     beds[key] = bed(b, x0, x1, z0, z1, h, { name: `${c.id}:bed-${key}`, duvet: duvets[c.id] });
   };
   mkBed('A', CAB.bedA, 'u-');
-  mkBed('B', CAB.bedB, 'u-');
+  const desk = c.id === 'room1'; // 【Room1Desk】リンさんの部屋：廊下側のベッド B とベンチを撤去 → 船首側に仕事スペース
+  if (!desk) mkBed('B', CAB.bedB, 'u-');
   // ベッドの間のナイトテーブルとランプ
   {
     const nw = (CAB.bedA.w1 + CAB.bedB.w0) / 2; // 【v17】ベッド A・B の間の中央（通路の奥＝枕元）
@@ -608,7 +609,18 @@ export function buildCabin(b, c) {
   // ---- ベッド C（Room 3・4）／ ベンチ（Room 1・2） ----
   let benchSeat = null;
   if (c.beds >= 3) mkBed('C', CAB.bedC, 'w+');
-  else {
+  else if (desk) {
+    // 【Room1Desk】オフィスチェア（背は船首側の壁、正面 = 船尾）。ベンチの上の額は壁の飾りとして残す
+    const P = SHIP_ROOM1_DESK.chair;
+    const p = cabinXZ(c, P.u, P.w);
+    officeChair(b, p.x, p.z, cabinFacing(c, 1, 0), { name: `${c.id}:chair` });
+    const bu = (CAB.bench.u0 + CAB.bench.u1) / 2;
+    const q = cabinXZ(c, bu, D - 0.015);
+    const pl = new THREE.PlaneGeometry(0.62, 0.42);
+    if (c.side < 0) pl.rotateY(Math.PI);
+    b.add('paintR', pl, trs(q.x, 1.75, q.z));
+    for (const [dy, dx, w, h] of [[0.23, 0, 0.7, 0.04], [-0.23, 0, 0.7, 0.04], [0, 0.33, 0.04, 0.46], [0, -0.33, 0.04, 0.46]]) b.add('wood', box(w, h, 0.03), trs(q.x + dx, 1.75 + dy, q.z));
+  } else {
     const bu = (CAB.bench.u0 + CAB.bench.u1) / 2;
     const p = cabinXZ(c, bu, D);
     const yaw = cabinFacing(c, 0, -1); // 窓（バルコニー）の方を向く
@@ -624,12 +636,24 @@ export function buildCabin(b, c) {
   // ---- 窓辺の小さなテーブル（Room 3・4 は椅子を置かず広く） ----
   {
     const T = CAB.table;
+    if (desk) {
+      // 【Room1Desk】丸テーブルはオフィスチェアの正面へ（PC に手が届く距離）。ランタン・花瓶は船尾側の縁へ
+      const K = SHIP_ROOM1_DESK;
+      const t = cabinXZ(c, K.table.u, K.table.w);
+      roundTable(b, t.x, t.z, T.r, 0.62, `${c.id}:table`, { base: K.table.base }); // 台座の円盤だけ小さく（リンさんの靴に当たらない）
+      const l = cabinXZ(c, K.table.u + 0.15, K.table.w - 0.13);
+      lantern(b, l.x, 0.62, l.z, 0.9);
+      const v = cabinXZ(c, K.table.u + 0.13, K.table.w + 0.15);
+      vaseWithFlowers(b, R, v.x, 0.62, v.z, 0.026, 6);
+      const k = cabinXZ(c, K.laptop.u, K.laptop.w);
+      laptop(b, k.x, 0.621, k.z, cabinFacing(c, 1, 0));
+    }
     const p = cabinXZ(c, T.u, T.w);
-    roundTable(b, p.x, p.z, T.r, 0.62, `${c.id}:table`);
-    lantern(b, p.x - 0.08, 0.62, p.z, 0.9);
-    vaseWithFlowers(b, R, p.x + 0.1, 0.62, p.z + 0.04, 0.026, 6);
+    if (!desk) roundTable(b, p.x, p.z, T.r, 0.62, `${c.id}:table`);
+    if (!desk) lantern(b, p.x - 0.08, 0.62, p.z, 0.9);
+    if (!desk) vaseWithFlowers(b, R, p.x + 0.1, 0.62, p.z + 0.04, 0.026, 6);
     // 【v17】Room 3 も椅子を置かない（v16 は椅子がテーブルとベッド C の間の唯一の通路を塞ぎ、犬・猫へ行けなかった）
-    if (!c.roomy && c.chair !== false) {
+    if (!c.roomy && c.chair !== false && !desk) { // 【Room1Desk】Room 1 は丸テーブルを PC の机にしたので窓辺の椅子は置かない
       const q = cabinXZ(c, T.u, T.w + 0.55);
       diningChair(b, q.x, q.z, cabinFacing(c, 0, -1));
     }

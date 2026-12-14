@@ -11,7 +11,8 @@
  */
 import * as THREE from 'three';
 import { box, cylinder, rodX, trs, rng } from './kit.js';
-import { H, WALL, COMP, WIN, DOOR, BENCH, TABLE, CORRIDOR } from './layout.js';
+import { H, WALL, COMP, WIN, DOOR, BENCH, TABLE, CORRIDOR, ROOM1_DESK } from './layout.js';
+import { officeChair, laptop, bed } from './furniture.js'; // 【Room1Desk】
 
 /**
  * @param {import('./builder.js').Builder} b
@@ -20,6 +21,7 @@ import { H, WALL, COMP, WIN, DOOR, BENCH, TABLE, CORRIDOR } from './layout.js';
  */
 export function buildCompartment(b, def) {
   const cx = def.cx;
+  const desk = def.id === 'room1'; // 【Room1Desk】リンさんの個室だけ：後方側のベンチ → オフィスチェア、本棚 → 簡易ベッド
   const x0 = cx - COMP.hw;
   const x1 = cx + COMP.hw;
   const Z1 = COMP.depth;
@@ -69,6 +71,7 @@ export function buildCompartment(b, def) {
 
   // ---- ベンチ（向かい合わせ。座面 0.5 m） ----
   for (const s of [-1, 1]) {
+    if (desk && s > 0) continue; // 【Room1Desk】後方側（+X）のベンチは撤去（リンさんはオフィスチェアへ）
     const xin = cx + s * BENCH.x0;
     const xw = cx + s * BENCH.x1;
     const bcx = (xin + xw) / 2;
@@ -92,6 +95,8 @@ export function buildCompartment(b, def) {
 
   // ---- テーブル（窓際の中央） ----
   {
+    const cx0 = def.cx; // 【Room1Desk】部屋の中心（テーブルを寄せても他の家具は動かさない）
+    const cx = desk ? cx0 + ROOM1_DESK.tableDx : cx0; // 【Room1Desk】Room 1 はオフィスチェアの前（後方側）へ寄せる
     const tz = TABLE.z1 / 2;
     b.RB('woodDark', TABLE.hx * 2, 0.05, TABLE.z1, 0.022, cx, TABLE.top - 0.025, tz);
     b.add('brass', rodX(TABLE.hx * 2 - 0.08, 0.008), trs(cx, TABLE.top - 0.03, TABLE.z1 + 0.003));
@@ -104,11 +109,16 @@ export function buildCompartment(b, def) {
     for (let i = 0; i < cu.count; i++) cu.setXY(i, cu.getX(i) * 0.56, cu.getY(i) * 0.56);
     b.add('gingham', cloth, trs(cx, TABLE.top + 0.002, tz, 0, Math.PI / 4, 0));
     vaseWithFlowers(b, R, cx - 0.06, TABLE.top, 0.3, 0.035);
-    lantern(b, cx + 0.24, TABLE.top, 0.28, 1);
-    b.RB('fabric', 0.2, 0.035, 0.27, 0.008, cx - 0.12, TABLE.top + 0.02, 0.62, 0, 0.35, 0, 0x2f5a37);
-    b.add('brass', box(0.06, 0.004, 0.06), trs(cx - 0.12, TABLE.top + 0.039, 0.62, 0, 0.35, 0));
+    lantern(b, cx + (desk ? 0.1 : 0.24), TABLE.top, desk ? 0.18 : 0.28, 1); // 【Room1Desk】ノート PC の場所をあける
+    b.RB('fabric', 0.2, 0.035, 0.27, 0.008, cx - (desk ? 0.3 : 0.12), TABLE.top + 0.02, 0.62, 0, 0.35, 0, 0x2f5a37);
+    b.add('brass', box(0.06, 0.004, 0.06), trs(cx - (desk ? 0.3 : 0.12), TABLE.top + 0.039, 0.62, 0, 0.35, 0));
     b.coll(cx - TABLE.hx - 0.02, cx + TABLE.hx + 0.02, 0, TABLE.z1 + 0.02, { y1: TABLE.top + 0.25, occlude: true, name: `${def.id}:table` });
+    // 【Room1Desk】ノート PC（画面はリンさんの方 = +X 側へ向く）
+    if (desk) laptop(b, cx0 + ROOM1_DESK.laptop.dx, TABLE.top + 0.001, ROOM1_DESK.laptop.z, Math.PI / 2);
   }
+
+  // ---- 【Room1Desk】オフィスチェア（後方側のベンチの場所。リンさんが座ってテーブルの PC へ向かう） ----
+  if (desk) officeChair(b, cx + ROOM1_DESK.chair.dx, ROOM1_DESK.chair.z, Math.PI / 2, { name: `${def.id}:chair` });
 
   // ---- 荷物棚（窓の上）----
   {
@@ -183,8 +193,13 @@ export function buildCompartment(b, def) {
     }
   }
 
+  // ---- 【Room1Desk】Room 1：本棚（＋鉢植え）の角に簡易ベッド（長手 = 列車の進行方向。頭は先頭側の壁） ----
+  if (desk) {
+    const Bd = ROOM1_DESK.bed;
+    bed(b, cx + Bd.rx0, cx + Bd.rx1, Bd.z0, Bd.z1, 'x-', { name: `${def.id}:bed`, duvet: 0x5f8f58 });
+  }
   // ---- 左前：本棚（上に鉢植え） ----
-  {
+  if (!desk) {
     const bx0 = x0;
     const bx1 = x0 + 0.42;
     const z0 = 2.1;
