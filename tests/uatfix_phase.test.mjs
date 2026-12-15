@@ -158,7 +158,7 @@ test('再収録 29 本：人物・時刻・場所・表示セリフ（確定原�
 
 test('差し替えた旧音声：manifest とファイルは残し、どの区間からも引かれない（superseded_by）。ほかの音声は無変更', () => {
   const sup = Object.entries(manifest).filter(([, e]) => 'superseded_by' in e);
-  assert.equal(sup.length, 26 + 1); // 再収録で差し替え 22（Rin 13:00 の既存音声を含む）+ 削除した行 4（M 七尾城・松本城・Dさん・旧 M 19:30 は差し替え）。【UATFix2】+ S 14:00 の旧音声 S_1400_r107（旧：26）
+  assert.equal(sup.length, 26 + 1 + 1); // 【UATFix3】+ S 10:15 の旧音声 S_1015_r099（旧：26 + 1）。 再収録で差し替え 22（Rin 13:00 の既存音声を含む）+ 削除した行 4（M 七尾城・松本城・Dさん・旧 M 19:30 は差し替え）。【UATFix2】+ S 14:00 の旧音声 S_1400_r107（旧：26）
   const used = new Set();
   for (const v of VEH) for (let m = 0; m < 1440; m++) for (const s of getAllResidentStates(m, v)) { const k = cat.resolve(s, v); if (k) used.add(k); }
   for (const [k, e] of sup) {
@@ -242,6 +242,7 @@ test('リンさんの夜：0:00–1:00 Room1 で起きている（Anki）→ 1:0
     assert.equal(cat.resolve(getResidentState('rin', 270, v), v), 'Rin_0030_r003', '夜中のセリフ・音声は既存のまま');
     // ほかの 8 人の 0:00–5:00（睡眠・夜中のラウンジ・Sy の夜の行動）は FullVoiceV5 と同じ
     for (const id of RESIDENT_IDS.filter((x) => x !== 'rin')) for (let m = 0; m < 300; m++) {
+      if (id === 'tiger' && m >= 210 && m < 240) continue; // 【UATFix3】Sy 3:30–4:00 は後の修正で Dining & Lounge（tests/uatfix3_phase で確認）
       const a = getResidentState(id, m, v);
       const b = B.getResidentState(id, m, v);
       assert.deepEqual([a.location, a.sleeping, a.dialogue, a.startMinutes, a.endMinutes], [b.location, b.sleeping, b.dialogue, b.startMinutes, b.endMinutes], `${v} ${id} ${m}`);

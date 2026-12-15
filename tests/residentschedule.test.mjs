@@ -23,10 +23,11 @@ test('generated data module is in sync with BOTH TSVs (single source of truth, d
   // 【schedule 改定】列車 103 → 109 行（C・S・H・A・M の分割、D の移動）、船 102 → 106 行（C・H の分割、S・D の移動）
   // 【FullVoiceV5】v5（40 コマ）：列車 377 行・船 374 行（旧 109 / 106）。セリフのある行 360 / 358 + 睡眠の行
   // 【UATFix】UAT 後の修正（行の追加・分割・削除・M の休憩）：列車 382 行・船 379 行（旧 377 / 374）
-  assert.equal(R.SCHEDULE_SOURCES.train.rows, 382);
-  assert.equal(R.SCHEDULE_SOURCES.ship.rows, 379);
-  assert.equal(RAW.train.length, 382);
-  assert.equal(RAW.ship.length, 379);
+  // 【UATFix3】10:15–10:30 のしりとり（リンさん・C の行を分割）：列車 384 行・船 381 行（旧 382 / 379）
+  assert.equal(R.SCHEDULE_SOURCES.train.rows, 384);
+  assert.equal(R.SCHEDULE_SOURCES.ship.rows, 381);
+  assert.equal(RAW.train.length, 384);
+  assert.equal(RAW.ship.length, 381);
   assert.throws(() => renderModule({ train: TSV.train }), /missing TSV for ship/, 'never generate only one vehicle');
 });
 
@@ -187,8 +188,9 @@ test('23:30 — every room OPEN on both (all awake until 24:00 in v5); Sy on the
   assert.deepEqual([s3.locked, s3.occupants, s3.sleepingOccupants], [false, ['dog', 'cat', 'rabbit'], []]);
   const s4 = R.getRoomState('Room4', m('2330'), 'ship');
   assert.deepEqual([s4.locked, s4.occupants, s4.sleepingOccupants], [false, ['duck', 'pony'], []]);
-  assert.equal(at('Sy', '2330', 'ship').location, 'Aft Observation Deck');
-  assert.equal(at('Sy', '2330', 'train').location, 'Corridor');
+  // 【UATFix3】Sy は 22:30–24:00 Dining & Lounge（散歩と関係のないセリフ。旧：船 'Aft Observation Deck'・列車 'Corridor'）
+  assert.equal(at('Sy', '2330', 'ship').location, 'Dining & Lounge');
+  assert.equal(at('Sy', '2330', 'train').location, 'Dining & Lounge');
   assert.equal(R.getRoomState('Room3', m('2330'), 'train').locked, false);
   // 【UATFix】0:00–1:00 はリンさんが Room1 で起きている（Anki）→ 00:00 は Room1 だけ開く・01:00 は全室 Lock（旧：00:00 で全室 Lock）
   for (const v of VEH) assert.deepEqual(R.getAllRoomStates(0, v).filter((r) => !r.locked).map((r) => r.roomId), ['Room1'], `${v} 00:00 Room1 open`);

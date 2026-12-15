@@ -250,11 +250,37 @@ export const ROOM_EVENT_PLACEMENTS = Object.freeze({
   }),
 });
 
-/** 【UATFix】その時刻の Room の中のイベント用の置き場所（無ければ null） */
+/**
+ * 【UATFix3】10:15–10:30 Room 1 のしりとり（C・S の朝の訪問の最後の 15 分）
+ *   リンさん … ベッドに浅く腰掛ける（列車：13:15 と同じ位置／船：ベッド A の部屋側の長辺から 0.2 m。ひざ・ひざ掛けは長辺の外へ出し、
+ *             マットレスの縁がひざ掛けを貫通しないようにする）。話しかける位置は C・S と取り違えない床
+ *   C       … 窓側の床に立ち、リンさんの方を向く（列車：机より先頭側の窓の前／船：ベッド A の足元の先の窓ぎわ）
+ *   S       … いつもの訪問の位置のまま（VISITOR_PLACEMENTS）
+ */
+const RIN_TRAIN_BED = { x: -5.45, z: 2.4 };
+const RIN_SHIP_BED = { x: -4.3, z: 0.95 }; // ベッド A（z 0.2〜1.15）の部屋側の長辺 z 1.15 から 0.2 m
+export const PLAY_PLACEMENTS = Object.freeze({
+  train: Object.freeze({
+    Room1: Object.freeze({
+      rin: EV(615, 630, P(RIN_TRAIN_BED.x, 0.52, RIN_TRAIN_BED.z, -0.35, 'room1-bed', { onBed: true, talkOffset: Object.freeze({ dx: 0.6, dz: -0.75 }) })),
+      monkey: EV(615, 630, toward(-4.9, 0, 0.45, RIN_TRAIN_BED, 'room1-window', { talkOffset: Object.freeze({ dx: 0.9, dz: 0.15 }) })),
+    }),
+  }),
+  ship: Object.freeze({
+    Room1: Object.freeze({
+      rin: EV(615, 630, toward(RIN_SHIP_BED.x, 0.52, RIN_SHIP_BED.z, RIN_SHIP, 'room1-bed', { onBed: true, talkOffset: Object.freeze({ dx: 0, dz: 0.9 }) })),
+      monkey: EV(615, 630, toward(-3.05, 0, 0.45, RIN_SHIP_BED, 'room1-window', { talkOffset: Object.freeze({ dx: 0, dz: 0.55 }) })),
+    }),
+  }),
+});
+
+/** 【UATFix】その時刻の Room の中のイベント用の置き場所（無ければ null）。【UATFix3】10:15 のしりとりも */
 export function roomEventPlacement(vehicle, residentId, location, state) {
-  const e = ROOM_EVENT_PLACEMENTS[vehicle]?.[location]?.[residentId];
-  if (!e || !state || state.sleeping || !(state.startMinutes >= e.from && state.startMinutes < e.to)) return null;
-  return e.placement;
+  for (const table of [ROOM_EVENT_PLACEMENTS, PLAY_PLACEMENTS]) { // 【UATFix3】
+    const e = table[vehicle]?.[location]?.[residentId];
+    if (e && state && !state.sleeping && state.startMinutes >= e.from && state.startMinutes < e.to) return e.placement;
+  }
+  return null;
 }
 
 /** その時刻の住人のイベント用の置き場所（無ければ null） */

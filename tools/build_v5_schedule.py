@@ -120,6 +120,8 @@ def build(veh, rows):
         if veh not in r['vehicle'].split('/'):
             continue
         a = ADJUSTMENTS.get((r['row'], veh), {})
+        if 'end' in UAT.MODIFY.get(r['row'], {}) or 'start' in UAT.MODIFY.get(r['row'], {}):  # 【UATFix3】UAT で時刻を決めた行は ADJUSTMENTS より優先
+            a = {}
         s, e = a.get('start', r['s']), a.get('end', r['e'])
         loc = place_for(r['location'], veh)
         if loc not in ROOMS[veh] + ['Dining & Lounge', 'View Room'] + (['Corridor'] if veh == 'train' else ['Aft Observation Deck']):
@@ -188,7 +190,7 @@ def main():
     json.dump(maps, open(OUT_ROWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     # 【UATFix】テスト・監査用に、当てた修正の一覧を JSON でも残す（正は tools/v5_uat_patch.py）
     json.dump({'modify': {str(k): v for k, v in UAT.MODIFY.items()}, 'remove': {str(k): v for k, v in UAT.REMOVE.items()}, 'add': UAT.ADD, 'rest': UAT.REST,
-               'rerecordFiles': UAT.RERECORD_FILES, 'rerecord2Files': UAT.RERECORD2_FILES},  # 【UATFix2】rerecord2Files
+               'rerecordFiles': UAT.RERECORD_FILES, 'rerecord2Files': UAT.RERECORD2_FILES, 'rerecord3Files': UAT.RERECORD3_FILES},  # 【UATFix3】rerecord3Files  # 【UATFix2】rerecord2Files
               open(os.path.join(ROOT, 'data/voice_v5/uat_patch.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 

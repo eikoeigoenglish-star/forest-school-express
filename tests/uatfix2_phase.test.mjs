@@ -11,6 +11,7 @@ import { getResidentState, RESIDENT_IDS } from '../js/residentschedule.js';
 import { resolvePlacement, ROOM_EVENT_PLACEMENTS } from '../js/interior/residentplacement.js';
 import { ROOM1_DESK, COMPARTMENTS } from '../js/interior/layout.js';
 import { UATFIX2_CHANGED_FILES, revertUATFix2 } from './fixtures/uatfix2/revert.mjs';
+import { revertUATFix3 } from './fixtures/uatfix3/revert.mjs'; // 【UATFix3】
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (f) => readFileSync(root + f, 'utf8');
@@ -32,6 +33,16 @@ const BASE_MD5 = {
   'js/interior/residentplacement.js': '9e5e80127b18838e7657679f76b3bfb9',
 };
 const baseText = (f) => { const t = revertUATFix2(read(f)); assert.equal(md5(t), BASE_MD5[f], f); return t; };
+// 【UATFix3】UATFix2 の版（後の UATFix3 の差分を戻したもの）。差分の範囲の確認は「UATFix2 の版 ↔ UATFix の版」で行う
+const v2Text = (f) => revertUATFix3(read(f));
+async function v2Resolver() {
+  const d = mkdtempSync(join(tmpdir(), 'uatfix2v2-'));
+  mkdirSync(join(d, 'js/interior/data'), { recursive: true });
+  copyFileSync(root + 'js/residentschedule.js', join(d, 'js/residentschedule.js'));
+  copyFileSync(root + 'js/scheduleclock.js', join(d, 'js/scheduleclock.js'));
+  writeFileSync(join(d, 'js/interior/data/residentschedule.js'), v2Text('js/interior/data/residentschedule.js'));
+  return import('file://' + join(d, 'js/residentschedule.js'));
+}
 async function baseResolver() {
   const d = mkdtempSync(join(tmpdir(), 'uatfix2-'));
   mkdirSync(join(d, 'js/interior/data'), { recursive: true });
@@ -131,9 +142,10 @@ test('差分の範囲：変えたのは schedule の生成物・voice manifest�
   assert.deepEqual([...UATFIX2_CHANGED_FILES].sort(), ['audio/voice_manifest.json', 'js/interior/data/residentschedule.js', 'js/interior/residentplacement.js']);
   for (const f of UATFIX2_CHANGED_FILES) baseText(f);
   const B = await baseResolver();
+  const N = await v2Resolver(); // 【UATFix3】旧：今の resolver（getResidentState）
   const diff = [];
   for (const v of VEH) for (const id of RESIDENT_IDS) for (let m = 0; m < 1440; m++) {
-    const a = getResidentState(id, m, v);
+    const a = N.getResidentState(id, m, v);
     const b = B.getResidentState(id, m, v);
     if (JSON.stringify([a.location, a.sleeping, a.locked, a.dialogue, a.startMinutes, a.endMinutes]) !== JSON.stringify([b.location, b.sleeping, b.locked, b.dialogue, b.startMinutes, b.endMinutes])) diff.push(`${v} ${id} ${m}`);
   }
@@ -141,6 +153,7 @@ test('差分の範囲：変えたのは schedule の生成物・voice manifest�
   assert.ok(diff.every((d) => / monkey (79[5-9]|80\d)$/.test(d)), diff.slice(0, 3).join(','));
   // manifest：追加 2 本・S 14:00 の旧音声・C 13:00 の usages（13:15 の流用をやめた）以外は同じ
   const base = JSON.parse(baseText('audio/voice_manifest.json'));
-  const changed = Object.keys(manifest).filter((k) => JSON.stringify(manifest[k]) !== JSON.stringify(base[k])).sort();
+  const v2 = JSON.parse(v2Text('audio/voice_manifest.json')); // 【UATFix3】旧：manifest（今の版）
+  const changed = Object.keys(v2).filter((k) => JSON.stringify(v2[k]) !== JSON.stringify(base[k])).sort();
   assert.deepEqual(changed, ['02_monkey_normal_06', 'C_1315_u404', 'S_1400_r107', 'S_1400_u107']);
 });

@@ -134,7 +134,7 @@ test('Train route coverage：7 人とも同じ 1 本の CORRIDOR route。Corrido
   }
   assert.deepEqual([...seen].sort(), [...SEVEN].sort()); // 7 人全員が列車で歩く時間がある
   // 指定の時刻（§12）【FullVoiceV5】v5 の時刻（H の散歩は 20:00–20:30・20:30 はスムージーのイベントでラウンジ。旧：'2030': 'duck'）
-  const want = { '0230': 'tiger', '0530': 'squirrel', '0630': 'cat', '0830': 'dog', '1030': 'rabbit', '1130': 'monkey', '1630': 'rabbit', '1730': 'cat', '2000': 'duck', '2230': 'tiger' };
+  const want = { '0230': 'tiger', '0530': 'squirrel', '0630': 'cat', '0830': 'dog', '1030': 'rabbit', '1130': 'monkey', '1630': 'rabbit', '1730': 'cat', '2000': 'duck', '2200': 'tiger' }; // 【UATFix3】Sy は 22:30 から Dining & Lounge（散歩は 22:00–22:30 まで。旧：'2230': 'tiger'）
   for (const [t, id] of Object.entries(want)) assert.deepEqual(inZone('train', +t.slice(0, 2) * 60 + +t.slice(2)), [id], t);
   assert.deepEqual(walkersAt('train', 930), ['squirrel']);
   // 扉（z 2.94〜3.2）と外側の壁（z 4.2）の間・ラウンジの扉（x 8.94）・View Room の通路（x -6.54）の手前
@@ -378,7 +378,8 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
     // Lock 区間（schedule 改定の after と同じ）
     // 【FullVoiceV5】v5 の承認済みの表（tests/fixtures/fullvoicev5/lock_intervals_v5.csv・tools/build_v5_fixtures.mjs）。旧：schedule_revision/lock_intervals_after_revision.csv
     // 【UATFix】UAT 後の表（tests/fixtures/uatfix/lock_intervals_uatfix.csv：リンさんの睡眠 1:00〜・夜中の 15 分は 4:30。旧：fullvoicev5/lock_intervals_v5.csv）
-    const csv = readFileSync(fromRoot('tests/fixtures/uatfix/lock_intervals_uatfix.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.match(/^(\w+),(\w+),"([^"]*)"/)).filter((m) => m[1] === v);
+    // 【UATFix3】Sy の夜の Dining & Lounge を反映した表（tests/fixtures/uatfix3/lock_intervals_uatfix3.csv。Lock 区間は UATFix と同じ。旧：uatfix/lock_intervals_uatfix.csv）
+    const csv = readFileSync(fromRoot('tests/fixtures/uatfix3/lock_intervals_uatfix3.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.match(/^(\w+),(\w+),"([^"]*)"/)).filter((m) => m[1] === v);
     assert.equal(csv.length, v === 'train' ? 3 : 4);
     for (const [, , room, after] of csv) assert.equal(r.lockTimes[room].join(' / '), after, `${v} ${room}`);
     // Lock = 「1 人以上・全員睡眠中」と TSV の Lock 列が全分一致
@@ -388,7 +389,8 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
   // movement zone の在席（分ごと）= schedule 改定の QA の表
   // 【FullVoiceV5】v5 の表（tests/fixtures/fullvoicev5/movement_occupancy_v5.csv）。旧：schedule_revision/movement_occupancy_by_minute.csv
   // 【UATFix】UAT 後の表（tests/fixtures/uatfix/movement_occupancy_uatfix.csv。旧：fullvoicev5/movement_occupancy_v5.csv）
-  const rows = readFileSync(fromRoot('tests/fixtures/uatfix/movement_occupancy_uatfix.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
+  // 【UATFix3】Sy は 3:30–4:00・22:30–24:00 に Corridor / Aft にいない（tests/fixtures/uatfix3/movement_occupancy_uatfix3.csv。旧：uatfix/movement_occupancy_uatfix.csv）
+  const rows = readFileSync(fromRoot('tests/fixtures/uatfix3/movement_occupancy_uatfix3.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
   assert.equal(rows.length, 1440);
   let maxT = 0, maxS = 0;
   for (const [m, , tc, tr, sc, sr] of rows) {

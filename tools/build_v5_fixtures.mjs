@@ -4,8 +4,9 @@
 import { writeFileSync } from 'node:fs';
 import { validateResidentSchedule, getAllResidentStates, RESIDENT_INFO } from '../js/residentschedule.js';
 // 【UATFix】引数 uatfix：UAT 後の表を tests/fixtures/uatfix/*_uatfix.csv に書き出す（v5 の表は残す）
-const tag = process.argv[2] === 'uatfix' ? 'uatfix' : 'v5';
-const out = new URL(tag === 'uatfix' ? '../tests/fixtures/uatfix/' : '../tests/fixtures/fullvoicev5/', import.meta.url);
+// 【UATFix3】引数 uatfix3：Sy の夜の Dining & Lounge を反映した表を tests/fixtures/uatfix3/*_uatfix3.csv に書き出す
+const tag = ['uatfix', 'uatfix3'].includes(process.argv[2]) ? process.argv[2] : 'v5';
+const out = new URL(tag === 'v5' ? '../tests/fixtures/fullvoicev5/' : `../tests/fixtures/${tag}/`, import.meta.url);
 const L = ['vehicle,room,v5'];
 for (const v of ['train', 'ship']) for (const [room, t] of Object.entries(validateResidentSchedule({ vehicle: v }).lockTimes)) L.push(`${v},${room},"${t.join(' / ')}"`);
 writeFileSync(new URL(`lock_intervals_${tag}.csv`, out), L.join('\n') + '\n');
