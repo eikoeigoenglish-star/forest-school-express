@@ -195,7 +195,7 @@ test('all-day（00:00 / 06:00 / 12:00 / 18:00 / 23:59 と 1440 分すべて）�
 test('awake：9 人全員 sleeping = false（通常なら全員寝ている 01:00 でも）', () => {
   // 【FullVoiceV5】v5 の 01:00 は C が深夜のラウンジ・Sy は夜行性で起きている → 前提は「ほぼ全員」= 7 人以上（旧：8 人以上）。04:30 は 8 人
   assert.ok(RESIDENT_IDS.filter((id) => getResidentState(id, 60, 'train').sleeping).length >= 7, '前提：通常 schedule の 01:00 はほぼ全員 sleeping');
-  assert.ok(RESIDENT_IDS.filter((id) => getResidentState(id, 270, 'train').sleeping).length >= 8);
+  assert.ok(RESIDENT_IDS.filter((id) => getResidentState(id, 290, 'train').sleeping).length >= 8); // 【UATFix】04:30–04:45 はリンさんが夜中のラウンジ → 04:50 で確認（旧：270）
   useDate('2027-01-01', 0);
   try {
     for (const id of RESIDENT_IDS) {

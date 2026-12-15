@@ -363,7 +363,7 @@ test('preload：今いる部屋の住人全員の「今の時間帯の音声」�
   // 部屋を移ると、その部屋の分だけ追加（前の部屋のキャッシュは残す）
   I.zone = { id: 'room2' };
   I.update();
-  assert.ok(backend.loads.at(-1).includes('Y_1200_r184')); // 【FullVoiceV5】v5 の Y の 12:00 は新規音声（昼食）。旧：'05_dog'
+  assert.ok(backend.loads.at(-1).includes('Y_1200_u184')); // 【FullVoiceV5】v5 の Y の 12:00 は新規音声（昼食）。旧：'05_dog'。【UATFix】再収録（旧：'Y_1200_r184'）
   await backend.resolveLoads();
   I.zone = { id: 'lounge' };
   I.update();

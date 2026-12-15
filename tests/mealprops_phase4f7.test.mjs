@@ -40,7 +40,7 @@ const ENTRIES = (v) => RESIDENT_SCHEDULES[v].entries;
 // 【FullVoiceV5】紫の煙のカレーライス・緑の煙のスムージーを追加して 8 種類（煙は mystery の 4 つ）。旧：6 種類・煙 2 つ
 test('meal type：8 種類（breakfast / lunch / dinner / banana / mystery_red / mystery_green / mystery_purple_curry / mystery_green_smoothie）。煙は mystery の 4 つだけ', () => {
   assert.deepEqual([...MEAL_TYPES], ['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green', 'mystery_purple_curry', 'mystery_green_smoothie']);
-  assert.deepEqual({ ...MEAL_SMOKE }, { mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'green' });
+  assert.deepEqual({ ...MEAL_SMOKE }, { mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'blue' }); // 【UATFix】スムージーの煙は青（旧：'green'）
   assert.deepEqual([...MEAL_LOCATIONS], ['Dining & Lounge', 'View Room', 'Aft Observation Deck']);
   for (const t of MEAL_TYPES) assert.ok(MEAL_SHAPES[t], t);
   // 規則は 1 つの表（type は MEAL_TYPES か timeBand）

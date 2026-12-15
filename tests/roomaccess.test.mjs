@@ -123,7 +123,8 @@ test('boundaries (§37): Door / Warp / Zone switch on the same minute', () => {
     ['ship', 'room2', [['0459', true], ['0500', false], ['2359', false]]],
     ['ship', 'room3', [['0559', true], ['0600', false], ['0759', false], ['0800', false]]],
     ['ship', 'room4', [['0759', false], ['0800', true], ['1159', true], ['1200', false], ['1459', false], ['1500', false]]],
-    ['train', 'room1', [['0029', true], ['0030', false], ['0044', false], ['0045', true], ['0459', true], ['0500', false]]],
+    // 【UATFix】リンさんは 0:00–1:00 起きている・夜中の 15 分は 4:30–4:45（旧：['0029', true], ['0030', false], ['0044', false], ['0045', true]）
+    ['train', 'room1', [['0059', false], ['0100', true], ['0429', true], ['0430', false], ['0444', false], ['0445', true], ['0459', true], ['0500', false]]],
     ['train', 'room2', [['0459', true], ['0500', false], ['2259', false], ['2300', false]]],
   ];
   for (const [v, z, pts] of cases) {

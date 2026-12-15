@@ -39,6 +39,7 @@ export const SMOKE_STYLE = Object.freeze({
     red: Object.freeze(['#f03a22', '#ff6a3d']), // [芯, 縁]：赤〜赤橙
     green: Object.freeze(['#62dc2a', '#a6f04a']), // [芯, 縁]：緑〜黄緑（緑の内装に埋もれない明度・彩度）
     purple: Object.freeze(['#9b3cf0', '#c47cff']), // 【FullVoiceV5】[芯, 縁]：紫（色相 約 275°。赤 約 8°・緑 約 100° と色相で分かれる）
+    blue: Object.freeze(['#1f7cf2', '#4fb4ff']), // 【UATFix】[芯, 縁]：青（sRGB の色相 約 213°〜205°。紫 約 272°・緑 約 101° と色相で分かれる）。20:30 のスムージー
   }),
 });
 
@@ -274,7 +275,7 @@ export class SmokePlume {
     this.group.name = `meal-smoke:${color}`;
     this.group.userData.decorative = true;
     const n = style.puffs;
-    const rnd = seeded({ red: 7, green: 11, purple: 13 }[color] ?? 11); // 【FullVoiceV5】紫は 13（旧：color === 'red' ? 7 : 11）
+    const rnd = seeded({ red: 7, green: 11, purple: 13, blue: 11 }[color] ?? 11); // 【FullVoiceV5】紫は 13（旧：color === 'red' ? 7 : 11）。【UATFix】青は緑と同じ 11（スムージーの煙の動きは変えない）
     // puff ごとの個性（位相・速度・大きさ・濃さ・漂う向き・揺れ・回転）
     this.seeds = Array.from({ length: n }, (_, i) => ({
       phase: (i + rnd() * 0.8) / n,

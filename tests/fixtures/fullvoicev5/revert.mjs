@@ -4,6 +4,7 @@
 //   生成物（schedule の data module・voice manifest）は印を入れられないので、印による早期 return はしない（一致しなければ何もしない）。
 //   既存テストの md5 の確認は revertRoom1（その中で最初に revertFullVoiceV5）を通してから従来どおり行う（期待値は変えていない）。
 import { readFileSync, readdirSync } from 'node:fs';
+import { revertUATFix } from '../uatfix/revert.mjs'; // 【UATFix】先に UAT 後の修正を戻す
 const here = new URL('.', import.meta.url);
 const root = new URL('../../../', import.meta.url);
 export const FULLVOICEV5_FILES = JSON.parse(readFileSync(new URL('files.json', here), 'utf8'));
@@ -16,6 +17,7 @@ export const FULLVOICEV5_NEW_FILES = [
 export const FULLVOICEV5_REPLACEMENTS = JSON.parse(readFileSync(new URL('replacements.json', here), 'utf8'));
 export function revertFullVoiceV5(s) {
   if (typeof s !== 'string') return s;
+  s = revertUATFix(s); // 【UATFix】
   for (const r of FULLVOICEV5_REPLACEMENTS) if (s.includes(r.now)) s = s.split(r.now).join(r.base);
   return s;
 }

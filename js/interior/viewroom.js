@@ -70,6 +70,10 @@ export function buildViewRoom(b) {
     b.B('plaster', w0, w1, D.h, H, D.z0, D.z1);
     b.B('plaster', w0, w1, 0, H, D.z1, STAIR.z0);
     b.B('plaster', w0, w1, D.h, H, STAIR.z0, z1 + WALL); // 階段の降り口の上（まぐさ）
+    // 【UATFix】左舷の外壁の継ぎ目（x -8.12〜-8.0 = 後ろの壁の厚み）。View Room の左舷の壁（〜x1）と廊下の外壁（CORRIDOR.x0〜）の間が
+    //   床から天井まで抜けて外が見えていた → 外壁の厚み（z1〜z1 + WALL）だけ塞ぎ、内側の面に腰壁・見切りを続ける（降り口・通路・当たり判定は変えない）
+    b.B('plaster', w0, w1, 0, D.h, z1, z1 + WALL);
+    b.finish('z', z1, -1, w0, w1);
     // アーチの枠（両面）と敷居
     for (const xf of [w0 - 0.035, w1]) {
       b.B('wood', xf, xf + 0.035, 0, D.h + 0.08, D.z0 - 0.08, D.z0);

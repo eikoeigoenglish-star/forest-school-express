@@ -1,0 +1,45 @@
+# UATFix（Full Voice v5 本番 UAT 後の修正）— 基準 81b91b7
+## 変更（production）
+audio/voice_manifest.json
+data/residents/dht_express_resident_schedule_train_v5.tsv
+data/residents/dht_express_resident_schedule_ship_v5.tsv
+data/voice_v5/schedule_rows.json
+data/voice_v5/voice_mapping.csv
+js/interior/data/residentschedule.js
+js/interior/mealvisual.js
+js/interior/residentplacement.js
+js/interior/viewroom.js
+js/mealprops.js
+## 変更（tools・tests）
+tools/build_v5_schedule.py
+tools/build_v5_voice.py
+tools/build_v5_fixtures.mjs
+tests/fixtures/fullvoicev5/revert.mjs
+tests/fullvoice_manifest.test.mjs
+tests/fullvoice_runtime.test.mjs
+tests/fullvoice_scope.test.mjs
+tests/fullvoicev5_phase.test.mjs
+tests/mealprops_phase4f7.test.mjs
+tests/newyearday_phase4f6.test.mjs
+tests/residentmovement_phase4c.test.mjs
+tests/residentschedule.test.mjs
+tests/roomaccess.test.mjs
+tests/smokepolish_phase4f7_1.test.mjs
+## 新規
+audio/voice/v5/<人物>/<人物>_<HHMM>_u<行>.mp3（29 本。一覧は docs/voice/uatfix_rerecord_audit.csv）
+data/voice_v5/uat_patch.json
+docs/voice/uatfix_rerecord_audit.csv
+tools/v5_uat_patch.py
+tools/build_uatfix_audit.py
+tools/build_uatfix_revert.py
+tests/uatfix_phase.test.mjs
+tests/qa_uatfix_browser.py
+tests/fixtures/uatfix/files.json
+tests/fixtures/uatfix/replacements.json
+tests/fixtures/uatfix/revert.mjs
+tests/fixtures/uatfix/lock_intervals_uatfix.csv
+tests/fixtures/uatfix/movement_occupancy_uatfix.csv
+REPORT_PHASE_UATFIX.md
+changed_files_uatfix.txt
+## 削除
+（なし。使わなくなった旧音声 26 本は manifest に superseded_by を付けて残しています）

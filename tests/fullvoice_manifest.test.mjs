@@ -22,9 +22,9 @@ const LEGACY = Object.keys(manifest).filter((k) => /^\d\d_/.test(k));
 test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル参照可能（sha256 も manifest と一致）', () => {
   const ids = Object.keys(manifest);
   assert.equal(LEGACY.length, 99);
-  assert.equal(ids.length, 378); // 【FullVoiceV5】旧：99
-  assert.equal(new Set(ids).size, 378);
-  assert.equal(cat.size, 378);
+  assert.equal(ids.length, 378 + 29); // 【FullVoiceV5】旧：99。【UATFix】再収録 29 本を追加（旧：378）
+  assert.equal(new Set(ids).size, 378 + 29); // 【UATFix】旧：378
+  assert.equal(cat.size, 378 + 29); // 【UATFix】旧：378
   assert.deepEqual(cat.errors, []);
   const files = new Set();
   const v5files = new Set();
@@ -51,7 +51,7 @@ test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル
   assert.equal(files.size, 99); // 【FullVoiceV5】既存 99 本はそのまま
   const v5Disk = readdirSync(root + 'audio/voice/v5', { recursive: true }).filter((f) => String(f).endsWith('.mp3')).map((f) => `voice/v5/${String(f).replace(/\\/g, '/')}`).sort();
   assert.deepEqual(v5Disk, [...v5files].sort());
-  assert.equal(v5files.size, 279);
+  assert.equal(v5files.size, 279 + 29); // 【UATFix】再収録 29 本（voice/v5/<人物>/<人物>_<HHMM>_u<行>.mp3）を追加（旧：279）
   // URL は manifest の場所から解決（index.html からの相対）
   assert.equal(VOICE_MANIFEST_URL, './audio/voice_manifest.json');
   assert.equal(cat.urlFor('01_rin_normal_01'), 'http://x/audio/voice/01_rin_normal_01.mp3');
@@ -59,7 +59,7 @@ test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル
 
 test('場面の内訳：通常 81・出発前（prelaunch）9・元日（newyear）9。9 人それぞれに prelaunch と newyear が 1 本ずつ', () => {
   const by = (t) => Object.values(manifest).filter((e) => e.scene_type === t);
-  assert.equal(by('normal').length, 81 + 279); // 【FullVoiceV5】既存 81 + 新規 279（旧：81）
+  assert.equal(by('normal').length, 81 + 279 + 29); // 【FullVoiceV5】既存 81 + 新規 279（旧：81）。【UATFix】+ 再収録 29（旧：81 + 279）
   assert.equal(LEGACY.filter((k) => manifest[k].scene_type === 'normal').length, 81);
   assert.equal(by('prelaunch').length, 9);
   assert.equal(by('newyear').length, 9);
@@ -110,7 +110,7 @@ test('通常音声：列車・船の schedule でセリフのある state はす
   assert.ok(SW.talkStates > 100, `${SW.talkStates}`);
   assert.ok(SW.sleepStates > 10);
   // 通常音声 81 本はすべて schedule のどこかで使われる
-  const normals = Object.keys(manifest).filter((k) => manifest[k].scene_type === 'normal');
+  const normals = Object.keys(manifest).filter((k) => manifest[k].scene_type === 'normal' && !('superseded_by' in manifest[k])); // 【UATFix】UAT で差し替え・削除した旧音声 26 本（superseded_by・usages 空）は除く
   assert.deepEqual(normals.filter((k) => !SW.used.has(k)), []);
 });
 
@@ -127,7 +127,8 @@ test('manifest の usages は schedule の区間と 1 対 1（vehicle・start・
     }
   }
   // 【FullVoiceV5】v5 のセリフのある区間：列車 359 + 船 356 = 715（旧：176 - 18 = 158）
-  assert.equal(n, 359 + 356);
+  // 【UATFix】列車・船それぞれ +4（追加 7 区間 − 削除 3 区間）= 723（旧：359 + 356）
+  assert.equal(n, 363 + 360);
 });
 
 test('Train / Ship 共用音声：同じ voiceId を列車と船の両方の区間で使う（例：リンさん 05:00 Dining & Lounge）', () => {

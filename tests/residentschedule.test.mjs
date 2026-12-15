@@ -22,10 +22,11 @@ test('generated data module is in sync with BOTH TSVs (single source of truth, d
   assert.deepEqual(Object.keys(RESIDENT_SCHEDULES), ['train', 'ship']);
   // 【schedule 改定】列車 103 → 109 行（C・S・H・A・M の分割、D の移動）、船 102 → 106 行（C・H の分割、S・D の移動）
   // 【FullVoiceV5】v5（40 コマ）：列車 377 行・船 374 行（旧 109 / 106）。セリフのある行 360 / 358 + 睡眠の行
-  assert.equal(R.SCHEDULE_SOURCES.train.rows, 377);
-  assert.equal(R.SCHEDULE_SOURCES.ship.rows, 374);
-  assert.equal(RAW.train.length, 377);
-  assert.equal(RAW.ship.length, 374);
+  // 【UATFix】UAT 後の修正（行の追加・分割・削除・M の休憩）：列車 382 行・船 379 行（旧 377 / 374）
+  assert.equal(R.SCHEDULE_SOURCES.train.rows, 382);
+  assert.equal(R.SCHEDULE_SOURCES.ship.rows, 379);
+  assert.equal(RAW.train.length, 382);
+  assert.equal(RAW.ship.length, 379);
   assert.throws(() => renderModule({ train: TSV.train }), /missing TSV for ship/, 'never generate only one vehicle');
 });
 
@@ -95,13 +96,14 @@ test('Room Lock rule (occupied AND all sleeping) == TSV Lock for every minute an
 test('Lock times match the spec (train §10 / ship §11), including nap locks', () => {
   // 【FullVoiceV5】v5：昼寝の Lock は無くなった（日中は全員にセリフがある）。深夜 0:30–0:45 はリンさんがラウンジへ → Room1 は空室で開く。
   //   船 Room4 08:00–12:00 は Sy だけが寝ている（H・D は外）→ Lock。旧：列車 Room2 23:00–24:00・Room3 08:00–12:00 / 15:00–16:00 など
+  //   【UATFix】リンさんは 0:00–1:00 Room1 で起きている（Anki）→ 1:00 から睡眠。夜中の 15 分のラウンジは 4:30–4:45（旧：Room1 '00:00–00:30', '00:45–05:00'）
   assert.deepEqual(VALID.train.lockTimes, {
-    Room1: ['00:00–00:30', '00:45–05:00'],
+    Room1: ['01:00–04:30', '04:45–05:00'],
     Room2: ['00:00–05:00'],
     Room3: ['00:00–05:00'],
   });
   assert.deepEqual(VALID.ship.lockTimes, {
-    Room1: ['00:00–00:30', '00:45–05:00'],
+    Room1: ['01:00–04:30', '04:45–05:00'], // 【UATFix】
     Room2: ['00:00–05:00'],
     Room3: ['00:00–06:00'],
     Room4: ['00:00–05:00', '08:00–12:00'],
@@ -151,10 +153,11 @@ test('08:30 — train Room3 OPEN (A awake, Sy asleep) / ship Room3 OPEN (A) + Ro
 
 test('15:30 — train Room3 OPEN (A, Sy awake) / ship Room3 OPEN (A) + Room4 OPEN (H, Sy awake)', () => {
   // 【FullVoiceV5】v5 は 15:30 も全員にセリフ（昼寝なし）。M は 15:30 Corridor / Aft（夕方の運動）。旧：列車 Room3・船 Room3 / Room4 は昼寝で LOCK
-  assert.deepEqual(R.getRoomState('Room3', m('1530'), 'train').occupants, ['cat', 'tiger']);
+  // 【UATFix】M の運動を 14:00 へ移した → 15:30–16:00 の M は自分の部屋で休憩（セリフなし・sleeping）。A・Sy が起きているので Lock しない（旧：['cat', 'tiger']・船 ['cat']）
+  assert.deepEqual(R.getRoomState('Room3', m('1530'), 'train').occupants, ['cat', 'tiger', 'rabbit']);
   assert.equal(R.getRoomState('Room3', m('1530'), 'train').locked, false);
   assert.equal(R.getRoomState('Room2', m('1530'), 'train').locked, false, 'train Room2: C・H awake');
-  assert.deepEqual(R.getRoomState('Room3', m('1530'), 'ship').occupants, ['cat']);
+  assert.deepEqual(R.getRoomState('Room3', m('1530'), 'ship').occupants, ['cat', 'rabbit']); // 【UATFix】旧：['cat']
   assert.deepEqual(R.getRoomState('Room4', m('1530'), 'ship').occupants, ['duck', 'tiger']);
   assert.equal(R.getRoomState('Room3', m('1530'), 'ship').locked, false);
   assert.equal(R.getRoomState('Room4', m('1530'), 'ship').locked, false);
@@ -187,7 +190,9 @@ test('23:30 — every room OPEN on both (all awake until 24:00 in v5); Sy on the
   assert.equal(at('Sy', '2330', 'ship').location, 'Aft Observation Deck');
   assert.equal(at('Sy', '2330', 'train').location, 'Corridor');
   assert.equal(R.getRoomState('Room3', m('2330'), 'train').locked, false);
-  for (const v of VEH) assert.deepEqual(R.getAllRoomStates(0, v).filter((r) => !r.locked).map((r) => r.roomId), [], `${v} 00:00 all rooms LOCK`);
+  // 【UATFix】0:00–1:00 はリンさんが Room1 で起きている（Anki）→ 00:00 は Room1 だけ開く・01:00 は全室 Lock（旧：00:00 で全室 Lock）
+  for (const v of VEH) assert.deepEqual(R.getAllRoomStates(0, v).filter((r) => !r.locked).map((r) => r.roomId), ['Room1'], `${v} 00:00 Room1 open`);
+  for (const v of VEH) assert.deepEqual(R.getAllRoomStates(60, v).filter((r) => !r.locked).map((r) => r.roomId), [], `${v} 01:00 all rooms LOCK`);
 });
 
 test('boundaries: half-open intervals on both vehicles', () => {
@@ -201,10 +206,13 @@ test('boundaries: half-open intervals on both vehicles', () => {
   //   旧：船 Room2 21:00〜・列車 Room2 23:00〜・列車 Room3 〜12:00
   assert.equal(R.getRoomState('Room2', m('0459'), 'ship').locked, true);
   assert.equal(R.getRoomState('Room2', m('0500'), 'ship').locked, false);
-  assert.equal(R.getRoomState('Room1', m('0029'), 'train').locked, true);
-  assert.equal(R.getRoomState('Room1', m('0030'), 'train').locked, false);
-  assert.equal(R.getRoomState('Room1', m('0044'), 'train').locked, false);
-  assert.equal(R.getRoomState('Room1', m('0045'), 'train').locked, true);
+  // 【UATFix】Room1：0:00–1:00 はリンさんが起きている → 1:00 に閉じ、4:30 に開いて 4:45 に閉じる（旧：0029 true / 0030 false / 0044 false / 0045 true）
+  assert.equal(R.getRoomState('Room1', m('0059'), 'train').locked, false);
+  assert.equal(R.getRoomState('Room1', m('0100'), 'train').locked, true);
+  assert.equal(R.getRoomState('Room1', m('0429'), 'train').locked, true);
+  assert.equal(R.getRoomState('Room1', m('0430'), 'train').locked, false);
+  assert.equal(R.getRoomState('Room1', m('0444'), 'train').locked, false);
+  assert.equal(R.getRoomState('Room1', m('0445'), 'train').locked, true);
   assert.equal(R.getRoomState('Room3', m('0559'), 'ship').locked, true);
   assert.equal(R.getRoomState('Room3', m('0600'), 'ship').locked, false);
   assert.equal(R.getRoomState('Room4', m('1159'), 'ship').locked, true);
@@ -223,7 +231,7 @@ test('special events (12:00 red smoke / 18:30 green smoke) on both vehicles, exa
     // 新しい TSV では「！ 」の後ろが半角スペース（Phase 2 の TSV は全角スペース U+3000）。TSV どおり保持
     assert.equal(at('C', '1200', v).dialogue, `${star}先生、これ食べてみて！ 赤い煙はサービスだよ！`);
     assert.equal(at('S', '1200', v).dialogue, 'リン師匠、遠慮はいりません。赤い煙が出ているだけですから。');
-    assert.equal(at('Rin', '1230', v).dialogue, '何であの子たちは私に妙なものを食べさせようとするのかしら。。。');
+    assert.equal(at('Rin', '1230', v).dialogue, '何でこの子たちは私に妙なものを食べさせようとするのかしら。。。'); // 【UATFix】再収録の確定原稿（旧：'何であの子たちは…'）
     assert.equal(at('Rin', '1830', v).dialogue, '今度は緑色ですか！？ これ、本当に食べ物なんですよね……？');
     assert.equal(at('H', '1830', v).dialogue, 'リン先生、今夜はこちらをどうぞ。緑の煙が出ていますが、味は保証します。');
     assert.ok(at('C', '0700', v).dialogue.includes(`${star}先生`));
@@ -236,7 +244,7 @@ test('special events (12:00 red smoke / 18:30 green smoke) on both vehicles, exa
     assert.ok(at('D', '1830', v).dialogue.includes('資格'));
     assert.ok(/献立|作ろう/.test(at('Sy', '1600', v).dialogue));
     assert.ok(at('M', '0700', v).dialogue.includes('ニンジン'));
-    assert.ok(at('M', '1900', v).dialogue.includes('お城'));
+    assert.ok(at('M', '1945', v).dialogue.includes('お城')); // 【UATFix】お城のセリフ（既存音声）は 19:45–20:00 へ（旧：'1900'）
   }
   assert.equal(at('Sy', '0200', 'ship').dialogue, 'この時間なら誰もいませんね。少し歩いて、お腹を空かせてきます。');
   assert.equal(at('Sy', '0200', 'train').dialogue, 'この時間なら誰もいませんね。少し歩いて、お腹を空かせてきます。');

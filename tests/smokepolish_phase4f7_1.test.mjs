@@ -173,7 +173,7 @@ test('shader：室内の renderer は logarithmicDepthBuffer → common と logd
 
 test('煙が出るのは mystery_red / mystery_green だけ（breakfast / lunch / dinner / banana には出ない）', () => {
   // 【FullVoiceV5】煙の出る料理に紫のカレーライス・緑のスムージーを追加（煙の出ない 4 種類は従来どおり出ない）
-  assert.deepEqual({ ...MEAL_SMOKE }, { mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'green' });
+  assert.deepEqual({ ...MEAL_SMOKE }, { mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'blue' }); // 【UATFix】スムージーの煙は青（旧：'green'）
   const sections = { lounge: new THREE.Group(), viewroom: new THREE.Group() };
   const I = { kind: 'train', sections, scene: new THREE.Scene(), characters: {}, placer: { minute: 0, mode: 'schedule' } };
   const L = new MealPropLayer(I, { THREE, material: new THREE.MeshStandardMaterial({ vertexColors: true }) });

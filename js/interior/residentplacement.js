@@ -192,9 +192,15 @@ export const VISITOR_PLACEMENTS = Object.freeze({
 const EV = (from, to, placement) => Object.freeze({ from, to, placement });
 const T_TABLE = { x: 20.3 + LOUNGE_BAY, z: 2.15 };
 const S_TABLE = { x: 11.95, z: 6.35 };
+// 【UATFix】C の 10:30–11:00 View Room（H と閑谷学校の話）：いつもの sofa-2 はこの時刻 S が座っているので、空いている sofa-3（H の 2 つ隣）へ
+//          C の 16:30–17:00 Dining & Lounge（Sy と日生のかきおこの話）：Sy の隣の食卓の椅子（列車 dining-s1・船は食卓の向かい table1-s1）
 export const EVENT_PLACEMENTS = Object.freeze({
   train: Object.freeze({
+    'View Room': Object.freeze({
+      monkey: EV(630, 660, P(-10.64, ARM, 2.6, HALF, 'sofa-3')), // 【UATFix】
+    }),
     'Dining & Lounge': Object.freeze({
+      monkey: EV(990, 1020, P(12.35 + LOUNGE_BAY, CHAIR, 0.95, PI, 'dining-s1')), // 【UATFix】Sy（dining-s2）の隣
       dog: EV(900, 930, P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3')), // 向かいのアームチェア（リンさんと向かい合う）
       cat: EV(900, 930, P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable')), // テーブルの先頭側の床
       rabbit: EV(900, 930, toward(19.1 + LOUNGE_BAY, 0, 2.75, T_TABLE, 'floor-aisle-near')), // テーブルの先頭側・左舷寄りの通路の床（テーブルの方を向く）
@@ -203,7 +209,11 @@ export const EVENT_PLACEMENTS = Object.freeze({
     }),
   }),
   ship: Object.freeze({
+    'View Room': Object.freeze({
+      monkey: EV(630, 660, P(-8.24, ARM, 2.8, HALF, 'sofa-s3')), // 【UATFix】
+    }),
     'Dining & Lounge': Object.freeze({
+      monkey: EV(990, 1020, P(7.98, CHAIR, 1.3, PI, 'table1-s1')), // 【UATFix】Sy（table1-p1）と食卓を挟んで向かい合う
       dog: EV(900, 930, P(13.21, ARM, 5.9, HALF, 'sofa-1')), // ソファー（リンさんとテーブル越しに向かい合う）
       cat: EV(900, 930, P(13.21, ARM, 6.8, HALF, 'sofa-2')),
       rabbit: EV(900, 930, toward(11.95, 0, 5.25, S_TABLE, 'floor-table-fore')), // テーブルの船首側の床
@@ -212,6 +222,38 @@ export const EVENT_PLACEMENTS = Object.freeze({
     }),
   }),
 });
+
+/**
+ * 【UATFix】自分の部屋・訪問先の Room の中で、イベントの間だけ席を替える（v5 の行の開始時刻 [from, to) で決める）
+ *   13:15–13:30 C がリンさんの PC を触る：C … リンさんのオフィスチェア（席・向き・話しかける位置はリンさんの席と同じ）
+ *                                      リンさん … ベッドの上（列車：簡易ベッドの足元寄り／船：ベッド A の中央）。オフィスチェアの方を向く
+ *   どちらも既存の家具・座る姿勢のまま（新しいモデル・アニメーションは無い）。朝の訪問・夜の跳躍は従来の置き場所のまま
+ */
+const RIN_TRAIN_CHAIR_TALK = Object.freeze({ dx: -0.3, dz: 0.62 }); // characters.js RIN_CHAIR.talkOffset と同じ
+const SHIP_CHAIR_TALK = Object.freeze({ dx: 0.38, dz: -0.65 }); // shiplayout.js SHIP_ROOM1_DESK.talk（du・dw。Room 1 は x = -5.25 + u・z = w）
+export const ROOM_EVENT_PLACEMENTS = Object.freeze({
+  train: Object.freeze({
+    Room1: Object.freeze({
+      monkey: EV(795, 810, P(RIN_TRAIN.x, 0.505, RIN_TRAIN.z, HALF, 'room1-chair', { talkOffset: RIN_TRAIN_CHAIR_TALK })),
+      // 簡易ベッド（x -6.34〜-4.66・z 2.2〜2.92・上面 0.52）の足元寄り。話しかける位置はベッドの手前の床（部屋の中央側）
+      rin: EV(795, 810, toward(-5.05, 0.52, 2.56, RIN_TRAIN, 'room1-bed', { onBed: true, talkOffset: Object.freeze({ dx: 0.1, dz: -0.78 }) })),
+    }),
+  }),
+  ship: Object.freeze({
+    Room1: Object.freeze({
+      monkey: EV(795, 810, P(RIN_SHIP.x, 0.5, RIN_SHIP.z, -HALF, 'room1-chair', { talkOffset: SHIP_CHAIR_TALK })),
+      // ベッド A（x -5.17〜-3.35・z 0.2〜1.15・上面 0.52）の中央。話しかける位置はベッドの足元の先の床（C の位置と取り違えない）
+      rin: EV(795, 810, toward(-4.3, 0.52, 0.675, RIN_SHIP, 'room1-bed', { onBed: true, talkOffset: Object.freeze({ dx: 1.1, dz: 0.03 }) })),
+    }),
+  }),
+});
+
+/** 【UATFix】その時刻の Room の中のイベント用の置き場所（無ければ null） */
+export function roomEventPlacement(vehicle, residentId, location, state) {
+  const e = ROOM_EVENT_PLACEMENTS[vehicle]?.[location]?.[residentId];
+  if (!e || !state || state.sleeping || !(state.startMinutes >= e.from && state.startMinutes < e.to)) return null;
+  return e.placement;
+}
 
 /** その時刻の住人のイベント用の置き場所（無ければ null） */
 export function eventPlacement(vehicle, residentId, location, state) {
@@ -250,6 +292,8 @@ export function resolvePlacement(vehicle, residentId, location, state = null) {
   const entry = table[location];
   if (!entry) return { ok: false, error: 'missing-placement' };
   if (entry === 'home') {
+    const rev = roomEventPlacement(vehicle, residentId, location, state); // 【UATFix】Room の中のイベントの席
+    if (rev) return { ok: true, zone, home: false, event: true, placement: rev, key: placementKey(vehicle, location, residentId, rev.slot) };
     const visit = VISITOR_PLACEMENTS[vehicle]?.[location]?.[residentId]; // 【FullVoiceV5】ほかの住人の部屋を訪ねる（Room 1 の C・S）
     if (visit && HOME_ROOMS[vehicle][residentId] !== location) return { ok: true, zone, home: false, visitor: true, placement: visit, key: placementKey(vehicle, location, residentId, visit.slot) };
     if (HOME_ROOMS[vehicle][residentId] !== location) return { ok: false, error: 'not-home-room' };

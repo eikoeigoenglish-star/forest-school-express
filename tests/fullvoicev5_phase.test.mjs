@@ -53,6 +53,9 @@ const RERECORD = {
   M_2130_r374: { attached: 'eeaaac92963c68f31aa8cffcb60ebc2ee0fad85a7ab672c31e4edf7b97780ab2', rejected: '1fd00eaca2d121e709c82ee811ac5e06f1482d7e9fd446702c9dc40ca2800d9b' },
 };
 /** 判断が要った行（tools/build_v5_schedule.py ADJUSTMENTS と同じ。REPORT §判断） */
+// 【UATFix】本番 UAT 後の修正（data/voice_v5/uat_patch.json = tools/v5_uat_patch.py）。修正した行・削除した行の確認は tests/uatfix_phase.test.mjs
+const UAT = JSON.parse(read('data/voice_v5/uat_patch.json'));
+const UAT_ROWS = new Set([...Object.keys(UAT.modify), ...Object.keys(UAT.remove)].map(Number));
 const ADJ = { '56/train': { end: 630 }, '56/ship': { end: 630 }, '57/ship': { start: 660, end: 690 }, '318/train': { end: 945 }, '318/ship': { end: 945 }, '110/ship': { end: 990 }, '215/ship': { end: 390 }, '349/ship': { end: 630 } };
 
 /* ---------------------------------------------------------------------- */
@@ -93,7 +96,7 @@ test('音声監査：新規 279 本はすべて manifest にあり、ファイ�
   }
   assert.equal(ids.size, 279);
   // ファイル名の重複なし（audio/voice/v5 の 279 本）
-  const files = readdirSync(root + 'audio/voice/v5', { recursive: true }).map(String).filter((f) => f.endsWith('.mp3')).map((f) => f.split(/[\\/]/).pop());
+  const files = readdirSync(root + 'audio/voice/v5', { recursive: true }).map(String).filter((f) => f.endsWith('.mp3')).map((f) => f.split(/[\\/]/).pop()).filter((f) => !/_u\d+\.mp3$/.test(f)); // 【UATFix】UAT の再収録 29 本（<人物>_<HHMM>_u<行>）は除く
   assert.equal(files.length, 279);
   assert.equal(new Set(files).size, 279);
   // 既存 99 本：ファイル名・sha256 は Full Voice の時のまま（上書きしていない）
@@ -129,7 +132,7 @@ test('音声監査：master の全 360 行（通常）は、車両・時間帯�
   const rowVoice = {};
   for (const [k, e] of Object.entries(manifest)) if (e.scene_type === 'normal') rowVoice[e.master_row] = k;
   let n = 0;
-  for (const r of MASTER.filter((x) => x.scene_type.startsWith('通常'))) {
+  for (const r of MASTER.filter((x) => x.scene_type.startsWith('通常') && !UAT_ROWS.has(x.row))) { // 【UATFix】UAT で直した行は uatfix_phase で確認
     const vid = rowVoice[r.row];
     assert.ok(vid, `row ${r.row}`);
     for (const v of ['train', 'ship']) {
@@ -148,7 +151,7 @@ test('音声監査：master の全 360 行（通常）は、車両・時間帯�
       n++;
     }
   }
-  assert.equal(n, 359 + 356);
+  assert.equal(n, 359 + 356 - 2 * UAT_ROWS.size); // 【UATFix】UAT で直した行（列車・船の両方）を除く（旧：359 + 356）
   // 時刻が重複する行（C 10:00 の 2 行）は削除していない：列車・船とも row 56、船だけ row 57（11:00 へ）
   assert.equal(cat.resolve(getResidentState('C', 600, 'ship'), 'ship'), 'C_1000_r056');
   assert.equal(cat.resolve(getResidentState('C', 660, 'ship'), 'ship'), '02_monkey_normal_09');
@@ -167,12 +170,13 @@ test('スケジュール：master に無い時間は自分の部屋で睡眠（�
     }
   }
   // リンさん：0:30–0:45 だけラウンジ（その間 Room1 は空室で開く）
+  //   【UATFix】0:00–1:00 は Room1 で起きている（Anki）→ 1:00 から睡眠。夜中の 15 分のラウンジは 4:30–4:45（旧：29 / 30 / 45 / 35 / 50）
   for (const v of ['train', 'ship']) {
-    assert.equal(getResidentState('rin', 29, v).sleeping, true);
-    assert.equal(getResidentState('rin', 30, v).location, 'Dining & Lounge');
-    assert.equal(getResidentState('rin', 45, v).sleeping, true);
-    assert.equal(getRoomState('Room1', 35, v).locked, false);
-    assert.equal(getRoomState('Room1', 50, v).locked, true);
+    assert.equal(getResidentState('rin', 269, v).sleeping, true); // 【UATFix】旧：29
+    assert.equal(getResidentState('rin', 270, v).location, 'Dining & Lounge'); // 【UATFix】旧：30
+    assert.equal(getResidentState('rin', 285, v).sleeping, true); // 【UATFix】旧：45
+    assert.equal(getRoomState('Room1', 275, v).locked, false); // 【UATFix】旧：35
+    assert.equal(getRoomState('Room1', 290, v).locked, true); // 【UATFix】旧：50
     assert.equal(getResidentState('tiger', 600, v).sleeping, true, 'Sy は 8:00–13:00 睡眠（夜行性）');
   }
 });
@@ -203,7 +207,7 @@ test('煙の色：赤・紫・緑は色相で分かれる（明度・彩度だ�
   const dist = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
   assert.ok(dist(H.red, H.purple) > 60 && dist(H.red, H.green) > 60 && dist(H.green, H.purple) > 60, JSON.stringify(H));
   assert.equal(MEAL_SMOKE.mystery_purple_curry, 'purple');
-  assert.equal(MEAL_SMOKE.mystery_green_smoothie, 'green');
+  assert.equal(MEAL_SMOKE.mystery_green_smoothie, 'blue'); // 【UATFix】20:30 のスムージーの煙は青（旧：'green'）
   // カレーライス：皿 + ごはん + ルウ（料理は低い皿）。スムージー：背の高い容器（グラス）+ ストロー
   const curry = buildMealGeometry(THREE, 'mystery_purple_curry');
   const sm = buildMealGeometry(THREE, 'mystery_green_smoothie');

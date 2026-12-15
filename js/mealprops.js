@@ -28,7 +28,7 @@ import { LOUNGE_BAY } from './interior/layout.js'; // 【Phase A】列車 Dining
 export const MEAL_TYPES = Object.freeze(['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green', 'mystery_purple_curry', 'mystery_green_smoothie']); // 【FullVoiceV5】紫の煙のカレーライス・緑の煙のスムージー
 
 /** 煙の色（料理の子として出す演出）。煙の無い meal type は無い（null） */
-export const MEAL_SMOKE = Object.freeze({ mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'green' }); // 【FullVoiceV5】紫・スムージーの緑
+export const MEAL_SMOKE = Object.freeze({ mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'blue' }); // 【FullVoiceV5】紫。【UATFix】20:30 のスムージーの煙は青（旧：'green'。グラス・中身・meal type 名は変えない）
 
 /** meal prop を出してよい場所（schedule location） */
 export const MEAL_LOCATIONS = Object.freeze(['Dining & Lounge', 'View Room', 'Aft Observation Deck']);

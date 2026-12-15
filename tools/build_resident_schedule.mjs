@@ -36,12 +36,12 @@ export const OUT_PATH = join(ROOT, 'js/interior/data/residentschedule.js');
 /** 乗り物ごとの TSV・場所の語彙・部屋（Room Lock の対象） */
 export const VEHICLE_CONFIG = {
   train: {
-    tsv: join(ROOT, 'data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv'),
+    tsv: join(ROOT, 'data/residents/dht_express_resident_schedule_train_v5.tsv'), // 【FullVoiceV5】v5（40 コマ）。tools/build_v5_schedule.py が master CSV から作る（旧：*_train_with_dynamic_lock.tsv）
     rooms: ['Room1', 'Room2', 'Room3'],
     locations: ['Room1', 'Room2', 'Room3', 'Corridor', 'View Room', 'Dining & Lounge'],
   },
   ship: {
-    tsv: join(ROOT, 'data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv'),
+    tsv: join(ROOT, 'data/residents/dht_express_resident_schedule_ship_v5.tsv'), // 【FullVoiceV5】v5（40 コマ）。tools/build_v5_schedule.py が master CSV から作る（旧：*_ship_with_dynamic_lock.tsv）
     rooms: ['Room1', 'Room2', 'Room3', 'Room4'],
     locations: ['Room1', 'Room2', 'Room3', 'Room4', 'Aft Observation Deck', 'View Room', 'Dining & Lounge'],
   },
