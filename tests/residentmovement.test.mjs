@@ -185,12 +185,13 @@ test('ResidentMover：船は Aft Observation Deck（Corridor では歩かない�
   assert.equal(M.status.squirrel.movement, 'static');
   // 【schedule 改定】Dさんは甲板に来ない（08:30 は Dining & Lounge）
   assert.equal(getResidentState('pony', 510, 'ship').location, 'Dining & Lounge');
-  assert.equal(getResidentState('rabbit', 330, 'ship').location, 'Aft Observation Deck');
+  assert.equal(getResidentState('rabbit', 600, 'ship').location, 'Aft Observation Deck'); // 【Collection】船の M の 5:00 台は列車と同じ自分の部屋・10:00 から Aft（旧：330）
   // 【Phase 4C】Y と M はどちらも STARBOARD。schedule では同時に来ないが、万一同時に来たら後から来た M は静止（route を 2 人で使わない）
   M.onPlaced(I.characters.rabbit, 'Aft Observation Deck');
   assert.equal(M.status.rabbit.movement, 'stationary');
   assert.match(M.status.rabbit.reason, /route STARBOARD occupied by dog/);
   // 05:30 の実際の組み合わせ（Y は甲板にいない）：A = PORT・M = STARBOARD で 2 人とも patrol
+  //   【Collection】v5 の schedule では 5:00 台の A・M は自分の部屋（S が PORT を歩く）。ここは route の排他の確認として残す
   M.onPlaced(Y, 'Room2');
   M.onPlaced(I.characters.rabbit, 'Aft Observation Deck');
   assert.equal(M.status.rabbit.movement, 'patrol');

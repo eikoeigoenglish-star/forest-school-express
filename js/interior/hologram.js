@@ -260,6 +260,11 @@ export class Hologram {
     g.font = `700 18px ui-monospace, Menlo, monospace`;
     g.fillStyle = GOLD;
     g.fillText(getScheduleTime().label, CW / 2, 292);
+    if (getScheduleTime().overridden) { // 【Collection】TIME SETTINGS（または確認用の ?time）で時刻を固定している間：小さく「時刻設定中」
+      g.font = this._font(700, 12);
+      g.fillStyle = AQUA;
+      g.fillText('時刻設定中', CW / 2, 310);
+    }
   }
 
   /**

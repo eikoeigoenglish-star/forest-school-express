@@ -67,7 +67,7 @@ def main():
     # 【UATFix】再収録 28 本（バイト列のままコピー。名前は v5 と同じ規則 <人物>_<HHMM>_u<行>）
     if a.uat:
         names = {unicodedata.normalize('NFC', f): os.path.join(d, f) for d in a.uat for f in os.listdir(d)}  # 受領 ZIP のファイル名は NFD（macOS）
-        for vid, src in {**UAT.RERECORD_FILES, **UAT.RERECORD2_FILES, **UAT.RERECORD3_FILES}.items():  # 【UATFix2】追加の 2 本も【UATFix3】しりとりの 3 本も
+        for vid, src in {**UAT.RERECORD_FILES, **UAT.RERECORD2_FILES, **UAT.RERECORD3_FILES, **UAT.RERECORD4_FILES}.items():  # 【UATFix2】追加の 2 本も【UATFix3】しりとりの 3 本も【Collection】3 本も
             who = vid.split('_')[0]
             os.makedirs(os.path.join(V5DIR, who), exist_ok=True)
             shutil.copyfile(names[unicodedata.normalize('NFC', src)], os.path.join(V5DIR, who, vid + '.mp3'))

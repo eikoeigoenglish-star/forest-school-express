@@ -41,6 +41,7 @@ import { Hologram } from './hologram.js';
 import { signageFor } from './data/signage.js';
 import { sharedDohentai } from './data/dohentai.js';
 import { RESIDENTS } from './data/residents.js';
+import { getDialogueCollection } from '../collection/dialoguecollection.js'; // 【Collection】会話を開いたら取得済みに
 import { H, WALL, COMP, COMPARTMENTS, CORRIDOR, DOOR, LOUNGE, LOUNGE_DOOR, LOUNGE_BAY, CREW_DOOR, SPAWN, ZONES, JUMP_POINTS, MENU_ZONES, VIEW, STAIR, CROSS, zoneAt } from './layout.js';
 import { TouchControls } from './touch.js';
 import { REASON_TEXT } from './roomaccess.js';
@@ -1369,6 +1370,7 @@ export class TrainInterior {
     this.yawOffset = 0;
     this._showLine();
     this.$talk.classList.add('is-on');
+    getDialogueCollection()?.recordState(ch.schedule, this.kind); // 【Collection】字幕を表示した時点で取得（通常会話だけ。音声の有無・ミュートは問わない）
     this.voice?.onTalkOpen(ch); // 【Voice】テキストは上で即全文表示。同時にボイス（読み込み中なら完了後に自動再生）
   }
 

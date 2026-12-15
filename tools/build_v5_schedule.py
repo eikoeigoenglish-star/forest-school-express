@@ -99,6 +99,8 @@ def load():
         r['s'], r['e'] = m.get('start', r['s']), m.get('end', r['e'])
         if 'location' in m:
             r['location'] = m['location']
+        if 'vehicle' in m:  # 【Collection】列車専用の行を船にも置く
+            r['vehicle'] = m['vehicle']
         if 'text' in m:
             r['text'] = m['text']
         if 'note' in m:
@@ -190,7 +192,7 @@ def main():
     json.dump(maps, open(OUT_ROWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     # 【UATFix】テスト・監査用に、当てた修正の一覧を JSON でも残す（正は tools/v5_uat_patch.py）
     json.dump({'modify': {str(k): v for k, v in UAT.MODIFY.items()}, 'remove': {str(k): v for k, v in UAT.REMOVE.items()}, 'add': UAT.ADD, 'rest': UAT.REST,
-               'rerecordFiles': UAT.RERECORD_FILES, 'rerecord2Files': UAT.RERECORD2_FILES, 'rerecord3Files': UAT.RERECORD3_FILES},  # 【UATFix3】rerecord3Files  # 【UATFix2】rerecord2Files
+               'rerecordFiles': UAT.RERECORD_FILES, 'rerecord2Files': UAT.RERECORD2_FILES, 'rerecord3Files': UAT.RERECORD3_FILES, 'rerecord4Files': UAT.RERECORD4_FILES},  # 【UATFix3】rerecord3Files【Collection】rerecord4Files  # 【UATFix2】rerecord2Files
               open(os.path.join(ROOT, 'data/voice_v5/uat_patch.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 

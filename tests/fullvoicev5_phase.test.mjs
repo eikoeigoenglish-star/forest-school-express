@@ -151,10 +151,13 @@ test('音声監査：master の全 360 行（通常）は、車両・時間帯�
       n++;
     }
   }
-  assert.equal(n, 359 + 356 - 2 * UAT_ROWS.size); // 【UATFix】UAT で直した行（列車・船の両方）を除く（旧：359 + 356）
+  // 【UATFix】UAT で直した行（列車・船の両方）を除く（旧：359 + 356）
+  // 【Collection】列車専用・船専用の行も UAT の表で直したので、行ごとに master の車両の数だけ除く（旧：- 2 * UAT_ROWS.size）
+  const uatPairs = MASTER.filter((x) => x.scene_type.startsWith('通常') && UAT_ROWS.has(x.row)).reduce((k, x) => k + x.vehicle.split('/').length, 0);
+  assert.equal(n, 359 + 356 - uatPairs);
   // 時刻が重複する行（C 10:00 の 2 行）は削除していない：列車・船とも row 56、船だけ row 57（11:00 へ）
   assert.equal(cat.resolve(getResidentState('C', 600, 'ship'), 'ship'), 'C_1000_r056');
-  assert.equal(cat.resolve(getResidentState('C', 660, 'ship'), 'ship'), '02_monkey_normal_09');
+  assert.equal(cat.resolve(getResidentState('C', 660, 'ship'), 'ship'), '02_monkey_normal_04'); // 【Collection】船も列車の版（会話の共通化。旧：'02_monkey_normal_09' の「甲板」版）
 });
 
 test('スケジュール：master に無い時間は自分の部屋で睡眠（深夜 15 分だけのラウンジの前後も）。Lock は正式ルールのまま', () => {

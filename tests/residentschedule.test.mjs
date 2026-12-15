@@ -25,9 +25,10 @@ test('generated data module is in sync with BOTH TSVs (single source of truth, d
   // 【UATFix】UAT 後の修正（行の追加・分割・削除・M の休憩）：列車 382 行・船 379 行（旧 377 / 374）
   // 【UATFix3】10:15–10:30 のしりとり（リンさん・C の行を分割）：列車 384 行・船 381 行（旧 382 / 379）
   assert.equal(R.SCHEDULE_SOURCES.train.rows, 384);
-  assert.equal(R.SCHEDULE_SOURCES.ship.rows, 381);
+  // 【Collection】船に列車専用だった S 16:00・A 6:00・M 10:00 の行を追加し、Y の睡眠の行が Lock の変わり目で分かれる：船 385 行（旧 381）
+  assert.equal(R.SCHEDULE_SOURCES.ship.rows, 385);
   assert.equal(RAW.train.length, 384);
-  assert.equal(RAW.ship.length, 381);
+  assert.equal(RAW.ship.length, 385); // 【Collection】旧 381
   assert.throws(() => renderModule({ train: TSV.train }), /missing TSV for ship/, 'never generate only one vehicle');
 });
 
@@ -106,7 +107,7 @@ test('Lock times match the spec (train §10 / ship §11), including nap locks', 
   assert.deepEqual(VALID.ship.lockTimes, {
     Room1: ['01:00–04:30', '04:45–05:00'], // 【UATFix】
     Room2: ['00:00–05:00'],
-    Room3: ['00:00–06:00'],
+    Room3: ['00:00–05:00'], // 【Collection】A・M が 5:00 から自分の部屋で起きている（列車と同じ）→ 5:00 に開く（旧：'00:00–06:00'）
     Room4: ['00:00–05:00', '08:00–12:00'],
   });
 });
@@ -215,8 +216,9 @@ test('boundaries: half-open intervals on both vehicles', () => {
   assert.equal(R.getRoomState('Room1', m('0430'), 'train').locked, false);
   assert.equal(R.getRoomState('Room1', m('0444'), 'train').locked, false);
   assert.equal(R.getRoomState('Room1', m('0445'), 'train').locked, true);
-  assert.equal(R.getRoomState('Room3', m('0559'), 'ship').locked, true);
-  assert.equal(R.getRoomState('Room3', m('0600'), 'ship').locked, false);
+  // 【Collection】船の Room3 は 5:00 に開く（A・M が起きて自分の部屋にいる。旧：0559 true / 0600 false）
+  assert.equal(R.getRoomState('Room3', m('0459'), 'ship').locked, true);
+  assert.equal(R.getRoomState('Room3', m('0500'), 'ship').locked, false);
   assert.equal(R.getRoomState('Room4', m('1159'), 'ship').locked, true);
   assert.equal(R.getRoomState('Room4', m('1200'), 'ship').locked, false);
 });
@@ -293,7 +295,7 @@ test('API: shared resident IDs, aliases, invalid minutes, caching per vehicle, n
   assert.deepEqual([s.location, s.startMinutes, s.endMinutes, s.dialogue], ['Room2', 990, 1020, 'Mさんは山城で足腰を鍛えているんですね。今度一緒に登ってみたいです。']);
   assert.deepEqual([R.getResidentState('S', 930, 'train').location, R.getResidentState('S', 930, 'train').dialogue], ['Corridor', '歩数計を持たずに散歩すると、ちょっと損した気分になるんですよね。運動量は変わらないんですけど。']);
   assert.equal(R.getResidentState('S', 1005, 'ship').location, 'Room2');
-  assert.equal(R.getResidentState('S', 975, 'ship').location, 'Aft Observation Deck');
+  assert.equal(R.getResidentState('S', 975, 'ship').location, 'Room2'); // 【Collection】船も列車と同じ 16:00–16:30 Room2（旧：'Aft Observation Deck'）
   assert.equal(R.getResidentState('S', 975, 'train').location, 'Room2');
   const c = createScheduleClock({ search: '?time=1645&km=750' }).getScheduleTime();
   assert.equal(R.getAllResidentStates(c.minutesOfDay, 'ship'), R.getAllResidentStates(1005, 'ship'));

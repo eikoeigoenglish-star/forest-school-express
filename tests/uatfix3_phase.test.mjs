@@ -12,6 +12,7 @@ import { resolvePlacement, VISITOR_PLACEMENTS, PLAY_PLACEMENTS, BODY_RADIUS } fr
 import { ROOM1_DESK, COMPARTMENTS } from '../js/interior/layout.js';
 import { CAB } from '../js/interior/shiplayout.js';
 import { UATFIX3_CHANGED_FILES, revertUATFix3 } from './fixtures/uatfix3/revert.mjs';
+import { revertCollection } from './fixtures/collection/revert.mjs'; // 【Collection】
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (f) => readFileSync(root + f, 'utf8');
@@ -140,23 +141,31 @@ test('差分の範囲：変えたのは schedule の生成物・voice manifest�
   copyFileSync(root + 'js/scheduleclock.js', join(d, 'js/scheduleclock.js'));
   writeFileSync(join(d, 'js/interior/data/residentschedule.js'), baseText('js/interior/data/residentschedule.js'));
   const B = await import('file://' + join(d, 'js/residentschedule.js'));
+  // 【Collection】UATFix3 の版（後の会話コレクションの差分を戻したもの）と UATFix2 の版を比べる（旧：今の resolver・manifest）
+  const d3 = mkdtempSync(join(tmpdir(), 'uatfix3v3-'));
+  mkdirSync(join(d3, 'js/interior/data'), { recursive: true });
+  copyFileSync(root + 'js/residentschedule.js', join(d3, 'js/residentschedule.js'));
+  copyFileSync(root + 'js/scheduleclock.js', join(d3, 'js/scheduleclock.js'));
+  writeFileSync(join(d3, 'js/interior/data/residentschedule.js'), revertCollection(read('js/interior/data/residentschedule.js')));
+  const N = await import('file://' + join(d3, 'js/residentschedule.js'));
+  const manifest = JSON.parse(revertCollection(read('audio/voice_manifest.json')));
   const sy = (id, m) => id === 'tiger' && ((m >= 210 && m < 240) || m >= 1350); // Sy の夜の Dining & Lounge（3:30–4:00・22:30–24:00）
   const diff = [];
   for (const v of VEH) for (const id of RESIDENT_IDS) for (let m = 0; m < 1440; m++) {
-    const a = getResidentState(id, m, v);
+    const a = N.getResidentState(id, m, v);
     const b = B.getResidentState(id, m, v);
     if (JSON.stringify([a.location, a.sleeping, a.locked, a.dialogue, a.startMinutes, a.endMinutes]) !== JSON.stringify([b.location, b.sleeping, b.locked, b.dialogue, b.startMinutes, b.endMinutes])) diff.push([v, id, m]);
   }
   // 10:00–10:15 は区間の終わり（endMinutes）が 10:30 → 10:15 に変わるだけ（セリフ・場所は同じ）
   assert.ok(diff.every(([, id, m]) => (['rin', 'monkey', 'squirrel'].includes(id) && m >= 600 && m < 630) || sy(id, m)), JSON.stringify(diff.slice(0, 3)));
   for (const [v, id, m] of diff.filter(([, id, m]) => sy(id, m))) {
-    const a = getResidentState(id, m, v), b = B.getResidentState(id, m, v);
+    const a = N.getResidentState(id, m, v), b = B.getResidentState(id, m, v);
     assert.deepEqual([a.dialogue, a.startMinutes, a.endMinutes], [b.dialogue, b.startMinutes, b.endMinutes], 'Sy はセリフ・時刻は同じで場所だけ');
     assert.equal(b.location, v === 'train' ? 'Corridor' : 'Aft Observation Deck');
     assert.equal(a.location, 'Dining & Lounge');
   }
   for (const [v, id, m] of diff.filter(([, id, m]) => m < 615 && !sy(id, m))) {
-    const a = getResidentState(id, m, v), b = B.getResidentState(id, m, v);
+    const a = N.getResidentState(id, m, v), b = B.getResidentState(id, m, v);
     assert.deepEqual([a.location, a.dialogue, a.startMinutes], [b.location, b.dialogue, b.startMinutes]);
   }
   const base = JSON.parse(baseText('audio/voice_manifest.json'));

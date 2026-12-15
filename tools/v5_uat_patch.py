@@ -60,9 +60,36 @@ RERECORD3_FILES = {
     'S_1015_u099': 'Squirrel-2026-12-15-22-31-Cパイセン_岡山愛が強すぎて負けちゃいましたね_もう一回やりましょうか_chuckling.mp3',
 }
 
+# 【Collection】会話の列車・船の共通化に合わせた再収録 3 本（2026-12-16 受領。audio_source = 'rerecord_collection'）
+RERECORD4_FILES = {
+    'Rin_0700_u008': 'rin-2026-12-15-21-32-さて_AIエージェントに今日は何をさせようかしら_excited.mp3',
+    'D_1430_u275': 'Foal-2026-12-15-23-53-淑女検定があったら_リンさんにも受けてもらいたいですね_どんな問題が出るんでしょうか_.mp3',
+    'M_1330_u357': 'Rabbit-2026-12-15-23-54-Aさんは夜更かしが好きみたいですね_私は朝から体を動かす方が好きです_.mp3',
+    'S_2000_u119': 'Squirrel-2026-12-16-00-17-リン師匠に使う英単語なら_デミュアよりインコリッジブルの方がよさそうですね_Mさんにも教えてあげ.mp3',  # 2026-12-16 00:19 追加
+}
+
 H = lambda h, m=0: h * 60 + m
 
 MODIFY = {
+    # ---- 【Collection】列車・船の会話の共通化（会話コレクション：列車だけでも船だけでも全会話を取得できる）----
+    #   列車専用の既存音声 3 本を船にも置き（Corridor → 船は Aft）、船だけ延長していた直前の行を列車と同じ終了時刻へ戻す。
+    #   'end' を書いた行は v5 の ADJUSTMENTS（船の延長）より優先（tools/build_v5_schedule.py）
+    59: {'vehicle': 'train/ship', 'location': 'Corridor (train) / Aft Observation Deck (ship)'},   # C 11:00「ちょっと歩いてこよっと」（船の「甲板」版 row 57 は外す）
+    111: {'vehicle': 'train/ship'},                                                                # S 16:00–16:30 Room2「今日はもう十分歩きました」
+    110: {'end': H(16)},                                                                           # S 15:30 の散歩（船は 16:30 まで延長していた）
+    216: {'vehicle': 'train/ship', 'location': 'Corridor (train) / Aft Observation Deck (ship)'},  # A 06:00「朝は静かでいいわね…」
+    215: {'end': H(6), 'location': 'Room3'},                                                       # A 05:30（船は Aft・6:30 まで延長していた）→ 列車と同じ自分の部屋
+    214: {'location': 'Room3'},                                                                    # A 05:00（船は Aft）→ 自分の部屋
+    350: {'vehicle': 'train/ship', 'location': 'Corridor (train) / Aft Observation Deck (ship)'},  # M 10:00「朝は体を動かしたくなるんです…」
+    349: {'end': H(10)},                                                                           # M 09:30 View Room（船は 10:30 まで延長していた）
+    340: {'location': 'Room3'}, 341: {'location': 'Room3'}, 342: {'location': 'Room3'}, 343: {'location': 'Room3'},  # M 05:00–07:00（船は Aft）→ 自分の部屋
+    88: {'location': 'Corridor (train) / Aft Observation Deck (ship)'},                            # S 05:00「あと何往復しようかな」（船は Room2）→ 船も散歩
+    89: {'location': 'Corridor (train) / Aft Observation Deck (ship)'},                            # S 05:30「一日一万歩…」
+    # ---- 【Collection】再収録 3 本（時間帯・場所は変えない）----
+    8: {'voice': 'Rin_0700_u008', 'voiceSource': 'rerecord_collection'},  # 字幕は master のまま（読みを字幕に合わせた再収録）
+    275: {'text': '淑女検定があったら、リンさんにも受けてもらいたいですね。どんな問題が出るんでしょうか。', 'voice': 'D_1430_u275', 'voiceSource': 'rerecord_collection'},
+    357: {'text': 'Aさんは夜更かしが好きみたいですね。私は朝から体を動かす方が好きです。', 'voice': 'M_1330_u357', 'voiceSource': 'rerecord_collection'},
+    119: {'voice': 'S_2000_u119', 'voiceSource': 'rerecord_collection'},  # S 20:00 の音声だけ差し替え（字幕は master のまま：demure / incorrigible）
     # ---- リンさん ----
     14: {'end': H(10, 15)},  # 【UATFix3】「机の上は触らないで」（既存音声）は 10:00–10:15 だけ。10:15 からは行 408（しりとり）
     3: {'start': H(4, 30), 'end': H(4, 45)},  # 深夜の目覚め（ラウンジ 15 分）0:30 → 4:30（音声はそのまま）
@@ -114,6 +141,7 @@ MODIFY = {
 }
 
 REMOVE = {
+    57: '【Collection】C の船の「ちょっと甲板を歩こうっと」（02_monkey_normal_09）。列車の版 row 59 を船でも使う（会話の共通化）',
     358: 'M 14:00–14:30 七尾城（運動を 14:00 へ移すため削除。ご指示）',
     371: 'M 20:00–20:30 松本城（20:00–21:00 を再収録の 1 行に統合。ご指示の時間割）',
     372: 'M 20:30–21:00 Dさんの資格試験（同上）',

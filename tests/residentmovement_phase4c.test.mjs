@@ -153,7 +153,7 @@ test('Ship STARBOARD assignment：M・Y・H', () => {
   for (const [x, z] of ROUTES.ship.STARBOARD) assert.ok(z < 4.07); // 右舷（-Z）側
 });
 
-test('Ship：同時に歩くのは A+M（05:00–07:00）・S+M（16:00–17:00）だけ。同じ route を同時に 2 人が使う分 = 0。Aft の walker は 2 人以下', () => {
+test('Ship：同時に歩く住人はいない（【Collection】旧：A+M（05:00–07:00）・S+M（16:00–17:00）だけ）。同じ route を同時に 2 人が使う分 = 0。Aft の walker は 2 人以下', () => {
   const pairs = {};
   for (let m = 0; m < 1440; m++) {
     const w = inZone('ship', m);
@@ -163,7 +163,9 @@ test('Ship：同時に歩くのは A+M（05:00–07:00）・S+M（16:00–17:00�
     for (const n of Object.values(byRoute)) assert.ok(n <= 1, `ship ${m} same route ${w}`);
     if (w.length === 2) { const k = w.map((id) => CODE[id]).sort().join('+'); pairs[k] = (pairs[k] ?? 0) + 1; }
   }
-  assert.deepEqual(pairs, { 'A+M': 120, 'M+S': 30 }); // 【UATFix】M の 15:30–16:00 の運動を 14:00 へ移した（S+M は 16:00–16:30 だけ。旧：60）
+  // 【UATFix】M の 15:30–16:00 の運動を 14:00 へ移した（S+M は 16:00–16:30 だけ。旧：60）
+  // 【Collection】船の時間割を列車にそろえた（A・M の 5:00 台は自分の部屋・S の 16:00 は Room2）→ 船も同時に歩くのは 0 分（旧：{ 'A+M': 120, 'M+S': 30 }）
+  assert.deepEqual(pairs, {});
 });
 
 test('Ship route 完全非交差：PORT / STARBOARD は path・曲がり角・端点・折り返しを共有しない（中心線 z 4.07 の両側）', () => {
@@ -328,30 +330,31 @@ test('vehicle switch：列車と船の mover は別。船の patrol は船の ro
   for (let i = 0; i < 400; i++) MS.update(0.05);
   const trainPts = new Set(Object.values(ROUTES.train)), shipPts = new Set(Object.values(ROUTES.ship));
   assert.deepEqual([...MT.patrols.keys()], ['rabbit']);
-  assert.deepEqual([...MS.patrols.keys()].sort(), ['rabbit', 'squirrel']);
+  assert.deepEqual([...MS.patrols.keys()].sort(), ['rabbit']); // 【Collection】船の S の 16:00 は列車と同じ Room2（旧：['rabbit', 'squirrel']）
   for (const p of MT.patrols.values()) assert.ok(trainPts.has(p.pts) && !shipPts.has(p.pts));
   for (const p of MS.patrols.values()) assert.ok(shipPts.has(p.pts) && !trainPts.has(p.pts));
   assert.ok(T.characters.rabbit.group.position.x < 9 && S.characters.rabbit.group.position.x > 14.8);
   MT.dispose();
   assert.equal(MT.patrols.size, 0);
   assert.ok(!T.characters.rabbit.moving);
-  assert.equal(MS.patrols.size, 2); // 列車の dispose は船に影響しない
+  assert.equal(MS.patrols.size, 1); // 列車の dispose は船に影響しない（【Collection】旧：2）
 });
 
 test('movement zone culling：見えない間は進まない（update しない）、見えると続きから進む', () => {
   const I = mock('ship');
   const M = new ResidentMover(I);
+  // 【Collection】船の 5:30 に甲板を歩くのは列車と同じ S だけ（旧：A・M の 2 人）
   syncAt(I, M, hhmm('0530'));
-  assert.deepEqual([...M.patrols.keys()].sort(), ['cat', 'rabbit']);
+  assert.deepEqual([...M.patrols.keys()].sort(), ['squirrel']);
   for (let i = 0; i < 20; i++) M.update(0.05);
   const s0 = Object.fromEntries([...M.patrols].map(([id, p]) => [id, p.state.s]));
-  for (const id of ['cat', 'rabbit']) I.characters[id].group.visible = false;
+  for (const id of ['squirrel']) I.characters[id].group.visible = false;
   for (let i = 0; i < 100; i++) M.update(0.05);
   assert.equal(M.updatedCount, 0);
   for (const [id, p] of M.patrols) assert.equal(p.state.s, s0[id]);
-  for (const id of ['cat', 'rabbit']) I.characters[id].group.visible = true;
+  for (const id of ['squirrel']) I.characters[id].group.visible = true;
   for (let i = 0; i < 10; i++) M.update(0.05);
-  assert.equal(M.updatedCount, 2);
+  assert.equal(M.updatedCount, 1);
   for (const [id, p] of M.patrols) { const d = Math.abs(p.state.s - s0[id]); assert.ok(d > 0 && d <= p.speed * 0.5 + 1e-9, `${id} ${d}`); }
 });
 
@@ -379,7 +382,8 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
     // 【FullVoiceV5】v5 の承認済みの表（tests/fixtures/fullvoicev5/lock_intervals_v5.csv・tools/build_v5_fixtures.mjs）。旧：schedule_revision/lock_intervals_after_revision.csv
     // 【UATFix】UAT 後の表（tests/fixtures/uatfix/lock_intervals_uatfix.csv：リンさんの睡眠 1:00〜・夜中の 15 分は 4:30。旧：fullvoicev5/lock_intervals_v5.csv）
     // 【UATFix3】Sy の夜の Dining & Lounge を反映した表（tests/fixtures/uatfix3/lock_intervals_uatfix3.csv。Lock 区間は UATFix と同じ。旧：uatfix/lock_intervals_uatfix.csv）
-    const csv = readFileSync(fromRoot('tests/fixtures/uatfix3/lock_intervals_uatfix3.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.match(/^(\w+),(\w+),"([^"]*)"/)).filter((m) => m[1] === v);
+    // 【Collection】会話の共通化（船の 5:00 台・16:00）を反映した表（tests/fixtures/collection/lock_intervals_collection.csv。旧：uatfix3/lock_intervals_uatfix3.csv）
+    const csv = readFileSync(fromRoot('tests/fixtures/collection/lock_intervals_collection.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.match(/^(\w+),(\w+),"([^"]*)"/)).filter((m) => m[1] === v);
     assert.equal(csv.length, v === 'train' ? 3 : 4);
     for (const [, , room, after] of csv) assert.equal(r.lockTimes[room].join(' / '), after, `${v} ${room}`);
     // Lock = 「1 人以上・全員睡眠中」と TSV の Lock 列が全分一致
@@ -390,7 +394,8 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
   // 【FullVoiceV5】v5 の表（tests/fixtures/fullvoicev5/movement_occupancy_v5.csv）。旧：schedule_revision/movement_occupancy_by_minute.csv
   // 【UATFix】UAT 後の表（tests/fixtures/uatfix/movement_occupancy_uatfix.csv。旧：fullvoicev5/movement_occupancy_v5.csv）
   // 【UATFix3】Sy は 3:30–4:00・22:30–24:00 に Corridor / Aft にいない（tests/fixtures/uatfix3/movement_occupancy_uatfix3.csv。旧：uatfix/movement_occupancy_uatfix.csv）
-  const rows = readFileSync(fromRoot('tests/fixtures/uatfix3/movement_occupancy_uatfix3.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
+  // 【Collection】tests/fixtures/collection/movement_occupancy_collection.csv（旧：uatfix3/movement_occupancy_uatfix3.csv）
+  const rows = readFileSync(fromRoot('tests/fixtures/collection/movement_occupancy_collection.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
   assert.equal(rows.length, 1440);
   let maxT = 0, maxS = 0;
   for (const [m, , tc, tr, sc, sr] of rows) {
@@ -403,5 +408,5 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
     maxS = Math.max(maxS, s.length);
   }
   assert.equal(maxT, 1); // 【FullVoiceV5】列車 15:30–16:00 の S+M（旧：1）。歩くのは 1 人（上の Train route coverage）。【UATFix】S+M の重なりを解消（旧：2）
-  assert.equal(maxS, 2);
+  assert.equal(maxS, 1); // 【Collection】船の甲板も同時に 1 人まで（列車と同じ時間割。旧：2）
 });

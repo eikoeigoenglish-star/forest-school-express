@@ -270,9 +270,10 @@ test('ホログラム（train.js）：E / 調べる → 起動音と同時に総
 /* ---------------------------------------------------------------------- */
 /* 7〜9. 総合メニュー                                                      */
 /* ---------------------------------------------------------------------- */
-test('総合メニュー：順番は プロモーションビデオ → DOHENTAI RANKING → 旅人ラジオ → ゲーム（config。HTML に書かない）', () => {
-  assert.deepEqual(PORTAL_MENU.map((m) => m.id), ['promotion', 'ranking', 'radio', 'game']);
-  assert.deepEqual(PORTAL_MENU.map((m) => m.title), ['プロモーションビデオ', 'DOHENTAI RANKING', '旅人ラジオ', 'ゲーム']);
+test('総合メニュー：順番は プロモーションビデオ → DOHENTAI RANKING → 旅人ラジオ → DIALOGUE COLLECTION → ゲーム → TIME SETTINGS（config。HTML に書かない）', () => {
+  // 【Collection】旅人ラジオとゲームの間に DIALOGUE COLLECTION、最後に TIME SETTINGS（旧：['promotion', 'ranking', 'radio', 'game']）
+  assert.deepEqual(PORTAL_MENU.map((m) => m.id), ['promotion', 'ranking', 'radio', 'collection', 'game', 'time']);
+  assert.deepEqual(PORTAL_MENU.map((m) => m.title), ['プロモーションビデオ', 'DOHENTAI RANKING', '旅人ラジオ', 'DIALOGUE COLLECTION', 'ゲーム', 'TIME SETTINGS']);
   assert.ok(Object.isFrozen(PORTAL_MENU));
   assert.doesNotMatch(html, /プロモーションビデオ|旅人ラジオ|portal__tile/, 'index.html に項目を書かない（portal.js が config から作る）');
   assert.match(portalJs, /this\.config\.menu;\n {4}this\.\$body\.innerHTML = `<ul class="portal__menu"/);
@@ -284,7 +285,8 @@ test('総合メニュー：閉じ方は × / Esc / 背景。下の画面から�
   assert.match(portalJs, /if \(k === 'Escape' \|\| e\.code === 'Escape'\) \{[\s\S]{0,200}this\.back\(\);/);
   assert.match(portalJs, /if \(this\._downOnBackdrop && !this\.modal\) this\.back\(\);/);
   // back：プレイヤー → 一覧、一覧 → 総合メニュー、総合メニュー → 閉じる
-  assert.match(portalJs, /back\(\) \{\n {4}if \(!this\.isOpen\) return;\n {4}if \(this\.modal\) return this\._closeMedia\(true\);\n {4}if \(this\.view !== 'menu'\) return this\._show\('menu'\);\n {4}this\.close\(\);/);
+  // 【Collection】キャラクター別の会話一覧 → DIALOGUE COLLECTION（VIEW_PARENT）、それ以外の一覧 → 総合メニュー（旧：this._show('menu')）
+  assert.match(portalJs, /back\(\) \{\n {4}if \(!this\.isOpen\) return;\n {4}if \(this\.modal\) return this\._closeMedia\(true\);\n {4}if \(this\.view !== 'menu'\) return this\._show\(VIEW_PARENT\[this\.view\] \?\? 'menu'\);[^\n]*\n {4}this\.close\(\);/);
   // z-index：歯車（25）・車内 HUD（10）より上、音声設定（40）より下
   assert.match(css, /position: fixed; inset: 0; z-index: 35;/);
   // スマートフォン：縦 1 列
@@ -568,7 +570,8 @@ test('media：閉じたら停止・src を外す・listener をすべて外す�
   assert.equal(el.paused, true, '閉じた後は play しない');
   assert.equal(sys.bgm.held, false);
   // ポータルを閉じる・画面遷移ではプレイヤーも閉じる
-  assert.match(portalJs, /close\(\) \{\n {4}if \(!this\.isOpen\) return false;\n {4}this\._closeMedia\(\);/);
+  // 【Collection】閉じる前に DIALOGUE COLLECTION の音声・時計の更新も止める（旧：isOpen の判定の直後に _closeMedia）
+  assert.match(portalJs, /close\(\) \{\n {4}if \(!this\.isOpen\) return false;\n {4}this\._stopVoice\('portal-close'\);[^\n]*\n {4}this\._stopTick\(\);\n {4}this\._closeMedia\(\);/);
   assert.match(portalJs, /this\.session\?\.close\(\);\n {4}this\.session = null;/);
 });
 

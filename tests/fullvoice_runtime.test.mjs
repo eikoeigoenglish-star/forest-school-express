@@ -577,7 +577,8 @@ test('train.js のフックは【Voice】の 8 行だけ（既存の行は変更
   const lines = t.split('\n').filter((l) => l.includes('【Voice】'));
   assert.equal(lines.length, 8);
   assert.match(t, /_primaryAction\(\) \{\n {4}if \(this\.talk && this\.voice\?\.onRepeatKey\(this\.talk\.ch\)\) return;/);
-  assert.match(t, /this\._showLine\(\);\n {4}this\.\$talk\.classList\.add\('is-on'\);\n {4}this\.voice\?\.onTalkOpen\(ch\);/);
+  // 【Collection】字幕の表示と onTalkOpen の間に会話コレクションの記録（1 行）を挟む（旧：_showLine → is-on → onTalkOpen が連続）
+  assert.match(t, /this\._showLine\(\);\n {4}this\.\$talk\.classList\.add\('is-on'\);\n {4}getDialogueCollection\(\)\?\.recordState\(ch\.schedule, this\.kind\);[^\n]*\n {4}this\.voice\?\.onTalkOpen\(ch\);/);
   assert.match(t, /_closeTalk\(\) \{\n {4}this\.talk = null;\n {4}this\.\$talk\?\.classList\.remove\('is-on'\);\n {4}if \(!this\._voiceKeep\) this\.voice\?\.onTalkClose\(\);/);
   assert.match(t, /this\._voiceKeep = true;[^\n]*\n {4}if \(this\.talk\?\.ch === c && !\(c\.moving && zone === c\.roomId\)\) this\._closeTalk\(\);\n {4}this\._voiceKeep = false;/);
   assert.match(t, /this\._updatePrompt\(\);\n {4}this\.voice\?\.tick\(\);/);

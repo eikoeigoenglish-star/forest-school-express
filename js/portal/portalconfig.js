@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------------------
  * 番組・ゲーム・メニューの項目はここに書く（HTML に個別に書かない）。配列へ 1 件足すだけで一覧に出る。
  *
- *   PORTAL_MENU     … 総合メニューの項目（順番どおりに表示。今は 4 つで固定：プロモーションビデオ → DOHENTAI RANKING → 旅人ラジオ → ゲーム）
+ *   PORTAL_MENU     … 総合メニューの項目（順番どおりに表示：プロモーションビデオ → DOHENTAI RANKING → 旅人ラジオ → DIALOGUE COLLECTION → ゲーム → TIME SETTINGS）【Collection】
  *   PROMOTION_VIDEO … プロモーションビデオ（MP4 は添付のバイト列そのまま）
  *   RADIO_EPISODES  … 旅人ラジオの番組（第 2 回以降はここへ 1 件ずつ足す）
  *     id             … 一意の id（'episode-002' など）
@@ -24,7 +24,10 @@ export const PORTAL_MENU = Object.freeze([
   Object.freeze({ id: 'promotion', no: '01', title: 'プロモーションビデオ', en: 'PROMOTION MOVIE', caption: 'FOREST SCHOOL EXPRESS の CM（0:39）', icon: 'movie' }),
   Object.freeze({ id: 'ranking', no: '02', title: 'DOHENTAI RANKING', en: 'RANKING', caption: 'リンさんへの「ド変態」カウンター', icon: 'ranking' }),
   Object.freeze({ id: 'radio', no: '03', title: '旅人ラジオ', en: 'TRAVELER RADIO', caption: '旅の途中で聴く番組', icon: 'radio' }),
-  Object.freeze({ id: 'game', no: '04', title: 'ゲーム', en: 'GAMES', caption: 'COMING SOON', icon: 'game' }),
+  // 【Collection】旅人ラジオとゲームの間に DIALOGUE COLLECTION、最後に TIME SETTINGS（旧：ゲームは '04'・項目は 4 つ）
+  Object.freeze({ id: 'collection', no: '04', title: 'DIALOGUE COLLECTION', en: 'DIALOGUE COLLECTION', caption: '聞いた会話を集める', icon: 'collection' }),
+  Object.freeze({ id: 'game', no: '05', title: 'ゲーム', en: 'GAMES', caption: 'COMING SOON', icon: 'game' }),
+  Object.freeze({ id: 'time', no: '06', title: 'TIME SETTINGS', en: 'TIME SETTINGS', caption: '車内・船内の時刻を設定', icon: 'clock' }),
 ]);
 
 export const PROMOTION_VIDEO = Object.freeze({

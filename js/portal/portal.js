@@ -7,6 +7,9 @@
  *                 ポータルの最前面に出すため、表示中だけ要素をポータルの中へ移し、閉じたら元の場所へ戻す）
  *   radio      … 旅人ラジオの番組一覧（config の RADIO_EPISODES から作る）
  *   game       … ゲーム一覧（config の GAMES から作る。今は COMING SOON）
+ *   collection … 【Collection】DIALOGUE COLLECTION：全体・キャラクター別の取得状況（会話 ID 台帳から数える。件数はハードコードしない）
+ *   collection-char … 【Collection】キャラクター別の会話一覧（取得済み：時間帯・字幕全文・音声の再生／未取得：時間帯だけ・字幕は伏せる）
+ *   time       … 【Collection】TIME SETTINGS（車内・船内の生活時間を設定・実時間に戻す。timecontrol.js）
  *   promotion  … 動画プレイヤー（総合メニューの上のモーダル。<video controls>）
  *   radio-player … 音声プレイヤー（番組一覧の上のモーダル。<audio> + 自前の操作）
  * 閉じ方：総合メニューは 右上の ×・Esc・背景のクリック / タップ。下の画面は「戻る」で 1 つ前へ（Esc も 1 つ前へ）。
@@ -18,6 +21,8 @@
  */
 import { PORTAL_MENU, PROMOTION_VIDEO, RADIO_EPISODES, GAMES, radioList, gameList, formatTime } from './portalconfig.js';
 import { MediaSession } from './mediasession.js';
+import { RESIDENTS } from '../interior/data/residents.js'; // 【Collection】キャラクターの名前・アイコン（絵文字）
+import { hhmm } from '../collection/dialoguecollection.js'; // 【Collection】
 
 const ICONS = {
   movie: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="5" width="18.4" height="14" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.1v5.8c0 .4.4.6.8.4l4.6-2.9c.3-.2.3-.6 0-.8l-4.6-2.9c-.4-.2-.8 0-.8.4z" fill="currentColor"/></svg>',
@@ -34,21 +39,36 @@ const ICONS = {
   vol: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
   full: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  collection: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-3.6 3v-3H4.5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.5 9.2h1a2 2 0 0 1 2 2v5.3a2 2 0 0 1-2 2h-.8v2.3l-2.9-2.3h-4.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 9.4h7M6 12h4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.6" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.8v5l3.4 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 2.6h4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>',
   wave: '<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M2 20h10l4-10 5 22 5-28 5 30 5-20 4 10h10l4-6 4 12 4-16 4 18 4-10 4 4h10l4-8 4 14 4-12 4 6h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-const VIEW_TITLES = { menu: '車内エンタメ', ranking: 'DOHENTAI RANKING', radio: '旅人ラジオ', game: 'ゲーム' };
-const VIEW_EN = { menu: 'ONBOARD ENTERTAINMENT', ranking: 'RANKING', radio: 'TRAVELER RADIO', game: 'GAMES' };
+const VIEW_TITLES = { menu: '車内エンタメ', ranking: 'DOHENTAI RANKING', radio: '旅人ラジオ', game: 'ゲーム', collection: 'DIALOGUE COLLECTION', 'collection-char': 'DIALOGUE COLLECTION', time: 'TIME SETTINGS' }; // 【Collection】
+const VIEW_EN = { menu: 'ONBOARD ENTERTAINMENT', ranking: 'RANKING', radio: 'TRAVELER RADIO', game: 'GAMES', collection: '会話コレクション', 'collection-char': '会話コレクション', time: '車内・船内の時刻' }; // 【Collection】
+/** 【Collection】1 つ前の画面（「戻る」・Esc）。書いていない画面は総合メニューへ */
+const VIEW_PARENT = { 'collection-char': 'collection' };
+/** 【Collection】場所の表示名 */
+const PLACE = { Room1: 'Room 1', Room2: 'Room 2', Room3: 'Room 3', Room4: 'Room 4', Corridor: 'Corridor', 'View Room': 'View Room', 'Dining & Lounge': 'Dining & Lounge', 'Aft Observation Deck': 'Aft Observation Deck' };
 
 export class HologramPortal {
   /**
-   * @param {{ parent?: HTMLElement, doc?: Document, getAudio?: () => object | null, config?: { menu?: object[], promotion?: object, radio?: object[], games?: object[] }, now?: () => Date }} [opts]
+   * @param {{ parent?: HTMLElement, doc?: Document, getAudio?: () => object | null, config?: { menu?: object[], promotion?: object, radio?: object[], games?: object[] }, now?: () => Date,
+   *   getCollection?: () => object | null, timeControl?: object | null, getVehicle?: () => string | null }} [opts]
+   *   【Collection】getCollection … DIALOGUE COLLECTION（collection/dialoguecollection.js）／timeControl … TIME SETTINGS（timecontrol.js）／getVehicle … 今の乗り物（場所の表示）
    */
   constructor(opts = {}) {
     const d = (this.doc = opts.doc ?? document);
     this.getAudio = opts.getAudio ?? (() => null);
+    this.getCollection = opts.getCollection ?? (() => null); // 【Collection】
+    this.timeControl = opts.timeControl ?? null; // 【Collection】
+    this.getVehicle = opts.getVehicle ?? (() => null); // 【Collection】
+    this.collChar = null; // 【Collection】一覧を開いているキャラクター
+    this._tick = null; // 【Collection】時計・再生状態の更新（画面を開いている間だけ）
     this.config = { menu: PORTAL_MENU, promotion: PROMOTION_VIDEO, radio: RADIO_EPISODES, games: GAMES, ...(opts.config ?? {}) };
     this.now = opts.now ?? (() => new Date());
     this.isOpen = false;
@@ -227,6 +247,8 @@ export class HologramPortal {
   /** すべて閉じる（再生中の動画・ラジオも止めて BGM を戻す） */
   close() {
     if (!this.isOpen) return false;
+    this._stopVoice('portal-close'); // 【Collection】コレクションの音声を止める
+    this._stopTick();
     this._closeMedia();
     this._hideRanking();
     this.isOpen = false;
@@ -246,7 +268,7 @@ export class HologramPortal {
   back() {
     if (!this.isOpen) return;
     if (this.modal) return this._closeMedia(true);
-    if (this.view !== 'menu') return this._show('menu');
+    if (this.view !== 'menu') return this._show(VIEW_PARENT[this.view] ?? 'menu'); // 【Collection】キャラクター別の一覧 → コレクション
     this.close();
   }
 
@@ -254,23 +276,31 @@ export class HologramPortal {
   select(id) {
     if (!this.isOpen) return false;
     if (id === 'promotion') return this.openPromotion();
-    if (id === 'ranking' || id === 'radio' || id === 'game') return this._show(id), true;
+    if (id === 'ranking' || id === 'radio' || id === 'game' || id === 'collection' || id === 'time') return this._show(id), true; // 【Collection】
     return false;
   }
 
   _show(view) {
     if (this.modal) this._closeMedia();
     if (view !== 'ranking') this._hideRanking();
+    if (view !== 'collection-char') this._stopVoice('view-change'); // 【Collection】一覧を離れたら音声を止める
+    this._stopTick();
     this.view = view;
     this.$root.dataset.view = view;
     this.$title.textContent = VIEW_TITLES[view] ?? '';
     this.$en.textContent = VIEW_EN[view] ?? '';
-    this.$frame.querySelector('.portal__bar .portal__back').hidden = view === 'menu';
+    const back = this.$frame.querySelector('.portal__bar .portal__back');
+    back.hidden = view === 'menu';
+    back.querySelector('span').textContent = view === 'collection-char' ? 'コレクション' : 'メニュー'; // 【Collection】
+    back.setAttribute('aria-label', view === 'collection-char' ? 'DIALOGUE COLLECTION へ戻る' : '総合メニューへ戻る');
     if (view === 'ranking') return this._showRanking();
     this.$frame.hidden = false;
     if (view === 'menu') this._renderMenu();
     else if (view === 'radio') this._renderRadioList();
     else if (view === 'game') this._renderGameList();
+    else if (view === 'collection') this._renderCollection(); // 【Collection】
+    else if (view === 'collection-char') this._renderCollectionChar();
+    else if (view === 'time') this._renderTime();
     this._focusFirst();
   }
 
@@ -297,6 +327,16 @@ export class HologramPortal {
   }
 
   _menuCaption(m) {
+    if (m.id === 'collection') { // 【Collection】取得状況（台帳から数える）
+      const c = this.getCollection();
+      if (!c) return m.caption;
+      const s = c.summary();
+      return `取得済み ${s.got} / ${s.total}（${s.rate.toFixed(1)}%）`;
+    }
+    if (m.id === 'time' && this.timeControl) { // 【Collection】
+      const t = this.timeControl.status();
+      return t.set ? `時刻設定中：${t.current}` : `実時間（JST ${t.real}）`;
+    }
     if (m.id === 'radio') {
       const playable = radioList(this.config.radio, this.now()).filter((e) => e.state === 'playable');
       const last = playable[playable.length - 1];
@@ -333,6 +373,229 @@ export class HologramPortal {
           )
           .join('')}</ul>`
       : `<div class="portal__soon"><span class="portal__sooncon">${ICONS.game}</span><b>COMING SOON</b><p>車内で遊べるミニゲームを準備中です。</p></div>`;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 【Collection】DIALOGUE COLLECTION                                    */
+  /* ------------------------------------------------------------------ */
+  _face(c) {
+    const em = RESIDENTS[c]?.emoji;
+    return `<span class="coll__face${em ? '' : ' is-rin'}" aria-hidden="true">${em ? esc(em) : 'R'}</span>`;
+  }
+
+  _name(c) {
+    return c === 'rin' ? 'リンさん' : RESIDENTS[c]?.name ?? c;
+  }
+
+  _bar(rate) {
+    return `<span class="coll__bar" aria-hidden="true"><i style="width:${Math.min(100, Math.max(0, rate))}%"></i></span>`;
+  }
+
+  _renderCollection() {
+    const c = this.getCollection();
+    if (!c) {
+      this.$body.innerHTML = `<div class="portal__soon"><span class="portal__sooncon">${ICONS.collection}</span><b>LOADING</b><p>会話の一覧を読み込めませんでした。再読み込みしてからお試しください。</p></div>`;
+      return;
+    }
+    const s = c.summary();
+    this.$body.innerHTML = `<section class="coll" aria-label="会話の取得状況">
+      <div class="coll__total" role="group" aria-label="全体の達成状況">
+        <p class="coll__cap">全体の達成状況</p>
+        <p class="coll__nums" data-coll="total"><b>${s.got}</b><span>/ ${s.total}</span><em>${s.rate.toFixed(1)}%</em></p>
+        ${this._bar(s.rate)}
+        <p class="coll__lead">キャラクターに話しかけると、その会話が取得済みになります。キャラクターを選ぶと会話の一覧を確認できます。</p>
+      </div>
+      <ul class="coll__chars" role="list">${s.characters
+        .map(
+          (p) => `<li><button type="button" class="coll__char" data-item="char" data-char="${esc(p.character)}" aria-label="${esc(this._name(p.character))} ${p.got} / ${p.total} 取得（${p.rate.toFixed(1)}%）">
+            ${this._face(p.character)}
+            <span class="coll__cname">${esc(this._name(p.character))}</span>
+            <span class="coll__cnum"><b>${p.got}</b> / ${p.total}</span>
+            <span class="coll__crate">${p.rate.toFixed(1)}%</span>
+            ${this._bar(p.rate)}
+          </button></li>`,
+        )
+        .join('')}</ul>
+    </section>`;
+  }
+
+  openCollectionChar(charId) {
+    if (!this.isOpen || !this.getCollection()) return false;
+    this.collChar = charId;
+    this._show('collection-char');
+    return true;
+  }
+
+  /** 会話の時間帯（今の乗り物の区間。乗っていなければ列車 → 船の順） */
+  _spans(d) {
+    const v = this.getVehicle() ?? null;
+    let us = (d.usages ?? []).filter((u) => u.vehicle === v);
+    if (!us.length) us = (d.usages ?? []).filter((u) => u.vehicle === 'train');
+    if (!us.length) us = d.usages ?? [];
+    return us.map((u) => `${hhmm(u.start)}–${u.end >= 1440 ? '24:00' : hhmm(u.end)}<small>${esc(PLACE[u.location] ?? u.location)}</small>`).join(' ');
+  }
+
+  _renderCollectionChar() {
+    const c = this.getCollection();
+    const id = this.collChar;
+    if (!c || !id) return this._show('collection');
+    const list = c.registry.forCharacter(id);
+    const got = list.filter((d) => c.heardAt(d.id)).length;
+    const total = list.length;
+    const rate = total ? Math.floor((got / total) * 1000) / 10 : 0;
+    this.$title.textContent = `${this._name(id)}の会話`;
+    this.$body.innerHTML = `<section class="coll coll--char">
+      <div class="coll__head">${this._face(id)}<div><p class="coll__nums"><b>${got}</b><span>/ ${total}</span><em>${rate.toFixed(1)}%</em></p>${this._bar(rate)}</div></div>
+      <p class="coll__msg" data-coll="msg" role="status" aria-live="polite"></p>
+      <ol class="coll__list" role="list">${list
+        .map((d, i) => {
+          const at = c.heardAt(d.id);
+          const date = at ? new Date(at) : null;
+          const ds = date && !Number.isNaN(date.getTime()) ? `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')} 取得` : '取得済み';
+          return at
+            ? `<li class="dlg is-got" data-dialogue="${esc(d.id)}">
+                <p class="dlg__time"><span class="dlg__no">${String(i + 1).padStart(2, '0')}</span>${this._spans(d)}</p>
+                <p class="dlg__text">${esc(d.text)}</p>
+                <p class="dlg__foot"><button type="button" class="dlg__play" data-act="dlg-play" data-voice="${esc(d.voiceId)}" data-char="${esc(id)}" aria-label="音声を再生">${ICONS.play}<span>再生</span></button><small>${ds}</small></p>
+              </li>`
+            : `<li class="dlg is-locked" data-dialogue="${esc(d.id)}">
+                <p class="dlg__time"><span class="dlg__no">${String(i + 1).padStart(2, '0')}</span>${this._spans(d)}</p>
+                <p class="dlg__text" aria-label="未取得の会話">${ICONS.lock}<span>？？？　この時間帯に話しかけると取得できます</span></p>
+              </li>`;
+        })
+        .join('')}</ol>
+    </section>`;
+    this._startTick(() => this._renderPlayState());
+  }
+
+  /** コレクションの音声：既存の会話ボイスのチャンネル（同時に 1 本・音量・ON / OFF の設定どおり） */
+  _playVoice(voiceId, charId) {
+    const sys = this.getAudio();
+    const msg = this.$body.querySelector('[data-coll="msg"]');
+    const say = (t) => msg && (msg.textContent = t);
+    if (!sys?.player || !sys.catalog) return say('音声の準備ができていません。少し待ってからもう一度お試しください。');
+    if (!sys.settings?.voiceEnabled) return say('キャラクターボイスが OFF です（歯車の音声設定で ON にできます）。');
+    const cur = sys.player.current;
+    if (cur?.owner === this && cur.voiceId === voiceId && sys.player.isActive(cur)) {
+      sys.player.stop('collection-stop');
+      return this._renderPlayState();
+    }
+    say('');
+    sys.player.play(voiceId, { charId, owner: this });
+    this._renderPlayState();
+  }
+
+  _stopVoice(reason) {
+    const p = this.getAudio()?.player;
+    if (p && p.current?.owner === this) p.stop(reason);
+  }
+
+  _renderPlayState() {
+    const p = this.getAudio()?.player;
+    const cur = p?.current;
+    const playing = cur && cur.owner === this && p.isActive(cur) ? cur.voiceId : null;
+    for (const b of this.$body.querySelectorAll('[data-act="dlg-play"]')) {
+      const on = b.dataset.voice === playing;
+      if (b.classList.contains('is-playing') === on) continue;
+      b.classList.toggle('is-playing', on);
+      b.innerHTML = on ? `${ICONS.stop}<span>停止</span>` : `${ICONS.play}<span>再生</span>`;
+      b.setAttribute('aria-label', on ? '再生を停止' : '音声を再生');
+    }
+  }
+
+  _startTick(fn, ms = 250) {
+    this._stopTick();
+    this._tick = setInterval(() => {
+      try {
+        fn();
+      } catch (e) {
+        console.warn('[portal] 更新でエラー', e);
+      }
+    }, ms);
+  }
+
+  _stopTick() {
+    if (this._tick) clearInterval(this._tick);
+    this._tick = null;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 【Collection】TIME SETTINGS                                          */
+  /* ------------------------------------------------------------------ */
+  _renderTime() {
+    const tc = this.timeControl;
+    if (!tc) {
+      this.$body.innerHTML = '<p class="portal__empty">TIME SETTINGS は使えません</p>';
+      return;
+    }
+    const t = tc.status();
+    const [h, m] = t.current.split(':');
+    const opts = (n, sel) => Array.from({ length: n }, (_, i) => String(i).padStart(2, '0')).map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join('');
+    this.$body.innerHTML = `<section class="tset" aria-label="車内・船内の時刻">
+      <div class="tset__clocks">
+        <div class="tset__clock"><small>現在の実時間（JST）</small><b data-tset="real">${t.real}</b></div>
+        <div class="tset__clock${t.set ? ' is-set' : ''}" data-tset="curbox"><small>車内・船内の時刻</small><b data-tset="cur">${t.current}</b><span class="tset__badge" data-tset="badge">${t.set ? '時刻設定中' : '実時間'}</span></div>
+      </div>
+      <div class="tset__pick" role="group" aria-label="設定する時刻">
+        <label class="tset__field"><span>時</span><select data-tset="h" aria-label="時（00〜23）">${opts(24, h)}</select></label>
+        <span class="tset__colon" aria-hidden="true">:</span>
+        <label class="tset__field"><span>分</span><select data-tset="m" aria-label="分（00〜59）">${opts(60, m)}</select></label>
+      </div>
+      <div class="tset__steps" role="group" aria-label="時刻を少しずつ変える">
+        <button type="button" class="pmodal__tool" data-act="time-step" data-step="-60">−1時間</button>
+        <button type="button" class="pmodal__tool" data-act="time-step" data-step="-15">−15分</button>
+        <button type="button" class="pmodal__tool" data-act="time-step" data-step="-1">−1分</button>
+        <button type="button" class="pmodal__tool" data-act="time-step" data-step="1">+1分</button>
+        <button type="button" class="pmodal__tool" data-act="time-step" data-step="15">+15分</button>
+        <button type="button" class="pmodal__tool" data-act="time-step" data-step="60">+1時間</button>
+      </div>
+      <div class="tset__acts">
+        <button type="button" class="tset__apply" data-act="time-apply" data-item="time-apply">この時刻にする</button>
+        <button type="button" class="tset__reset" data-act="time-reset" data-item="time-reset">実時間に戻す</button>
+      </div>
+      <p class="tset__msg" data-tset="msg" role="status" aria-live="polite"></p>
+      <p class="tset__note">キャラクターの居場所・セリフ・睡眠・部屋のロック・イベントが、設定した時刻のものになります。設定した時刻は「実時間に戻す」まで進みません。<br>現実の日付・旅の進み具合・DOHENTAI カウンター・会話の取得日時は変わりません。ページを再読み込みすると実時間に戻ります。</p>
+    </section>`;
+    this._startTick(() => this._renderTimeClocks(), 1000);
+  }
+
+  _renderTimeClocks() {
+    const tc = this.timeControl;
+    if (!tc || this.view !== 'time') return;
+    const t = tc.status();
+    const q = (k) => this.$body.querySelector(`[data-tset="${k}"]`);
+    q('real').textContent = t.real;
+    q('cur').textContent = t.current;
+    q('badge').textContent = t.set ? '時刻設定中' : '実時間';
+    q('curbox').classList.toggle('is-set', t.set);
+  }
+
+  _timeStep(step) {
+    const h = this.$body.querySelector('[data-tset="h"]');
+    const m = this.$body.querySelector('[data-tset="m"]');
+    const v = (((Number(h.value) * 60 + Number(m.value) + step) % 1440) + 1440) % 1440;
+    h.value = String(Math.floor(v / 60)).padStart(2, '0');
+    m.value = String(v % 60).padStart(2, '0');
+  }
+
+  _timeApply() {
+    const tc = this.timeControl;
+    const h = Number(this.$body.querySelector('[data-tset="h"]').value);
+    const m = Number(this.$body.querySelector('[data-tset="m"]').value);
+    const ok = tc?.set({ hour: h, minute: m });
+    this.$body.querySelector('[data-tset="msg"]').textContent = ok ? `車内・船内の時刻を ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} にしました。` : '時刻を設定できませんでした。';
+    this._renderTimeClocks();
+  }
+
+  _timeReset() {
+    const tc = this.timeControl;
+    tc?.reset();
+    const t = tc?.status();
+    this.$body.querySelector('[data-tset="msg"]').textContent = `実時間（JST ${t?.current ?? ''}）に戻しました。`;
+    const [h, m] = (t?.current ?? '00:00').split(':');
+    this.$body.querySelector('[data-tset="h"]').value = h;
+    this.$body.querySelector('[data-tset="m"]').value = m;
+    this._renderTimeClocks();
   }
 
   /* ------------------------------------------------------------------ */
@@ -510,7 +773,12 @@ export class HologramPortal {
       this.$audio.muted = !this.$audio.muted;
       return this._renderRadio();
     }
+    if (act === 'dlg-play') return this._playVoice(b.dataset.voice, b.dataset.char); // 【Collection】
+    if (act === 'time-step') return this._timeStep(Number(b.dataset.step));
+    if (act === 'time-apply') return this._timeApply();
+    if (act === 'time-reset') return this._timeReset();
     const item = b.dataset.item;
+    if (item === 'char') return this.openCollectionChar(b.dataset.char); // 【Collection】
     if (item === 'episode') return this.openEpisode(b.dataset.episode);
     if (item) return this.select(item);
   }
@@ -545,7 +813,7 @@ export class HologramPortal {
       return;
     }
     if (k === 'Tab') this._trapTab(e);
-    else if (!this.modal && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k) && this.view !== 'ranking') this._moveFocus(e);
+    else if (!this.modal && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k) && this.view !== 'ranking' && !(e.target?.tagName === 'SELECT')) this._moveFocus(e); // 【Collection】時刻の選択（select）の ↑↓ はそのまま
     else if (this.modal === 'radio-player' && (e.code === 'Space' || k === ' ') && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof HTMLInputElement)) {
       e.preventDefault();
       this.session?.toggle();
@@ -555,7 +823,7 @@ export class HologramPortal {
 
   _focusables() {
     const scope = this.modal ? this._modalEl() : this.view === 'ranking' ? this.$rank : this.$frame;
-    return [...scope.querySelectorAll('button:not([disabled]), input:not([disabled]), video[controls]')].filter((el) => !el.closest('[hidden]') && el.offsetParent !== null);
+    return [...scope.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), video[controls]')] // 【Collection】select も.filter((el) => !el.closest('[hidden]') && el.offsetParent !== null);
   }
 
   _trapTab(e) {
@@ -577,7 +845,7 @@ export class HologramPortal {
   }
 
   snapshot() {
-    return { isOpen: this.isOpen, view: this.view, modal: this.modal, opens: this.opens, episode: this.episode?.id ?? null, session: this.session?.snapshot() ?? null, rankingShown: !this.$rank.hidden };
+    return { isOpen: this.isOpen, view: this.view, modal: this.modal, opens: this.opens, episode: this.episode?.id ?? null, session: this.session?.snapshot() ?? null, rankingShown: !this.$rank.hidden, collChar: this.collChar }; // 【Collection】collChar
   }
 }
 

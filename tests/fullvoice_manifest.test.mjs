@@ -22,9 +22,9 @@ const LEGACY = Object.keys(manifest).filter((k) => /^\d\d_/.test(k));
 test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル参照可能（sha256 も manifest と一致）', () => {
   const ids = Object.keys(manifest);
   assert.equal(LEGACY.length, 99);
-  assert.equal(ids.length, 378 + 29 + 2 + 3); // 【FullVoiceV5】旧：99。【UATFix】再収録 29 本を追加（旧：378）。【UATFix2】+ 2 本（旧：378 + 29）。【UATFix3】+ 3 本（旧：378 + 29 + 2）
-  assert.equal(new Set(ids).size, 378 + 29 + 2 + 3); // 【UATFix】旧：378。【UATFix2】旧：378 + 29。【UATFix3】旧：378 + 29 + 2
-  assert.equal(cat.size, 378 + 29 + 2 + 3); // 【UATFix】旧：378。【UATFix2】旧：378 + 29。【UATFix3】旧：378 + 29 + 2
+  assert.equal(ids.length, 378 + 29 + 2 + 3 + 4); // 【Collection】+ 4 本（旧：378 + 29 + 2 + 3）。 【FullVoiceV5】旧：99。【UATFix】再収録 29 本を追加（旧：378）。【UATFix2】+ 2 本（旧：378 + 29）。【UATFix3】+ 3 本（旧：378 + 29 + 2）
+  assert.equal(new Set(ids).size, 378 + 29 + 2 + 3 + 4); // 【Collection】旧：378 + 29 + 2 + 3。 【UATFix】旧：378。【UATFix2】旧：378 + 29。【UATFix3】旧：378 + 29 + 2
+  assert.equal(cat.size, 378 + 29 + 2 + 3 + 4); // 【Collection】旧：378 + 29 + 2 + 3。 【UATFix】旧：378。【UATFix2】旧：378 + 29。【UATFix3】旧：378 + 29 + 2
   assert.deepEqual(cat.errors, []);
   const files = new Set();
   const v5files = new Set();
@@ -51,7 +51,7 @@ test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル
   assert.equal(files.size, 99); // 【FullVoiceV5】既存 99 本はそのまま
   const v5Disk = readdirSync(root + 'audio/voice/v5', { recursive: true }).filter((f) => String(f).endsWith('.mp3')).map((f) => `voice/v5/${String(f).replace(/\\/g, '/')}`).sort();
   assert.deepEqual(v5Disk, [...v5files].sort());
-  assert.equal(v5files.size, 279 + 29 + 2 + 3); // 【UATFix】再収録 29 本（voice/v5/<人物>/<人物>_<HHMM>_u<行>.mp3）を追加（旧：279）。【UATFix2】+ 2 本（旧：279 + 29）。【UATFix3】+ 3 本（旧：279 + 29 + 2）
+  assert.equal(v5files.size, 279 + 29 + 2 + 3 + 4); // 【Collection】+ 4 本（旧：279 + 29 + 2 + 3）。 【UATFix】再収録 29 本（voice/v5/<人物>/<人物>_<HHMM>_u<行>.mp3）を追加（旧：279）。【UATFix2】+ 2 本（旧：279 + 29）。【UATFix3】+ 3 本（旧：279 + 29 + 2）
   // URL は manifest の場所から解決（index.html からの相対）
   assert.equal(VOICE_MANIFEST_URL, './audio/voice_manifest.json');
   assert.equal(cat.urlFor('01_rin_normal_01'), 'http://x/audio/voice/01_rin_normal_01.mp3');
@@ -59,7 +59,7 @@ test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル
 
 test('場面の内訳：通常 81・出発前（prelaunch）9・元日（newyear）9。9 人それぞれに prelaunch と newyear が 1 本ずつ', () => {
   const by = (t) => Object.values(manifest).filter((e) => e.scene_type === t);
-  assert.equal(by('normal').length, 81 + 279 + 29 + 2 + 3); // 【FullVoiceV5】既存 81 + 新規 279（旧：81）。【UATFix】+ 再収録 29（旧：81 + 279）。【UATFix2】+ 2（旧：81 + 279 + 29）。【UATFix3】+ 3（旧：81 + 279 + 29 + 2）
+  assert.equal(by('normal').length, 81 + 279 + 29 + 2 + 3 + 4); // 【Collection】+ 4（旧：81 + 279 + 29 + 2 + 3）。 【FullVoiceV5】既存 81 + 新規 279（旧：81）。【UATFix】+ 再収録 29（旧：81 + 279）。【UATFix2】+ 2（旧：81 + 279 + 29）。【UATFix3】+ 3（旧：81 + 279 + 29 + 2）
   assert.equal(LEGACY.filter((k) => manifest[k].scene_type === 'normal').length, 81);
   assert.equal(by('prelaunch').length, 9);
   assert.equal(by('newyear').length, 9);
@@ -129,7 +129,8 @@ test('manifest の usages は schedule の区間と 1 対 1（vehicle・start・
   // 【FullVoiceV5】v5 のセリフのある区間：列車 359 + 船 356 = 715（旧：176 - 18 = 158）
   // 【UATFix】列車・船それぞれ +4（追加 7 区間 − 削除 3 区間）= 723（旧：359 + 356）
   // 【UATFix3】列車・船それぞれ +2（10:15–10:30 のリンさん・C の区間）= 727（旧：363 + 360）
-  assert.equal(n, 365 + 362);
+  // 【Collection】船に列車専用だった S 16:00・A 6:00・M 10:00 の 3 区間を追加（C 11:00 は船も列車の版）= 730（旧：365 + 362）
+  assert.equal(n, 365 + 365);
 });
 
 test('Train / Ship 共用音声：同じ voiceId を列車と船の両方の区間で使う（例：リンさん 05:00 Dining & Lounge）', () => {
@@ -141,17 +142,19 @@ test('Train / Ship 共用音声：同じ voiceId を列車と船の両方の区�
   assert.ok(shared.length >= 60, `${shared.length}`);
 });
 
-test('Train / Ship 別音声：同じ住人・同じ時刻でも乗り物ごとに別の voiceId（C 11:00 列車 Corridor / 10:00 船 Aft Observation Deck など）', () => {
+test('Train / Ship 共通音声：同じ住人・同じ時刻は列車・船で同じ voiceId（【Collection】旧：C 11:00 列車 Corridor / 船 Aft で別の voiceId）', () => {
   // 【FullVoiceV5】v5：C 11:00–11:30 は列車 Corridor「ちょっと歩いてこよっと」/ 船 Aft「ちょっと甲板を歩こうっと」（master の船 10:00 は Room1 訪問と重なるため 11:00 に置いた。REPORT §判断）
   //   10:00 は列車・船とも Room1 の訪問（新規 C_1000_r056）。旧：船 10:00 Aft / 列車 10:00 Room2
   assert.equal(cat.resolve(getResidentState('monkey', 660, 'train'), 'train'), '02_monkey_normal_04');
-  assert.equal(cat.resolve(getResidentState('monkey', 660, 'ship'), 'ship'), '02_monkey_normal_09');
+  assert.equal(cat.resolve(getResidentState('monkey', 660, 'ship'), 'ship'), '02_monkey_normal_04'); // 【Collection】船も列車の版（旧：'02_monkey_normal_09' の「甲板」版）
   assert.equal(cat.resolve(getResidentState('monkey', 600, 'train'), 'train'), 'C_1000_r056');
   assert.equal(cat.resolve(getResidentState('monkey', 600, 'ship'), 'ship'), 'C_1000_r056');
   const trainOnly = [...SW.used].filter(([, a]) => a.every((x) => x.v === 'train')).map(([k]) => k);
   const shipOnly = [...SW.used].filter(([, a]) => a.every((x) => x.v === 'ship')).map(([k]) => k);
-  assert.ok(trainOnly.includes('02_monkey_normal_04') && trainOnly.includes('06_cat_normal_02') && trainOnly.includes('09_rabbit_normal_04'));
-  assert.ok(shipOnly.includes('02_monkey_normal_09'));
+  // 【Collection】列車だけ・船だけの通常音声は 0 本（旧：列車だけ 02_monkey_normal_04・06_cat_normal_02・09_rabbit_normal_04 など／船だけ 02_monkey_normal_09）
+  assert.deepEqual(trainOnly, []);
+  assert.deepEqual(shipOnly, []);
+  assert.equal(getResidentState('monkey', 660, 'ship').location, 'Aft Observation Deck');
 });
 
 test('PRELAUNCH_READY：出発前の固定 state → 住人ごとの prelaunch 音声（列車の自分の部屋）', () => {

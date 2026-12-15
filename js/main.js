@@ -81,6 +81,8 @@ import { initAudioSystem } from './audio/audiosystem.js'; // 【Voice】フル�
 import { WebAudioBackend } from './audio/webaudiobackend.js'; // 【Voice】
 import { AudioSettingsUI } from './audio/settingsui.js'; // 【Voice】歯車 → 音声設定モーダル
 import { initPortal } from './portal/portal.js'; // 【Portal】ホログラムの車内エンタメポータル
+import { initDialogueCollection, getDialogueCollection } from './collection/dialoguecollection.js'; // 【Collection】DIALOGUE COLLECTION
+import { TimeControl } from './timecontrol.js'; // 【Collection】TIME SETTINGS
 import { BGM_SOURCES } from './audio/bgm.js'; // 【Voice】【BGM】BGM の音源（MAP / Train・Ship）
 
 const canvas = document.getElementById('scene');
@@ -888,7 +890,21 @@ boarding.leave = async () => {
 Object.assign(app, { audio, audioUI });
 /* 【Voice:end】 */
 /* 【Portal:begin】ホログラムの「調べる」→ 車内エンタメポータル（総合メニュー・Promotion Video・DOHENTAI RANKING・旅人ラジオ・ゲーム。js/portal/*） */
-const portal = initPortal({ parent: document.getElementById('app'), getAudio: () => audio });
+/* 【Collection:begin】DIALOGUE COLLECTION（会話 ID 台帳を読み込む）・TIME SETTINGS（車内・船内の生活時間だけを固定。日付・旅程・カレンダーは変えない） */
+initDialogueCollection();
+const $timeset = document.querySelector('[data-room1="timeset"]');
+const $timesetTime = document.querySelector('[data-room1="timeset-time"]');
+const timeControl = new TimeControl({
+  onChange: (t) => {
+    if (boarding.inRoom) boarding.room?.refreshSchedule?.(); // 住人の居場所・セリフ・睡眠・Lock・料理・イベントを同じ分で引き直す（DHT.debug.setTime と同じ）
+    if ($timeset) $timeset.hidden = !t.set;
+    if ($timesetTime) $timesetTime.textContent = t.current;
+  },
+});
+app.timeControl = timeControl;
+Object.defineProperty(app, 'collection', { get: () => getDialogueCollection(), enumerable: true });
+/* 【Collection:end】 */
+const portal = initPortal({ parent: document.getElementById('app'), getAudio: () => audio, getCollection: () => getDialogueCollection(), timeControl, getVehicle: () => (boarding.inRoom ? boarding.kind : null) }); // 【Collection】getCollection・timeControl・getVehicle
 Object.assign(app, { portal });
 /* 【Portal:end】 */
 start();

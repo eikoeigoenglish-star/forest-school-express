@@ -90,7 +90,7 @@ test('リンさん 07:00：字幕は「さて、AIエージェントに今日は
     const s = getResidentState('rin', 420, v);
     assert.equal(s.dialogue, 'さて、AIエージェントに今日は何をさせようかしら。');
     assert.deepEqual([s.location, s.startMinutes, s.endMinutes], ['Room1', 420, 450]);
-    assert.equal(cat.resolve(s, v), '01_rin_normal_03');
+    assert.equal(cat.resolve(s, v), 'Rin_0700_u008'); // 【Collection】字幕どおりの読みで再収録（旧：既存音声 '01_rin_normal_03'。ファイルは残す）
   }
   assert.equal(sha('audio/voice/01_rin_normal_03.mp3'), manifest['01_rin_normal_03'].sha256);
 });

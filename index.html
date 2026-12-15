@@ -218,6 +218,8 @@
           <small data-room1="brand">FOREST SCHOOL EXPRESS</small>
           <!-- v14: 現在地 = 移動メニュー（▾ で Room 1〜3・Corridor・Dining & Lounge へ瞬時に移動） -->
           <button type="button" class="room-hud__zone" data-room1="zone-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="room-zone-menu" title="現在地（選ぶとその場所へ移動）"><b data-room1="zone">Room 2</b><i class="room-hud__chev" aria-hidden="true"></i></button>
+          <!-- 【Collection】TIME SETTINGS で車内・船内の時刻を設定している間だけ表示 -->
+          <span class="room-hud__timeset" data-room1="timeset" role="status" title="TIME SETTINGS で設定した時刻（車内エンタメのメニューで実時間に戻せます）" hidden>⏱ 時刻設定中 <b data-room1="timeset-time">--:--</b></span>
         </div>
         <ul class="room-hud__menu" id="room-zone-menu" data-room1="zone-menu" role="menu" aria-label="移動先" hidden></ul>
       </div>
