@@ -188,7 +188,8 @@ def main():
     json.dump(maps, open(OUT_ROWS, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     # 【UATFix】テスト・監査用に、当てた修正の一覧を JSON でも残す（正は tools/v5_uat_patch.py）
     json.dump({'modify': {str(k): v for k, v in UAT.MODIFY.items()}, 'remove': {str(k): v for k, v in UAT.REMOVE.items()}, 'add': UAT.ADD, 'rest': UAT.REST,
-               'rerecordFiles': UAT.RERECORD_FILES}, open(os.path.join(ROOT, 'data/voice_v5/uat_patch.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+               'rerecordFiles': UAT.RERECORD_FILES, 'rerecord2Files': UAT.RERECORD2_FILES},  # 【UATFix2】rerecord2Files
+              open(os.path.join(ROOT, 'data/voice_v5/uat_patch.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':

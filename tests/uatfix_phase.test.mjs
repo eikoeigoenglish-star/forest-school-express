@@ -158,7 +158,7 @@ test('再収録 29 本：人物・時刻・場所・表示セリフ（確定原�
 
 test('差し替えた旧音声：manifest とファイルは残し、どの区間からも引かれない（superseded_by）。ほかの音声は無変更', () => {
   const sup = Object.entries(manifest).filter(([, e]) => 'superseded_by' in e);
-  assert.equal(sup.length, 26); // 再収録で差し替え 22（Rin 13:00 の既存音声を含む）+ 削除した行 4（M 七尾城・松本城・Dさん・旧 M 19:30 は差し替え）
+  assert.equal(sup.length, 26 + 1); // 再収録で差し替え 22（Rin 13:00 の既存音声を含む）+ 削除した行 4（M 七尾城・松本城・Dさん・旧 M 19:30 は差し替え）。【UATFix2】+ S 14:00 の旧音声 S_1400_r107（旧：26）
   const used = new Set();
   for (const v of VEH) for (let m = 0; m < 1440; m++) for (const s of getAllResidentStates(m, v)) { const k = cat.resolve(s, v); if (k) used.add(k); }
   for (const [k, e] of sup) {
@@ -255,8 +255,10 @@ test('13:15–13:30 C がリンさんの PC を触る：C はオフィスチェ�
     const c = getResidentState('monkey', 795, v);
     const r = getResidentState('rin', 795, v);
     assert.deepEqual([c.location, c.startMinutes, c.endMinutes, r.location], ['Room1', 795, 810, 'Room1'], v);
-    assert.equal(c.dialogue, getResidentState('monkey', 780, v).dialogue, 'C のセリフは 13:00–13:15 の既存のもの');
-    assert.equal(cat.resolve(c, v), '02_monkey_normal_06');
+    // 【UATFix2】13:15–13:30 は専用のセリフ・再収録の音声（旧：13:00–13:15 の既存のセリフ・音声 '02_monkey_normal_06' を流用）
+    assert.equal(c.dialogue, `${STAR}先生、このパソコンで岡山ツアーの予約サイト作っていい？`);
+    assert.equal(cat.resolve(c, v), 'C_1315_u404');
+    assert.equal(cat.resolve(getResidentState('monkey', 780, v), v), '02_monkey_normal_06', '13:00–13:15 は既存のまま');
     assert.equal(getResidentState('monkey', 780, v).location, v === 'train' ? 'Room2' : 'Room2');
     const pc = resolvePlacement(v, 'monkey', 'Room1', c);
     const pr = resolvePlacement(v, 'rin', 'Room1', r);
@@ -283,7 +285,9 @@ test('13:15–13:30 C がリンさんの PC を触る：C はオフィスチェ�
     assert.ok(Math.hypot(a1.x - a2.x, a1.z - a2.z) > 1.0, `${v} talk anchors`);
     // リンさんはオフィスチェア（C）の方を向く
     const want = Math.atan2(-(pc.placement.x - p.x), -(pc.placement.z - p.z));
-    assert.ok(Math.abs(p.facing - want) < 1e-9);
+    // 【UATFix2】列車はベッドの長辺に浅く腰掛け、部屋の中央の方（少しだけオフィスチェアの方）を向く（旧：列車もオフィスチェアの方を向く）
+    if (v === 'ship') assert.ok(Math.abs(p.facing - want) < 1e-9);
+    else assert.ok(p.facing < 0 && p.facing > want, `${p.facing} ${want}`);
     // 前後（13:00–13:15・13:30–）は通常の置き場所
     for (const m of [794, 810]) {
       const s = getResidentState('rin', m, v);

@@ -235,8 +235,10 @@ export const ROOM_EVENT_PLACEMENTS = Object.freeze({
   train: Object.freeze({
     Room1: Object.freeze({
       monkey: EV(795, 810, P(RIN_TRAIN.x, 0.505, RIN_TRAIN.z, HALF, 'room1-chair', { talkOffset: RIN_TRAIN_CHAIR_TALK })),
-      // 簡易ベッド（x -6.34〜-4.66・z 2.2〜2.92・上面 0.52）の足元寄り。話しかける位置はベッドの手前の床（部屋の中央側）
-      rin: EV(795, 810, toward(-5.05, 0.52, 2.56, RIN_TRAIN, 'room1-bed', { onBed: true, talkOffset: Object.freeze({ dx: 0.1, dz: -0.78 }) })),
+      // 簡易ベッド（x -6.34〜-4.66・z 2.2〜2.92・上面 0.52）の部屋側の長辺に浅く腰掛ける（ひざ・ひざ掛けは長辺の外へ・足は床）。
+      //   【UATFix2】足元の角がひざ掛けを貫通していた → ベッドの中央寄り（x -5.45）・長辺の縁から 0.2 m（z 2.4）・部屋の中央の方を向く（少しだけオフィスチェアの方へ）
+      //   旧：toward(-5.05, 0.52, 2.56, RIN_TRAIN, …)（ベッドの奥・足元の角の方を向く）。話しかける位置はベッドの手前の床
+      rin: EV(795, 810, P(-5.45, 0.52, 2.4, -0.35, 'room1-bed', { onBed: true, talkOffset: Object.freeze({ dx: 0.25, dz: -0.85 }) })),
     }),
   }),
   ship: Object.freeze({

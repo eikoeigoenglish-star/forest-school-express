@@ -67,7 +67,7 @@ def main():
     # 【UATFix】再収録 28 本（バイト列のままコピー。名前は v5 と同じ規則 <人物>_<HHMM>_u<行>）
     if a.uat:
         names = {unicodedata.normalize('NFC', f): os.path.join(d, f) for d in a.uat for f in os.listdir(d)}  # 受領 ZIP のファイル名は NFD（macOS）
-        for vid, src in UAT.RERECORD_FILES.items():
+        for vid, src in {**UAT.RERECORD_FILES, **UAT.RERECORD2_FILES}.items():  # 【UATFix2】追加の 2 本も
             who = vid.split('_')[0]
             os.makedirs(os.path.join(V5DIR, who), exist_ok=True)
             shutil.copyfile(names[unicodedata.normalize('NFC', src)], os.path.join(V5DIR, who, vid + '.mp3'))
@@ -132,9 +132,9 @@ def main():
                 who = vid.split('_')[0]
                 p = os.path.join(V5DIR, who, vid + '.mp3')
                 man[vid] = {'file': f'voice/v5/{who}/{vid}.mp3', 'character_id': master[i - 1]['character_id'], 'character_name': NAMES[master[i - 1]['character_id']],
-                            'scene_type': 'normal', 'display_dialogue': texts[i], 'audio_source': 'rerecord_uat', 'master_row': i, 'sha256': sha(p), 'usages': []}
+                            'scene_type': 'normal', 'display_dialogue': texts[i], 'audio_source': m.get('voiceSource', 'rerecord_uat'), 'master_row': i, 'sha256': sha(p), 'usages': []}
                 row_voice[i] = vid
-                report.append({'row': i, 'voiceId': vid, 'source': 'rerecord_uat', 'file': man[vid]['file'], 'score': ''})
+                report.append({'row': i, 'voiceId': vid, 'source': man[vid]['audio_source'], 'file': man[vid]['file'], 'score': ''})
     for i in UAT.REMOVE:
         superseded[row_voice.pop(i)] = None
     for ad in UAT.ADD:
@@ -146,9 +146,9 @@ def main():
             who = vid.split('_')[0]
             p = os.path.join(V5DIR, who, vid + '.mp3')
             man[vid] = {'file': f'voice/v5/{who}/{vid}.mp3', 'character_id': ad['id'], 'character_name': NAMES[ad['id']], 'scene_type': 'normal',
-                        'display_dialogue': texts[ad['row']], 'audio_source': 'rerecord_uat', 'master_row': ad['row'], 'sha256': sha(p), 'usages': []}
+                        'display_dialogue': texts[ad['row']], 'audio_source': ad.get('voiceSource', 'rerecord_uat'), 'master_row': ad['row'], 'sha256': sha(p), 'usages': []}
             row_voice[ad['row']] = vid
-            report.append({'row': ad['row'], 'voiceId': vid, 'source': 'rerecord_uat', 'file': man[vid]['file'], 'score': ''})
+            report.append({'row': ad['row'], 'voiceId': vid, 'source': man[vid]['audio_source'], 'file': man[vid]['file'], 'score': ''})
     # 3) usages（既存の通常音声も v5 の区間で作り直す）
     for k, v in man.items():
         if v['scene_type'] == 'normal':

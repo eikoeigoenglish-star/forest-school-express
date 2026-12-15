@@ -33,7 +33,7 @@ export const SCHEDULE_RESIDENTS = [
 
 export const RESIDENT_SCHEDULES = {
   train: {
-    source: { file: "data/residents/dht_express_resident_schedule_train_v5.tsv", sha256: "f75e180397e1b7a8c9788dac7038f5666c1e958e96836d6e9ab73a4cacb9dc76", rows: 382 },
+    source: { file: "data/residents/dht_express_resident_schedule_train_v5.tsv", sha256: "408c8638880739b91c68040fe842e34485e9e67e995cb5f73bf80a8076443422", rows: 382 },
     rooms: ["Room1","Room2","Room3"],
     locations: ["Room1","Room2","Room3","Corridor","View Room","Dining & Lounge"],
     entries: [
@@ -102,7 +102,7 @@ export const RESIDENT_SCHEDULES = {
       {"id":"monkey","start":720,"end":750,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、これ食べてみて！ 赤い煙はサービスだよ！","note":"【既存収録済み・本文変更禁止】リンさんに赤い煙が出る怪しい料理をすすめながら昼食","row":64},
       {"id":"monkey","start":750,"end":780,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のために作ったんだから、全部食べてね！ おかわりもあるからね！","note":"昼食・リンさん観察","row":65},
       {"id":"monkey","start":780,"end":795,"location":"Room2","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、何してるのかな。ちょっと遊びに行ってこよっと。","note":"【既存収録済み・本文変更禁止】自由時間","row":66},
-      {"id":"monkey","start":795,"end":810,"location":"Room1","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、何してるのかな。ちょっと遊びに行ってこよっと。","note":"【UAT・新規イベント】リンさんの PC を触る（セリフ・音声は 13:00–13:15 と同じ既存のもの）","row":67},
+      {"id":"monkey","start":795,"end":810,"location":"Room1","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、このパソコンで岡山ツアーの予約サイト作っていい？","note":"【UAT・新規イベント】リンさんの PC を触る","row":67},
       {"id":"monkey","start":810,"end":840,"location":"Room2","locked":false,"sleeping":false,"dialogue":"岡山の路面電車にはチャギントンの電車もあるんだよ！ 乗りたいな。","note":"岡山の路面電車","row":68},
       {"id":"monkey","start":840,"end":870,"location":"Room2","locked":false,"sleeping":false,"dialogue":"桃太郎のお供には猿がいるけど、リスがいないんだよね。Sさんも仲間に入れてあげたいな。","note":"きびだんご","row":69},
       {"id":"monkey","start":870,"end":900,"location":"Room2","locked":false,"sleeping":false,"dialogue":"大手まんぢゅう、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生に十個買ってあげるね。自分は二十個ね！","note":"旅先のおやつ","row":70},
@@ -422,7 +422,7 @@ export const RESIDENT_SCHEDULES = {
     ],
   },
   ship: {
-    source: { file: "data/residents/dht_express_resident_schedule_ship_v5.tsv", sha256: "5116eb7bd78ade23588b21891e80bcfe70f0ea7ede814b9b4b67f2d775073d8d", rows: 379 },
+    source: { file: "data/residents/dht_express_resident_schedule_ship_v5.tsv", sha256: "c7e6c0f98314a2bc8f9d56294a2866ca3548669a087c31b1e26aaa488ffc5b10", rows: 379 },
     rooms: ["Room1","Room2","Room3","Room4"],
     locations: ["Room1","Room2","Room3","Room4","Aft Observation Deck","View Room","Dining & Lounge"],
     entries: [
@@ -491,7 +491,7 @@ export const RESIDENT_SCHEDULES = {
       {"id":"monkey","start":720,"end":750,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、これ食べてみて！ 赤い煙はサービスだよ！","note":"【既存収録済み・本文変更禁止】リンさんに赤い煙が出る怪しい料理をすすめながら昼食","row":64},
       {"id":"monkey","start":750,"end":780,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のために作ったんだから、全部食べてね！ おかわりもあるからね！","note":"昼食・リンさん観察","row":65},
       {"id":"monkey","start":780,"end":795,"location":"Room2","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、何してるのかな。ちょっと遊びに行ってこよっと。","note":"【既存収録済み・本文変更禁止】自由時間","row":66},
-      {"id":"monkey","start":795,"end":810,"location":"Room1","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、何してるのかな。ちょっと遊びに行ってこよっと。","note":"【UAT・新規イベント】リンさんの PC を触る（セリフ・音声は 13:00–13:15 と同じ既存のもの）","row":67},
+      {"id":"monkey","start":795,"end":810,"location":"Room1","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、このパソコンで岡山ツアーの予約サイト作っていい？","note":"【UAT・新規イベント】リンさんの PC を触る","row":67},
       {"id":"monkey","start":810,"end":840,"location":"Room2","locked":false,"sleeping":false,"dialogue":"岡山の路面電車にはチャギントンの電車もあるんだよ！ 乗りたいな。","note":"岡山の路面電車","row":68},
       {"id":"monkey","start":840,"end":870,"location":"Room2","locked":false,"sleeping":false,"dialogue":"桃太郎のお供には猿がいるけど、リスがいないんだよね。Sさんも仲間に入れてあげたいな。","note":"きびだんご","row":69},
       {"id":"monkey","start":870,"end":900,"location":"Room2","locked":false,"sleeping":false,"dialogue":"大手まんぢゅう、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生に十個買ってあげるね。自分は二十個ね！","note":"旅先のおやつ","row":70},

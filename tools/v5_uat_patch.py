@@ -47,6 +47,12 @@ RERECORD_FILES = {
     'M_2200_u375': 'Rabbit-2026-12-15-19-35-Cさんから、おしとやかさはアナィアレィトしろって教えてもらったわ。どういう意味かしら。.mp3',
 }
 
+# 【UATFix2】本番 UAT 後の追加修正（2026-12-15 21:59 受領）の再収録 2 本（audio_source = 'rerecord_uat2'）
+RERECORD2_FILES = {
+    'C_1315_u404': 'Baby-Monkey-2026-12-15-21-28-ド変態先生_このパソコンで岡山ツアーの予約サイト作っていい_.mp3',
+    'S_1400_u107': 'Squirrel-2026-12-15-21-45-フランス語でマルシュは歩くことにも使いますけど_マルシェは市場なんですよね_アクセント記号一つで.mp3',
+}
+
 H = lambda h, m=0: h * 60 + m
 
 MODIFY = {
@@ -65,6 +71,7 @@ MODIFY = {
     63: {'end': H(13, 15)},  # 13:00–13:15 Room2（既存のセリフ・音声のまま）
     70: {'location': 'Dining & Lounge'},  # 日生のかきおこ（既存音声のまま。場所だけ View Room → Dining & Lounge）
     # ---- Sさん ----
+    107: {'voice': 'S_1400_u107', 'voiceSource': 'rerecord_uat2'},  # 【UATFix2】marche / marché の発音を直した再収録（表示セリフは master のまま）
     104: {'text': 'お残しはダメでちゅよ〜', 'voice': 'S_1230_u104'},
     108: {'text': f'リン師匠の🥹✨付きのポスト、初めて見た方はお淑やかな人だと思うかもしれませんね。でも中身は{STAR}なんです。', 'voice': 'S_1430_u108'},
     121: {'text': 'Cさん、北木石は何キロあるんですか？ リン師匠のお家まで運んだら、いい運動になりそうですね。', 'voice': 'S_2100_u121'},
@@ -104,8 +111,9 @@ ADD = [
      'note': '【UAT・新規イベント】Cさんがリンさんの PC を触る（リンさんはベッドへ）', 'voice': 'Rin_1315_u402'},
     {'row': 403, 'id': 'rin', 'start': H(19, 15), 'end': H(19, 45), 'location': 'View Room', 'text': 'Demureをdemur？ 私はお淑やかでいたいのに。',
      'note': '【UAT】Mさんと demure の話', 'voice': 'Rin_1915_u403'},
-    {'row': 404, 'id': 'monkey', 'start': H(13, 15), 'end': H(13, 30), 'location': 'Room1', 'voiceRow': 63,
-     'note': '【UAT・新規イベント】リンさんの PC を触る（セリフ・音声は 13:00–13:15 と同じ既存のもの）'},
+    # 【UATFix2】専用のセリフ・再収録の音声（旧：'voiceRow': 63 = 13:00–13:15 の既存のセリフ・音声を流用）
+    {'row': 404, 'id': 'monkey', 'start': H(13, 15), 'end': H(13, 30), 'location': 'Room1', 'text': f'{STAR}先生、このパソコンで岡山ツアーの予約サイト作っていい？',
+     'note': '【UAT・新規イベント】リンさんの PC を触る', 'voice': 'C_1315_u404', 'voiceSource': 'rerecord_uat2'},
     {'row': 405, 'id': 'dog', 'start': H(13, 15), 'end': H(13, 30), 'location': 'Room2 (train) / Room3 (ship)',
      'text': 'あ、小腹がすく時間に「わんにゃんうさカレー」のカレー、リンさんに食べさせようかな。', 'note': '【UAT】カレーの計画', 'voice': 'Y_1315_u405'},
     {'row': 406, 'id': 'rabbit', 'start': H(19, 0), 'end': H(19, 15), 'location': 'View Room', 'text': '愛されているリンさん😂',
