@@ -15,6 +15,11 @@
  *
  * 見た目のつなぎ：モードが変わったら約 4 秒かけてライト・空・霧・海・夜景の強さを補間する。
  * 夜景系のパラメータは TOD_UNIFORMS（各モジュールのシェーダが同じ uniform オブジェクトを参照）で配る。
+ *
+ * 【TimeLook】判定に使う時刻は opts.now（UTC ミリ秒を返す関数。既定 Date.now）。main.js は TIME SETTINGS の
+ *   TimeControl.visualNow()（設定中は「今日の JST の日付 + 設定した時刻」、それ以外は実時間）を渡し、住人の
+ *   スケジュールと同じ時刻で空・照明・夜景を切り替える。日出・日没はその日の実際の日付で計算する（日付は変えない）。
+ *   refresh({ instant: true }) で時刻の変更を補間なしで即時に反映する（「実時間に戻す」も同じ）。
  */
 import * as THREE from 'three';
 
@@ -158,11 +163,12 @@ export class TimeOfDay {
   /**
    * @param {import('./environment.js').Environment} env
    */
-  constructor(env) {
+  constructor(env, opts = {}) {
     this.env = env;
+    this.now = typeof opts.now === 'function' ? opts.now : () => Date.now(); // 【TimeLook】判定に使う時刻
     const q = new URLSearchParams(location.search).get('timeMode');
     this.forced = q && MODES.includes(q.toLowerCase()) ? q.toLowerCase() : null;
-    this.info = modeAt();
+    this.info = modeAt(this.now());
     this.mode = this.forced ?? this.info.mode;
     this.look = copyLook({}, LOOKS[this.mode]);
     this.from = null;
@@ -180,7 +186,7 @@ export class TimeOfDay {
 
   /** モードを再判定（30 秒ごと）。変わったら補間を開始 */
   _check() {
-    this.info = modeAt();
+    this.info = modeAt(this.now()); // 【TimeLook】旧：modeAt()（実時間）
     const next = this.forced ?? this.info.mode;
     if (next !== this.target) {
       this.from = copyLook({}, this.look);
@@ -189,6 +195,21 @@ export class TimeOfDay {
       this.mode = next;
       for (const fn of this.listeners) fn(next, this);
     }
+  }
+
+  /**
+   * 【TimeLook】TIME SETTINGS の適用・実時間に戻したとき：時刻から判定し直し、補間せずにその時間帯の見た目へ切り替える。
+   *   同じ時間帯なら見た目は変えない（朝の日出直後の残り灯りだけ時刻に合わせて引き直す）。30 秒ごとの再判定の周期もここから数え直す。
+   */
+  refresh({ instant = true } = {}) {
+    this._check();
+    this.checkTimer = 30;
+    if (instant && this.t < 1) {
+      this.t = 1;
+      copyLook(this.look, LOOKS[this.target]);
+    }
+    this._apply();
+    return this.mode;
   }
 
   /** 朝：日出直後の 30 分は夕方と同じ 50% の建物から徐々に消す（暗い時間帯との境界をなめらかに） */

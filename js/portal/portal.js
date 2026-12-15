@@ -554,7 +554,7 @@ export class HologramPortal {
         <button type="button" class="tset__reset" data-act="time-reset" data-item="time-reset">実時間に戻す</button>
       </div>
       <p class="tset__msg" data-tset="msg" role="status" aria-live="polite"></p>
-      <p class="tset__note">キャラクターの居場所・セリフ・睡眠・部屋のロック・イベントが、設定した時刻のものになります。設定した時刻は「実時間に戻す」まで進みません。<br>現実の日付・旅の進み具合・DOHENTAI カウンター・会話の取得日時は変わりません。ページを再読み込みすると実時間に戻ります。</p>
+      <!-- 【TimeLook】空・照明も設定時刻（旧：住人だけ） --><p class="tset__note">キャラクターの居場所・セリフ・睡眠・部屋のロック・イベントと、窓の外の空・照明が、設定した時刻のものになります。設定した時刻は「実時間に戻す」まで進みません。<br>現実の日付・旅の進み具合・DOHENTAI カウンター・会話の取得日時は変わりません。ページを再読み込みすると実時間に戻ります。</p>
     </section>`;
     this._startTick(() => this._renderTimeClocks(), 1000);
   }

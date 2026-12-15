@@ -3,6 +3,7 @@
 //   各組の「今の文字列」はその前後を含み、production のテキスト全体で 1 回しか現れない → ファイル名を見ずに全ファイルへ当ててよい。
 //   revertUATFix3 の最初に呼ぶ（既存テストの md5 の期待値は変えない）。新規ファイルは COLLECTION_NEW_FILES（UX_NEW_FILES に含める）。
 import { readFileSync, readdirSync } from 'node:fs';
+import { revertTimeLook } from '../timelook/revert.mjs'; // 【TimeLook】先に TimeLook の差分を戻す
 const here = new URL('.', import.meta.url);
 const root = new URL('../../../', import.meta.url);
 export const COLLECTION_FILES = JSON.parse(readFileSync(new URL('files.json', here), 'utf8'));
@@ -14,6 +15,7 @@ export const COLLECTION_NEW_FILES = [
 export const COLLECTION_REPLACEMENTS = JSON.parse(readFileSync(new URL('replacements.json', here), 'utf8'));
 export function revertCollection(s) {
   if (typeof s !== 'string') return s;
+  s = revertTimeLook(s); // 【TimeLook】
   for (const r of COLLECTION_REPLACEMENTS) if (s.includes(r.now)) s = s.split(r.now).join(r.base);
   return s;
 }

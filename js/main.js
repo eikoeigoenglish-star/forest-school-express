@@ -102,7 +102,8 @@ const camera = createCamera();
 scene.add(camera);
 
 const env = new Environment(scene, { pixelRatio: renderer.getPixelRatio() }); // 【MapV11】星の大きさを画面の px でそろえる
-const tod = new TimeOfDay(env); // v8: MORNING / DAY / EVENING / NIGHT（明石市の日出・日没、JST）
+let visualClock = null; // 【TimeLook】TIME SETTINGS の時刻（下の Collection ブロックで設定。それまでは実時間）
+const tod = new TimeOfDay(env, { now: () => (visualClock ? visualClock() : Date.now()) }); // v8: MORNING / DAY / EVENING / NIGHT（明石市の日出・日没、JST）【TimeLook】判定の時刻は TIME SETTINGS と共通
 const terrain = new TerrainSystem({ dir: ASSETS.terrainDir, manifestUrl: ASSETS.terrainManifest, detailManifestUrl: ASSETS.terrainDetail });
 scene.add(terrain.group);
 
@@ -897,11 +898,14 @@ const $timesetTime = document.querySelector('[data-room1="timeset-time"]');
 const timeControl = new TimeControl({
   onChange: (t) => {
     if (boarding.inRoom) boarding.room?.refreshSchedule?.(); // 住人の居場所・セリフ・睡眠・Lock・料理・イベントを同じ分で引き直す（DHT.debug.setTime と同じ）
+    tod.refresh({ instant: true }); // 【TimeLook】空・照明・夜景も同じ時刻へ即時に（MAP と車内・船内。?timeMode の固定は優先）
+    if (boarding.inRoom && boarding.room && boarding.room.timeMode !== tod.mode) boarding.room.setTimeMode(tod.mode); // 【TimeLook】車窓・室内照明を次のフレームを待たずに
     if ($timeset) $timeset.hidden = !t.set;
     if ($timesetTime) $timesetTime.textContent = t.current;
   },
 });
 app.timeControl = timeControl;
+visualClock = () => timeControl.visualNow(); // 【TimeLook】
 Object.defineProperty(app, 'collection', { get: () => getDialogueCollection(), enumerable: true });
 /* 【Collection:end】 */
 const portal = initPortal({ parent: document.getElementById('app'), getAudio: () => audio, getCollection: () => getDialogueCollection(), timeControl, getVehicle: () => (boarding.inRoom ? boarding.kind : null) }); // 【Collection】getCollection・timeControl・getVehicle

@@ -3,8 +3,10 @@
  * ---------------------------------------------------------------------------
  * 既存の schedule clock（scheduleclock.js：住人の居場所・ポーズ・セリフ・睡眠・Dynamic Lock・特殊イベントの時刻）の
  * setScheduleTimeOverride を再利用し、生活時間だけを指定の時刻に固定する。実時間に戻すと現在の JST へ。
+ *   【TimeLook】空・照明・夜景の時間帯（timeofday.js）も同じ設定時刻：visualNow() を main.js が TimeOfDay に渡す。
  *   変えないもの：現実の日付・旅の進み具合（journey state・km）・カレンダー判定（出発前・元日）・DOHENTAI カウンター・
- *                外部データの取得時刻・会話の取得日時・空や照明の時間帯（timeofday.js）。どれも schedule clock を見ていない。
+ *                外部データの取得時刻・会話の取得日時。どれも schedule clock・visualNow を見ていない。
+ *                （旧：空や照明の時間帯も実時間のまま）
  *   URL・localStorage には保存しない → 初回アクセス・再読み込みは実時間（?time=HHMM の確認用の固定はこれまでどおり）。
  * three.js にも DOM にも依存しない（Node の単体テストから読める）。
  */
@@ -26,6 +28,17 @@ export class TimeControl {
   /** 現在の実時間（JST）の分 */
   realMinutes() {
     return jstMinutesOfDay(this.now());
+  }
+
+  /**
+   * 【TimeLook】空・照明の時間帯の判定に使う時刻（UTC ミリ秒）。TIME SETTINGS で設定中は「今日（実際の JST の日付）の設定時刻」、
+   *   それ以外は実時間。?time=HHMM（確認用の固定）は見ない（これまでどおり見た目とは独立）。
+   */
+  visualNow() {
+    const t = this.now();
+    if (this.userSet == null) return t;
+    const jstMidnight = Math.floor((t + 9 * 3600 * 1000) / 86400000) * 86400000 - 9 * 3600 * 1000;
+    return jstMidnight + this.userSet * 60000;
   }
 
   /** 状態：{ real: 'HH:MM', current: 'HH:MM', minutes, set: boolean（TIME SETTINGS で設定中）, fixed: boolean（?time を含む固定） } */

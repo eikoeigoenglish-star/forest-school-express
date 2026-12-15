@@ -1,0 +1,5 @@
+{
+ "changed": ["js/timeofday.js", "js/main.js", "js/timecontrol.js", "js/portal/portal.js"],
+ "new": [],
+ "newDirs": []
+}
