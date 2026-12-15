@@ -20,6 +20,16 @@ const SEVEN = ['monkey', 'squirrel', 'duck', 'dog', 'cat', 'tiger', 'rabbit'];
 const fromRoot = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const md5 = (p) => createHash('md5').update(readRevertedUX(fromRoot(p))).digest('hex'); // 【UX】
 const inZone = (v, m) => getAllResidentStates(m, v).filter((s) => s.location === MOVEMENT_LOCATIONS[v]).map((s) => s.residentId);
+/** 【FullVoiceV5】実際に歩く住人：movement zone にいて、同じ route をまだ誰も使っていない（置く順 = RESIDENT_IDS の順。後の方は静止） */
+const walkersAt = (v, m) => {
+  const used = new Set();
+  return inZone(v, m).filter((id) => {
+    const r = ROUTE_ASSIGNMENT[v][id];
+    if (!r || used.has(r)) return false;
+    used.add(r);
+    return true;
+  });
+};
 
 /**
  * 歩いているときの体の大きさ（実ブラウザ：tests/qa_phase4c_browser.py part 1 の sim、列車 11 + 船 10 の probe の最大を 1 cm 切り上げ）[m]
@@ -116,13 +126,17 @@ test('Train route coverage：7 人とも同じ 1 本の CORRIDOR route。Corrido
   const seen = new Set();
   for (let m = 0; m < 1440; m++) {
     const w = inZone('train', m);
-    assert.ok(w.length <= 1, `train ${m} ${w}`);
+    // 【FullVoiceV5】v5 は 15:30–16:00 だけ S と M が同時に Corridor（master の行どおり）。1 本の route を歩くのは 1 人（M は静止：walkersAt）
+    if (m >= 930 && m < 960) assert.deepEqual(w, ['squirrel', 'rabbit'], `train ${m}`);
+    else assert.ok(w.length <= 1, `train ${m} ${w}`);
+    assert.ok(walkersAt('train', m).length <= 1, `train walkers ${m}`);
     w.forEach((id) => seen.add(id));
   }
   assert.deepEqual([...seen].sort(), [...SEVEN].sort()); // 7 人全員が列車で歩く時間がある
-  // 指定の時刻（§12）
-  const want = { '0230': 'tiger', '0530': 'squirrel', '0630': 'cat', '0830': 'dog', '1030': 'rabbit', '1130': 'monkey', '1530': 'squirrel', '1630': 'rabbit', '1730': 'cat', '2030': 'duck', '2230': 'tiger' };
+  // 指定の時刻（§12）【FullVoiceV5】v5 の時刻（H の散歩は 20:00–20:30・20:30 はスムージーのイベントでラウンジ。旧：'2030': 'duck'）
+  const want = { '0230': 'tiger', '0530': 'squirrel', '0630': 'cat', '0830': 'dog', '1030': 'rabbit', '1130': 'monkey', '1630': 'rabbit', '1730': 'cat', '2000': 'duck', '2230': 'tiger' };
   for (const [t, id] of Object.entries(want)) assert.deepEqual(inZone('train', +t.slice(0, 2) * 60 + +t.slice(2)), [id], t);
+  assert.deepEqual(walkersAt('train', 930), ['squirrel']);
   // 扉（z 2.94〜3.2）と外側の壁（z 4.2）の間・ラウンジの扉（x 8.94）・View Room の通路（x -6.54）の手前
   for (const [x, z] of ROUTES.train.CORRIDOR) assert.ok(z - 0.2 > 3.2 && z + 0.2 < 4.2 && x > -6.0 && x < 8.5);
 });
@@ -278,14 +292,14 @@ test('time transition：境目の分（§26）で walker の集合・route が s
     for (const t of B) {
       syncAt(I, M, hhmm(t));
       for (let i = 0; i < 20; i++) M.update(0.05);
-      const want = inZone(v, hhmm(t)).sort();
+      const want = walkersAt(v, hhmm(t)).sort(); // 【FullVoiceV5】旧：inZone（v5 の列車 15:30–16:00 は S が歩き M は静止）
       assert.deepEqual([...M.patrols.keys()].sort(), want, `${v} ${t}`);
       for (const id of RESIDENT_IDS) {
         const c = I.characters[id];
         if (want.includes(id)) { assert.equal(M.status[id].route, ROUTE_ASSIGNMENT[v][id]); assert.ok(c.walking && c.moving); }
         else { assert.ok(!c.walking && !c.moving, `${v} ${t} ${id} still walking`); assert.ok(!M.patrols.has(id)); }
       }
-      assert.equal(M._blocked.size, 0);
+      assert.equal(M._blocked.size, inZone(v, hhmm(t)).length - want.length); // 【FullVoiceV5】静止で待つのは同じ route の 2 人目だけ（旧：0）
     }
   }
 });
@@ -297,7 +311,7 @@ test('debug.setTime 相当：任意の時刻へ飛んでも、その場で walke
     const M = new ResidentMover(I);
     for (const t of J) {
       syncAt(I, M, hhmm(t));
-      const want = inZone(v, hhmm(t)).sort();
+      const want = walkersAt(v, hhmm(t)).sort(); // 【FullVoiceV5】旧：inZone
       assert.deepEqual([...M.patrols.keys()].sort(), want, `${v} ${t}`);
       for (const id of want) assert.equal(M.patrols.get(id).pts, ROUTES[v][ROUTE_ASSIGNMENT[v][id]]);
     }
@@ -307,9 +321,10 @@ test('debug.setTime 相当：任意の時刻へ飛んでも、その場で walke
 test('vehicle switch：列車と船の mover は別。船の patrol は船の route だけ、列車の route 座標を持ち込まない（逆も）', () => {
   const T = mock('train'), S = mock('ship');
   const MT = new ResidentMover(T), MS = new ResidentMover(S);
-  syncAt(T, MT, hhmm('1630'));
+  // 【FullVoiceV5】v5 で船の S・M が同時に甲板を歩くのは 15:30–16:30（列車の 16:00 は M だけ）→ 16:00 で確認（旧：16:30）
+  syncAt(T, MT, hhmm('1600'));
   for (let i = 0; i < 400; i++) MT.update(0.05);
-  syncAt(S, MS, hhmm('1630'));
+  syncAt(S, MS, hhmm('1600'));
   for (let i = 0; i < 400; i++) MS.update(0.05);
   const trainPts = new Set(Object.values(ROUTES.train)), shipPts = new Set(Object.values(ROUTES.ship));
   assert.deepEqual([...MT.patrols.keys()], ['rabbit']);
@@ -361,14 +376,17 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
     assert.equal(r.gaps.length + r.overlaps.length + r.mismatches.length + r.overCapacity.length + r.lockMismatches.length + r.lockOutsideRoom.length, 0);
     checked += r.checked;
     // Lock 区間（schedule 改定の after と同じ）
-    const csv = readFileSync(fromRoot('tests/fixtures/schedule_revision/lock_intervals_after_revision.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.match(/^(\w+),(\w+),"([^"]*)","([^"]*)"/)).filter((m) => m[1] === v);
-    for (const [, , room, , after] of csv) assert.equal(r.lockTimes[room].join(' / '), after, `${v} ${room}`);
+    // 【FullVoiceV5】v5 の承認済みの表（tests/fixtures/fullvoicev5/lock_intervals_v5.csv・tools/build_v5_fixtures.mjs）。旧：schedule_revision/lock_intervals_after_revision.csv
+    const csv = readFileSync(fromRoot('tests/fixtures/fullvoicev5/lock_intervals_v5.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.match(/^(\w+),(\w+),"([^"]*)"/)).filter((m) => m[1] === v);
+    assert.equal(csv.length, v === 'train' ? 3 : 4);
+    for (const [, , room, after] of csv) assert.equal(r.lockTimes[room].join(' / '), after, `${v} ${room}`);
     // Lock = 「1 人以上・全員睡眠中」と TSV の Lock 列が全分一致
     for (let m = 0; m < 1440; m++) for (const rs of getAllRoomStates(m, v)) assert.equal(rs.locked, rs.tsvLocked, `${v} ${m} ${rs.roomId}`);
   }
   assert.equal(checked, 25920);
   // movement zone の在席（分ごと）= schedule 改定の QA の表
-  const rows = readFileSync(fromRoot('tests/fixtures/schedule_revision/movement_occupancy_by_minute.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
+  // 【FullVoiceV5】v5 の表（tests/fixtures/fullvoicev5/movement_occupancy_v5.csv）。旧：schedule_revision/movement_occupancy_by_minute.csv
+  const rows = readFileSync(fromRoot('tests/fixtures/fullvoicev5/movement_occupancy_v5.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
   assert.equal(rows.length, 1440);
   let maxT = 0, maxS = 0;
   for (const [m, , tc, tr, sc, sr] of rows) {
@@ -380,6 +398,6 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
     maxT = Math.max(maxT, t.length);
     maxS = Math.max(maxS, s.length);
   }
-  assert.equal(maxT, 1);
+  assert.equal(maxT, 2); // 【FullVoiceV5】列車 15:30–16:00 の S+M（旧：1）。歩くのは 1 人（上の Train route coverage）
   assert.equal(maxS, 2);
 });

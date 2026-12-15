@@ -1,0 +1,22 @@
+{
+ "changed": [
+  "js/residentschedule.js",
+  "js/interior/data/residentschedule.js",
+  "js/mealprops.js",
+  "js/interior/mealvisual.js",
+  "js/interior/residentplacement.js",
+  "js/interior/train.js",
+  "audio/voice_manifest.json"
+ ],
+ "new": [
+  "js/interior/specialevents.js",
+  "data/residents/dht_express_resident_schedule_train_v5.tsv",
+  "data/residents/dht_express_resident_schedule_ship_v5.tsv",
+  "media/calligraphy/dohentai.png",
+  "media/calligraphy/README.txt"
+ ],
+ "newDirs": [
+  "audio/voice/v5",
+  "data/voice_v5"
+ ]
+}

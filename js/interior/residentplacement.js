@@ -155,6 +155,71 @@ const SHIP_PUBLIC = {
   },
 };
 
+/**
+ * 【FullVoiceV5】リンさんの Room 1 を訪ねる住人（v5：C・S 9:30–10:30、C 20:00–20:30、S 22:00–22:30）。Room 1 の家具は変えない。
+ *   列車：C … 簡易ベッド（x cx-2.02〜cx-0.34・z 2.2〜2.92・掛け布団の上面 0.52。layout.js ROOM1_DESK.bed）の上。枕（先頭側）から離した中央寄り
+ *         S … 先頭側のベンチ（BENCH 座面 0.5）の廊下寄りの席。どちらもオフィスチェアのリンさんの方を向く
+ *   船  ：C … 窓側のベッド A（u 0.08〜1.9・w 0.2〜1.15・上面 0.52）の上。足元寄り（動物たちと同じ mid(bedA, 0.62)）
+ *         S … 机（丸テーブル）の船尾側の床。リンさんの方を向く。C に話しかける位置はベッドの足元の先（talkOffset）
+ *   どちらも C と S は 1 m 以上離れる（validateResidentPlacements が全分で確認）
+ */
+const RIN_TRAIN = { x: -4.32 + 1.8, z: 0.52 }; // layout.js ROOM1_DESK.chair（cx -4.32）
+const RIN_SHIP = { x: -5.25 + 0.62, z: 2.2 }; // shiplayout.js SHIP_ROOM1_DESK.chair（Room1 x0 -5.25・右舷 z = w）
+const toward = (x, y, z, t, slot, extra = {}) => P(x, y, z, Math.atan2(-(t.x - x), -(t.z - z)), slot, extra);
+export const VISITOR_PLACEMENTS = Object.freeze({
+  train: Object.freeze({
+    Room1: Object.freeze({
+      monkey: toward(-5.45, 0.52, 2.56, RIN_TRAIN, 'room1-bed', { onBed: true }),
+      squirrel: toward(-4.32 - 1.74, 0.5, 1.42, RIN_TRAIN, 'room1-bench'),
+    }),
+  }),
+  ship: Object.freeze({
+    Room1: Object.freeze({
+      // 話しかける位置（talkOffset）：ベッドの足元の先の床（u 2.05）。正面（リンさんの方）だとリンさんの話しかける位置と近すぎて取り違えるため
+      monkey: toward(-5.25 + 1.21, 0.52, 0.675, RIN_SHIP, 'room1-bed', { onBed: true, talkOffset: Object.freeze({ dx: 0.84, dz: 0.03 }) }),
+      squirrel: toward(-5.25 + 2.2, 0, 2.45, RIN_SHIP, 'room1-floor'), // 机（丸テーブル）の船尾側の床。ベッドの足元（C に話しかける位置）・扉からの通路を空ける
+    }),
+  }),
+});
+
+/**
+ * 【FullVoiceV5】イベントの間だけの置き場所（料理をすすめる住人をリンさんのテーブルのまわりへ）。v5 の行の開始時刻 [from, to) で決める。
+ *   15:00–15:30 紫の煙のカレーライス（Y・A・M）／20:30–21:00 緑の煙のスムージー（D・Sy。H はいつもの向かいの席）
+ *   12:00–13:00 赤（C・S）・18:00–19:00 緑の料理（H）は既存の会話の席のまま（変更なし）
+ *   列車：丸テーブル（20.3 + BAY, 2.15）のまわり（後ろは最後部の壁 x 24.72）。向かい（lounge-3）・テーブルの先頭側の床（floor-roundtable）と、その先の通路の床（新しい点）
+ *   船  ：コーヒーテーブル（11.95, 6.35）のまわり。ソファー 2 席・テーブルの船首側（-Z 側）の床
+ */
+const EV = (from, to, placement) => Object.freeze({ from, to, placement });
+const T_TABLE = { x: 20.3 + LOUNGE_BAY, z: 2.15 };
+const S_TABLE = { x: 11.95, z: 6.35 };
+export const EVENT_PLACEMENTS = Object.freeze({
+  train: Object.freeze({
+    'Dining & Lounge': Object.freeze({
+      dog: EV(900, 930, P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3')), // 向かいのアームチェア（リンさんと向かい合う）
+      cat: EV(900, 930, P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable')), // テーブルの先頭側の床
+      rabbit: EV(900, 930, toward(19.1 + LOUNGE_BAY, 0, 2.75, T_TABLE, 'floor-aisle-near')), // テーブルの先頭側・左舷寄りの通路の床（テーブルの方を向く）
+      tiger: EV(1230, 1260, P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable')),
+      pony: EV(1230, 1260, P(18.4 + LOUNGE_BAY, 0, 2.6, -HALF, 'floor-aisle-wide', { footprint: true })), // 伏せた仔馬（体は前後・頭はテーブルの方 +X）
+    }),
+  }),
+  ship: Object.freeze({
+    'Dining & Lounge': Object.freeze({
+      dog: EV(900, 930, P(13.21, ARM, 5.9, HALF, 'sofa-1')), // ソファー（リンさんとテーブル越しに向かい合う）
+      cat: EV(900, 930, P(13.21, ARM, 6.8, HALF, 'sofa-2')),
+      rabbit: EV(900, 930, toward(11.95, 0, 5.25, S_TABLE, 'floor-table-fore')), // テーブルの船首側の床
+      tiger: EV(1230, 1260, P(13.21, ARM, 5.9, HALF, 'sofa-1')),
+      pony: EV(1230, 1260, P(12.0, 0, 4.85, PI, 'floor-table-fore-wide', { footprint: true })), // 伏せた仔馬（体は左右・頭はテーブルの方）
+    }),
+  }),
+});
+
+/** その時刻の住人のイベント用の置き場所（無ければ null） */
+export function eventPlacement(vehicle, residentId, location, state) {
+  const e = EVENT_PLACEMENTS[vehicle]?.[location]?.[residentId];
+  if (!e || !state || state.sleeping || !(state.startMinutes >= e.from && state.startMinutes < e.to)) return null;
+  return e.placement;
+}
+
 /** vehicle → location → residentId → placement（Room は 'home'） */
 export const RESIDENT_PLACEMENTS = Object.freeze({
   train: Object.freeze({
@@ -175,7 +240,7 @@ const placementKey = (vehicle, location, residentId, slot) => `${vehicle}/${LOCA
  *   { ok: true, zone, home: false, placement: {x,y,z,facing,slot}, key }
  *   { ok: false, error: 'unknown-location' | 'missing-zone' | 'missing-placement' | 'not-home-room' }
  */
-export function resolvePlacement(vehicle, residentId, location) {
+export function resolvePlacement(vehicle, residentId, location, state = null) {
   const zones = LOCATION_ZONES[vehicle];
   const table = RESIDENT_PLACEMENTS[vehicle];
   if (!zones || !table) return { ok: false, error: 'unknown-vehicle' };
@@ -185,9 +250,13 @@ export function resolvePlacement(vehicle, residentId, location) {
   const entry = table[location];
   if (!entry) return { ok: false, error: 'missing-placement' };
   if (entry === 'home') {
+    const visit = VISITOR_PLACEMENTS[vehicle]?.[location]?.[residentId]; // 【FullVoiceV5】ほかの住人の部屋を訪ねる（Room 1 の C・S）
+    if (visit && HOME_ROOMS[vehicle][residentId] !== location) return { ok: true, zone, home: false, visitor: true, placement: visit, key: placementKey(vehicle, location, residentId, visit.slot) };
     if (HOME_ROOMS[vehicle][residentId] !== location) return { ok: false, error: 'not-home-room' };
     return { ok: true, zone, home: true, key: placementKey(vehicle, location, residentId, 'home') };
   }
+  const ev = eventPlacement(vehicle, residentId, location, state); // 【FullVoiceV5】イベントの間だけの置き場所
+  if (ev) return { ok: true, zone, home: false, event: true, placement: ev, key: placementKey(vehicle, location, residentId, ev.slot) };
   const placement = entry[residentId];
   if (!placement) return { ok: false, error: 'missing-placement' };
   return { ok: true, zone, home: false, placement, key: placementKey(vehicle, location, residentId, placement.slot) };
@@ -221,11 +290,23 @@ export function validateResidentPlacements(vehicle) {
     const byLoc = {};
     for (const s of states) (byLoc[s.location] ??= []).push(s.residentId);
     for (const [loc, ids] of Object.entries(byLoc)) {
-      if (RESIDENT_PLACEMENTS[vehicle][loc] === 'home') continue;
+      if (RESIDENT_PLACEMENTS[vehicle][loc] === 'home') {
+        // 【FullVoiceV5】訪問者どうし（Room 1 の C・S）も重ならないこと
+        const vis = ids.filter((id) => VISITOR_PLACEMENTS[vehicle]?.[loc]?.[id] && HOME_ROOMS[vehicle][id] !== loc);
+        for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+          const a = VISITOR_PLACEMENTS[vehicle][loc][vis[i]];
+          const b = VISITOR_PLACEMENTS[vehicle][loc][vis[j]];
+          const d = Math.hypot(a.x - b.x, a.z - b.z);
+          if (d < BODY_RADIUS[vis[i]] + BODY_RADIUS[vis[j]]) out.overlaps.push(`${formatMinutes(m)} ${loc} ${vis[i]}+${vis[j]} ${d.toFixed(2)} m`);
+        }
+        continue;
+      }
       for (let i = 0; i < ids.length; i++) {
         for (let j = i + 1; j < ids.length; j++) {
-          const a = RESIDENT_PLACEMENTS[vehicle][loc]?.[ids[i]];
-          const b = RESIDENT_PLACEMENTS[vehicle][loc]?.[ids[j]];
+          const sa = states.find((x) => x.residentId === ids[i]); // 【FullVoiceV5】イベントの置き場所も含めて（時刻つき）
+          const sb = states.find((x) => x.residentId === ids[j]);
+          const a = eventPlacement(vehicle, ids[i], loc, sa) ?? RESIDENT_PLACEMENTS[vehicle][loc]?.[ids[i]];
+          const b = eventPlacement(vehicle, ids[j], loc, sb) ?? RESIDENT_PLACEMENTS[vehicle][loc]?.[ids[j]];
           if (!a || !b) continue;
           const d = Math.hypot(a.x - b.x, a.z - b.z);
           const key = `${loc}:${ids[i]}+${ids[j]}`;
@@ -290,11 +371,11 @@ export class ResidentPlacer {
         this.current[id] = { location: null, zone: null, key: null, state: null };
         continue;
       }
-      if (!force && prev && prev.location === state.location) {
+      const r = resolvePlacement(this.vehicle, id, state.location, state); // 【FullVoiceV5】イベントの置き場所は時刻で変わる
+      if (!force && prev && prev.location === state.location && (!r.ok || prev.key === r.key)) {
         prev.state = state;
         continue;
       }
-      const r = resolvePlacement(this.vehicle, id, state.location);
       if (!r.ok) {
         this._fail(id, minute, `${r.error}: ${state.location}`);
         I._placeResident(c, null, null, null); // 黙って Room1 などへ置かない。安全に非表示

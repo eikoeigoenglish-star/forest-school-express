@@ -172,7 +172,8 @@ test('shader：室内の renderer は logarithmicDepthBuffer → common と logd
 });
 
 test('煙が出るのは mystery_red / mystery_green だけ（breakfast / lunch / dinner / banana には出ない）', () => {
-  assert.deepEqual({ ...MEAL_SMOKE }, { mystery_red: 'red', mystery_green: 'green' });
+  // 【FullVoiceV5】煙の出る料理に紫のカレーライス・緑のスムージーを追加（煙の出ない 4 種類は従来どおり出ない）
+  assert.deepEqual({ ...MEAL_SMOKE }, { mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'green' });
   const sections = { lounge: new THREE.Group(), viewroom: new THREE.Group() };
   const I = { kind: 'train', sections, scene: new THREE.Scene(), characters: {}, placer: { minute: 0, mode: 'schedule' } };
   const L = new MealPropLayer(I, { THREE, material: new THREE.MeshStandardMaterial({ vertexColors: true }) });
@@ -192,7 +193,7 @@ test('煙以外は Phase 4F-7 のまま：meal resolver・slot（mealprops.js）
   //   tests/seasonal_slots_phaseB.test.mjs で確認（meal・煙のコードは無変更）
   // 【Phase C】train.js：季節装飾の組み込み（【Phase C】の 5 行だけ）。戻すと Phase B の 326b0ddb… に一致することは tests/seasonal_decor_phaseC.test.mjs で確認
   assert.equal(md5(revertVoice(readFileSync(root + 'js/interior/train.js', 'utf8'))), 'c890a244b6e6d2b60ac7c0bafa49dd49'); // 【Voice】フルボイスの 8 行を戻してから
-  const s = readFileSync(root + 'js/interior/mealvisual.js', 'utf8');
+  const s = revertUX(readFileSync(root + 'js/interior/mealvisual.js', 'utf8')); // 【FullVoiceV5】紫のカレー・スムージー・紫の煙の行を戻してから（期待値は変更なし）
   const shapes = s.slice(s.indexOf('/* 料理の形'), s.indexOf('/* ---', s.indexOf('export function buildMealGeometry')));
   const layer = s.slice(s.indexOf('const geometryCache'));
   assert.equal(md5(shapes), '06e466458f9726451d469375d8b15b1e', '料理の形・buildMealGeometry');

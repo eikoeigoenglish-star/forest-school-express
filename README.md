@@ -42,6 +42,8 @@
 
 > **Room 1 の仕事スペース**：リンさんの個室（列車・船の Room 1）を改装。列車は後方側のソファー → 高機能オフィスチェア、窓際のテーブルを椅子の前へ寄せてノート PC（アルミ・天板に 🌳）、本棚の角に小さなベッド（長手 = 列車の進行方向）。船はベンチと廊下側のベッドを撤去し、船首側にオフィスチェア（背は船首）と丸テーブル + ノート PC。`npm test` = **449 件**（詳細は [REPORT_PHASE_ROOM1.md](REPORT_PHASE_ROOM1.md)）。
 
+> **フルボイス v5**：住人スケジュールを v5（40 コマ・master CSV `data/voice_v5/fse_fish_audio_master.csv`）に置き換え、全 9 人のセリフ 378 行を音声付きに（既存 99 本 + 新規 279 本 `audio/voice/v5/`）。煙の出る料理を 4 つ（赤・紫のカレー・緑・緑のスムージー）、Cさん・Sさんの Room 1 訪問とベッドの跳躍、Yさんの書道の額「弩変態」を追加。`npm test` = **465 件**（詳細は [REPORT_PHASE_FULLVOICE_V5.md](REPORT_PHASE_FULLVOICE_V5.md)・音声の対応表は `docs/voice/fullvoicev5_voice_audit.csv`）。
+
 > **BGM**：MAP = `audio/bgm/map.mp3`（日本各地の旅・3.3 MB）、Train / Ship = `audio/bgm/interior.mp3`（ラウンジの午後・共通・4.5 MB）。`<audio>` のループをストリーミング再生し、既存の設定（ON/OFF・音量・localStorage）・ダッキング（× 30%）・フェード（0.8 秒でフェードアウト → フェードイン）につなぎました。ブラウザの autoplay 制限中は最初のユーザー操作で開始。`npm test` = **365 件**（詳細は [REPORT_PHASE_BGM.md](REPORT_PHASE_BGM.md)）。
 
 > **Full Voice（フルボイス + 音声設定 UI）**：住人に近づいて `E：話しかける` を押したときだけ、セリフ（即全文表示）と同時にボイスを再生します（自動発話なし）。音声とセリフは `audio/voice_manifest.json` の voiceId / usages だけで紐付け（表示テキストとの文字列比較なし・99/99 本）。会話用の音声はアプリ全体で同時に 1 本、今いる部屋の住人の「今の時間帯の音声」だけを並列で preload。左下の歯車（MAP・Train・Ship で同じ位置）から BGM / キャラクターボイスの ON/OFF と音量（localStorage `forestSchoolExpress.audioSettings.v1` に即時保存）。BGM は状態管理・ダッキング（× 30%）・フェードの仕組みだけで、音源は次の Phase。実装は `js/audio/*`、既存ファイルへの追加は `index.html`・`js/main.js`・`js/interior/train.js` の【Voice】の行だけ。会話吹き出しの案内は「Esc / クリックで閉じる」（タッチ「タップで閉じる」）、Snapshot Mode の間は歯車を隠す。`npm test` = **348 件**（詳細は [REPORT_PHASE_FULLVOICE.md](REPORT_PHASE_FULLVOICE.md)）。

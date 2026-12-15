@@ -8,6 +8,7 @@ import { revertVoice, VOICE_NEW_FILES, VOICE_CHANGED_FILES } from './fixtures/vo
 import { revertUX, UX_NEW_FILES, UX_CHANGED_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の差分を先に戻す（期待値は変更なし）
 import { MAPV11_CHANGED_FILES } from './fixtures/mapv11/revert.mjs'; // 【MapV11】
 import { ROOM1_CHANGED_FILES } from './fixtures/room1/revert.mjs'; // 【Room1Desk】
+import { FULLVOICEV5_CHANGED_FILES } from './fixtures/fullvoicev5/revert.mjs'; // 【FullVoiceV5】
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const md5 = (x) => createHash('md5').update(x).digest('hex');
@@ -28,7 +29,7 @@ test('production 全体（js・css・data・models・index.html・package.json �
   const h = createHash('md5');
   for (const f of files) {
     h.update(f);
-    h.update(VOICE_CHANGED_FILES.includes(f) || UX_CHANGED_FILES.includes(f) || MAPV11_CHANGED_FILES.includes(f) || ROOM1_CHANGED_FILES.includes(f) ? Buffer.from(revertVoice(revertUX(readFileSync(root + f, 'utf8')))) : readFileSync(root + f)); // 【UX】UX で変えたファイルも戻してから【MapV11】MAP の夜空・地点の追加で変えたファイルも【Room1Desk】Room 1 の家具で変えたファイルも
+    h.update(VOICE_CHANGED_FILES.includes(f) || UX_CHANGED_FILES.includes(f) || MAPV11_CHANGED_FILES.includes(f) || ROOM1_CHANGED_FILES.includes(f) || FULLVOICEV5_CHANGED_FILES.includes(f) ? Buffer.from(revertVoice(revertUX(readFileSync(root + f, 'utf8')))) : readFileSync(root + f)); // 【UX】UX で変えたファイルも戻してから【MapV11】MAP の夜空・地点の追加で変えたファイルも【Room1Desk】Room 1 の家具で変えたファイルも【FullVoiceV5】v5 で変えたファイルも
   }
   assert.equal(h.digest('hex'), 'a871d294e65a3e2da802a06afe58a610');
 });
@@ -38,7 +39,7 @@ test('新規ファイルは js/audio/*・css/audio.css（と audio/ の manifest
   assert.deepEqual(audioJs, VOICE_NEW_FILES.filter((f) => f.startsWith('js/audio/')).sort());
   const marked = walk('js').filter((f) => f.endsWith('.js') && !VOICE_NEW_FILES.includes(f) && !f.includes('/vendor/') && /【Voice(:begin|:end)?】/.test(readFileSync(root + f, 'utf8'))).sort();
   assert.deepEqual(marked, ['js/interior/train.js', 'js/main.js']);
-  assert.equal(walk('audio/voice').filter((f) => f.endsWith('.mp3')).length, 99);
+  assert.equal(walk('audio/voice').filter((f) => f.endsWith('.mp3') && !UX_NEW_FILES.includes(f)).length, 99); // 【FullVoiceV5】v5 の新規 279 本（audio/voice/v5/）を除く
   // css/style.css は変更なし（歯車・モーダルは css/audio.css だけ）
   assert.doesNotMatch(readFileSync(root + 'css/style.css', 'utf8'), /【Voice/);
 });
@@ -46,5 +47,5 @@ test('新規ファイルは js/audio/*・css/audio.css（と audio/ の manifest
 test('セリフ本文・schedule は無変更（既知の誤字「散散歩」もそのまま：今回の Scope 外）', () => {
   const tsv = readFileSync(root + 'data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv', 'utf8');
   assert.match(tsv, /散散歩から戻りました/);
-  assert.equal(md5(readFileSync(root + 'js/interior/data/residentschedule.js')), 'b098a12b8006878910f38351dcd238ca');
+  assert.equal(md5(revertUX(readFileSync(root + 'js/interior/data/residentschedule.js', 'utf8'))), 'b098a12b8006878910f38351dcd238ca'); // 【FullVoiceV5】v5 の生成物を戻してから（v5 は新しい TSV から。旧 TSV は無変更）
 });

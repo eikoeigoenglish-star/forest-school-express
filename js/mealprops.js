@@ -25,10 +25,10 @@ import { resolvePlacement } from './interior/residentplacement.js';
 import { LOUNGE_BAY } from './interior/layout.js'; // 【Phase A】列車 Dining & Lounge の延長（家具・席と同じだけ slot も平行移動）
 
 /** meal type（mealvisual.js の形と 1 対 1） */
-export const MEAL_TYPES = Object.freeze(['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green']);
+export const MEAL_TYPES = Object.freeze(['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green', 'mystery_purple_curry', 'mystery_green_smoothie']); // 【FullVoiceV5】紫の煙のカレーライス・緑の煙のスムージー
 
 /** 煙の色（料理の子として出す演出）。煙の無い meal type は無い（null） */
-export const MEAL_SMOKE = Object.freeze({ mystery_red: 'red', mystery_green: 'green' });
+export const MEAL_SMOKE = Object.freeze({ mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'green' }); // 【FullVoiceV5】紫・スムージーの緑
 
 /** meal prop を出してよい場所（schedule location） */
 export const MEAL_LOCATIONS = Object.freeze(['Dining & Lounge', 'View Room', 'Aft Observation Deck']);
@@ -50,6 +50,12 @@ export function mealTimeBand(minutes) {
  * 怪しい料理（赤・緑の煙）は「すすめられる側」のリンさんの前にだけ出す。すすめる側（C・S / H）は同じ行の昼食・夕食。
  */
 export const MEAL_RULES = Object.freeze([
+  // 【FullVoiceV5】煙の出る料理のイベント（どれもすすめられる側のリンさんの前にだけ。v5 の行の開始時刻で決める）
+  //   12:00–13:00 赤（12:30「Cさん・Sさんの後」の行も同じイベント）／15:00–15:30 紫のカレーライス／18:00–19:00 緑の料理／20:30–21:00 緑のスムージー
+  //   18 時台の緑の料理と 20:30 の緑のスムージーは別のイベント（別の形・別の行。同じ行に 2 つは当たらない）
+  Object.freeze({ type: 'mystery_green_smoothie', resident: 'rin', note: /スムージー/, from: 1230, to: 1260 }),
+  Object.freeze({ type: 'mystery_purple_curry', resident: 'rin', note: /紫の煙|カレー/, from: 900, to: 930 }),
+  Object.freeze({ type: 'mystery_red', resident: 'rin', note: /Cさん・Sさんの後/, from: 720, to: 780 }), // 12:30–13:00「何であの子たちは…」の行（赤い煙の料理の続き）
   Object.freeze({ type: 'mystery_red', resident: 'rin', note: /赤い煙/ }),
   Object.freeze({ type: 'mystery_green', resident: 'rin', note: /緑の煙/ }),
   Object.freeze({ type: 'banana', note: /バナナ/ }),
@@ -71,6 +77,7 @@ export function resolveMealType(state, { mode = 'schedule' } = {}) {
   const note = state.note ?? '';
   for (const r of MEAL_RULES) {
     if (r.resident && r.resident !== state.residentId) continue;
+    if (r.from !== undefined && !(state.startMinutes >= r.from && state.startMinutes < r.to)) continue; // 【FullVoiceV5】時間帯つきの規則
     if (!r.note.test(note)) continue;
     return r.type === 'timeBand' ? mealTimeBand(state.startMinutes) : r.type;
   }

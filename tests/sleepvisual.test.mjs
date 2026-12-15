@@ -143,26 +143,28 @@ test('判定は schedule の sleeping だけ（Room Lock・TSV の Lock 列は�
   assert.equal(isScheduleSleeping(undefined), false);
 });
 
-test('Room OPEN + sleeping → Zzz visible（列車 13:00 Room 2：H だけ sleeping、C・S は awake）', () => {
-  const m = minuteOf('1300');
-  const room = getRoomState('Room2', m, 'train');
+// 【FullVoiceV5】v5 で日中に眠るのは Sy（08:00–13:00）だけ（H の昼寝は無くなった）→ 同じ確認を Sy の時刻で行う（旧：列車 13:00 Room 2 の H）
+test('Room OPEN + sleeping → Zzz visible（列車 08:30 Room 3：Sy だけ sleeping、A は awake）', () => {
+  const m = minuteOf('0830');
+  const room = getRoomState('Room3', m, 'train');
   assert.equal(room.locked, false);
-  assert.deepEqual(room.sleepingOccupants, ['duck']);
+  assert.deepEqual(room.sleepingOccupants, ['tiger']);
   const I = fakeInterior('train');
   new ResidentPlacer(I).sync(true, m);
-  const { duck, monkey, squirrel } = I.characters;
-  assert.equal(duck.sv.on, true);
-  assert.equal(duck.sv.eyesClosed, true);
-  assert.equal(duck.zzzShown, true);
-  for (const c of [monkey, squirrel]) {
+  const { tiger, cat } = I.characters;
+  assert.equal(tiger.sv.on, true);
+  assert.equal(tiger.sv.eyesClosed, true);
+  assert.equal(tiger.zzzShown, true);
+  for (const c of [cat]) {
     assert.equal(c.sv.on, false);
     assert.equal(c.sv.eyesClosed, false);
     assert.equal(c.zzzShown, false);
   }
 });
 
-test('Room LOCKED + sleeping → Zzz visible（列車 01:00 Room 2：全員 sleeping・Lock）', () => {
-  const m = minuteOf('0100');
+// 【FullVoiceV5】v5 は 01:00–01:15 に C が深夜のラウンジへ → 4 人とも寝ている 04:30 で確認（旧：01:00）
+test('Room LOCKED + sleeping → Zzz visible（列車 04:30 Room 2：全員 sleeping・Lock）', () => {
+  const m = minuteOf('0430');
   assert.equal(getRoomState('Room2', m, 'train').locked, true);
   const I = fakeInterior('train');
   new ResidentPlacer(I).sync(true, m);
@@ -195,8 +197,8 @@ test('全分（列車・船 × 1440 分 × 9 人）：見た目の sleeping = sc
 });
 
 test('hidden resident → Zzz hidden（Zzz は Group の子なので、Group が描かれないときは描かれない）', () => {
-  const c = fakeCharacter('duck');
-  c.schedule = getResidentState('duck', minuteOf('1300'), 'train');
+  const c = fakeCharacter('tiger'); // 【FullVoiceV5】旧：duck 13:00（v5 の H は日中に寝ない）
+  c.schedule = getResidentState('tiger', minuteOf('0830'), 'train');
   assert.equal(c.zzzShown, true);
   c.group.visible = false; // culling（見えない区画）・unplaced
   assert.equal(c.zzzShown, false);
@@ -208,8 +210,8 @@ test('hidden resident → Zzz hidden（Zzz は Group の子なので、Group が
 test('debug.setTime の経路（override → ResidentPlacer.sync）：reload なしで目・Zzz が即座に切り替わる', () => {
   const I = fakeInterior('train');
   const P = new ResidentPlacer(I);
-  const H = I.characters.duck;
-  const seq = [['1159', false], ['1200', true], ['1559', true], ['1600', false], ['1300', true], ['1100', false]];
+  const H = I.characters.tiger; // 【FullVoiceV5】v5：Sy は 08:00–13:00 睡眠（旧：H 12:00–16:00）
+  const seq = [['0759', false], ['0800', true], ['1259', true], ['1300', false], ['0830', true], ['0700', false]];
   try {
     for (const [t, want] of seq) {
       assert.equal(setScheduleTimeOverride(t), true);
@@ -227,15 +229,17 @@ test('debug.setTime の経路（override → ResidentPlacer.sync）：reload な
 test('schedule transition（分の変化 = placer.tick）：awake → sleeping で閉眼・Zzz、sleeping → awake で戻る', () => {
   const I = fakeInterior('ship');
   const P = new ResidentPlacer(I);
-  const H = I.characters.duck;
-  P.tick(minuteOf('1159'));
+  const H = I.characters.tiger; // 【FullVoiceV5】v5：船の Sy は 08:00–13:00 Room4 で sleeping（12:00 からは H が同室で起きている → Lock なし）
+  P.tick(minuteOf('0759'));
   assert.equal(H.sv.on, false);
-  P.tick(minuteOf('1200')); // 船：H は 12:00–15:00 Room4（Lock なし）で sleeping
+  P.tick(minuteOf('0800'));
+  assert.equal(H.sv.on, true);
+  P.tick(minuteOf('1200'));
   assert.equal(H.sv.on, true);
   assert.equal(getRoomState('Room4', minuteOf('1200'), 'ship').locked, false);
   assert.equal(H.mesh.morphTargetInfluences[0], 1);
   assert.equal(H.sv.indicator.visible, true);
-  P.tick(minuteOf('1600'));
+  P.tick(minuteOf('1300'));
   assert.equal(H.sv.on, false);
   assert.equal(H.mesh.morphTargetInfluences[0], 0);
   assert.equal(H.sv.indicator.visible, false);
@@ -243,16 +247,17 @@ test('schedule transition（分の変化 = placer.tick）：awake → sleeping �
 
 test('?time=HHMM で sleeping を再現・visual timeMode（?timeMode=day / night）とは独立', () => {
   const sets = {};
-  for (const q of ['?time=1300', '?time=1300&timeMode=day', '?time=1300&timeMode=night', '?timeMode=evening&time=1300']) {
+  // 【FullVoiceV5】v5 の日中の睡眠（Sy 08:30）で確認（旧：13:00 の H）
+  for (const q of ['?time=0830', '?time=0830&timeMode=day', '?time=0830&timeMode=night', '?timeMode=evening&time=0830']) {
     const clock = createScheduleClock({ search: q, now: () => 0 }); // now は使われない（?time が固定）
     const m = clock.getScheduleTime().minutesOfDay;
-    assert.equal(m, 780, q);
+    assert.equal(m, 510, q);
     const I = fakeInterior('train');
     new ResidentPlacer(I).sync(true, m);
     sets[q] = RESIDENT_IDS.filter((id) => I.characters[id].sv.on).join(',');
   }
   assert.equal(new Set(Object.values(sets)).size, 1);
-  assert.match(sets['?time=1300'], /duck/);
+  assert.match(sets['?time=0830'], /tiger/);
 });
 
 test('Zzz の高さ：def.sleepIndicatorHeight > 伏せた高さ > def.height', () => {

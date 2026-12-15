@@ -30,6 +30,7 @@ const { CABINS, CAB, CABIN, cabinXZ, cabinFacing, SHIP_ROOM1_DESK, SHIP_JUMP } =
 const { SHIP_CHARACTERS } = await import('../js/interior/shipcharacters.js');
 const { officeChair, laptop } = await import('../js/interior/furniture.js');
 const { ROOM1_CHANGED_FILES, ROOM1_REPLACEMENTS, revertRoom1 } = await import('./fixtures/room1/revert.mjs');
+const { revertFullVoiceV5 } = await import('./fixtures/fullvoicev5/revert.mjs'); // 【FullVoiceV5】
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (f) => readFileSync(root + f, 'utf8');
@@ -419,7 +420,7 @@ test('差分の範囲：変更したのは Room 1 の家具・席・ジャンプ
     'js/interior/data/residentschedule.js': 'b098a12b8006878910f38351dcd238ca',
     'js/interior/roomaccess.js': '07b7dbf4e47786f566aa2f85cd98c3ca',
   };
-  for (const [f, h] of Object.entries(same)) assert.equal(md5(readFileSync(root + f)), h, f);
+  for (const [f, h] of Object.entries(same)) assert.equal(md5(revertFullVoiceV5(readFileSync(root + f, 'utf8'))), h, f); // 【FullVoiceV5】後の Phase の差分（residentplacement.js の訪問・イベントの置き場所）を戻してから
 });
 
 test('Room 2・3（列車）・Room 2〜4（船）の家具は Room 1 の変更の影響を受けない（当たり判定の一覧が同じ形）', () => {

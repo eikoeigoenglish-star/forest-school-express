@@ -16,14 +16,28 @@ const cat = new VoiceCatalog(manifest, { baseUrl: 'http://x/audio/voice_manifest
 const CHAR_NUM = { rin: '01', monkey: '02', squirrel: '03', duck: '04', dog: '05', cat: '06', pony: '07', tiger: '08', rabbit: '09' };
 const FILE_NAME = { rin: 'rin', monkey: 'monkey', squirrel: 'squirrel', duck: 'duck', dog: 'dog', cat: 'cat', pony: 'foal', tiger: 'tiger', rabbit: 'rabbit' };
 
+// 【FullVoiceV5】manifest は既存 99 本 + v5 の新規 279 本 = 378 本。既存 99 本（voice/<id>.mp3）は従来どおりの名前・場所・sha256 で残す。
+//   新規は voice/v5/<人物>/<指定ファイル名>（voiceId = 指定ファイル名の拡張子なし）
+const LEGACY = Object.keys(manifest).filter((k) => /^\d\d_/.test(k));
 test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル参照可能（sha256 も manifest と一致）', () => {
   const ids = Object.keys(manifest);
-  assert.equal(ids.length, 99);
-  assert.equal(new Set(ids).size, 99);
-  assert.equal(cat.size, 99);
+  assert.equal(LEGACY.length, 99);
+  assert.equal(ids.length, 378); // 【FullVoiceV5】旧：99
+  assert.equal(new Set(ids).size, 378);
+  assert.equal(cat.size, 378);
   assert.deepEqual(cat.errors, []);
   const files = new Set();
+  const v5files = new Set();
   for (const [id, e] of Object.entries(manifest)) {
+    if (!LEGACY.includes(id)) {
+      // 【FullVoiceV5】新規 279 本
+      assert.match(e.file, new RegExp(`^voice/v5/(Rin|C|S|H|Y|A|D|Sy|M)/${id}\\.mp3$`), id);
+      const p = root + 'audio/' + e.file;
+      assert.ok(existsSync(p) && statSync(p).size > 1000, id);
+      assert.equal(createHash('sha256').update(readFileSync(p)).digest('hex'), e.sha256, id);
+      v5files.add(e.file);
+      continue;
+    }
     assert.equal(e.file, `voice/${id}.mp3`, id);
     const p = root + 'audio/' + e.file;
     assert.ok(existsSync(p), `missing ${p}`);
@@ -34,6 +48,10 @@ test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル
   // audio/voice にある MP3 は manifest のものだけ（余分も欠けもない）
   const onDisk = readdirSync(root + 'audio/voice').filter((f) => f.endsWith('.mp3')).map((f) => `voice/${f}`).sort();
   assert.deepEqual(onDisk, [...files].sort());
+  assert.equal(files.size, 99); // 【FullVoiceV5】既存 99 本はそのまま
+  const v5Disk = readdirSync(root + 'audio/voice/v5', { recursive: true }).filter((f) => String(f).endsWith('.mp3')).map((f) => `voice/v5/${String(f).replace(/\\/g, '/')}`).sort();
+  assert.deepEqual(v5Disk, [...v5files].sort());
+  assert.equal(v5files.size, 279);
   // URL は manifest の場所から解決（index.html からの相対）
   assert.equal(VOICE_MANIFEST_URL, './audio/voice_manifest.json');
   assert.equal(cat.urlFor('01_rin_normal_01'), 'http://x/audio/voice/01_rin_normal_01.mp3');
@@ -41,7 +59,8 @@ test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル
 
 test('場面の内訳：通常 81・出発前（prelaunch）9・元日（newyear）9。9 人それぞれに prelaunch と newyear が 1 本ずつ', () => {
   const by = (t) => Object.values(manifest).filter((e) => e.scene_type === t);
-  assert.equal(by('normal').length, 81);
+  assert.equal(by('normal').length, 81 + 279); // 【FullVoiceV5】既存 81 + 新規 279（旧：81）
+  assert.equal(LEGACY.filter((k) => manifest[k].scene_type === 'normal').length, 81);
   assert.equal(by('prelaunch').length, 9);
   assert.equal(by('newyear').length, 9);
   for (const id of RESIDENT_IDS) {
@@ -107,7 +126,8 @@ test('manifest の usages は schedule の区間と 1 対 1（vehicle・start・
       n++;
     }
   }
-  assert.equal(n, 176 - 18); // usages 176 件のうち prelaunch / newyear の 18 件を除いた分
+  // 【FullVoiceV5】v5 のセリフのある区間：列車 359 + 船 356 = 715（旧：176 - 18 = 158）
+  assert.equal(n, 359 + 356);
 });
 
 test('Train / Ship 共用音声：同じ voiceId を列車と船の両方の区間で使う（例：リンさん 05:00 Dining & Lounge）', () => {
@@ -120,9 +140,12 @@ test('Train / Ship 共用音声：同じ voiceId を列車と船の両方の区�
 });
 
 test('Train / Ship 別音声：同じ住人・同じ時刻でも乗り物ごとに別の voiceId（C 11:00 列車 Corridor / 10:00 船 Aft Observation Deck など）', () => {
+  // 【FullVoiceV5】v5：C 11:00–11:30 は列車 Corridor「ちょっと歩いてこよっと」/ 船 Aft「ちょっと甲板を歩こうっと」（master の船 10:00 は Room1 訪問と重なるため 11:00 に置いた。REPORT §判断）
+  //   10:00 は列車・船とも Room1 の訪問（新規 C_1000_r056）。旧：船 10:00 Aft / 列車 10:00 Room2
   assert.equal(cat.resolve(getResidentState('monkey', 660, 'train'), 'train'), '02_monkey_normal_04');
-  assert.equal(cat.resolve(getResidentState('monkey', 600, 'ship'), 'ship'), '02_monkey_normal_09');
-  assert.equal(cat.resolve(getResidentState('monkey', 600, 'train'), 'train'), '02_monkey_normal_03'); // 列車の 10:00 は Room2
+  assert.equal(cat.resolve(getResidentState('monkey', 660, 'ship'), 'ship'), '02_monkey_normal_09');
+  assert.equal(cat.resolve(getResidentState('monkey', 600, 'train'), 'train'), 'C_1000_r056');
+  assert.equal(cat.resolve(getResidentState('monkey', 600, 'ship'), 'ship'), 'C_1000_r056');
   const trainOnly = [...SW.used].filter(([, a]) => a.every((x) => x.v === 'train')).map(([k]) => k);
   const shipOnly = [...SW.used].filter(([, a]) => a.every((x) => x.v === 'ship')).map(([k]) => k);
   assert.ok(trainOnly.includes('02_monkey_normal_04') && trainOnly.includes('06_cat_normal_02') && trainOnly.includes('09_rabbit_normal_04'));
@@ -161,9 +184,10 @@ test('紐付けはテキストを見ない：表示用の ⭐️ᗪᗝᕼᗴᑎ�
 test('監査（実行時には使わない）：manifest の display_dialogue は schedule のセリフと一致。例外は既知の誤字 1 件（船 H 21:00「散散歩」・今回は修正しない）', () => {
   const diffs = [];
   for (const [vid, arr] of SW.used) for (const { v, s } of arr) if (s.dialogue !== manifest[vid].display_dialogue) diffs.push(`${v} ${s.residentId} ${s.span}`);
-  assert.deepEqual(diffs, ['ship duck 21:00–22:00']);
+  // 【FullVoiceV5】v5 の正データ（fse_fish_audio_master.csv）の船 H 21:00 は「散歩から戻りました」（master 側で誤字なし）→ 例外 0（旧：['ship duck 21:00–22:00']）
+  assert.deepEqual(diffs, []);
   const h = getResidentState('duck', 1260, 'ship');
-  assert.match(h.dialogue, /^散散歩から戻りました/); // セリフ本文は変更していない（Scope 外）
+  assert.match(h.dialogue, /^散歩から戻りました/);
   assert.equal(cat.resolve(h, 'ship'), cat.resolve(getResidentState('duck', 1260, 'train'), 'train')); // 列車と同じ 1 本の音声
 });
 

@@ -45,6 +45,7 @@ import { H, WALL, COMP, COMPARTMENTS, CORRIDOR, DOOR, LOUNGE, LOUNGE_DOOR, LOUNG
 import { TouchControls } from './touch.js';
 import { REASON_TEXT } from './roomaccess.js';
 import { JourneyResidentPlacer, JourneyRoomAccess } from './journeyinterior.js'; // 【Phase 4F-1】入力だけ journey state 込み（Phase 4A / Phase 3 の本体は無変更）
+import { SpecialEventLayer } from './specialevents.js'; // 【FullVoiceV5】Cさんのベッドの跳躍・Yさんの書道の額
 import { MealPropLayer } from './mealvisual.js'; // 【Phase 4F-7】食事の場面の料理（固定 meal slot・赤／緑の煙。collider・interaction なし）
 import { getSeasonalDecorationSlot, seasonalSlotBox } from './seasonalslots.js'; // 【Phase B】季節装飾スロット（?debug=1 の確認用の箱だけ。装飾は置かない）
 import { SeasonalDecorLayer } from './seasonaldecor.js'; // 【Phase C】日付 → 季節テーマ → 共通の装飾を季節装飾スロットへ（Train / Ship 共通）
@@ -248,6 +249,7 @@ export class TrainInterior {
     this.mover = new ResidentMover(this);
     // 【Phase 4F-7】meal props：住人の座る slot ごとの固定 meal slot（区画の section の子 → 既存の culling に従う）
     this.meals = new MealPropLayer(this, { THREE, material: this.mats.paint });
+    this.events = new SpecialEventLayer(this, { THREE }); // 【FullVoiceV5】
   }
 
   /** 【Phase 4A】住人の当たり判定・話しかける位置を、いまの席（c.seat / c.facing）に合わせる */
@@ -1668,6 +1670,7 @@ export class TrainInterior {
     this.hologram.update(dt, this.camera, this.hologram.group.visible);
     this._tickResidents(dt);
     this.meals?.update(dt); // 【Phase 4F-7】分・mode が変わったときだけ判定。見えている煙だけ動かす
+    this.events?.update(dt); // 【FullVoiceV5】跳躍・書道の額（分・置き直しが変わったときだけ判定）
     this._updatePrompt();
     this.voice?.tick(); // 【Voice】会話の条件（距離・部屋）を失ったらボイス停止・今いる部屋の音声の preload
     const st = this.stats;
@@ -1876,6 +1879,7 @@ export class TrainInterior {
     this.showPlacementMarkers(false); // 【Phase 4A】Debug の印
     this.showSeasonalSlots(false); // 【Phase B】Debug の季節装飾スロットの箱
     this.seasonalDecor?.dispose(); // 【Phase C】季節装飾
+    this.events?.dispose(); // 【FullVoiceV5】
     this.placer?.dispose();
     this.placer = null;
     this.mover?.dispose(); // 【Phase 4B】route / movement state

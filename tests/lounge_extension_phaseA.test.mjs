@@ -466,7 +466,7 @@ test('layout.js は Phase A の差分（LOUNGE_BAY・LOUNGE_SHIFT_X・LOUNGE.x1�
 });
 
 test('scope：季節装飾・schedule・Room Lock・movement・sleep・blink・Journey State・船・MAP は触っていない（md5）', () => {
-  const m = (f) => createHash('md5').update(readFileSync(root + f)).digest('hex');
+  const m = (f) => createHash('md5').update(revertRoom1(readFileSync(root + f, 'utf8'))).digest('hex'); // 【FullVoiceV5】v5 の差分（revertRoom1 の中で先に revertFullVoiceV5）を戻してから
   assert.equal(m('js/interior/residentmovement.js'), '6fd4bf937c397b5f44402fd11b16b605');
   assert.equal(m('js/interior/roomaccess.js'), '07b7dbf4e47786f566aa2f85cd98c3ca');
   assert.equal(m('js/residentschedule.js'), 'a6276544174ec62cc13fff8b5974aa1e');

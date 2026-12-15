@@ -121,7 +121,7 @@ function build(v) {
   // 住人ごとの 1440 分の表（行の番号 + 1。0 = 該当なし）と、重なりの数
   const table = new Map();
   const errors = [];
-  for (const id of RESIDENT_IDS) table.set(id, { idx: new Uint8Array(MINUTES_PER_DAY), hits: new Uint8Array(MINUTES_PER_DAY) });
+  for (const id of RESIDENT_IDS) table.set(id, { idx: new Uint16Array(MINUTES_PER_DAY), hits: new Uint8Array(MINUTES_PER_DAY) }); // 【FullVoiceV5】v5 は 1 乗り物 377 行（> 255）なので行番号は Uint16（旧：Uint8Array）
   states.forEach((s, k) => {
     const t = table.get(s.residentId);
     for (let m = s.startMinutes; m < s.endMinutes; m++) {

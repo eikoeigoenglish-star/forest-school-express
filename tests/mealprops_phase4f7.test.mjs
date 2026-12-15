@@ -37,9 +37,10 @@ const ENTRIES = (v) => RESIDENT_SCHEDULES[v].entries;
 /* ---------------------------------------------------------------------- */
 /* 1. meal type resolver                                                    */
 /* ---------------------------------------------------------------------- */
-test('meal type：6 種類（breakfast / lunch / dinner / banana / mystery_red / mystery_green）。煙は mystery の 2 つだけ', () => {
-  assert.deepEqual([...MEAL_TYPES], ['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green']);
-  assert.deepEqual({ ...MEAL_SMOKE }, { mystery_red: 'red', mystery_green: 'green' });
+// 【FullVoiceV5】紫の煙のカレーライス・緑の煙のスムージーを追加して 8 種類（煙は mystery の 4 つ）。旧：6 種類・煙 2 つ
+test('meal type：8 種類（breakfast / lunch / dinner / banana / mystery_red / mystery_green / mystery_purple_curry / mystery_green_smoothie）。煙は mystery の 4 つだけ', () => {
+  assert.deepEqual([...MEAL_TYPES], ['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green', 'mystery_purple_curry', 'mystery_green_smoothie']);
+  assert.deepEqual({ ...MEAL_SMOKE }, { mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'green' });
   assert.deepEqual([...MEAL_LOCATIONS], ['Dining & Lounge', 'View Room', 'Aft Observation Deck']);
   for (const t of MEAL_TYPES) assert.ok(MEAL_SHAPES[t], t);
   // 規則は 1 つの表（type は MEAL_TYPES か timeBand）
@@ -51,20 +52,28 @@ test('meal type：6 種類（breakfast / lunch / dinner / banana / mystery_red /
 });
 
 test('resolver：場面ごとの meal type（列車・船とも同じ）', () => {
+  // 【FullVoiceV5】v5 の場面（12:00–13:00 赤・15:00–15:30 紫のカレー・18:00–19:00 緑・20:30–21:00 緑のスムージー）。Y は 12:00–13:00 ラウンジで昼食。
+  //   18:30 は Sy もラウンジで夕食・Y は 13:00 から私室（13:30 の昼食は A・Sy）・19:30 の Sy は片付け（食事なし）。旧の値は Phase 4F-7 の schedule のもの
   for (const v of VEHICLE_TYPES) {
-    // A. 12:30 リンさん・C・S：リンさんは赤い煙、C・S は昼食
-    assert.deepEqual(typesAt(v, 750), { rin: 'mystery_red', monkey: 'lunch', squirrel: 'lunch' }, `${v} 12:30`);
+    // A. 12:00 / 12:30 リンさん・C・S：リンさんは赤い煙、C・S は昼食
+    assert.deepEqual(typesAt(v, 720), { rin: 'mystery_red', monkey: 'lunch', squirrel: 'lunch', dog: 'lunch' }, `${v} 12:00`);
+    assert.deepEqual(typesAt(v, 750), { rin: 'mystery_red', monkey: 'lunch', squirrel: 'lunch', dog: 'lunch' }, `${v} 12:30`);
     // B. 18:30 リンさん・H：リンさんは緑の煙、H は夕食。C. 同じ時刻の C は View Room でバナナ
-    assert.deepEqual(typesAt(v, 1110), { rin: 'mystery_green', duck: 'dinner', monkey: 'banana' }, `${v} 18:30`);
+    assert.deepEqual(typesAt(v, 1110), { rin: 'mystery_green', duck: 'dinner', monkey: 'banana', tiger: 'dinner' }, `${v} 18:30`);
+    assert.deepEqual(typesAt(v, 1080), { rin: 'mystery_green', duck: 'dinner', monkey: 'banana' }, `${v} 18:00`);
+    // 【FullVoiceV5】D. 15:00 / 15:15 紫の煙のカレーライス（リンさんの前だけ）・E. 20:30 緑の煙のスムージー（リンさんの前だけ）
+    assert.deepEqual(typesAt(v, 900), { rin: 'mystery_purple_curry' }, `${v} 15:00`);
+    assert.deepEqual(typesAt(v, 915), { rin: 'mystery_purple_curry' }, `${v} 15:15`);
+    assert.deepEqual(typesAt(v, 1230), { rin: 'mystery_green_smoothie' }, `${v} 20:30`);
     // F. 汎用
     assert.deepEqual(typesAt(v, 390), { rin: 'breakfast', squirrel: 'breakfast', duck: 'breakfast', dog: 'breakfast' }, `${v} 06:30`);
     assert.deepEqual(typesAt(v, 450), { cat: 'breakfast', pony: 'breakfast', tiger: 'breakfast', rabbit: 'breakfast' }, `${v} 07:30`);
     assert.deepEqual(typesAt(v, 690), { duck: 'lunch', pony: 'lunch', rabbit: 'lunch' }, `${v} 11:30`);
-    assert.deepEqual(typesAt(v, 810), { dog: 'lunch', cat: 'lunch', tiger: 'lunch' }, `${v} 13:30`);
+    assert.deepEqual(typesAt(v, 810), { cat: 'lunch', tiger: 'lunch' }, `${v} 13:30`);
     assert.deepEqual(typesAt(v, 1050), { squirrel: 'dinner', pony: 'dinner', rabbit: 'dinner' }, `${v} 17:30`);
-    assert.deepEqual(typesAt(v, 1170), { dog: 'dinner', cat: 'dinner', tiger: 'dinner' }, `${v} 19:30`);
+    assert.deepEqual(typesAt(v, 1170), { dog: 'dinner', cat: 'dinner' }, `${v} 19:30`);
     // G. 食事時間外
-    for (const m of [0, 60, 300, 600, 900, 960, 1260, 1380, 1439]) assert.deepEqual(typesAt(v, m), {}, `${v} ${m}`);
+    for (const m of [0, 60, 300, 600, 960, 1260, 1380, 1439]) assert.deepEqual(typesAt(v, m), {}, `${v} ${m}`);
   }
 });
 
@@ -78,17 +87,36 @@ test('セリフとの整合：赤い煙の料理はリンさん・C・S が赤�
         const d = by[id].dialogue ?? '';
         if (type === 'mystery_red') {
           assert.equal(id, 'rin');
-          assert.match(d, /赤い煙/);
+          // 【FullVoiceV5】12:00–12:30 は赤い煙のセリフ、12:30–13:00 は「何であの子たちは私に妙なものを…」（同じ料理の続き）
+          assert.match(d, /赤い煙|妙なものを食べさせ/);
           for (const x of ['monkey', 'squirrel']) {
-            assert.match(by[x].dialogue, /赤い煙/, `${v} ${m} ${x}`);
+            if (/赤い煙/.test(d)) assert.match(by[x].dialogue, /赤い煙/, `${v} ${m} ${x}`);
+            assert.equal(by[x].location, 'Dining & Lounge');
             assert.equal(t[x], 'lunch', 'すすめる側にも食事がある');
           }
         }
         if (type === 'mystery_green') {
           assert.equal(id, 'rin');
           assert.match(d, /緑/);
-          assert.match(by.duck.dialogue, /緑の煙/);
+          // 【FullVoiceV5】18:00 の H「緑なだけです」・18:15「たぶん味は普通です」（前半）。18:30 の既存の行は従来どおり「緑の煙」（旧：常に /緑の煙/）
+          if (/緑色/.test(d)) assert.match(by.duck.dialogue, /緑の煙/);
+          assert.equal(by.duck.location, 'Dining & Lounge');
           assert.equal(t.duck, 'dinner');
+        }
+        // 【FullVoiceV5】紫のカレー：Y・A・M がラウンジで紫の煙の話・スムージー：H・D・Sy がラウンジでスムージーの話（料理はリンさんの前だけ）
+        if (type === 'mystery_purple_curry') {
+          assert.equal(id, 'rin');
+          assert.match(d, /紫色の煙|大丈夫/);
+          for (const x of ['dog', 'cat', 'rabbit']) assert.equal(by[x].location, 'Dining & Lounge', `${v} ${m} ${x}`);
+          if (/紫色の煙/.test(d)) for (const x of ['dog', 'cat', 'rabbit']) assert.match(by[x].dialogue, /紫/, `${v} ${m} ${x}`);
+        }
+        if (type === 'mystery_green_smoothie') {
+          assert.equal(id, 'rin');
+          assert.match(d, /スムージー/);
+          for (const x of ['duck', 'pony', 'tiger']) {
+            assert.equal(by[x].location, 'Dining & Lounge', `${v} ${m} ${x}`);
+            assert.match(by[x].dialogue, /スムージー/, `${v} ${m} ${x}`);
+          }
         }
         if (type === 'banana') {
           assert.equal(id, 'monkey');
@@ -99,6 +127,8 @@ test('セリフとの整合：赤い煙の料理はリンさん・C・S が赤�
       // 逆向き：赤い煙・緑の煙・バナナのセリフの行には、必ず対応する料理が出ている
       if (/赤い煙/.test(by.rin.dialogue ?? '')) assert.equal(t.rin, 'mystery_red');
       if (/緑色/.test(by.rin.dialogue ?? '')) assert.equal(t.rin, 'mystery_green');
+      if (/紫色の煙/.test(by.rin.dialogue ?? '')) assert.equal(t.rin, 'mystery_purple_curry'); // 【FullVoiceV5】
+      if (/スムージー/.test(by.rin.dialogue ?? '')) assert.equal(t.rin, 'mystery_green_smoothie'); // 【FullVoiceV5】
       // （私室 Room2 の朝食のセリフ「朝のバナナは大事なんだよ」は私室なので対象外）
       if (/バナナ/.test(by.monkey.dialogue ?? '') && MEAL_LOCATIONS.includes(by.monkey.location)) assert.equal(t.monkey, 'banana');
     }
@@ -234,7 +264,8 @@ test('3D：料理は 1 皿 1 Mesh（結合 geometry・頂点カラー・既存 m
     assert.equal(g.attributes.normal.count, g.attributes.position.count);
     g.computeBoundingBox();
     const b = g.boundingBox;
-    assert.ok(b.min.y >= -0.005 && b.max.y < 0.09, `${t} 高さ ${b.max.y}`);
+    // 【FullVoiceV5】スムージーは飲み物の容器（グラス 15 cm・ストロー）なので高さの上限だけ 0.28（料理は従来どおり 0.09）
+    assert.ok(b.min.y >= -0.005 && b.max.y < (t === 'mystery_green_smoothie' ? 0.28 : 0.09), `${t} 高さ ${b.max.y}`);
     assert.ok(b.max.x - b.min.x < 0.3 && b.max.z - b.min.z < 0.3, `${t} 大きさ`);
     assert.ok(g.attributes.position.count / 3 < 2500, `${t} 三角形 ${g.attributes.position.count / 3}`);
   }
@@ -251,7 +282,8 @@ test('3D：MealPropLayer は slot ごとの Group を区画（section）の子�
     I.placer.minute = 750;
     L.update(0);
     const snap = Object.fromEntries(L.snapshot().map((x) => [x.residentId, x]));
-    assert.deepEqual(Object.fromEntries(Object.entries(snap).map(([k, v]) => [k, v.type])), { rin: 'mystery_red', monkey: 'lunch', squirrel: 'lunch' });
+    // 【FullVoiceV5】v5 の 12:30 は Y もラウンジで昼食（窓辺の小卓 lounge-2）。旧：rin・C・S の 3 人
+    assert.deepEqual(Object.fromEntries(Object.entries(snap).map(([k, v]) => [k, v.type])), { rin: 'mystery_red', monkey: 'lunch', squirrel: 'lunch', dog: 'lunch' });
     assert.equal(snap.rin.smoke, 'red');
     assert.equal(snap.rin.slot, 'lounge-4');
     // 料理は住人の Group（体）の子ではない
@@ -259,7 +291,7 @@ test('3D：MealPropLayer は slot ごとの Group を区画（section）の子�
     for (const s of L.slots.values()) s.group.traverse((o) => mealObjs.push(o));
     for (const c of Object.values(I.characters)) assert.ok(!mealObjs.includes(c.group));
     const visible = [...L.slots.values()].filter((s) => s.group.visible).map((s) => s.def.slot).sort();
-    assert.deepEqual(visible, ['floor-roundtable', 'lounge-3', 'lounge-4']);
+    assert.deepEqual(visible, ['floor-roundtable', 'lounge-2', 'lounge-3', 'lounge-4']); // 【FullVoiceV5】lounge-2（Y）
     // 1 皿 = Mesh 1 つ（+ 煙）。material は既存のものを共有
     const rin = L.slots.get('train/Dining & Lounge/lounge-4');
     const meshes = rin.group.children.filter((o) => o.isMesh && o.visible);
@@ -270,14 +302,20 @@ test('3D：MealPropLayer は slot ごとの Group を区画（section）の子�
     I.placer.minute = 1110;
     L.update(0);
     const s2 = Object.fromEntries(L.snapshot().map((x) => [x.residentId, x]));
-    assert.deepEqual(Object.fromEntries(Object.entries(s2).map(([k, v]) => [k, v.type])), { rin: 'mystery_green', duck: 'dinner', monkey: 'banana' });
+    assert.deepEqual(Object.fromEntries(Object.entries(s2).map(([k, v]) => [k, v.type])), { rin: 'mystery_green', duck: 'dinner', monkey: 'banana', tiger: 'dinner' }); // 【FullVoiceV5】v5 の 18:30 は Sy も夕食
     assert.equal(s2.monkey.zone, 'viewroom');
     assert.equal(s2.duck.slot, 'lounge-3', 'C と H は同じ placement slot（時間帯で共有）→ 同じ meal slot');
     assert.equal(rin.group.children.filter((o) => o.isMesh && o.visible).length, 1, '前の料理は隠れる');
     assert.equal(Object.values(rin.smoke).filter((p) => p.group.visible).map((p) => p.group.name).join(), 'meal-smoke:green');
     // 15:00：食事なし → 全部隠れる
+    // 【FullVoiceV5】v5 の 15:00 は紫の煙のカレーライス（リンさんだけ）。食事のない時刻 16:00 で「全部隠れる」を確かめる
     I.placer.sync(false, 900);
     I.placer.minute = 900;
+    L.update(0);
+    assert.deepEqual(L.snapshot().map((x) => [x.residentId, x.type, x.smoke]), [['rin', 'mystery_purple_curry', 'purple']]);
+    assert.equal(Object.values(rin.smoke).filter((p) => p.group.visible).map((p) => p.group.name).join(), 'meal-smoke:purple');
+    I.placer.sync(false, 960);
+    I.placer.minute = 960;
     L.update(0);
     assert.equal([...L.slots.values()].filter((s) => s.group.visible).length, 0);
     // 元日へ（同じ分のまま mode だけ変わる）：12:30 でも出ない
@@ -296,7 +334,7 @@ test('3D：MealPropLayer は slot ごとの Group を区画（section）の子�
     useDate('2027-01-02', 100);
     I.placer.sync(false, 750);
     L.update(0);
-    assert.equal(L.snapshot().length, 3, '1 月 2 日は通常');
+    assert.equal(L.snapshot().length, 4, '1 月 2 日は通常'); // 【FullVoiceV5】v5 の 12:30 は 4 皿（Y の昼食）
   } finally {
     reset();
   }

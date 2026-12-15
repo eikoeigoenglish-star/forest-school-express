@@ -71,24 +71,25 @@ test('public areas are never locked (Dining & Lounge / View Room / View Room Bal
 });
 
 test('player inside a locked room: exit allowed, zone kept, warp still disabled; after exit → locked out', () => {
+  // 【FullVoiceV5】v5 の 08:30 に Lock しているのは船 Room4（Sy だけが睡眠）。旧：船 Room3（A の昼寝）
   at('0830');
-  const inside = stub('ship', 'room3');
+  const inside = stub('ship', 'room4');
   const acc = new RoomAccess(inside);
   acc.refresh(true);
-  assert.equal(acc.isLocked('room3'), true);
-  assert.equal(acc.isPlayerInside('room3'), true);
-  assert.equal(acc.isLockedOut('room3'), false, 'not locked out while inside (lockedButOccupiedByPlayer)');
-  assert.equal(doorBlocked(acc, 'room3'), false, 'the door can be opened from inside');
-  assert.equal(warpDisabled(acc, 'room3'), true);
-  const s = acc.snapshot(new Set(['room3', 'room3b'])).find((x) => x.zoneId === 'room3');
+  assert.equal(acc.isLocked('room4'), true);
+  assert.equal(acc.isPlayerInside('room4'), true);
+  assert.equal(acc.isLockedOut('room4'), false, 'not locked out while inside (lockedButOccupiedByPlayer)');
+  assert.equal(doorBlocked(acc, 'room4'), false, 'the door can be opened from inside');
+  assert.equal(warpDisabled(acc, 'room4'), true);
+  const s = acc.snapshot(new Set(['room4', 'room4b'])).find((x) => x.zoneId === 'room4');
   assert.deepEqual([s.zone, s.zoneActive, s.playerInside], ['kept (player inside)', true, true]);
-  inside.zone = { id: 'room3b' }; // バルコニーも部屋の中
-  assert.equal(acc.isPlayerInside('room3'), true);
-  assert.equal(acc.isLockedOut('room3b'), false);
+  inside.zone = { id: 'room4b' }; // バルコニーも部屋の中
+  assert.equal(acc.isPlayerInside('room4'), true);
+  assert.equal(acc.isLockedOut('room4b'), false);
   inside.zone = { id: 'corridor' }; // 退出
-  assert.equal(acc.isLockedOut('room3'), true);
-  assert.equal(doorBlocked(acc, 'room3'), true, 're-entry blocked after leaving');
-  assert.equal(acc.snapshot(new Set(['corridor'])).find((x) => x.zoneId === 'room3').zone, 'culled');
+  assert.equal(acc.isLockedOut('room4'), true);
+  assert.equal(doorBlocked(acc, 'room4'), true, 're-entry blocked after leaving');
+  assert.equal(acc.snapshot(new Set(['corridor'])).find((x) => x.zoneId === 'room4').zone, 'culled');
   setScheduleTimeOverride(null);
 });
 
@@ -99,28 +100,31 @@ test('key times (§24-28): 02:30 / 08:30 / 15:30 / 21:30 / 23:30', () => {
     acc.refresh(true);
     return acc.zoneIds.filter((z) => acc.isLocked(z));
   };
+  // 【FullVoiceV5】v5：昼寝の Lock は無い。08:30 は船 Room4（Sy）だけ。21:30・23:30 は全員起きている（就寝は 0:00）
+  //   旧：08:30 列車 room3 / 船 room3・room4、15:30 列車 room3 / 船 room3・room4、21:30 船 room2、23:30 room2
   assert.deepEqual(locked('train', '0230'), ['room1', 'room2', 'room3']);
   assert.deepEqual(locked('ship', '0230'), ['room1', 'room2', 'room3', 'room4']);
-  assert.deepEqual(locked('train', '0830'), ['room3']);
-  assert.deepEqual(locked('ship', '0830'), ['room3', 'room4']);
-  assert.deepEqual(locked('train', '1530'), ['room3']);
-  assert.ok(locked('ship', '1530').includes('room4'));
-  assert.deepEqual(locked('ship', '1530'), ['room3', 'room4'], 'ship 15:30: Room3 (A, M napping 13-17) and Room4 (H, Sy) — Room4 required by §26');
-  assert.deepEqual(locked('train', '2130'), [], 'train 21:30 Room2 OPEN (H, Y awake)');
-  assert.deepEqual(locked('ship', '2130'), ['room2'], 'ship 21:30 Room2 LOCK');
-  assert.deepEqual(locked('train', '2330'), ['room2']);
-  assert.deepEqual(locked('ship', '2330'), ['room2']);
+  assert.deepEqual(locked('train', '0830'), []);
+  assert.deepEqual(locked('ship', '0830'), ['room4']);
+  assert.deepEqual(locked('train', '1530'), []);
+  assert.ok(!locked('ship', '1530').includes('room4'));
+  assert.deepEqual(locked('ship', '1530'), [], 'ship 15:30: everyone awake in v5');
+  assert.deepEqual(locked('train', '2130'), [], 'train 21:30 Room2 OPEN (C, S, H, Y awake)');
+  assert.deepEqual(locked('ship', '2130'), [], 'ship 21:30 Room2 OPEN (C, S awake)');
+  assert.deepEqual(locked('train', '2330'), []);
+  assert.deepEqual(locked('ship', '2330'), []);
   setScheduleTimeOverride(null);
 });
 
 test('boundaries (§37): Door / Warp / Zone switch on the same minute', () => {
+  // 【FullVoiceV5】v5 の Lock の境目（旧：列車 room3 の昼寝 08:00 / 15:00、船 room2 21:00、列車 room2 23:00 など）
   const cases = [
-    ['train', 'room3', [['0759', false], ['0800', true], ['1159', true], ['1200', false], ['1459', false], ['1500', true], ['1559', true], ['1600', false]]],
-    ['ship', 'room2', [['2059', false], ['2100', true]]],
-    ['ship', 'room3', [['0559', true], ['0600', false], ['0759', false], ['0800', true], ['0959', true], ['1000', false]]],
-    ['ship', 'room4', [['0759', false], ['0800', true], ['1159', true], ['1200', false], ['1459', false], ['1500', true], ['1559', true], ['1600', false]]],
-    ['train', 'room1', [['0459', true], ['0500', false]]],
-    ['train', 'room2', [['2259', false], ['2300', true]]],
+    ['train', 'room3', [['0459', true], ['0500', false], ['2359', false]]],
+    ['ship', 'room2', [['0459', true], ['0500', false], ['2359', false]]],
+    ['ship', 'room3', [['0559', true], ['0600', false], ['0759', false], ['0800', false]]],
+    ['ship', 'room4', [['0759', false], ['0800', true], ['1159', true], ['1200', false], ['1459', false], ['1500', false]]],
+    ['train', 'room1', [['0029', true], ['0030', false], ['0044', false], ['0045', true], ['0459', true], ['0500', false]]],
+    ['train', 'room2', [['0459', true], ['0500', false], ['2259', false], ['2300', false]]],
   ];
   for (const [v, z, pts] of cases) {
     const acc = new RoomAccess(stub(v, 'corridor'));
@@ -148,15 +152,16 @@ test('lock reason: daytime nap vs night (display text only)', () => {
 test('re-evaluation only on minute change (tick every 0.5 s, onChange only when a lock flips)', () => {
   at('0759');
   let changes = 0;
-  const acc = new RoomAccess(stub('train', 'corridor'), { onChange: () => changes++ });
+  // 【FullVoiceV5】v5 で 08:00 に Lock が変わるのは船 Room4（Sy が眠る）。旧：列車 Room3
+  const acc = new RoomAccess(stub('ship', 'corridor'), { onChange: () => changes++ });
   acc.refresh(true);
   assert.equal(changes, 1);
   for (let i = 0; i < 600; i++) acc.tick(1 / 60); // 10 秒、同じ分
   assert.equal(changes, 1, 'no change within the same minute');
-  at('0800'); // Room3 OPEN → LOCK
+  at('0800'); // Room4 OPEN → LOCK
   for (let i = 0; i < 40; i++) acc.tick(1 / 60);
   assert.equal(changes, 2);
-  assert.equal(acc.isLocked('room3'), true);
+  assert.equal(acc.isLocked('room4'), true);
   at('0801'); // 分は変わったが Lock は同じ → onChange なし
   for (let i = 0; i < 40; i++) acc.tick(1 / 60);
   assert.equal(changes, 2);

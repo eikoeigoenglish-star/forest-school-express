@@ -38,6 +38,7 @@ export const SMOKE_STYLE = Object.freeze({
   colors: Object.freeze({
     red: Object.freeze(['#f03a22', '#ff6a3d']), // [芯, 縁]：赤〜赤橙
     green: Object.freeze(['#62dc2a', '#a6f04a']), // [芯, 縁]：緑〜黄緑（緑の内装に埋もれない明度・彩度）
+    purple: Object.freeze(['#9b3cf0', '#c47cff']), // 【FullVoiceV5】[芯, 縁]：紫（色相 約 275°。赤 約 8°・緑 約 100° と色相で分かれる）
   }),
 });
 
@@ -102,7 +103,33 @@ export const MEAL_SHAPES = Object.freeze({
     ball(0.009, '#78c24f', [-0.02, 0.064, 0.012]),
     ball(0.007, '#5fae3c', [0.0, 0.064, 0.03]),
   ],
+  // 【FullVoiceV5】紫の煙のカレーライス：白い楕円の皿・ごはん（半分）・紫がかったルウ・具（じゃがいも・にんじん・肉）・スプーン
+  mystery_purple_curry: [
+    ['cyl', [0.112, 0.092, 0.016, 24], WHITE, [0, 0.008, 0], [1.22, 1, 0.92]], // カレー皿（楕円・幅 27 cm）
+    ['cyl', [0.1, 0.1, 0.004, 24], '#e9e2d2', [0, 0.017, 0], [1.2, 1, 0.9]], // 皿の内側
+    dome(0.06, '#f5f0e2', [-0.048, 0.017, 0], [1, 0.62, 1.05]), // ごはん
+    dome(0.072, '#5e3a6e', [0.04, 0.017, 0.004], [1.05, 0.3, 1.0]), // ルウ（紫がかった茶色）
+    ['box', [0.024, 0.018, 0.022], '#e8c46a', [0.026, 0.032, -0.026], [1, 1, 1], 0.4], // じゃがいも
+    ['box', [0.02, 0.015, 0.018], '#e07b2a', [0.066, 0.03, 0.018], [1, 1, 1], -0.3], // にんじん
+    ['box', [0.022, 0.016, 0.02], '#7a4a32', [0.035, 0.031, 0.034], [1, 1, 1], 0.9], // 肉
+    ball(0.009, '#8d52b8', [0.074, 0.03, -0.022]), // 紫いも（怪しい具）
+    ['box', [0.11, 0.004, 0.012], '#c9ccd0', [0.0, 0.028, 0.072], [1, 1, 1], 0.15], // スプーンの柄
+    ['dome', [0.016], '#c9ccd0', [-0.06, 0.022, 0.064], [1.3, 0.35, 1]], // スプーンの先
+  ],
+  // 【FullVoiceV5】緑の煙のスムージー：コースター・背の高いグラス・緑の中身・ストロー・ミントの葉
+  mystery_green_smoothie: [
+    ['cyl', [0.05, 0.05, 0.006, 20], '#8a5a34', [0, 0.003, 0]], // コースター（木）
+    ['cyl', [0.036, 0.029, 0.15, 18], '#d8ece6', [0, 0.081, 0]], // グラス
+    ['cyl', [0.0335, 0.028, 0.125, 18], '#4fb33a', [0, 0.07, 0]], // 中身（緑）
+    ['cyl', [0.0335, 0.0335, 0.004, 18], '#7dd34e', [0, 0.134, 0]], // 中身の上面（泡）
+    ['cyl', [0.0045, 0.0045, 0.2, 8], '#f2f0ea', [0.012, 0.16, 0.004], [1, 1, 1]], // ストロー
+    ['box', [0.026, 0.003, 0.014], '#3f8f3a', [-0.014, 0.138, -0.008], [1, 1, 1], 0.6], // ミントの葉
+    ['box', [0.022, 0.003, 0.012], '#4fa246', [-0.006, 0.139, 0.012], [1, 1, 1], -0.5],
+  ],
 });
+
+/** 【FullVoiceV5】煙の湧き出す高さ（料理の面から）。既定は SMOKE_STYLE.base（器の縁）。背の高いグラスは中身の上面から */
+export const MEAL_SMOKE_BASE = Object.freeze({ mystery_purple_curry: 0.035, mystery_green_smoothie: 0.14 });
 
 /**
  * meal type → 1 つの BufferGeometry（position・normal・color。非 index）。部品を 1 つに結合する（1 皿 1 draw call）
@@ -247,7 +274,7 @@ export class SmokePlume {
     this.group.name = `meal-smoke:${color}`;
     this.group.userData.decorative = true;
     const n = style.puffs;
-    const rnd = seeded(color === 'red' ? 7 : 11);
+    const rnd = seeded({ red: 7, green: 11, purple: 13 }[color] ?? 11); // 【FullVoiceV5】紫は 13（旧：color === 'red' ? 7 : 11）
     // puff ごとの個性（位相・速度・大きさ・濃さ・漂う向き・揺れ・回転）
     this.seeds = Array.from({ length: n }, (_, i) => ({
       phase: (i + rnd() * 0.8) / n,
@@ -419,7 +446,9 @@ export class MealPropLayer {
     mesh.visible = true;
     const color = MEAL_SMOKE[type];
     if (color) {
-      const p = (s.smoke[color] ??= new SmokePlume(THREE, color));
+      // 【FullVoiceV5】煙は料理ごと（スムージーはグラスの上から湧く）。旧：s.smoke[color]（同じ色の料理が 1 種類だったので色で共有）
+      const base = MEAL_SMOKE_BASE[type];
+      const p = (s.smoke[type] ??= new SmokePlume(THREE, color, base === undefined ? SMOKE_STYLE : { ...SMOKE_STYLE, base }));
       if (!p.group.parent) s.group.add(p.group);
       p.group.visible = true;
     }
@@ -435,7 +464,7 @@ export class MealPropLayer {
     for (const s of this.slots.values()) {
       if (!s.type || !MEAL_SMOKE[s.type]) continue;
       if (s.group.parent && !s.group.parent.visible) continue; // culling：見えない区画は止める
-      s.smoke[MEAL_SMOKE[s.type]]?.update(dt);
+      s.smoke[s.type]?.update(dt); // 【FullVoiceV5】料理ごとの煙（旧：s.smoke[MEAL_SMOKE[s.type]]）
     }
   }
 
