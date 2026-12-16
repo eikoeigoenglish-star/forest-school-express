@@ -17,14 +17,15 @@ export const ASSETS = {
   terrainDetail: asset('data/terrain/detail/manifest.json'), // v10: 東京湾岸・米子・鳴門・瀬戸大橋・しまなみ・関門の詳細地形（tools/terrain_detail/build_detail.py）
   places: asset('data/places.json'),
   cities: asset('data/cities.json'), // 人口10万人以上の都市（都市メッシュ・市街地色・ラベル）
-  stations: asset('data/stations.json'), // 東京〜鹿児島中央の新幹線駅（全46駅）
+  stations: asset('data/stations.json'), // 【Omiya】大宮〜鹿児島中央の新幹線駅（全48駅。旧：東京〜 46駅）
   landmarks: asset('data/landmarks.json'), // ランドマーク（モデルは js/landmarks.js）
   landmarksV8: asset('data/landmarks-v8.json'), // v8: 全国ランドマーク・灯台 13 件（モデルは js/landmarks-japan.js。tools/landmarks/build_v8.py が生成）
   mapPointsV11: asset('data/map-points-v11.json'), // 【MapV11】MAP に見える地点の追加（館山・鴨川・茂原・銚子・三浦・近江八幡＝都市 town、猿島＝ランドマークの小島）。停車駅・ルートには入れない
   landmarksV10: asset('data/landmarks-v10.json'), // v10: 詳細地形に合わせた橋（大鳴門橋・瀬戸大橋・しまなみ海道 7 橋・関門橋・レインボーブリッジ・ゲートブリッジ）・追加ランドマーク
+  urbanManifest: asset('data/urban/manifest.json'), // 【City】4 大都市圏の都市景観（範囲。各都市のデータは近づいたときに読む。tools/urban/build_urban.py が生成）
   water: asset('data/water.json'), // v3: 湖沼・河川（地形の加工と同時に tools/water.py が生成）
   journey: asset('data/routes/journey.json'), // v5: DHT EXPRESS 全行程（新幹線・鹿児島接続・フェリー。tools/route/build_routes.py が生成）
-  locations: asset('data/routes/locations-1km.json'), // v15: 0〜2061 km の 1 km ごとの現在地（tools/route/build_locations.py が生成）
+  locations: asset('data/routes/locations-1km.json'), // v15: 0〜2092 km の 1 km ごとの現在地（【Omiya】tools/route/build_omiya_locations.py が大宮起点で生成）
   scenerySegments: asset('data/scenery/segments.json'), // v15: 車窓景観の区間（累積 km → scene ID）
   sceneryPresets: asset('data/scenery/presets.json'), // v15: 車窓景観 preset（左右の近景・遠景・海の色）
 
@@ -48,7 +49,7 @@ export const HUD_PRESET_IDS = ['all', 'tokyo-center', 'kansai', 'fukuoka', 'kago
 
 export const CAMERA_PRESETS = [
   { id: 'all', label: '全体俯瞰', lat: 30.9, lon: 132.4, dist: 1800, polar: 30, azimuth: 0 },
-  // v5: 東京 → 鹿児島中央 → 那覇（DHT EXPRESS 全行程）を一望
+  // v5: 大宮 → 東京 → 鹿児島中央 → 那覇（DHT EXPRESS 全行程）を一望
   { id: 'dht-route', label: 'DHT ROUTE 全体', lat: 30.75, lon: 133.6, dist: 1900, polar: 24, azimuth: 0 },
   { id: 'tokyo', label: '東京付近', lat: 35.62, lon: 139.72, dist: 150, polar: 58, azimuth: 205 },
   { id: 'tokai', label: '名古屋〜東海', lat: 35.0, lon: 137.6, dist: 260, polar: 56, azimuth: 175 },

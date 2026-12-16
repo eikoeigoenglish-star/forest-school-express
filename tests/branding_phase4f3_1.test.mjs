@@ -16,7 +16,7 @@ test('ブラウザ title：FOREST SCHOOL EXPRESS — Stage（DHT EXPRESS は tit
 
 test('東京 0 km ラベル：文字列は FOREST SCHOOL EXPRESS 0 km のまま・地点の左へ寄せる（CSS translate）・重なり除去の幅を広げる・文字サイズは 12px / 10px のまま', () => {
   const js = read('js/journey.js');
-  assert.match(js, /id: 'dht-start', name: 'FOREST SCHOOL EXPRESS 0 km', sub: '東京 START', type: 'routeend', cls: 'label--route-start',/);
+  assert.match(js, /id: 'dht-start', name: 'FOREST SCHOOL EXPRESS 0 km', sub: `\$\{s\.name\} START`, type: 'routeend', cls: 'label--route-start',/); // 【Omiya】2 行目は始発駅の名前（大宮 START）。旧：sub: '東京 START'
   const item = js.slice(js.indexOf("id: 'dht-start'"), js.indexOf("id: 'dht-rail-end'"));
   assert.match(item, /wExtra: 176,/);
   const css = read('css/style.css');

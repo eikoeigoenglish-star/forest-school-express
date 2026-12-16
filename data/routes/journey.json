@@ -1,10 +1,10 @@
 {
- "_comment": "DHT EXPRESS 全行程（1 DHT = 1 km）。東京 0 km から那覇 2060.9 km まで距離を一度もリセットしない 1 本の累積距離軸。js/route.js の Journey が読む。",
+ "_comment": "DHT EXPRESS 全行程（1 DHT = 1 km）。大宮 0 km から那覇 2092.2 km まで距離を一度もリセットしない 1 本の累積距離軸。js/route.js の Journey が読む。",
  "unit": "km",
  "distancePolicy": {
-  "axis": "tokyo-cumulative",
-  "note": "v6: 鹿児島中央→鹿児島新港の接続区間は RAIL→FERRY の乗換演出区間（見た目のみ）。DHT 累積距離には加算しない（fromKm = toKm = 1325.9）。",
-  "displayRounding": "Math.round（1325.9 → 1326 km）"
+  "axis": "omiya-cumulative",
+  "note": "v6: 鹿児島中央→鹿児島新港の接続区間は RAIL → FERRY の乗換演出区間（見た目のみ）。DHT 累積距離には加算しない（fromKm = toKm = 1357.2）。【Omiya】起点は大宮（旧：東京 0 km・1325.9）。",
+  "displayRounding": "Math.round（1357.2 → 1357 km）"
  },
  "segments": [
   {
@@ -12,14 +12,14 @@
    "type": "rail",
    "file": "shinkansen.json",
    "fromKm": 0.0,
-   "toKm": 1325.9
+   "toKm": 1357.2
   },
   {
    "id": "connector-kagoshima",
    "type": "connector",
    "file": "connector-kagoshima.json",
-   "fromKm": 1325.9,
-   "toKm": 1325.9,
+   "fromKm": 1357.2,
+   "toKm": 1357.2,
    "dhtKm": 0.0,
    "visualKm": 3.5,
    "role": "transfer"
@@ -28,15 +28,15 @@
    "id": "ferry-kagoshima-naha",
    "type": "ferry",
    "file": "ferry-kagoshima-naha.json",
-   "fromKm": 1325.9,
-   "toKm": 2060.9
+   "fromKm": 1357.2,
+   "toKm": 2092.2
   }
  ],
- "totalKm": 2060.9,
+ "totalKm": 2092.2,
  "journeyEnd": {
   "portId": "naha",
-  "journeyKm": 2060.9,
-  "displayKm": 2061,
+  "journeyKm": 2092.2,
+  "displayKm": 2092,
   "role": "journey-end"
  },
  "nodes": {
@@ -45,6 +45,6 @@
   "railMidKm": 50,
   "ferryIntervalKm": 10,
   "ferryMajorKm": 100,
-  "ferryNodeBasis": "tokyo-cumulative"
+  "ferryNodeBasis": "omiya-cumulative"
  }
 }

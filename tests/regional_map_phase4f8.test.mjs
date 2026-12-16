@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { revertOmiya } from './fixtures/omiya/revert.mjs'; // 【Omiya】
 
 const root = new URL('../', import.meta.url).pathname;
 const read = (p) => readFileSync(root + p, 'utf8');
@@ -270,7 +271,7 @@ test('regression：河川（京都 5 河川・安倍川を含む）・湖・ラ�
     'data/routes/journey.json': '91e22bbc18d6822d80058eb8b62beaea',
     'data/routes/locations-1km.json': '5f7a93c6f22f0ff0eaf79175bdba8da1',
   };
-  for (const [f, h] of Object.entries(H5)) assert.equal(md5(readFileSync(root + f)), h, f);
+  for (const [f, h] of Object.entries(H5)) assert.equal(md5(Buffer.from(revertOmiya(readFileSync(root + f, 'utf8')))), h, f); // 【Omiya】大宮始発で変えたルート・駅データは差分を戻して比べる（旧：md5(readFileSync(root + f))）
 });
 
 test('regression：新幹線は対象地域内で陸の上のまま（海に入らない）。安倍川のリボンは新しい海岸を横切って海へつながる', () => {

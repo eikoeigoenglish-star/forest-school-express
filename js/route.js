@@ -1,14 +1,14 @@
 /**
  * route.js — 距離ベースのルートエンジン（v5 で実装。v2 の GeoPolyline もそのまま残す）
  * ===========================================================================
- * v5: DHT EXPRESS の全行程（東京 → 鹿児島中央 → 鹿児島新港 → 那覇）を
+ * v5: DHT EXPRESS の全行程（【Omiya】大宮 → 東京 → 鹿児島中央 → 鹿児島新港 → 那覇）を
  *     「1 DHT = 1 km」の論理距離で引けるようにした。下の DistanceRoute / Journey を参照。
  *
  *   const journey = await loadJourney(asset('data/routes/journey.json'));
- *   const rail = journey.rail;                         // 新幹線（論理 km = 実キロ 1325.9）
+ *   const rail = journey.rail;                         // 新幹線（論理 km = 実キロ 1357.2。【Omiya】大宮起点）
  *   rail.getPositionAtDistance(500)                    // → { x, z, lat, lon, headingRad, ... }
  *   journey.ferry.getPositionAtDistance(383)           // → 名瀬港（フェリー区間の内部 km）
- *   journey.getJourneyPosition(totalDht)               // → 東京からの累積 km（v6: 0〜2060.9、リセットなし）→ 区間 + 位置
+ *   journey.getJourneyPosition(totalDht)               // → 大宮からの累積 km（【Omiya】0〜2092.2、リセットなし。旧：東京 0〜2060.9）→ 区間 + 位置
  *
  * ---------------------------------------------------------------------------
  * 以下は v2 の説明（GeoPolyline は互換のため残している）
@@ -376,19 +376,19 @@ export class FerryRoute extends DistanceRoute {
   }
 }
 
-/** 表示用の km（1325.9 → 1326。UI・ラベルはすべてこれで丸める） */
+/** 表示用の km（1357.2 → 1357。UI・ラベルはすべてこれで丸める） */
 export function displayKm(km) {
   return Math.round(_num(km));
 }
 
 /**
- * 全行程：区間（新幹線 → 接続 → フェリー）を 1 本の累積距離軸（東京 = 0 km）でつなぐ。
- *   totalDht（= 東京からの累積 km）→ どの区間の何 km か → 3D 位置
+ * 全行程：区間（新幹線 → 接続 → フェリー）を 1 本の累積距離軸（【Omiya】大宮 = 0 km。旧：東京）でつなぐ。
+ *   totalDht（= 大宮からの累積 km）→ どの区間の何 km か → 3D 位置
  *
- * v6: 距離は東京 0 km から那覇 2060.9 km まで一度もリセットしない。
+ * v6: 距離は大宮 0 km から那覇 2092.2 km まで一度もリセットしない（【Omiya】旧：東京 0 km 〜 2060.9 km）。
  *   ・鹿児島中央→鹿児島新港の接続区間は「RAIL → FERRY の乗換演出区間」で、DHT 距離は 0
- *     （journey.json で fromKm = toKm = 1325.9）。線は見た目として残し、位置は getTransferPosition(t) で引ける。
- *   ・鹿児島中央 = 鹿児島新港 = 1325.9 km。名瀬 1708.9 … 那覇 2060.9 km。
+ *     （journey.json で fromKm = toKm = 1357.2）。線は見た目として残し、位置は getTransferPosition(t) で引ける。
+ *   ・鹿児島中央 = 鹿児島新港 = 1357.2 km。名瀬 1740.2 … 那覇 2092.2 km。
  *   ・区間の中の距離（segmentKm）は内部用。ユーザー向けは totalKm / displayKm。
  */
 export class Journey {
@@ -408,7 +408,7 @@ export class Journey {
     this.ferry = routes.find((r) => r.type === 'ferry');
     this.transferSegment = this.segments.find((s) => s.type === 'connector') ?? null;
     this.transferKm = this.transferSegment ? this.transferSegment.fromKm : null;
-    // 全停車地（駅・港）を東京からの累積 km（journeyKm）付きで。同じ km の別の停車地（鹿児島中央・鹿児島新港）は両方残す
+    // 全停車地（駅・港）を大宮からの累積 km（journeyKm）付きで。同じ km の別の停車地（鹿児島中央・鹿児島新港）は両方残す
     this.stops = [];
     for (const seg of this.segments) {
       const k = seg.toKm > seg.fromKm && seg.route.totalKm > 0 ? (seg.toKm - seg.fromKm) / seg.route.totalKm : 0;
@@ -428,7 +428,7 @@ export class Journey {
     if (ep) ep.journeyRole = 'journey-end';
   }
 
-  /** 区間の内部距離 → 東京からの累積 km */
+  /** 区間の内部距離 → 大宮からの累積 km */
   toJourneyKm(segmentId, segmentKm) {
     const seg = this.segments.find((s) => s.id === segmentId);
     if (!seg) return null;
@@ -443,10 +443,10 @@ export class Journey {
   }
 
   /**
-   * ★ 累積 DHT（東京からの km。1 DHT = 1 km）→ 区間と 3D 位置
-   * 区間の境界ちょうど（1325.9 km）は次の区間（フェリー）の 0 km = 鹿児島新港として扱い、
+   * ★ 累積 DHT（大宮からの km。1 DHT = 1 km）→ 区間と 3D 位置
+   * 区間の境界ちょうど（1357.2 km）は次の区間（フェリー）の 0 km = 鹿児島新港として扱い、
    * atTransfer: true を付ける（鹿児島中央→新港の乗換は距離 0。見た目の移動は getTransferPosition）。
-   * 終点（2060.9）は那覇・finished: true。範囲外は始点・終点へクランプ（inRange: false）。
+   * 終点（2092.2）は那覇・finished: true。範囲外は始点・終点へクランプ（inRange: false）。
    */
   getJourneyPosition(totalDht, out = {}) {
     const req = _num(totalDht);
@@ -474,7 +474,7 @@ export class Journey {
   }
 
   /**
-   * 乗換演出区間（鹿児島中央 → 鹿児島新港）上の位置。t = 0..1。DHT 距離は 1325.9 km のまま。
+   * 乗換演出区間（鹿児島中央 → 鹿児島新港）上の位置。t = 0..1。DHT 距離は 1357.2 km のまま。
    * 将来の「列車 → フェリー」乗換アニメーション用（今回は使っていない）。
    */
   getTransferPosition(t, out = {}) {
@@ -506,7 +506,7 @@ export class Journey {
     const s = this.getNextStop(totalKm);
     return s ? Math.round((s.journeyKm - totalKm) * 1000) / 1000 : null;
   }
-  /** (prevKm, curKm] の間に到着した駅・港（将来の到着イベント用。1325.9 では鹿児島中央・鹿児島新港の順に両方） */
+  /** (prevKm, curKm] の間に到着した駅・港（将来の到着イベント用。1357.2 では鹿児島中央・鹿児島新港の順に両方） */
   stopsBetween(prevKm, curKm) {
     return this.stops.filter((s) => s.journeyKm > prevKm && s.journeyKm <= curKm);
   }

@@ -5,6 +5,7 @@ import { register } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { revertOmiya } from './fixtures/omiya/revert.mjs'; // 【Omiya】
 
 const BASE = JSON.stringify(new URL('../js/vendor/', import.meta.url).href);
 register('data:text/javascript,' + encodeURIComponent(`
@@ -177,7 +178,7 @@ test('竹生島：Journey のルート・停車駅・次の駅・Journey Progres
     'data/routes/journey.json': '91e22bbc18d6822d80058eb8b62beaea',
     'data/routes/locations-1km.json': '5f7a93c6f22f0ff0eaf79175bdba8da1',
   };
-  for (const [f, h] of Object.entries(H)) assert.equal(md5(readFileSync(root + f)), h, f);
+  for (const [f, h] of Object.entries(H)) assert.equal(md5(Buffer.from(revertOmiya(readFileSync(root + f, 'utf8')))), h, f); // 【Omiya】大宮始発で変えたルート・駅データは差分を戻して比べる（旧：md5(readFileSync(root + f))）
   for (const f of ['js/journey.js', 'js/journeystate.js', 'js/progress.js', 'js/stations.js', 'js/guide.js', 'js/boarding.js', 'js/route.js', 'data/stations.json', 'data/routes/journey.json']) {
     assert.doesNotMatch(read(f), /竹生島|chikubushima/, f);
   }

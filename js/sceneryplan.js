@@ -3,10 +3,10 @@
  * ---------------------------------------------------------------------------
  * データ（3 つに分離）
  *   data/routes/locations-1km.json … 1 km ごとの地点（sceneId を参照として持つ）
- *   data/scenery/segments.json      … 区間 { startKm, endKm, sceneId }（両端を含む整数 km。0〜2061 を欠落・重複なく覆う）
+ *   data/scenery/segments.json      … 区間 { startKm, endKm, sceneId }（両端を含む整数 km。0〜2092（【Omiya】大宮起点）を欠落・重複なく覆う）
  *   data/scenery/presets.json       … 景観の中身 { id, left, right, leftBackground, rightBackground, …Water }
  *
- * 検索：km 0〜2061 → 区間番号の Int16Array を一度だけ作る（O(1)）。
+ * 検索：km 0〜2092 → 区間番号の Int16Array を一度だけ作る（O(1)）。
  * クロスフェード：区間の境界（endKm と次の startKm の間 = endKm + 0.5）の前後 crossfadeKm/2 で
  *   from → to を t = 0..1 で補間する（既定 crossfadeKm = 2 → 境界の ±1 km）。
  *

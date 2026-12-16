@@ -1,12 +1,12 @@
 /**
  * guide.js — 【v15】1 km ごとの現在地データと「次は / まもなく / ただ今」の駅・港案内
  * ---------------------------------------------------------------------------
- * データ：data/routes/locations-1km.json（tools/route/build_locations.py が既存ルートから生成。0〜2061 km の 2062 件）
+ * データ：data/routes/locations-1km.json（【Omiya】tools/route/build_omiya_locations.py が大宮起点で生成。0〜2092 km の 2093 件。旧：0〜2061 km の 2062 件）
  *   rows[i] は km = i。現在地の検索は Math.round(km) で配列を直接引く（O(1)）。
  *
  * 次の駅・港：既存の Journey.stops（js/route.js。shinkansen.json の 46 駅・ferry の 7 港。新しい駅データは作らない）から、
  *   生成スクリプトと同じ規則で、連続値の km について計算する（二分探索 O(log n)。毎フレーム呼んでも軽い）。
- *     rail（km <= 1325.9）は駅だけ、ship は港だけを対象にする
+ *     rail（km <= 1357.2。【Omiya】旧 1325.9）は駅だけ、ship は港だけを対象にする
  *     目的地 = 「距離 d = 目的地 km − 現在 km が −3 以上」の最初の駅・港（通過して 3 km を越えたら次へ）
  *     |d| <= 3 → ただ今、d <= 10 → まもなく、それ以外 → 次は
  */
@@ -19,8 +19,8 @@ export class LocationGuide {
     this.rows = null;
     this.fields = null;
     this.targets = { rail: [], ship: [] };
-    this.transferKm = 1325.9;
-    this.endKm = 2060.9;
+    this.transferKm = 1357.2; // 【Omiya】旧 1325.9（読み込み後は locations-1km.json・journey の値）
+    this.endKm = 2092.2; // 【Omiya】旧 2060.9
     this._obj = new Map(); // km → 行オブジェクト（必要になった km だけ作る）
   }
 
@@ -55,19 +55,19 @@ export class LocationGuide {
     return !!this.rows;
   }
 
-  /** km → 'rail' | 'ship'（1325.9 ちょうどは鹿児島中央＝rail） */
+  /** km → 'rail' | 'ship'（1357.2 ちょうどは鹿児島中央＝rail） */
   modeAt(km) {
     return km <= this.transferKm + 1e-9 ? 'rail' : 'ship';
   }
 
-  /** 1 km データ（O(1)）。範囲外は 0 / 2061 へクランプ。rail / ship の境界（1325.9）をまたいで丸めない */
+  /** 1 km データ（O(1)）。範囲外は 0 / 2092 へクランプ。rail / ship の境界（1357.2）をまたいで丸めない */
   at(km) {
     if (!this.rows) return null;
     const v = Number(km) || 0;
     let i = Math.round(v);
     const T = this.transferKm;
-    if (v <= T + 1e-9 && i > T) i = Math.floor(T); // 1325.9（鹿児島中央）→ 1325 の行（rail）
-    else if (v > T + 1e-9 && i <= T) i = Math.ceil(T); // 1325.9 を越えた直後 → 1326 の行（ship）
+    if (v <= T + 1e-9 && i > T) i = Math.floor(T); // 鹿児島中央（1357.2）→ 1357 の行（rail）
+    else if (v > T + 1e-9 && i <= T) i = Math.ceil(T); // 鹿児島中央を越えた直後 → 1358 の行（ship）
     i = Math.max(0, Math.min(this.rows.length - 1, i));
     let o = this._obj.get(i);
     if (!o) {

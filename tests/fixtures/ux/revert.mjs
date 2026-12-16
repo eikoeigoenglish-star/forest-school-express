@@ -7,7 +7,8 @@ import { revertPortal, PORTAL_NEW_FILES } from '../portal/revert.mjs'; // 【Por
 import { MAPV11_NEW_FILES } from '../mapv11/revert.mjs'; // 【MapV11】
 import { FULLVOICEV5_NEW_FILES } from '../fullvoicev5/revert.mjs'; // 【FullVoiceV5】
 import { COLLECTION_NEW_FILES } from '../collection/revert.mjs'; // 【Collection】
-export const UX_NEW_FILES = ['js/boardinghint.js', ...PORTAL_NEW_FILES, ...MAPV11_NEW_FILES, ...FULLVOICEV5_NEW_FILES, ...COLLECTION_NEW_FILES]; // 【Collection】js/collection/*・js/timecontrol.js・data/dialogue/* // 【FullVoiceV5】specialevents.js・v5 TSV・新規音声 279 本など // 【MapV11】data/map-points-v11.json も新規として除く // 【Portal】後の Phase の新規ファイル（js/portal/*・js/audio/se.js・css/portal.css・SE / 動画 / ラジオの音源）も新規として除く
+import { CITY_NEW_FILES } from '../city/revert.mjs'; // 【City】
+export const UX_NEW_FILES = ['js/boardinghint.js', ...PORTAL_NEW_FILES, ...MAPV11_NEW_FILES, ...FULLVOICEV5_NEW_FILES, ...COLLECTION_NEW_FILES, ...CITY_NEW_FILES]; // 【City】js/urban.js・css/urban.css・data/urban/* // 【Collection】js/collection/*・js/timecontrol.js・data/dialogue/* // 【FullVoiceV5】specialevents.js・v5 TSV・新規音声 279 本など // 【MapV11】data/map-points-v11.json も新規として除く // 【Portal】後の Phase の新規ファイル（js/portal/*・js/audio/se.js・css/portal.css・SE / 動画 / ラジオの音源）も新規として除く
 export const UX_CHANGED_FILES = ['index.html', 'css/style.css', 'js/main.js', 'js/interior/lounge.js', 'js/interior/residentplacement.js', 'js/mealprops.js', 'js/audio/audiosettings.js'];
 export const UX_REPLACEMENTS = [
   // (1) BGM の初期音量 50% → 20%（設定 UI の markup の初期表示も）

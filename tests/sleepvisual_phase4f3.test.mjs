@@ -98,8 +98,8 @@ test('Journey State × Sleep Polish：PRELAUNCH_READY は誰も目を閉じな�
       assert.equal(c.sv.eyesClosed, false, `READY ${id} eyes`);
       assert.equal(c.zzzShown, false, `READY ${id} Zzz`);
     }
-    // TRAIN_JOURNEY（d = 1325）：列車は通常 schedule → 見た目 = schedule の sleeping
-    assert.equal(useJourney('2027-01-01', 1325).state, S.TRAIN_JOURNEY);
+    // TRAIN_JOURNEY（d = 1357）：列車は通常 schedule → 見た目 = schedule の sleeping 【Omiya】大宮起点で +31.3 km（旧の数値は 1325 / 1326 / 2061 / 2062 など）
+    assert.equal(useJourney('2027-01-01', 1357).state, S.TRAIN_JOURNEY); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(useJourney('2027-01-01', 1325).state, S.TRAIN_JOURNEY);）
     I = fakeInterior('train');
     new JourneyResidentPlacer(I).sync(true, m);
     let sleeping = 0;
@@ -110,8 +110,8 @@ test('Journey State × Sleep Polish：PRELAUNCH_READY は誰も目を閉じな�
       assert.equal(I.characters[id].zzzShown, want, `TRAIN ${id} Zzz`);
     }
     assert.ok(sleeping > 0);
-    // SHIP_JOURNEY（d = 1326）：船は通常 schedule
-    assert.equal(useJourney('2027-01-01', 1326).state, S.SHIP_JOURNEY);
+    // SHIP_JOURNEY（d = 1358）：船は通常 schedule 【Omiya】大宮起点で +31.3 km（旧の数値は 1325 / 1326 / 2061 / 2062 など）
+    assert.equal(useJourney('2027-01-01', 1358).state, S.SHIP_JOURNEY); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(useJourney('2027-01-01', 1326).state, S.SHIP_JOURNEY);）
     I = fakeInterior('ship');
     new JourneyResidentPlacer(I).sync(true, m);
     for (const id of RESIDENT_IDS) assert.equal(I.characters[id].zzzShown, getResidentState(id, m, 'ship')?.sleeping === true, `SHIP ${id}`);

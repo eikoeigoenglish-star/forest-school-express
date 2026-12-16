@@ -10,7 +10,7 @@
  *   controls.js    MAP VIEW / EXPLORE VIEW の操作
  *   labels.js      地名ラベル（HTML）
  *   cities.js      都市メッシュ（InstancedMesh・距離LOD）と市街地の色付け
- *   stations.js    新幹線駅（東京〜鹿児島中央 46駅）のマーカーとデータ
+ *   stations.js    新幹線駅（【Omiya】大宮〜鹿児島中央 48駅）のマーカーとデータ
  *   landmarks.js   ランドマーク（基本形状で作った簡略モデル）
  *   water.js       湖沼・河川（v3。水面メッシュ 2 つ・水域マスク・ラベル）
  *   meshkit.js     部品の結合・乱数などの小道具
@@ -45,9 +45,10 @@
  *    └─ fx          ← 将来：演出・パーティクル
  */
 import * as THREE from 'three';
-import { ASSETS, CAMERA_PRESETS, HUD_PRESET_IDS } from './config.js';
+import { ASSETS, CAMERA_PRESETS, HUD_PRESET_IDS, asset } from './config.js'; // 【City】asset：都市圏データの URL
 import { TerrainSystem, setUrbanField } from './terrain.js';
 import { CitySystem } from './cities.js';
+import { UrbanSystem } from './urban.js'; // 【City】4 大都市圏の鉄道網・道路・公園・地区ごとの建物
 import { StationSystem } from './stations.js';
 import { LandmarkSystem } from './landmarks.js';
 import { WaterSystem } from './water.js';
@@ -114,6 +115,8 @@ const landmarks = new LandmarkSystem(terrain);
 const water = new WaterSystem(terrain);
 const journeyLayer = new JourneyLayer(terrain, { urbanAt: (x, z) => cities.densityAt(x, z) }); // v5
 scene.add(cities.group, stations.group, landmarks.group, water.group, journeyLayer.group);
+const urban = new UrbanSystem(terrain, cities); // 【City】（ラベルは下の labels を渡す。都市圏のデータを読んだときに足す）
+scene.add(urban.group); // 【City】
 const beacons = new LighthouseBeacons(terrain, landmarks); // v8: 灯台 13 件の灯火（夕方・夜）
 scene.add(beacons.group);
 
@@ -142,6 +145,7 @@ const mapCtl = new MapController(camera, canvas, terrain);
 const exploreCtl = new ExploreController(camera, canvas, terrain);
 const follow = new VehicleFollowController(camera, canvas, terrain, vehicles); // v8: VEHICLE VIEW
 const labels = new PlaceLabels(document.getElementById('labels-layer'), terrain);
+urban.labels = labels; // 【City】
 
 let mode = 'vehicle'; // v8: 初期表示は VEHICLE VIEW（列車・船の準備ができたら追跡を開始）
 let vehicleReady = false;
@@ -160,6 +164,7 @@ const ui = new UI({
   },
   onToggleCity: () => {
     cities.setVisible(!cities.visible);
+    urban.setVisible(cities.visible); // 【City】都市圏の景観も同じ切り替え
     return cities.visible;
   },
   onToggleRoute: () => {
@@ -379,6 +384,8 @@ async function setupOverlays() {
   // 駅・ランドマークの周りには建物を建てない
   if (st.status === 'fulfilled') cities.addExclusions(stations.exclusions());
   if (lm.status === 'fulfilled') cities.addExclusions(landmarks.exclusions());
+  // 【City】都市圏の範囲を先に読む（範囲の建物は urban.js が建てる。CitySystem のチャンク生成より前）
+  await urban.loadManifest(ASSETS.urbanManifest, asset).catch((e) => console.warn('[urban] manifest を読み込めませんでした', e));
   if (cities.cities.length) {
     cities.prepareChunks();
     // places.json に同じ都市のラベルがあれば重複させない
@@ -409,6 +416,7 @@ async function setupJourney() {
     hud.setGuide(guide);
     journeyLayer.build(j);
     labels.addItems(journeyLayer.labelItems());
+    urban.setRouteLines([j.rail.points.map((q) => ({ x: q.x, z: q.z }))]); // 【City】FSE の線路の上に都市圏の建物を建てない
   } catch (e) {
     console.warn('journey', e);
   }
@@ -705,6 +713,7 @@ async function start() {
     }
     terrain.update(camera);
     cities.update(camera);
+    urban.update(camera, innerWidth, innerHeight); // 【City】
     stations.update();
     landmarks.update(camera);
     beacons.update(camera, dt, innerHeight); // v8
@@ -741,7 +750,7 @@ addEventListener('resize', () => {
 });
 
 // 将来の拡張・デバッグ用ハンドル（コンソールから window.DHT で触れる）
-export const app = { guide, sceneryPlan, renderer, scene, camera, terrain, env, rig, mapCtl, exploreCtl, labels, cities, stations, landmarks, water, journeyLayer, journey: null, route: null, vehicles, follow, beacons, progress: null, tod, boarding, get interior() { return boarding.room; }, get room1() { return boarding.room; }, schedule, residents, scheduleDebug: null, mode: () => mode, layers: { actors, fx }, geo, presets: CAMERA_PRESETS, setMode, goPreset };
+export const app = { guide, sceneryPlan, renderer, scene, camera, terrain, env, rig, mapCtl, exploreCtl, labels, cities, urban /* 【City】 */, stations, landmarks, water, journeyLayer, journey: null, route: null, vehicles, follow, beacons, progress: null, tod, boarding, get interior() { return boarding.room; }, get room1() { return boarding.room; }, schedule, residents, scheduleDebug: null, mode: () => mode, layers: { actors, fx }, geo, presets: CAMERA_PRESETS, setMode, goPreset };
 window.DHT = app;
 Object.assign(app, { hud, snapFraming }); // 【Snapshot】
 // 【Phase 4F-1】journey state（決まるまで null。DHT.journeyStatus() で machine-readable に読める）

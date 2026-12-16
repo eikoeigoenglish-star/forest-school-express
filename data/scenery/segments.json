@@ -1,278 +1,278 @@
 {
- "_comment": "v15 車窓景観の区間（累積 km、両端を含む整数 km）。0〜2061 km を欠落・重複なく覆う。景観の中身は presets.json。js/sceneryplan.js が読む。「都心」はすべて同じ preset（urban）。",
+ "_comment": "v15 車窓景観の区間（累積 km、両端を含む整数 km。【Omiya】大宮起点）。0〜2092 km を欠落・重複なく覆う。景観の中身は presets.json。js/sceneryplan.js が読む。「都心」はすべて同じ preset（urban）。tools/route/build_omiya_locations.py が旧区間（東京起点）+31 km で生成（鉄道の最後は鹿児島中央 1357、船は 1358 から）。",
  "version": 15,
  "crossfadeKm": 2,
  "segments": [
   {
    "startKm": 0,
-   "endKm": 30,
+   "endKm": 61,
    "sceneId": "urban",
-   "reason": "東京〜新横浜"
+   "reason": "大宮〜東京〜新横浜"
   },
   {
-   "startKm": 31,
-   "endKm": 80,
+   "startKm": 62,
+   "endKm": 111,
    "sceneId": "default"
   },
   {
-   "startKm": 81,
-   "endKm": 110,
+   "startKm": 112,
+   "endKm": 141,
    "sceneId": "sea_left_mountain_right"
   },
   {
-   "startKm": 111,
-   "endKm": 170,
+   "startKm": 142,
+   "endKm": 201,
    "sceneId": "fuji_right"
   },
   {
-   "startKm": 171,
-   "endKm": 248,
+   "startKm": 202,
+   "endKm": 279,
    "sceneId": "default"
   },
   {
-   "startKm": 249,
-   "endKm": 255,
+   "startKm": 280,
+   "endKm": 286,
    "sceneId": "hamanako",
    "reason": "浜名湖"
   },
   {
-   "startKm": 256,
-   "endKm": 330,
+   "startKm": 287,
+   "endKm": 361,
    "sceneId": "default"
   },
   {
-   "startKm": 331,
-   "endKm": 350,
+   "startKm": 362,
+   "endKm": 381,
    "sceneId": "urban",
    "reason": "名古屋"
   },
   {
-   "startKm": 351,
-   "endKm": 380,
+   "startKm": 382,
+   "endKm": 411,
    "sceneId": "default"
   },
   {
-   "startKm": 381,
-   "endKm": 400,
+   "startKm": 412,
+   "endKm": 431,
    "sceneId": "gentle_hills"
   },
   {
-   "startKm": 401,
-   "endKm": 450,
+   "startKm": 432,
+   "endKm": 481,
    "sceneId": "biwako_fields"
   },
   {
-   "startKm": 451,
-   "endKm": 470,
+   "startKm": 482,
+   "endKm": 501,
    "sceneId": "default"
   },
   {
-   "startKm": 471,
-   "endKm": 530,
+   "startKm": 502,
+   "endKm": 561,
    "sceneId": "urban",
    "reason": "京都〜新神戸"
   },
   {
-   "startKm": 531,
-   "endKm": 620,
+   "startKm": 562,
+   "endKm": 651,
    "sceneId": "default"
   },
   {
-   "startKm": 621,
-   "endKm": 670,
+   "startKm": 652,
+   "endKm": 701,
    "sceneId": "mountains",
    "reason": "岡山手前"
   },
   {
-   "startKm": 671,
-   "endKm": 745,
+   "startKm": 702,
+   "endKm": 776,
    "sceneId": "default"
   },
   {
-   "startKm": 746,
-   "endKm": 755,
+   "startKm": 777,
+   "endKm": 786,
    "sceneId": "onomichi",
    "reason": "尾道"
   },
   {
-   "startKm": 756,
-   "endKm": 810,
+   "startKm": 787,
+   "endKm": 841,
    "sceneId": "mountains",
    "reason": "東広島〜広島"
   },
   {
-   "startKm": 811,
-   "endKm": 830,
+   "startKm": 842,
+   "endKm": 861,
    "sceneId": "urban",
    "reason": "広島"
   },
   {
-   "startKm": 831,
-   "endKm": 860,
+   "startKm": 862,
+   "endKm": 891,
    "sceneId": "default"
   },
   {
-   "startKm": 861,
-   "endKm": 900,
+   "startKm": 892,
+   "endKm": 931,
    "sceneId": "mountains",
    "reason": "新岩国〜徳山"
   },
   {
-   "startKm": 901,
-   "endKm": 910,
+   "startKm": 932,
+   "endKm": 941,
    "sceneId": "tokuyama_factory",
    "reason": "徳山"
   },
   {
-   "startKm": 911,
-   "endKm": 940,
+   "startKm": 942,
+   "endKm": 971,
    "sceneId": "mountain_fields_plain"
   },
   {
-   "startKm": 941,
-   "endKm": 950,
+   "startKm": 972,
+   "endKm": 981,
    "sceneId": "default"
   },
   {
-   "startKm": 951,
-   "endKm": 990,
+   "startKm": 982,
+   "endKm": 1021,
    "sceneId": "mountain_fields"
   },
   {
-   "startKm": 991,
-   "endKm": 1060,
+   "startKm": 1022,
+   "endKm": 1091,
    "sceneId": "default",
    "reason": "小倉周辺"
   },
   {
-   "startKm": 1061,
-   "endKm": 1080,
+   "startKm": 1092,
+   "endKm": 1111,
    "sceneId": "urban",
    "reason": "博多"
   },
   {
-   "startKm": 1081,
-   "endKm": 1090,
+   "startKm": 1112,
+   "endKm": 1121,
    "sceneId": "default"
   },
   {
-   "startKm": 1091,
-   "endKm": 1140,
+   "startKm": 1122,
+   "endKm": 1171,
    "sceneId": "plain_fields_residential",
    "reason": "新大牟田〜新玉名"
   },
   {
-   "startKm": 1141,
-   "endKm": 1160,
+   "startKm": 1172,
+   "endKm": 1191,
    "sceneId": "default"
   },
   {
-   "startKm": 1161,
-   "endKm": 1170,
+   "startKm": 1192,
+   "endKm": 1201,
    "sceneId": "urban",
    "reason": "熊本"
   },
   {
-   "startKm": 1171,
-   "endKm": 1200,
+   "startKm": 1202,
+   "endKm": 1231,
    "sceneId": "default"
   },
   {
-   "startKm": 1201,
-   "endKm": 1250,
+   "startKm": 1232,
+   "endKm": 1281,
    "sceneId": "mountains"
   },
   {
-   "startKm": 1251,
-   "endKm": 1260,
+   "startKm": 1282,
+   "endKm": 1291,
    "sceneId": "default",
    "reason": "出水"
   },
   {
-   "startKm": 1261,
-   "endKm": 1285,
+   "startKm": 1292,
+   "endKm": 1316,
    "sceneId": "mountains"
   },
   {
-   "startKm": 1286,
-   "endKm": 1295,
+   "startKm": 1317,
+   "endKm": 1326,
    "sceneId": "default",
    "reason": "川内"
   },
   {
-   "startKm": 1296,
-   "endKm": 1320,
+   "startKm": 1327,
+   "endKm": 1351,
    "sceneId": "mountains"
   },
   {
-   "startKm": 1321,
-   "endKm": 1325,
+   "startKm": 1352,
+   "endKm": 1357,
    "sceneId": "urban",
    "reason": "鹿児島"
   },
   {
-   "startKm": 1326,
-   "endKm": 1350,
+   "startKm": 1358,
+   "endKm": 1381,
    "sceneId": "kagoshima_bay_sakurajima"
   },
   {
-   "startKm": 1351,
-   "endKm": 1380,
+   "startKm": 1382,
+   "endKm": 1411,
    "sceneId": "kagoshima_bay"
   },
   {
-   "startKm": 1381,
-   "endKm": 1400,
+   "startKm": 1412,
+   "endKm": 1431,
    "sceneId": "osumi_left"
   },
   {
-   "startKm": 1401,
-   "endKm": 1690,
+   "startKm": 1432,
+   "endKm": 1721,
    "sceneId": "open_ocean"
   },
   {
-   "startKm": 1691,
-   "endKm": 1760,
+   "startKm": 1722,
+   "endKm": 1791,
    "sceneId": "amami_left"
   },
   {
-   "startKm": 1761,
-   "endKm": 1810,
+   "startKm": 1792,
+   "endKm": 1841,
    "sceneId": "open_ocean"
   },
   {
-   "startKm": 1811,
-   "endKm": 1820,
+   "startKm": 1842,
+   "endKm": 1851,
    "sceneId": "tokunoshima_right"
   },
   {
-   "startKm": 1821,
-   "endKm": 1860,
+   "startKm": 1852,
+   "endKm": 1891,
    "sceneId": "open_ocean"
   },
   {
-   "startKm": 1861,
-   "endKm": 1880,
+   "startKm": 1892,
+   "endKm": 1911,
    "sceneId": "okinoerabu_right"
   },
   {
-   "startKm": 1881,
-   "endKm": 1910,
+   "startKm": 1912,
+   "endKm": 1941,
    "sceneId": "open_ocean"
   },
   {
-   "startKm": 1911,
-   "endKm": 1930,
+   "startKm": 1942,
+   "endKm": 1961,
    "sceneId": "yoron_left"
   },
   {
-   "startKm": 1931,
-   "endKm": 1980,
+   "startKm": 1962,
+   "endKm": 2011,
    "sceneId": "open_ocean"
   },
   {
-   "startKm": 1981,
-   "endKm": 2061,
+   "startKm": 2012,
+   "endKm": 2092,
    "sceneId": "okinawa_left"
   }
  ]

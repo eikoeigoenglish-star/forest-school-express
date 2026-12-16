@@ -7,13 +7,14 @@
  *
  *   PRELAUNCH_EMPTY   t < 2026-12-26                    列車 0 km・住人なし・Ship なし
  *   PRELAUNCH_READY   2026-12-26 <= t < 2027-01-01     列車 0 km・9 人が自分の部屋で出発待ち（awake・固定セリフ）・Ship なし
- *   TRAIN_JOURNEY     t >= 2027-01-01 かつ d <= 1325    Phase 4E の列車（schedule・歩行・睡眠・Lock・景色）
- *   SHIP_JOURNEY      1326 <= d <= 2061（概念上 1325 < d <= 2061）  住人は船。列車は無人・景色は 1325 km で静止
- *   JOURNEY_COMPLETE  d >= 2062（概念上 d > 2061）     住人は船（schedule 継続）。船の景色は 2062 km で静止
+ *   TRAIN_JOURNEY     t >= 2027-01-01 かつ d <= 1357    Phase 4E の列車（schedule・歩行・睡眠・Lock・景色）
+ *   SHIP_JOURNEY      1358 <= d <= 2092（概念上 1357 < d <= 2092）  住人は船。列車は無人・景色は 1357 km で静止
+ *   JOURNEY_COMPLETE  d >= 2093（概念上 d > 2092）     住人は船（schedule 継続）。船の景色は 2093 km で静止
+ *   【Omiya】大宮起点（鹿児島中央 1357.2・那覇 2092.2 km）。旧：東京起点の 1325 / 1326 / 2061 / 2062
  *
  * 優先順位：日付 → 距離（2026 年中に GSS へ正の距離が入っていても列車を進めない）。
- *   if (t < 2026-12-26) EMPTY else if (t < 2027-01-01) READY else if (d <= 1325) TRAIN else if (d <= 2061) SHIP else COMPLETE
- *   距離が小数でも同じ式（1325 < d < 1326 は SHIP、2061 < d < 2062 は COMPLETE）。
+ *   if (t < 2026-12-26) EMPTY else if (t < 2027-01-01) READY else if (d <= 1357) TRAIN else if (d <= 2092) SHIP else COMPLETE
+ *   距離が小数でも同じ式（1357 < d < 1358 は SHIP、2092 < d < 2093 は COMPLETE）。
  *
  * 日付：GSS の `today`（無ければ同じ GSS レスポンスの `date`）。'YYYY-MM-DD' の文字列比較で判定（Date / タイムゾーンを使わない）。
  *   日付が不明（取得失敗・欠落・不正）なら PRELAUNCH_EMPTY（旅を勝手に進めない安全側）。
@@ -35,10 +36,10 @@ const S = JOURNEY_STATES;
 export const JOURNEY_BOUNDARIES = Object.freeze({
   boardingDate: '2026-12-26', // PRELAUNCH_READY の開始（乗車開始）
   departureDate: '2027-01-01', // 通常 journey の開始（列車旅の開始）
-  trainEndKm: 1325, // 列車旅 END（d <= 1325 は TRAIN_JOURNEY）
-  shipStartKm: 1326, // 船旅 START
-  shipLastKm: 2061, // 船旅の最後の SHIP_JOURNEY（d <= 2061）
-  shipEndKm: 2062, // 船旅 END（d >= 2062 は JOURNEY_COMPLETE。船の景色はここで固定）
+  trainEndKm: 1357, // 列車旅 END（d <= 1357 は TRAIN_JOURNEY）【Omiya】旧 1325
+  shipStartKm: 1358, // 船旅 START【Omiya】旧 1326
+  shipLastKm: 2092, // 船旅の最後の SHIP_JOURNEY（d <= 2092）【Omiya】旧 2061
+  shipEndKm: 2093, // 船旅 END（d >= 2093 は JOURNEY_COMPLETE。船の景色はここで固定）【Omiya】旧 2062
 });
 const B = JOURNEY_BOUNDARIES;
 
@@ -249,8 +250,8 @@ export function deriveJourney({ date, distance } = {}) {
 
 /**
  * 乗車時の車窓（乗り物ごと）。liveKm = MAP の「昨日 → 今日」再生中の km（無ければ null）。
- *   列車：TRAIN_JOURNEY は再生中の km（<= 1325）、それ以外は effective（0 または 1325）で静止
- *   船  ：SHIP_JOURNEY は再生中の km（1326〜d）、JOURNEY_COMPLETE は 2062 で静止
+ *   列車：TRAIN_JOURNEY は再生中の km（<= 1357）、それ以外は effective（0 または 1357）で静止【Omiya】旧 1325
+ *   船  ：SHIP_JOURNEY は再生中の km（1358〜d）、JOURNEY_COMPLETE は 2093 で静止【Omiya】旧 1326・2062
  * @returns {{ km: number, moving: boolean } | null} 乗れない乗り物は null
  */
 export function vehicleScenery(j, kind, liveKm = null) {

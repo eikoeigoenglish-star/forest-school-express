@@ -1,5 +1,8 @@
 # DHT EXPRESS — 広域3Dステージ（プロトタイプ）
 
+> **【Omiya】大宮始発（最新）**：FOREST SCHOOL EXPRESS は**大宮駅 0 km**から出発します（東北新幹線 大宮 → 上野 → 東京 31.3 km。東京駅で東海道新幹線へ直通する設定）。東京以西の駅・区間・航路は変更していませんが、すべての累積 km は +31.3 km になりました（鹿児島中央 = 鹿児島新港 1357.2 km、那覇 2092.2 km。旅程状態は列車 d ≤ 1357、船 1358〜2092、完了 2093〜）。このファイルの以下の節は東京起点の時期に書いたもので、数値（1325.9 / 2060.9 など）は当時のままです。最新の値は [REPORT_PHASE_OMIYA_CITY.md](REPORT_PHASE_OMIYA_CITY.md) を参照してください。
+> **【City】4 大都市圏の都市景観**：東京・大阪・名古屋・福岡に、鉄道網（N02）・主要駅・地区名・道路（© OpenStreetMap contributors）・公園・地区ごとの建物を追加しました（`js/urban.js`・`data/urban/`）。出典とライセンスは [docs/GEODATA_SOURCES_OMIYA_CITY.md](docs/GEODATA_SOURCES_OMIYA_CITY.md) にまとめています。
+
 > **現在の正式 baseline（Phase 4D）**：車内の住人の schedule・Room Lock・配置・7 匹の歩行（C/S/H/Y/A/Sy/M）の正式仕様は **[docs/PHASE4C_BASELINE.md](docs/PHASE4C_BASELINE.md)** にまとめてあります（挙動は Phase 4C のまま凍結）。
 > テストは repo のルートで `npm test`（依存なし）。QA の画像・ログは baseline に含めず、`phase4d-qa-artifacts.zip` に分けています。
 

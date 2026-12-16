@@ -81,6 +81,7 @@ export class CitySystem {
     this.tiles = []; // 表示単位 {key, minX..., mesh, total, maxY}
     this.exclusions = [];
     this.separators = []; // v5
+    this.detailRegions = []; // 【City】都市圏の詳細表示の範囲（js/urban.js が建物を建てる。ここでは建てない）
     this.waterMask = null; // v3: (x, z, margin) => boolean（js/water.js の isWater）
     this.genQueue = [];
     this.gen = null;
@@ -240,6 +241,20 @@ export class CitySystem {
     }
     // 生成時に建物が建ち始める密度(≈0.1)から色を付け始める
     return smooth(0.1, 0.75, best);
+  }
+
+  /**
+   * 【City】4 大都市圏の範囲（ワールドの矩形 {minX, maxX, minZ, maxZ}）。範囲の中の建物は js/urban.js が
+   * 地区・道路・鉄道・公園に合わせて建てるので、ここでは建てない（チャンクの生成より前に呼ぶ）。
+   * 市街地の密度（densityAt）と地形の市街地色は今までどおり（urban.js も同じ密度を使う）。
+   */
+  setDetailRegions(rects) {
+    this.detailRegions = rects ?? [];
+  }
+
+  _inDetail(x, z) {
+    for (const r of this.detailRegions) if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return true;
+    return false;
   }
 
   /** v3: 湖面・川面・河岸のごく近傍には建てない（海岸・急斜面の判定と同じ考え方） */
@@ -421,6 +436,7 @@ export class CitySystem {
           const nz = this._noise(cx, cz);
           this._cityField(c, cx, cz, f, nz);
           if (f.d < 0.07) continue;
+          if (this.detailRegions.length && this._inDetail(cx, cz)) continue; // 【City】都市圏の範囲は urban.js が建てる
           // このセルの担当は最も影響の強い都市（重複生成を避ける）
           const bucket = this._bucketAt(cx, cz);
           let owner = true;

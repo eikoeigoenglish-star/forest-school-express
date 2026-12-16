@@ -11,6 +11,7 @@ import { ROOM1_CHANGED_FILES } from './fixtures/room1/revert.mjs'; // 【Room1De
 import { FULLVOICEV5_CHANGED_FILES } from './fixtures/fullvoicev5/revert.mjs'; // 【FullVoiceV5】
 import { UATFIX_CHANGED_FILES } from './fixtures/uatfix/revert.mjs'; // 【UATFix】
 import { COLLECTION_CHANGED_FILES } from './fixtures/collection/revert.mjs'; // 【Collection】
+import { OMIYA_CHANGED_FILES } from './fixtures/omiya/revert.mjs'; // 【Omiya】
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const md5 = (x) => createHash('md5').update(x).digest('hex');
@@ -31,7 +32,7 @@ test('production 全体（js・css・data・models・index.html・package.json �
   const h = createHash('md5');
   for (const f of files) {
     h.update(f);
-    h.update(VOICE_CHANGED_FILES.includes(f) || UX_CHANGED_FILES.includes(f) || MAPV11_CHANGED_FILES.includes(f) || ROOM1_CHANGED_FILES.includes(f) || FULLVOICEV5_CHANGED_FILES.includes(f) || UATFIX_CHANGED_FILES.includes(f) || COLLECTION_CHANGED_FILES.includes(f) ? Buffer.from(revertVoice(revertUX(readFileSync(root + f, 'utf8')))) : readFileSync(root + f)); // 【UX】UX で変えたファイルも戻してから【MapV11】MAP の夜空・地点の追加で変えたファイルも【Room1Desk】Room 1 の家具で変えたファイルも【FullVoiceV5】v5 で変えたファイルも【UATFix】UAT 後の修正で変えたファイル（viewroom.js など）も
+    h.update(VOICE_CHANGED_FILES.includes(f) || UX_CHANGED_FILES.includes(f) || MAPV11_CHANGED_FILES.includes(f) || ROOM1_CHANGED_FILES.includes(f) || FULLVOICEV5_CHANGED_FILES.includes(f) || UATFIX_CHANGED_FILES.includes(f) || COLLECTION_CHANGED_FILES.includes(f) || OMIYA_CHANGED_FILES.includes(f) ? Buffer.from(revertVoice(revertUX(readFileSync(root + f, 'utf8')))) : readFileSync(root + f)); // 【UX】UX で変えたファイルも戻してから【MapV11】MAP の夜空・地点の追加で変えたファイルも【Room1Desk】Room 1 の家具で変えたファイルも【FullVoiceV5】v5 で変えたファイルも【UATFix】UAT 後の修正で変えたファイル（viewroom.js など）も【Omiya】大宮始発で変えたファイル（data/routes など）も
   }
   assert.equal(h.digest('hex'), 'a871d294e65a3e2da802a06afe58a610');
 });

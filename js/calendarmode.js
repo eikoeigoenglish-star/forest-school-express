@@ -11,7 +11,7 @@
  *
  * New Year's Day mode が有効なのは「date === NEW_YEAR_DAY かつ Journey State === TRAIN_JOURNEY」のときだけ。
  *   ・2026-12-31 / 2027-01-02 は無効（1 月 2 日になった瞬間から通常 schedule）
- *   ・debug で 2027-01-01 に d >= 1326（SHIP_JOURNEY / JOURNEY_COMPLETE）を作っても上書きしない（既存挙動のまま）
+ *   ・debug で 2027-01-01 に d >= 1358（SHIP_JOURNEY / JOURNEY_COMPLETE。【Omiya】旧 1326）を作っても上書きしない（既存挙動のまま）
  *   ・Journey State・距離・effective distance・景色・Ship button には一切触れない（resident mode だけを差し替える）
  *
  * mode 'newyear'：9 人が列車の自分の部屋（PRELAUNCH_ROOMS = 列車の HOME_ROOMS）に固定・awake（sleeping = false）・

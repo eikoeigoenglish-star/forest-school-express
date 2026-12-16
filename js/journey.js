@@ -8,7 +8,7 @@
  *   ・接続区間   : Line2 ×1（鹿児島中央 → 鹿児島新港。暖色の点線＝鉄道ではない）
  *   ・フェリー   : Line2 ×2（芯 = アクア〜白の破線 / 外側 = 淡い発光帯）
  *   ・ノード     : 1 つの InstancedMesh（カメラを向く板 + 自前シェーダ）に
- *                  新幹線 10km ノード 133 個・フェリー 10km 航路灯 74 個（v6: 東京からの累積 1330〜2060km。うち 100km 節目 7 個）・
+ *                  新幹線 10km ノード 136 個・フェリー 10km 航路灯 74 個（v6: 起点からの累積。【Omiya】大宮起点 1360〜2090km。うち 100km 節目 7 個）・
  *                  寄港地 7・始点/終点 を全部入れる
  *                  → draw call 1。発光は加算合成（ポストプロセスなし）
  *
@@ -32,7 +32,7 @@
  * データ参照（window.DHT.journey）
  *   journey.journey          … route.js の Journey（getJourneyPosition など）
  *   journey.railNodes        … 新幹線 10km ノード [{ km, tier:'minor'|'mid'|'major'|'start'|'rail-end', x, z, lat, lon }]
- *   journey.ferryNodes       … フェリー 10km 航路灯（v6: km = 東京からの累積 1330…2060、segmentKm = 区間内 km）
+ *   journey.ferryNodes       … フェリー 10km 航路灯（v6: km = 起点（【Omiya】大宮）からの累積 1360…2090、segmentKm = 区間内 km）
  *   journey.ferryMajorNodes  … 海路 100km メジャーノード（1400…2000 km, tier 'ferry-major'）
  *   journey.nodeMesh.userData.items[instanceId] … Raycaster でノードのデータ
  */
@@ -54,11 +54,11 @@ const TIER = {
   minor: { id: 0, color: '#2fd8ff', r: 0.32, minPx: 2.6, maxPx: 22 }, // 新幹線 10km
   mid: { id: 1, color: '#4fe6ff', r: 0.4, minPx: 3.4, maxPx: 26 }, // 新幹線 50km
   major: { id: 2, color: '#8ff4ff', r: 0.55, minPx: 4.6, maxPx: 34 }, // 新幹線 100km
-  start: { id: 3, color: '#ffe27a', r: 0.8, minPx: 7, maxPx: 46 }, // 0km（東京）
+  start: { id: 3, color: '#ffe27a', r: 0.8, minPx: 7, maxPx: 46 }, // 0km（【Omiya】大宮。旧：東京）
   'rail-end': { id: 4, color: '#ffb35c', r: 0.8, minPx: 7, maxPx: 46 }, // RAIL END（鹿児島中央）
   ferry: { id: 5, color: '#d6fff4', r: 0.24, minPx: 2.2, maxPx: 16 }, // 航路灯 10km
   port: { id: 6, color: '#6ff5d6', r: 0.62, minPx: 5.5, maxPx: 38 }, // 寄港地
-  // v6: 海路の 100km メジャーノード（東京からの累積 1400〜2000km）。新幹線の 100km と同じ「節目」だと分かる大きさ・リング、色はアクア〜白
+  // v6: 海路の 100km メジャーノード（起点からの累積 1400〜2000km）。新幹線の 100km と同じ「節目」だと分かる大きさ・リング、色はアクア〜白
   'ferry-major': { id: 7, color: '#bdfff0', r: 0.55, minPx: 4.8, maxPx: 34 },
 };
 
@@ -241,7 +241,7 @@ export class JourneyLayer {
     this.railNodes.push({ km: rail.totalKm, tier: 'rail-end', x: end.x, z: end.z, lat: end.lat, lon: end.lon, station: rail.endStation });
     this.railNodes.forEach((n) => (n.route = 'rail'));
     this.railNodes.forEach((n) => (n.journeyKm = n.km));
-    // v6: フェリーの航路灯も「東京からの累積 km」の 10km 刻み（1330, 1340 … 2060）。鹿児島で 0 に戻さない。
+    // v6: フェリーの航路灯も「起点からの累積 km」の 10km 刻み（【Omiya】1360, 1370 … 2090）。鹿児島で 0 に戻さない。
     //     100km の節目（1400〜2000）は海路メジャーノード（tier 'ferry-major'）。
     this.ferryNodes = this._ferryNodes(journey, 10);
     this.ferryMajorNodes = this.ferryNodes.filter((n) => n.tier === 'ferry-major');
@@ -257,8 +257,8 @@ export class JourneyLayer {
   }
 
   /**
-   * v6: フェリー区間の距離ノード。km は東京からの累積（journey km）、segmentKm はフェリー区間の内部 km。
-   * 最初は 1325.9 より大きい最初の 10 の倍数（1330）、最後は 2060.9 以下の最大の 10 の倍数（2060）。
+   * v6: フェリー区間の距離ノード。km は起点（【Omiya】大宮）からの累積（journey km）、segmentKm はフェリー区間の内部 km。
+   * 最初は 1357.2 より大きい最初の 10 の倍数（1360）、最後は 2092.2 以下の最大の 10 の倍数（2090）。
    */
   _ferryNodes(journey, interval) {
     const seg = journey.segments.find((s) => s.type === 'ferry');
@@ -494,7 +494,8 @@ export class JourneyLayer {
     const s = J.rail.startStation;
     const sp = latLonToWorld(s.routeLat ?? s.lat, s.routeLon ?? s.lon);
     items.push({
-      id: 'dht-start', name: 'FOREST SCHOOL EXPRESS 0 km', sub: '東京 START', type: 'routeend', cls: 'label--route-start',
+      // 【Omiya】sub は始発駅の名前（大宮 START）。旧：'東京 START'
+      id: 'dht-start', name: 'FOREST SCHOOL EXPRESS 0 km', sub: `${s.name} START`, type: 'routeend', cls: 'label--route-start',
       x: sp.x, z: sp.z, getY: (g) => g + 1.2, maxDist: 420, prio: 3.6, nearDist: 60, prioNear: PRIO_NEAR.routeend, meta: s,
       // 【Phase 4F-3.1】CSS で地点の左へずらす分（.label--route-start）。重なり除去の幅を左右に広げて、ずらした先も覆う
       wExtra: 176,
@@ -512,7 +513,7 @@ export class JourneyLayer {
         getY: () => (n.y ?? 0) + 0.55, maxDist: 70, prio: ROUTE_KM_PRIO, nearDist: 25, prioNear: PRIO_NEAR.routekm, meta: n,
       });
     }
-    // 寄港地：東京からの累積 km（表示は整数に丸める：鹿児島新港 1326 km … 那覇 2061 km）
+    // 寄港地：起点（【Omiya】大宮）からの累積 km（表示は整数に丸める：鹿児島新港 1357 km … 那覇 2092 km）
     for (const p of J.ferry.ports) {
       const w = latLonToWorld(p.stageLat ?? p.lat, p.stageLon ?? p.lon);
       const jk = p.journeyKm;

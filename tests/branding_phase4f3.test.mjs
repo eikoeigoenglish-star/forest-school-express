@@ -18,7 +18,9 @@ const jsFiles = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).f
 
 test('東京 0 km の経路ラベル：FOREST SCHOOL EXPRESS 0 km（内部 id dht-start・2 行目の 東京 START はそのまま）', () => {
   const src = read('js/journey.js');
-  assert.match(src, /id: 'dht-start', name: 'FOREST SCHOOL EXPRESS 0 km', sub: '東京 START', type: 'routeend'/);
+  // 【Omiya】2 行目は始発駅の名前（大宮 START）。旧：sub: '東京 START'
+  assert.match(src, /id: 'dht-start', name: 'FOREST SCHOOL EXPRESS 0 km', sub: `\$\{s\.name\} START`, type: 'routeend'/);
+  assert.match(src, /const s = J\.rail\.startStation;/);
   assert.doesNotMatch(src, /name: 'DHT EXPRESS 0 km'/);
 });
 

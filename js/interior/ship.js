@@ -25,10 +25,10 @@ import { SHIP_CHARACTERS } from './shipcharacters.js';
 import { SH, SW, BEAM, CABINS, CAB, SCORR, SVIEW, SLOUNGE, SAFT, HULL, WATER_Y, SHIP_ZONES, SHIP_MENU, SHIP_SPAWN, SHIP_JUMP, SHIP_HOLO, shipZoneAt } from './shiplayout.js';
 
 /**
- * 船の旅の始まり（鹿児島新港 = 累積 1325.9 km）。これより手前の km（列車の区間）では港を出たところの景色にする。
- * 1326 km ちょうどは「鹿児島（都心）→ 鹿児島湾」のクロスフェード（±1 km）の途中で街が混ざるため、境界の外の 1328 km から。
+ * 船の旅の始まり（鹿児島新港 = 累積 1357.2 km。【Omiya】大宮起点。旧 1325.9）。これより手前の km（列車の区間）では港を出たところの景色にする。
+ * 1358 km ちょうどは「鹿児島（都心）→ 鹿児島湾」のクロスフェード（±1 km）の途中で街が混ざるため、境界の外の 1360 km から（旧 1328）。
  */
-export const SHIP_START_KM = 1328;
+export const SHIP_START_KM = 1360;
 const ZC = BEAM / 2;
 
 export class ShipInterior extends TrainInterior {

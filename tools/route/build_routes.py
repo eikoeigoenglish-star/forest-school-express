@@ -3,7 +3,10 @@
 
 公開には不要（生成済みの JSON をリポジトリに同梱済み）。開発時に 1 回だけ実行する。
 
-  1) 新幹線（東京 → 新大阪 → 博多 → 鹿児島中央）
+  1) 新幹線（【Omiya】大宮 → 上野 → 東京 → 新大阪 → 博多 → 鹿児島中央。旧：東京 → …）
+     【Omiya】大宮〜東京は東北新幹線の N02 線形。東京駅で東北新幹線から東海道新幹線へ直通する設定（架空の特別列車）。
+     大宮〜東京の実キロは公表値を確認できないため、N02 線形の長さ（0.1km に丸め）を路線の実キロとする（kmSource:
+     derived-n02-geometry。営業キロ 30.3km は使わない）。東京以西の実キロ・線形は変えない（全駅が一律 +大宮〜東京）。
      国土数値情報「鉄道データ（N02）」の RailroadSection（東海道・山陽・九州新幹線）を
      路線ごとに最短経路で 1 本につなぎ（車両基地への引込線などの分岐を除外）、
      Douglas-Peucker で間引いて緯度経度の折れ線にする。
@@ -39,12 +42,15 @@ from terrain_sample import Terrain, haversine_km, latlon_to_world, world_to_latl
 # 採用：実キロ（線路の実際の長さ）。各路線の総延長と、公表値が確認できた駅はその値をアンカーにする。
 LINES = [
     # id, N02 路線名, 起点駅, 終点駅, 実キロ（路線総延長）, 営業キロ（参考）
+    # 【Omiya】実キロ None = N02 線形の長さ（0.1km 丸め）を使う
+    ("tohoku", "東北新幹線", "omiya", "tokyo", None, 30.3),
     ("tokaido", "東海道新幹線", "tokyo", "shin-osaka", 515.4, 552.6),
     ("sanyo", "山陽新幹線", "shin-osaka", "hakata", 553.7, 644.0),
     ("kyushu", "九州新幹線", "hakata", "kagoshima-chuo", 256.8, 288.9),
 ]
 # 路線起点からの実キロの公表値（README §14.4 の出典）。ここに無い駅は N02 幾何長を前後のアンカーで較正して求める。
 PUBLISHED_JITSU_KM = {
+    "tohoku": {"omiya": 0.0},  # 【Omiya】東京は線形長（build_shinkansen で入れる）。上野は線形から比例配分
     "tokaido": {"tokyo": 0.0, "shin-osaka": 515.4},
     "sanyo": {
         "shin-osaka": 0.0, "shin-kobe": 32.6, "nishi-akashi": 54.8, "himeji": 85.9, "aioi": 105.9,
@@ -58,7 +64,7 @@ PUBLISHED_JITSU_KM = {
     },
 }
 # 営業キロ（参考値。ゲームの進行には使わない）
-EIGYO_KM_NOTE = {"tokaido": 552.6, "sanyo": 644.0, "kyushu": 288.9}
+EIGYO_KM_NOTE = {"tohoku": 30.3, "tokaido": 552.6, "sanyo": 644.0, "kyushu": 288.9}
 
 # stations.json の座標を N02 の駅位置に合わせ直す駅（v2 で「地図上の位置から作成」した新幹線単独駅のうち、
 # ルート線から 0.3km 以上ずれていたもの）
@@ -265,12 +271,21 @@ def build_shinkansen(sections, n02_stations, stations_json):
     line_meta = []
     anchors = []
     offset_logical = 0.0
+    lines_eff = []  # 【Omiya】実キロ None の路線は N02 線形の長さで確定
+    line_start_idx = {}  # 【Omiya】各路線の始点が通し折れ線の何点目か（東京 = 東海道新幹線の始点）
     for lid, lname, a, b, jitsu, eigyo in LINES:
         raw = line_path(sections, lname, (S[a]["lat"], S[a]["lon"]), (S[b]["lat"], S[b]["lon"]))
         raw_len = poly_cum(raw)[-1]
+        if jitsu is None:
+            jitsu = round(raw_len, 1)
+            PUBLISHED_JITSU_KM[lid][b] = jitsu
+        lines_eff.append((lid, lname, a, b, jitsu, eigyo))
         simp = douglas_peucker(raw, 0.012)
+        line_start_idx[lid] = len(all_pts)  # 【Omiya】
         if all_pts and haversine_km(*all_pts[-1], *simp[0]) < 0.6:
-            simp = simp[1:] if haversine_km(*all_pts[-1], *simp[0]) < 0.02 else simp
+            if haversine_km(*all_pts[-1], *simp[0]) < 0.02:
+                simp = simp[1:]
+                line_start_idx[lid] -= 1  # 【Omiya】始点は前の路線の終点と同じ点（東京駅で N02 の線がつながっている）
         all_pts.extend(simp)
         line_meta.append({"id": lid, "name": lname, "rawPoints": len(raw), "rawGeomKm": round(raw_len, 2),
                           "jitsuKm": jitsu, "eigyoKmReference": eigyo})
@@ -284,21 +299,27 @@ def build_shinkansen(sections, n02_stations, stations_json):
     for s in sorted(st["stations"], key=lambda s: s["seq"]):
         gk, off, la, lo = project(pts, cum, s["lat"], s["lon"])
         stations_out.append({"id": s["id"], "geomKm": gk, "offsetKm": off, "routeLat": la, "routeLon": lo})
-    # 東京・鹿児島中央はルートの端点そのものを使う（0 km / 全長）
+    # 【Omiya】始発駅（大宮）・鹿児島中央はルートの端点そのものを使う（0 km / 全長）。旧：東京・鹿児島中央
     stations_out[0]["geomKm"] = 0.0
     stations_out[-1]["geomKm"] = cum[-1]
+    # 【Omiya】東京 = 東海道新幹線の始点（旧：折れ線の端点 0 km）。東京以西の駅の幾何 km の差を以前と同じにする
+    for s_, s0_ in zip(stations_out, sorted(st["stations"], key=lambda s: s["seq"])):
+        if s_["id"] == LINES[1][2]:
+            si = line_start_idx[LINES[1][0]]
+            _gk, off_, la_, lo_ = project(pts[si:], cum[si:], s0_["lat"], s0_["lon"])  # 東海道新幹線側へ射影（旧と同じ点）
+            s_.update(geomKm=cum[si], offsetKm=off_, routeLat=la_, routeLon=lo_)
     G = {s["id"]: s for s in stations_out}
 
     # 論理 km（実キロ, 東京起点の通し）
     line_start_logical = {}
     acc = 0.0
-    for lid, *_rest in LINES:
+    for lid, *_rest in lines_eff:  # 【Omiya】旧：LINES
         line_start_logical[lid] = acc
         acc += _rest[3]
     total_logical = round(acc, 1)
     logical = {}
     source = {}
-    for lid, lname, a, b, jitsu, eigyo in LINES:
+    for lid, lname, a, b, jitsu, eigyo in lines_eff:  # 【Omiya】旧：LINES
         line = next(l for l in st["lines"] if l["id"] == lid)
         pub = PUBLISHED_JITSU_KM[lid]
         ids = line["stations"]
@@ -331,7 +352,7 @@ def build_shinkansen(sections, n02_stations, stations_json):
             "geomKm": round(g["geomKm"], 3), "offsetKm": round(g["offsetKm"], 3),
             "segmentKm": None if prev is None else round(lk - prev, 1),
         }
-        if s0["id"] == "tokyo":
+        if s0["id"] == "omiya":  # 【Omiya】旧：tokyo
             rec["role"] = "start"
         if s0["id"] == "kagoshima-chuo":
             rec["role"] = "rail-end"
@@ -340,10 +361,10 @@ def build_shinkansen(sections, n02_stations, stations_json):
 
     return {
         "id": "shinkansen-tokyo-kagoshima",
-        "name": "DHT EXPRESS 新幹線ルート（東京 → 鹿児島中央）",
+        "name": "DHT EXPRESS 新幹線ルート（大宮 → 東京 → 鹿児島中央）",  # 【Omiya】id は互換のため変えない
         "type": "rail",
         "distanceDefinition": "jitsu-km",
-        "distanceNote": "論理 km = 実キロ（線路の実長）。各路線の総延長（東海道 515.4 / 山陽 553.7 / 九州 256.8 km）と、公表値を確認できた駅の実キロをアンカーにし、それ以外の駅は N02 の線形の長さを前後のアンカー間で比例配分して求めた（kmSource）。営業キロ（運賃計算用）は使わない。",
+        "distanceNote": f"論理 km = 実キロ（線路の実長）。各路線の総延長（東北 大宮〜東京 {lines_eff[0][4]}（N02 線形長）/ 東海道 515.4 / 山陽 553.7 / 九州 256.8 km）と、公表値を確認できた駅の実キロをアンカーにし、それ以外の駅は N02 の線形の長さを前後のアンカー間で比例配分して求めた（kmSource）。営業キロ（運賃計算用）は使わない。東京駅で東北新幹線から東海道新幹線へ直通する（架空の特別列車）。",
         "totalKm": total_logical,
         "geomKm": round(cum[-1], 3),
         "lines": [dict(m, fromKm=round(line_start_logical[m["id"]], 1),
@@ -351,10 +372,10 @@ def build_shinkansen(sections, n02_stations, stations_json):
         "stations": out_st,
         "points": [[a, b] for a, b in pts],
         "source": {
-            "geometry": "国土数値情報（鉄道データ N02, 令和6年度 / 2024）国土交通省 — RailroadSection の東海道・山陽・九州新幹線を加工（最短経路で 1 本化・Douglas-Peucker 12m で間引き）",
+            "geometry": "国土数値情報（鉄道データ N02, 令和6年度 / 2024）国土交通省 — RailroadSection の東北（大宮〜東京）・東海道・山陽・九州新幹線を加工（最短経路で 1 本化・Douglas-Peucker 12m で間引き）",
             "geometryVia": "https://github.com/antfu/mlit-json （N02 を JSON 化したもの。data/sections.json）",
             "license": "国土数値情報利用約款に基づくオープンデータ（CC BY 4.0 互換）。出典：「国土数値情報（鉄道データ）」（国土交通省）を加工して作成",
-            "distance": "実キロ：各路線の総延長と駅の実キロは README §14.4 の出典による。",
+            "distance": "実キロ：各路線の総延長と駅の実キロは README §14.4 の出典による。大宮〜東京は N02 線形の長さ（公表実キロを確認できないため）。",
         },
         "_fixedStations": fixed,
     }
@@ -492,12 +513,12 @@ def main():
     # v6: 東京 0 km から那覇まで 1 本の累積距離軸。鹿児島中央→鹿児島新港の接続区間は乗換演出（DHT 距離 0）
     rail_end = shin["totalKm"]
     journey = {
-        "_comment": "DHT EXPRESS 全行程（1 DHT = 1 km）。東京 0 km から那覇 2060.9 km まで距離を一度もリセットしない 1 本の累積距離軸。js/route.js の Journey が読む。",
+        "_comment": f"DHT EXPRESS 全行程（1 DHT = 1 km）。大宮 0 km から那覇 {round(rail_end + ferry['totalKm'], 1)} km まで距離を一度もリセットしない 1 本の累積距離軸。js/route.js の Journey が読む。",
         "unit": "km",
         "distancePolicy": {
-            "axis": "tokyo-cumulative",
-            "note": "v6: 鹿児島中央→鹿児島新港の接続区間は RAIL → FERRY の乗換演出区間（見た目のみ）。DHT 累積距離には加算しない（fromKm = toKm = 1325.9）。",
-            "displayRounding": "Math.round（1325.9 → 1326 km）",
+            "axis": "omiya-cumulative",
+            "note": f"v6: 鹿児島中央→鹿児島新港の接続区間は RAIL → FERRY の乗換演出区間（見た目のみ）。DHT 累積距離には加算しない（fromKm = toKm = {rail_end}）。【Omiya】起点は大宮（旧：東京 0 km・1325.9）。",
+            "displayRounding": f"Math.round（{rail_end} → {round(rail_end)} km）",
         },
         "segments": [
             {"id": shin["id"], "type": "rail", "file": "shinkansen.json", "fromKm": 0.0, "toKm": rail_end},
@@ -510,7 +531,7 @@ def main():
         "journeyEnd": {"portId": "naha", "journeyKm": round(rail_end + ferry["totalKm"], 1),
                        "displayKm": round(rail_end + ferry["totalKm"]), "role": "journey-end"},
         "nodes": {"railIntervalKm": 10, "railMajorKm": 100, "railMidKm": 50, "ferryIntervalKm": 10,
-                  "ferryMajorKm": 100, "ferryNodeBasis": "tokyo-cumulative"},
+                  "ferryMajorKm": 100, "ferryNodeBasis": "omiya-cumulative"},
     }
 
     def dump(name, obj, compact_key="points"):
@@ -542,6 +563,7 @@ def main():
     print("ferry land hits:", len(land))
     for h in land[:40]:
         print("   ", h)
+    os.makedirs(os.path.join(ROOT, "qa", "v5"), exist_ok=True)  # 【Omiya】
     json.dump({"fixedStations": fixed, "ferryLandHits": land}, open(os.path.join(ROOT, "qa", "v5", "route_build_log.json"), "w"),
               ensure_ascii=False, indent=1)
 

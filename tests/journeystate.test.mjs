@@ -36,11 +36,11 @@ test('journey state：仕様の境界（日付・距離）', () => {
     ['2026-12-26', 0, S.PRELAUNCH_READY],
     ['2026-12-31', 0, S.PRELAUNCH_READY],
     ['2027-01-01', 0, S.TRAIN_JOURNEY],
-    ['2027-01-01', 1325, S.TRAIN_JOURNEY],
-    ['2027-01-01', 1326, S.SHIP_JOURNEY],
-    ['2027-01-01', 2061, S.SHIP_JOURNEY],
-    ['2027-01-01', 2062, S.JOURNEY_COMPLETE],
-    ['2027-01-01', 2063, S.JOURNEY_COMPLETE],
+    ['2027-01-01', 1357, S.TRAIN_JOURNEY], // 【Omiya】大宮起点で +31.3 km（旧：['2027-01-01', 1325, S.TRAIN_JOURNEY],）
+    ['2027-01-01', 1358, S.SHIP_JOURNEY], // 【Omiya】大宮起点で +31.3 km（旧：['2027-01-01', 1326, S.SHIP_JOURNEY],）
+    ['2027-01-01', 2092, S.SHIP_JOURNEY], // 【Omiya】大宮起点で +31.3 km（旧：['2027-01-01', 2061, S.SHIP_JOURNEY],）
+    ['2027-01-01', 2093, S.JOURNEY_COMPLETE], // 【Omiya】大宮起点で +31.3 km（旧：['2027-01-01', 2062, S.JOURNEY_COMPLETE],）
+    ['2027-01-01', 2094, S.JOURNEY_COMPLETE], // 【Omiya】大宮起点で +31.3 km（旧：['2027-01-01', 2063, S.JOURNEY_COMPLETE],）
     ['2027-01-01', 5000, S.JOURNEY_COMPLETE],
   ];
   for (const [date, km, want] of cases) assert.equal(getJourneyState({ date, distance: km }), want, `${date} ${km}`);
@@ -52,7 +52,7 @@ test('journey state：日付の transition（2026-12-25 → 26、2026-12-31 → 
   assert.equal(getJourneyState({ date: '2026-12-31', distance: 0 }), S.PRELAUNCH_READY);
   assert.equal(getJourneyState({ date: '2027-01-01', distance: 0 }), S.TRAIN_JOURNEY);
   // 2026 年中に GSS へ正の距離が入っていても列車を進めない
-  for (const km of [1, 100, 1325, 1326, 2062, 9999]) {
+  for (const km of [1, 100, 1357, 1358, 2093, 9999]) { // 【Omiya】大宮起点で +31.3 km（旧：for (const km of [1, 100, 1325, 1326, 2062, 9999]) {）
     assert.equal(getJourneyState({ date: '2026-12-25', distance: km }), S.PRELAUNCH_EMPTY, `25 ${km}`);
     assert.equal(getJourneyState({ date: '2026-12-31', distance: km }), S.PRELAUNCH_READY, `31 ${km}`);
     const j = J('2026-12-31', km);
@@ -65,16 +65,16 @@ test('journey state：日付の transition（2026-12-25 → 26、2026-12-31 → 
   assert.equal(getJourneyState({ date: '2027-12-31', distance: 10 }), S.TRAIN_JOURNEY);
 });
 
-test('journey state：距離の transition（1324→1325→1326→1327、2060→2061→2062→2063）', () => {
+test('journey state：距離の transition（1356→1357→1358→1359、2091→2092→2093→2094）', () => { // 【Omiya】大宮起点で +31.3 km（旧：test('journey state：距離の transition（1324→1325→1326→1327、2060→2061→2062→2063）', () => {）
   const at = (km) => getJourneyState({ date: '2027-01-01', distance: km });
-  assert.deepEqual([1324, 1325, 1326, 1327].map(at), [S.TRAIN_JOURNEY, S.TRAIN_JOURNEY, S.SHIP_JOURNEY, S.SHIP_JOURNEY]);
-  assert.deepEqual([2060, 2061, 2062, 2063].map(at), [S.SHIP_JOURNEY, S.SHIP_JOURNEY, S.JOURNEY_COMPLETE, S.JOURNEY_COMPLETE]);
-  // 小数は概念上の式どおり（d <= 1325 → TRAIN、d <= 2061 → SHIP）
-  assert.equal(at(1325.4), S.SHIP_JOURNEY);
-  assert.equal(at(2061.5), S.JOURNEY_COMPLETE);
+  assert.deepEqual([1356, 1357, 1358, 1359].map(at), [S.TRAIN_JOURNEY, S.TRAIN_JOURNEY, S.SHIP_JOURNEY, S.SHIP_JOURNEY]); // 【Omiya】大宮起点で +31.3 km（旧：assert.deepEqual([1324, 1325, 1326, 1327].map(at), [S.TRAIN_JOURNEY, S.TRAIN_JOURNEY, S.SHIP_JOURNEY, S.SHIP_JOURNEY]);）
+  assert.deepEqual([2091, 2092, 2093, 2094].map(at), [S.SHIP_JOURNEY, S.SHIP_JOURNEY, S.JOURNEY_COMPLETE, S.JOURNEY_COMPLETE]); // 【Omiya】大宮起点で +31.3 km（旧：assert.deepEqual([2060, 2061, 2062, 2063].map(at), [S.SHIP_JOURNEY, S.SHIP_JOURNEY, S.JOURNEY_COMPLETE, S.JOURNEY_COMPLETE]);）
+  // 小数は概念上の式どおり（d <= 1357 → TRAIN、d <= 2092 → SHIP） 【Omiya】大宮起点で +31.3 km（旧の数値は 1325 / 1326 / 2061 / 2062 など）
+  assert.equal(at(1357.4), S.SHIP_JOURNEY); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(at(1325.4), S.SHIP_JOURNEY);）
+  assert.equal(at(2092.5), S.JOURNEY_COMPLETE); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(at(2061.5), S.JOURNEY_COMPLETE);）
   // 文字列の距離（GSS）も数値として
-  assert.equal(at('1326'), S.SHIP_JOURNEY);
-  assert.deepEqual(JOURNEY_BOUNDARIES, { boardingDate: '2026-12-26', departureDate: '2027-01-01', trainEndKm: 1325, shipStartKm: 1326, shipLastKm: 2061, shipEndKm: 2062 });
+  assert.equal(at('1358'), S.SHIP_JOURNEY); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(at('1326'), S.SHIP_JOURNEY);）
+  assert.deepEqual(JOURNEY_BOUNDARIES, { boardingDate: '2026-12-26', departureDate: '2027-01-01', trainEndKm: 1357, shipStartKm: 1358, shipLastKm: 2092, shipEndKm: 2093 }); // 【Omiya】大宮起点で +31.3 km（旧：assert.deepEqual(JOURNEY_BOUNDARIES, { boardingDate: '2026-12-26', departureDate: '2027-01-01', trainEndKm: 1325, shipStartKm: 1326, shipLastKm: 2061, shipEndKm）
 });
 
 test('安全側の fallback：日付が不明・不正なら PRELAUNCH_EMPTY、距離が不明・負なら 0 km（旅を進めない）', () => {
@@ -153,7 +153,7 @@ test('PRELAUNCH_READY：effective 0 km・Ship 不可・住人は train の prela
 });
 
 test('TRAIN_JOURNEY：Ship button なし・Train active（景色は進む）・effective = d', () => {
-  for (const km of [0, 1, 700, 1324, 1325]) {
+  for (const km of [0, 1, 700, 1356, 1357]) { // 【Omiya】大宮起点で +31.3 km（旧：for (const km of [0, 1, 700, 1324, 1325]) {）
     const j = J('2027-01-01', km);
     assert.equal(j.state, S.TRAIN_JOURNEY);
     assert.equal(j.shipAvailable, false);
@@ -171,44 +171,44 @@ test('TRAIN_JOURNEY：Ship button なし・Train active（景色は進む）・e
   assert.deepEqual(vehicleScenery(J('2027-01-01', 500), 'train', 9999), { km: 500, moving: true });
 });
 
-test('SHIP_JOURNEY：Ship button あり・Train / Ship とも選択可・Train 住人 0・Train 景色 1325 固定・Ship 景色は進む', () => {
-  for (const km of [1326, 1327, 1700, 2060, 2061]) {
+test('SHIP_JOURNEY：Ship button あり・Train / Ship とも選択可・Train 住人 0・Train 景色 1357 固定・Ship 景色は進む', () => { // 【Omiya】大宮起点で +31.3 km（旧：test('SHIP_JOURNEY：Ship button あり・Train / Ship とも選択可・Train 住人 0・Train 景色 1325 固定・Ship 景色は進む', () => {）
+  for (const km of [1358, 1359, 1700, 2091, 2092]) { // 【Omiya】大宮起点で +31.3 km（旧：for (const km of [1326, 1327, 1700, 2060, 2061]) {）
     const j = J('2027-01-01', km);
     assert.equal(j.state, S.SHIP_JOURNEY);
     assert.equal(j.trainAvailable, true);
     assert.equal(j.shipAvailable, true);
-    assert.equal(j.effectiveTrainDistance, 1325);
+    assert.equal(j.effectiveTrainDistance, 1357); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(j.effectiveTrainDistance, 1325);）
     assert.equal(j.effectiveShipDistance, km);
     assert.equal(j.trainSceneryMoving, false);
     assert.equal(j.shipSceneryMoving, true);
     assert.deepEqual({ ...j.residentMode }, { train: 'absent', ship: 'schedule' });
     assert.equal(j.defaultVehicle, 'ship');
-    assert.deepEqual(vehicleScenery(j, 'train', km), { km: 1325, moving: false });
+    assert.deepEqual(vehicleScenery(j, 'train', km), { km: 1357, moving: false }); // 【Omiya】大宮起点で +31.3 km（旧：assert.deepEqual(vehicleScenery(j, 'train', km), { km: 1325, moving: false });）
     assert.deepEqual(vehicleScenery(j, 'ship'), { km, moving: true });
   }
-  // 1325 → 1326 の日（昨日 1300 → 今日 1340）：列車の再生中の km は船の車窓に使わない
-  assert.deepEqual(vehicleScenery(J('2027-01-01', 1340), 'ship', 1310), { km: 1340, moving: true });
-  assert.deepEqual(vehicleScenery(J('2027-01-01', 1340), 'ship', 1330), { km: 1330, moving: true });
+  // 1357 → 1358 の日（昨日 1332 → 今日 1372）：列車の再生中の km は船の車窓に使わない 【Omiya】大宮起点で +31.3 km（旧の数値は 1325 / 1326 / 2061 / 2062 など）
+  assert.deepEqual(vehicleScenery(J('2027-01-01', 1372), 'ship', 1342), { km: 1372, moving: true }); // 【Omiya】大宮起点で +31.3 km（旧：assert.deepEqual(vehicleScenery(J('2027-01-01', 1340), 'ship', 1310), { km: 1340, moving: true });）
+  assert.deepEqual(vehicleScenery(J('2027-01-01', 1372), 'ship', 1362), { km: 1362, moving: true }); // 【Omiya】大宮起点で +31.3 km（旧：assert.deepEqual(vehicleScenery(J('2027-01-01', 1340), 'ship', 1330), { km: 1330, moving: true });）
 });
 
-test('JOURNEY_COMPLETE：Train 住人 0・Train 景色 1325 固定・Ship 住人 schedule・Ship 景色 2062 固定（raw が 2063 / 2500 / 5000 でも）', () => {
-  for (const km of [2062, 2063, 2500, 5000]) {
+test('JOURNEY_COMPLETE：Train 住人 0・Train 景色 1357 固定・Ship 住人 schedule・Ship 景色 2093 固定（raw が 2094 / 2500 / 5000 でも）', () => { // 【Omiya】大宮起点で +31.3 km（旧：test('JOURNEY_COMPLETE：Train 住人 0・Train 景色 1325 固定・Ship 住人 schedule・Ship 景色 2062 固定（raw が 2063 / 2500 / 5000 でも）', () => {）
+  for (const km of [2093, 2094, 2500, 5000]) { // 【Omiya】大宮起点で +31.3 km（旧：for (const km of [2062, 2063, 2500, 5000]) {）
     const j = J('2027-01-01', km);
     assert.equal(j.state, S.JOURNEY_COMPLETE);
     assert.equal(j.rawDistance, km);
     assert.equal(j.trainAvailable, true);
     assert.equal(j.shipAvailable, true);
-    assert.equal(j.effectiveTrainDistance, 1325);
-    assert.equal(j.effectiveShipDistance, 2062);
+    assert.equal(j.effectiveTrainDistance, 1357); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(j.effectiveTrainDistance, 1325);）
+    assert.equal(j.effectiveShipDistance, 2093); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(j.effectiveShipDistance, 2062);）
     assert.equal(j.trainSceneryMoving, false);
     assert.equal(j.shipSceneryMoving, false);
     assert.deepEqual({ ...j.residentMode }, { train: 'absent', ship: 'schedule' });
-    assert.deepEqual(vehicleScenery(j, 'train'), { km: 1325, moving: false });
-    assert.deepEqual(vehicleScenery(j, 'ship', km), { km: 2062, moving: false });
+    assert.deepEqual(vehicleScenery(j, 'train'), { km: 1357, moving: false }); // 【Omiya】大宮起点で +31.3 km（旧：assert.deepEqual(vehicleScenery(j, 'train'), { km: 1325, moving: false });）
+    assert.deepEqual(vehicleScenery(j, 'ship', km), { km: 2093, moving: false }); // 【Omiya】大宮起点で +31.3 km（旧：assert.deepEqual(vehicleScenery(j, 'ship', km), { km: 2062, moving: false });）
   }
-  // 2061 → 2062：Ship scenery moving → fixed
-  assert.equal(J('2027-01-01', 2061).shipSceneryMoving, true);
-  assert.equal(J('2027-01-01', 2062).shipSceneryMoving, false);
+  // 2092 → 2093：Ship scenery moving → fixed 【Omiya】大宮起点で +31.3 km（旧の数値は 1325 / 1326 / 2061 / 2062 など）
+  assert.equal(J('2027-01-01', 2092).shipSceneryMoving, true); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(J('2027-01-01', 2061).shipSceneryMoving, true);）
+  assert.equal(J('2027-01-01', 2093).shipSceneryMoving, false); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(J('2027-01-01', 2062).shipSceneryMoving, false);）
 });
 
 /* ---------------------------------------------------------------------- */
@@ -294,7 +294,7 @@ test('PRELAUNCH_READY（1440 分すべて）：Train に 9 人・自分の部屋
 });
 
 test('PRELAUNCH_EMPTY / SHIP_JOURNEY / JOURNEY_COMPLETE の Train は 0 人・部屋は空室（Lock しない）', () => {
-  for (const j of [J('2026-12-25', 0), J('2027-01-01', 1326), J('2027-01-01', 2062)]) {
+  for (const j of [J('2026-12-25', 0), J('2027-01-01', 1358), J('2027-01-01', 2093)]) { // 【Omiya】大宮起点で +31.3 km（旧：for (const j of [J('2026-12-25', 0), J('2027-01-01', 1326), J('2027-01-01', 2062)]) {）
     useMode(j);
     try {
       for (const m of [0, 60, 300, 750, 1320, 1439]) {
@@ -328,7 +328,7 @@ test('SHIP_JOURNEY / JOURNEY_COMPLETE の Ship は通常 schedule（resolver と
 });
 
 test('resident duplicate 0：全状態 × 1440 分で、住人がいる乗り物は高々 1 つ', () => {
-  const dates = [['2026-12-25', 0], ['2026-12-26', 0], ['2026-12-31', 0], ['2027-01-01', 0], ['2027-01-01', 1325], ['2027-01-01', 1326], ['2027-01-01', 2061], ['2027-01-01', 2062], ['2027-01-01', 2063]];
+  const dates = [['2026-12-25', 0], ['2026-12-26', 0], ['2026-12-31', 0], ['2027-01-01', 0], ['2027-01-01', 1357], ['2027-01-01', 1358], ['2027-01-01', 2092], ['2027-01-01', 2093], ['2027-01-01', 2094]]; // 【Omiya】大宮起点で +31.3 km（旧：const dates = [['2026-12-25', 0], ['2026-12-26', 0], ['2026-12-31', 0], ['2027-01-01', 0], ['2027-01-01', 1325], ['2027-01-01', 1326], ['2027-01-01', 2061], ['2）
   for (const [d, k] of dates) {
     const j = J(d, k);
     useMode(j);
@@ -419,20 +419,20 @@ test('JourneyResidentPlacer：PRELAUNCH_READY → 9 人が自分の部屋・awak
   }
 });
 
-test('JourneyResidentPlacer：1325 → 1326（Train 9 人 → 0 人、Ship 0 人 → 9 人）・stale walking / collider / interaction なし', () => {
+test('JourneyResidentPlacer：1357 → 1358（Train 9 人 → 0 人、Ship 0 人 → 9 人）・stale walking / collider / interaction なし', () => { // 【Omiya】大宮起点で +31.3 km（旧：test('JourneyResidentPlacer：1325 → 1326（Train 9 人 → 0 人、Ship 0 人 → 9 人）・stale walking / collider / interaction なし', () => {）
   const T = mockInterior('train');
   const Sh = mockInterior('ship');
   const PT = new JourneyResidentPlacer(T);
   const PS = new JourneyResidentPlacer(Sh);
   const minute = 11 * 60 + 30; // 11:30（列車は C が Corridor を歩いている時刻）
-  useMode(J('2027-01-01', 1325));
+  useMode(J('2027-01-01', 1357)); // 【Omiya】大宮起点で +31.3 km（旧：useMode(J('2027-01-01', 1325));）
   try {
     PT.sync(true, minute);
     PS.sync(true, minute);
     assert.equal(Object.values(T.characters).filter((c) => !c.unplaced).length, 9);
     assert.equal(Object.values(Sh.characters).filter((c) => !c.unplaced).length, 0);
     assert.ok(T.characters.monkey.moving, 'C walks in the corridor at 11:30');
-    useMode(J('2027-01-01', 1326));
+    useMode(J('2027-01-01', 1358)); // 【Omiya】大宮起点で +31.3 km（旧：useMode(J('2027-01-01', 1326));）
     PT.sync(false, minute);
     PS.sync(false, minute);
     const tPlaced = Object.values(T.characters).filter((c) => !c.unplaced);
@@ -464,7 +464,7 @@ test('JourneyRoomAccess：PRELAUNCH_READY は全室 OPEN（01:00 でも）、通
       assert.ok(r.state.occupants.length > 0);
     }
     for (const z of A.zoneIds) assert.equal(A.isLockedOut(z), false);
-    useMode(J('2027-01-01', 1326)); // 列車は無人
+    useMode(J('2027-01-01', 1358)); // 列車は無人 【Omiya】大宮起点で +31.3 km（旧の数値は 1325 / 1326 / 2061 / 2062 など）
     A.refresh();
     for (const r of Object.values(A.rooms)) {
       assert.equal(r.locked, false);

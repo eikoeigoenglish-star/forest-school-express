@@ -2,18 +2,18 @@
  * vehicles.js — 【v7】FOREST SCHOOL の列車・船（GLB）の配置と「昨日 → 今日」の移動アニメーション
  * ---------------------------------------------------------------------------
  * 距離 → 位置は既存の距離エンジン（route.js）をそのまま使う。
- *   列車 : journey.rail.getPositionAtDistance(km)       … 陸路（東京 0 → 鹿児島中央 1325.9 km）
- *   船   : journey の ferry 区間（累積 1325.9 → 2060.9 km）を区間内 km に直して
+ *   列車 : journey.rail.getPositionAtDistance(km)       … 陸路（【Omiya】大宮 0 → 鹿児島中央 1357.2 km）
+ *   船   : journey の ferry 区間（累積 1357.2 → 2092.2 km）を区間内 km に直して
  *          journey.ferry.getPositionAtDistance(segmentKm) … 海路（鹿児島新港 → 那覇）
  *   接続区間（鹿児島中央 → 鹿児島新港）はアニメーション対象外。
  *
  * 表示用距離（累積 km。prev = 昨日まで、cur = 今日）
- *   列車 start = min(prev, 1325.9)、end = min(cur, 1325.9)     → cur が海路なら鹿児島中央で停止
- *   船   start = clamp(max(prev, 1325.9), 1325.9, 2060.9)、end = clamp(max(cur, 1325.9), …)
- *        cur ≤ 1325.9 の間は鹿児島新港で出航待ち、那覇到達後は終点で停止
+ *   列車 start = min(prev, 1357.2)、end = min(cur, 1357.2)     → cur が海路なら鹿児島中央で停止
+ *   船   start = clamp(max(prev, 1357.2), 1357.2, 2092.2)、end = clamp(max(cur, 1357.2), …)
+ *        cur ≤ 1357.2 の間は鹿児島新港で出航待ち、那覇到達後は終点で停止
  *
  * 見え方
- *   ・向き：ルートの接線（km ± 車体長の 4 割の 2 点）。常に進行方向（東京 → 那覇）を向く。
+ *   ・向き：ルートの接線（km ± 車体長の 4 割の 2 点）。常に進行方向（大宮 → 那覇）を向く。
  *   ・高さ：列車はルート線と同じ規則（周囲の最大標高 + 市街地の持ち上げ + 距離に応じた持ち上げ）の上に、
  *           車体の前・中・後の 3 点の最大値で置く（坂・山で端が地面にめり込まない）。
  *           船は海面（Y = 0）のわずかに上。
@@ -36,7 +36,7 @@ import { makeLiveryMaterial } from './livery.js';
 import { TOD_UNIFORMS } from './timeofday.js';
 
 const M2Y = VERTICAL_EXAGGERATION / 1000;
-export const RAIL_END_KM = 1325.9;
+export const RAIL_END_KM = 1357.2; // 【Omiya】大宮起点の鹿児島中央（旧 1325.9。実際は journey.transferKm を使う）
 const TRANSFER_SEC = 1.6; // v8: 陸 → 海をまたぐ日の乗換区間（VEHICLE VIEW のカメラが鹿児島中央 → 鹿児島新港へ移る時間）
 
 const STYLE = {
@@ -275,7 +275,7 @@ export class VehicleSystem {
     train.moving = Math.abs(train.to - train.from) > 1e-6;
     const ship = { from: clamp(Math.max(prev, E), E, END), to: clamp(Math.max(cur, E), E, END) };
     ship.moving = Math.abs(ship.to - ship.from) > 1e-6;
-    ship.active = cur > E; // 出航済み（cur ≤ 1325.9 は鹿児島新港で出航待ち）
+    ship.active = cur > E; // 出航済み（cur ≤ 1357.2 は鹿児島新港で出航待ち）
     ship.docked = !ship.active;
     this.plan = { prev, cur, train, ship };
     this.train.userData.km = train.from;

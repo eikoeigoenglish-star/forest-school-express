@@ -6,6 +6,7 @@ import { register } from 'node:module';
 import { readFileSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { revertOmiya } from './fixtures/omiya/revert.mjs'; // 【Omiya】
 
 const BASE = JSON.stringify(new URL('../js/vendor/', import.meta.url).href);
 register('data:text/javascript,' + encodeURIComponent(`
@@ -232,7 +233,7 @@ test('地点：停車駅・ルート・Journey Progress には入れない（表
     'data/landmarks-v8.json': 'facb570df421d7c3ef489996c08b3141',
     'data/places.json': '7364d023685d7b9f2aa3659e45d873a8',
   };
-  for (const [f, h] of Object.entries(H)) assert.equal(md5(readFileSync(root + f)), h, f);
+  for (const [f, h] of Object.entries(H)) assert.equal(md5(Buffer.from(revertOmiya(readFileSync(root + f, 'utf8')))), h, f); // 【Omiya】大宮始発で変えたルート・駅データは差分を戻して比べる（旧：md5(readFileSync(root + f))）
   for (const f of ['js/journey.js', 'js/journeystate.js', 'js/progress.js', 'js/stations.js', 'js/guide.js', 'js/boarding.js', 'js/route.js']) assert.doesNotMatch(read(f), /mapPointsV11|map-points-v11|MapV11/, f);
 });
 

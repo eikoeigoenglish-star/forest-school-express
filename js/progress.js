@@ -7,7 +7,7 @@
  *   URL パラメータ ?apiMode=fetch|jsonp|auto で方式を固定できる（既定 auto）。
  *
  * 使う値（API の JSON）
- *   progress.currentKm            … 今日の終点（東京からの累積 km）
+ *   progress.currentKm            … 今日の終点（【Omiya】大宮からの累積 km）
  *   progress.previousProgressKm   … 昨日までの始点（無ければ progress.yesterdayKm、それも無ければ 0）
  *   progress.yesterdayKm / progress.todayDeltaKm … 表示用
  *
