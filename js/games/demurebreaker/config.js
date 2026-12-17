@@ -23,15 +23,29 @@ export const DB_RULES = Object.freeze({
 export const TIERS = Object.freeze(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'EXTREME']);
 
 /**
+ * 【DemureBreaker:art】敵の絵の見せ方（画像ごとに個別に調整）。表示だけの設定で、ゲームの進行には使わない
+ *   crop  … 元の素材（media/games/demure-breaker/original/<id>.png）から切り出す矩形 [x0, y0, x1, y1]（px）。
+ *            tools/build_demure_art.py がこの値で Web 表示用の WebP（img/<id>.webp）を作る（白い余白の削除）
+ *   zoom  … カードの絵の枠（正方形）の中での表示倍率（1 = 枠に収まる最大。1 より大きいと focus を基準に拡大し、はみ出た分は枠で切れる）
+ *   focus … 拡大の基準点と、収めるときの寄せ位置 [x%, y%]（[50, 0] = 上端の中央に合わせる＝頭を残し、足元の側が切れる）
+ *   背景：WebP の白背景は ART_BG（254, 254, 254）にそろえ、カードの絵の枠の背景（css/demurebreaker.css の --db-art-bg）と同じ色にする（境界が見えない）
+ * 3 人：左右の拳の先だけを切り、3 人全員の頭・胸の「淑」・上半身を残して拡大。基準点を x 60% にして、左右の人の胸の「淑」（元の画像 x 443〜・〜1577）の外側の余白をそろえる。
+ * 強い敵ほど大きく見せる：1 人・2 人 1.0 → 3 人 1.14 → エリート 1.12（全身の縦長）→ 怪人 1.2
+ */
+export const ART_BG = Object.freeze([254, 254, 254]);
+const art = (crop, zoom, focus) => Object.freeze({ crop: Object.freeze(crop), zoom, focus: Object.freeze(focus) });
+
+/**
  * 敵（難易度ごとに 1 種類）。score = 正解時の加算（＝撃破した通常淑ッカー換算の人数）、damage = 不正解時のライフ減少
- *   kind：normal（淑ッカー）/ elite（エリート）/ boss（怪人）。演出・撃破音の種類
+ *   kind：normal（淑ッカー戦闘員）/ elite（エリート）/ boss（怪人）。演出・撃破音の種類
+ *   名称（2026-12-18 変更）：淑ッカー戦闘員1人・2人・3人・エリート淑ッカー戦闘員（旧：淑ッカー1人・2人・3人・エリート淑ッカー）
  */
 export const ENEMIES = Object.freeze([
-  Object.freeze({ id: 'shukker-1', tier: 'EASY', name: '淑ッカー1人', score: 1, damage: 1, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-1.webp', defeatSe: 'defeatShukker' }),
-  Object.freeze({ id: 'shukker-2', tier: 'NORMAL', name: '淑ッカー2人', score: 2, damage: 2, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-2.webp', defeatSe: 'defeatShukker' }),
-  Object.freeze({ id: 'shukker-3', tier: 'HARD', name: '淑ッカー3人', score: 3, damage: 3, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-3.webp', defeatSe: 'defeatShukker' }),
-  Object.freeze({ id: 'elite-shukker', tier: 'EXPERT', name: 'エリート淑ッカー', score: 5, damage: 5, kind: 'elite', image: 'media/games/demure-breaker/img/elite-shukker.webp', defeatSe: 'defeatElite' }),
-  Object.freeze({ id: 'kaijin-demure', tier: 'EXTREME', name: '怪人デミュール', score: 10, damage: 10, kind: 'boss', image: 'media/games/demure-breaker/img/kaijin-demure.webp', defeatSe: 'defeatDemure', instantGameOver: true }),
+  Object.freeze({ id: 'shukker-1', tier: 'EASY', name: '淑ッカー戦闘員1人', score: 1, damage: 1, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-1.webp', defeatSe: 'defeatShukker', art: art([150, 40, 840, 1520], 1, [50, 100]) }),
+  Object.freeze({ id: 'shukker-2', tier: 'NORMAL', name: '淑ッカー戦闘員2人', score: 2, damage: 2, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-2.webp', defeatSe: 'defeatShukker', art: art([395, 62, 1263, 940], 1, [50, 100]) }),
+  Object.freeze({ id: 'shukker-3', tier: 'HARD', name: '淑ッカー戦闘員3人', score: 3, damage: 3, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-3.webp', defeatSe: 'defeatShukker', art: art([300, 80, 1686, 1165], 1.14, [60, 0]) }),
+  Object.freeze({ id: 'elite-shukker', tier: 'EXPERT', name: 'エリート淑ッカー戦闘員', score: 5, damage: 5, kind: 'elite', image: 'media/games/demure-breaker/img/elite-shukker.webp', defeatSe: 'defeatElite', art: art([110, 10, 894, 1530], 1.12, [50, 0]) }),
+  Object.freeze({ id: 'kaijin-demure', tier: 'EXTREME', name: '怪人デミュール', score: 10, damage: 10, kind: 'boss', image: 'media/games/demure-breaker/img/kaijin-demure.webp', defeatSe: 'defeatDemure', instantGameOver: true, art: art([40, 0, 967, 1530], 1.2, [50, 0]) }),
 ]);
 
 /**

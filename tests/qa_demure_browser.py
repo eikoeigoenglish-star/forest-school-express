@@ -325,7 +325,9 @@ async def run(browser, kind):
     await shot(P, f'{tag}_game_wrong')
     await pg.wait_for_function("DHT.portal.game.game.phase === 'select'", timeout=5000)
     # 怪人デミュール：撃破演出
-    await P.ev("(() => { const ui = DHT.portal.game; const g = ui.game; const E = g.cards[0].enemy.constructor; g.maxTier = 4; g.cards = [0, 1, 2].map((i) => ({ slot: i, enemy: i === 1 ? { id: 'kaijin-demure', tier: 'EXTREME', name: '怪人デミュール', score: 10, damage: 10, kind: 'boss', image: 'media/games/demure-breaker/img/kaijin-demure.webp', defeatSe: 'defeatDemure', instantGameOver: true } : g.cards[i].enemy })); ui._renderBattle(); })()")
+    # 【DemureBreaker:art】本番の ENEMIES の怪人（art 設定つき）を使う（旧：怪人の設定を QA に直書き。art がないため使えなくなった）
+    await P.ev("import(new URL('js/games/demurebreaker/config.js', location.href).href).then((m) => { window.__dbBoss = m.ENEMIES.find((e) => e.id === 'kaijin-demure'); })")
+    await P.ev("(() => { const ui = DHT.portal.game; const g = ui.game; const E = g.cards[0].enemy.constructor; g.maxTier = 4; g.cards = [0, 1, 2].map((i) => ({ slot: i, enemy: i === 1 ? window.__dbBoss : g.cards[i].enemy })); ui._renderBattle(); })()")
     await shot(P, f'{tag}_game_cards_boss')
     await tap(P, '#demure-breaker [data-act="card"][data-slot="1"]')
     q3 = await P.ev(GSNAP)
@@ -357,7 +359,7 @@ async def run(browser, kind):
     await pg.wait_for_function("DHT.portal.game.game && DHT.portal.game.game.phase === 'select'", timeout=10000)
     r0 = await P.ev(GSNAP)
     expect(tag, r0['game']['life'] == 10 and r0['game']['score'] == 0 and r0['game']['maxTier'] == 'NORMAL' and r0['game']['remainingMs'] > 99000 and all(v == 0 for v in r0['game']['asked'].values()), 'RETRY：ライフ・スコア・時間・解禁状況・出題履歴を初期化', r0['game'])
-    await P.ev("(() => { const ui = DHT.portal.game; const g = ui.game; g.cards = [0, 1, 2].map((i) => ({ slot: i, enemy: i === 2 ? { id: 'kaijin-demure', tier: 'EXTREME', name: '怪人デミュール', score: 10, damage: 10, kind: 'boss', image: 'media/games/demure-breaker/img/kaijin-demure.webp', defeatSe: 'defeatDemure', instantGameOver: true } : g.cards[i].enemy })); ui._renderBattle(); })()")
+    await P.ev("(() => { const ui = DHT.portal.game; const g = ui.game; g.cards = [0, 1, 2].map((i) => ({ slot: i, enemy: i === 2 ? window.__dbBoss : g.cards[i].enemy })); ui._renderBattle(); })()")
     await tap(P, '#demure-breaker [data-act="card"][data-slot="2"]')
     q4 = await P.ev(GSNAP)
     wk = [k for k in ['A', 'B', 'C', 'D'] if k != q4['game']['current']['answer']][0]

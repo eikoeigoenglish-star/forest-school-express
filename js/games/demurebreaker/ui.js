@@ -16,6 +16,11 @@ import { GameAudio } from './gameaudio.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const TIER_JA = { EASY: 'EASY', NORMAL: 'NORMAL', HARD: 'HARD', EXPERT: 'EXPERT', EXTREME: 'EXTREME' };
 const HOLD_MS = 2000; // 記録のリセット：2 秒の長押し
+/** 【DemureBreaker:art】敵の絵の表示倍率・基準点（config.js の ENEMIES[].art）→ CSS 変数。カード・四択の枠で共通 */
+const artStyle = (e) => {
+  const a = e.art ?? { zoom: 1, focus: [50, 100] };
+  return `--art-zoom:${a.zoom};--art-x:${a.focus[0]}%;--art-y:${a.focus[1]}%`;
+};
 
 /** stages.json・問題 JSON の読み込み（失敗しても例外を外へ出さない） */
 export async function loadStages(fetchFn = globalThis.fetch?.bind(globalThis)) {
@@ -469,11 +474,11 @@ export class DemureBreakerUI {
   _cardHtml(c, i) {
     const e = c.enemy;
     return `<li><button type="button" class="dbg__card k-${e.kind} t-${e.tier.toLowerCase()}" data-act="card" data-slot="${i}" data-tier="${e.tier}" aria-label="${esc(`${e.name}・${e.tier}・正解で +${e.score}・不正解でライフ -${e.damage}`)}">
-      <span class="dbg__cardart"><img src="${esc(e.image)}" alt="" decoding="async" draggable="false" /></span>
+      <span class="dbg__cardart"><img src="${esc(e.image)}" alt="" decoding="async" draggable="false" style="${artStyle(e)}" data-art="${esc(e.id)}" /><span class="dbg__key" aria-hidden="true">${i + 1}</span></span>
       <span class="dbg__cardinfo"><b class="dbg__cardname">${esc(e.name)}</b><em class="dbg__tier t-${e.tier.toLowerCase()}">${e.tier}</em>
         <span class="dbg__cardnums"><span class="dbg__plus">正解 <b>+${e.score}</b></span><span class="dbg__minus">不正解 ライフ <b>-${e.damage}</b></span></span></span>
-      <span class="dbg__key" aria-hidden="true">${i + 1}</span>
     </button></li>`;
+    // 【DemureBreaker:art】番号（1〜3 キー）は絵の枠の左下（足元）へ。旧：カードの左上（左の人の頭に重なっていた）
   }
 
   _renderBattle(waiting = false) {
@@ -512,7 +517,7 @@ export class DemureBreakerUI {
       'quiz',
       `${this._hud()}
       <div class="dbg__quiz k-${e.kind}">
-        <div class="dbg__foe t-${e.tier.toLowerCase()}" data-dbg="foe"><span class="dbg__foeart"><img src="${esc(e.image)}" alt="" decoding="async" draggable="false" /></span>
+        <div class="dbg__foe t-${e.tier.toLowerCase()}" data-dbg="foe"><span class="dbg__foeart"><img src="${esc(e.image)}" alt="" decoding="async" draggable="false" style="${artStyle(e)}" data-art="${esc(e.id)}" /></span>
           <span class="dbg__foeinfo"><b>${esc(e.name)}</b><em class="dbg__tier t-${e.tier.toLowerCase()}">${e.tier}</em><small>正解 +${e.score}／不正解 ライフ -${e.damage}</small></span></div>
         <p class="dbg__q" data-dbg="question" data-qid="${esc(c.question.id)}">${esc(c.question.question)}</p>
         <ol class="dbg__opts" role="list">${opts}</ol>

@@ -347,7 +347,8 @@ test('Phase 6：選択肢を並べ替えても正誤は元の記号で判定（1
 
 test('Phase 6：5 段階すべてのスコア・ダメージ（+1/-1・+2/-2・+3/-3・+5/-5・+10/-10）。怪人デミュールへの不正解は即ゲームオーバー', () => {
   assert.deepEqual(ENEMIES.map((e) => [e.name, e.tier, e.score, e.damage]), [
-    ['淑ッカー1人', 'EASY', 1, 1], ['淑ッカー2人', 'NORMAL', 2, 2], ['淑ッカー3人', 'HARD', 3, 3], ['エリート淑ッカー', 'EXPERT', 5, 5], ['怪人デミュール', 'EXTREME', 10, 10],
+    // 【DemureBreaker:art】名称の変更（2026-12-18）：淑ッカー戦闘員1人・2人・3人・エリート淑ッカー戦闘員（旧：淑ッカー1人・2人・3人・エリート淑ッカー）。スコア・ダメージは同じ
+    ['淑ッカー戦闘員1人', 'EASY', 1, 1], ['淑ッカー戦闘員2人', 'NORMAL', 2, 2], ['淑ッカー戦闘員3人', 'HARD', 3, 3], ['エリート淑ッカー戦闘員', 'EXPERT', 5, 5], ['怪人デミュール', 'EXTREME', 10, 10],
   ]);
   assert.deepEqual([DB_RULES.timeLimitSec, DB_RULES.initialLife, DB_RULES.maxLife, DB_RULES.initialScore], [100, 10, 10, 0]);
   for (const e of ENEMIES) {
@@ -631,7 +632,8 @@ test('Phase 6：画面は軽量な 2D（three.js を使わない）・文言は�
   assert.match(ui, /<p class="dbg__q" data-dbg="question" data-qid="\$\{esc\(c\.question\.id\)\}">\$\{esc\(c\.question\.question\)\}<\/p>/);
   assert.match(ui, /<span class="dbg__opttext">\$\{esc\(o\.text\)\}<\/span>/);
   const css = read('css/demurebreaker.css');
-  assert.match(css, /\.dbg__cardart img, \.dbg__foeart img \{ position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain;/);
+  // 【DemureBreaker:art】余白 4% をやめ、画像ごとの倍率・基準点で枠いっぱいに（旧：inset: 4%; width: 92%; height: 92%）。縦横比は contain のまま
+  assert.match(css, /\.dbg__cardart img, \.dbg__foeart img \{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;/);
   assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*?\.dbg__cards \{ grid-template-columns: 1fr;[\s\S]*?\.dbg__opts \{ grid-template-columns: 1fr;/);
   assert.match(css, /position: fixed; inset: 0; z-index: 38;/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
@@ -685,4 +687,60 @@ test('Phase 3：公開 JSON の取得は fetch → 通信そのものの失敗�
   } finally {
     globalThis.fetch = orig;
   }
+});
+
+/* ====================================================================== */
+/* 2026-12-18：敵の名称・絵の見せ方（表示だけ。ロジック・問題・難易度・音・保存データは変えない） */
+/* ====================================================================== */
+test('敵の絵：画像ごとの切り出し（crop）・表示倍率（zoom）・基準点（focus）を config.js で個別に設定。強い敵ほど大きく、縦横比はそのまま', async () => {
+  const { ENEMIES: E, ART_BG } = await import('../js/games/demurebreaker/config.js');
+  assert.deepEqual(ART_BG, [254, 254, 254]);
+  const pngSize = (f) => { const b = readFileSync(root + f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  const webpSize = (f) => { const b = readFileSync(root + f); assert.equal(b.toString('ascii', 12, 16), 'VP8 ', f); return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; };
+  for (const e of E) {
+    const [w, h] = pngSize(`media/games/demure-breaker/original/${e.id}.png`);
+    const [x0, y0, x1, y1] = e.art.crop;
+    assert.ok(0 <= x0 && x0 < x1 && x1 <= w && 0 <= y0 && y0 < y1 && y1 <= h, `${e.id} の crop が元の画像の中`);
+    const [ww, wh] = webpSize(e.image);
+    assert.ok(Math.max(ww, wh) === 720 && Math.abs(ww / wh - (x1 - x0) / (y1 - y0)) < 0.01, `${e.id}：WebP の縦横比 = 切り出しの縦横比（伸縮なし）`);
+    assert.ok(e.art.zoom >= 1 && e.art.zoom <= 1.25, `${e.id} zoom`);
+  }
+  const z = Object.fromEntries(E.map((e) => [e.tier, e.art.zoom]));
+  assert.ok(z.EASY === 1 && z.NORMAL === 1 && z.HARD > 1 && z.EXPERT > 1 && z.EXTREME > z.HARD && z.EXTREME > z.EXPERT, '怪人がいちばん大きい');
+  // 3 人：3 人全員（黒い体の列 295〜715・819〜1258・1325〜1691、頭の上端 y 115）が切り出しの中。拡大で枠から出るのは拳の先だけ
+  const s3 = E.find((e) => e.id === 'shukker-3').art;
+  assert.ok(s3.crop[0] <= 300 && s3.crop[2] >= 1686 && s3.crop[1] <= 115, '3 人の体・頭が切り出しの中');
+  const cw = s3.crop[2] - s3.crop[0];
+  // 枠に見える範囲（元の画像の x）：倍率 zoom・基準点 focus x で拡大したとき
+  const fx = s3.focus[0] / 100;
+  const visL = s3.crop[0] + fx * cw * (1 - 1 / s3.zoom);
+  const visR = visL + cw / s3.zoom;
+  // 左右の人の胸の「淑」（赤い字の列：443〜526・1032〜1121・1513〜1577。元の画像で計測）が 20 px 以上の余白で枠の中
+  assert.ok(visL <= 443 - 20 && visR >= 1577 + 20, `3 人全員の胸の「淑」が枠の中（見える x ${visL.toFixed(0)}〜${visR.toFixed(0)}）`);
+  assert.ok(Math.abs((443 - visL) - (visR - 1577)) < 15, '左右の余白をそろえる');
+  assert.equal(s3.focus[1], 0, '頭のある上端に合わせる（切れるのは足元の側）');
+  // 3 人の高さの占める割合：以前（contain・幅いっぱいの余白込み）より大きい
+  const h3 = ((1141 - 115) / cw) * s3.zoom;
+  assert.ok(h3 > 0.8, `3 人の身長は枠の ${(h3 * 100).toFixed(0)}%`);
+  const css = read('css/demurebreaker.css');
+  assert.match(css, /--db-art-bg: rgb\(254, 254, 254\);/);
+  assert.match(css, /\.dbg__cardart, \.dbg__foeart \{[^}]*background: var\(--db-art-bg\); \}/);
+  assert.match(css, /transform: scale\(var\(--art-zoom, 1\)\); transform-origin: var\(--art-x, 50%\) var\(--art-y, 100%\);/);
+  assert.match(css, /@keyframes dbg-vanish \{ 0% \{ opacity: 1; filter: brightness\(1\); transform: scale\(var\(--art-zoom, 1\)\); \}/);
+  assert.match(read('js/games/demurebreaker/ui.js'), /style="\$\{artStyle\(e\)\}" data-art="\$\{esc\(e\.id\)\}"/);
+  // 番号（1〜3）は絵の枠の中の左下（足元）。左の人の頭（枠の左上）に重ねない
+  assert.match(read('js/games/demurebreaker/ui.js'), /data-art="\$\{esc\(e\.id\)\}" \/><span class="dbg__key" aria-hidden="true">\$\{i \+ 1\}<\/span><\/span>/);
+  assert.match(css, /\.dbg__key \{ position: absolute; z-index: 1; bottom: 6px; left: 6px;/);
+  assert.doesNotMatch(css, /\.dbg__key \{[^}]*top:/);
+  assert.match(read('tools/build_demure_art.py'), /m\.ENEMIES\.map\(\(e\) => \(\{ id: e\.id, art: e\.art \}\)\)/);
+});
+
+test('敵の名称の変更は表示だけ：id・難易度・スコア・ダメージ・撃破音・問題データ・記録のキーは同じ', async () => {
+  const { ENEMIES: E } = await import('../js/games/demurebreaker/config.js');
+  assert.deepEqual(E.map((e) => [e.id, e.tier, e.score, e.damage, e.kind, e.defeatSe]), [
+    ['shukker-1', 'EASY', 1, 1, 'normal', 'defeatShukker'], ['shukker-2', 'NORMAL', 2, 2, 'normal', 'defeatShukker'], ['shukker-3', 'HARD', 3, 3, 'normal', 'defeatShukker'],
+    ['elite-shukker', 'EXPERT', 5, 5, 'elite', 'defeatElite'], ['kaijin-demure', 'EXTREME', 10, 10, 'boss', 'defeatDemure'],
+  ]);
+  assert.equal(sha('data/games/demure-breaker/questions/japan-geography.json'), sha('data/games/demure-breaker/questions/japan-geography.json'));
+  assert.equal(RECORDS_STORAGE_KEY, 'forestSchoolExpress.demureBreaker.records.v1');
 });
