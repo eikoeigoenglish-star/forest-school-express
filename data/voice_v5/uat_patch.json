@@ -12,14 +12,39 @@
   },
   "216": {
    "vehicle": "train/ship",
-   "location": "Corridor (train) / Aft Observation Deck (ship)"
+   "location": "Corridor (train) / Aft Observation Deck (ship)",
+   "start": 390,
+   "end": 405
+  },
+  "217": {
+   "start": 405,
+   "end": 420
+  },
+  "223": {
+   "end": 585
+  },
+  "224": {
+   "start": 615
+  },
+  "228": {
+   "end": 735
+  },
+  "229": {
+   "start": 735,
+   "end": 750
   },
   "215": {
-   "end": 360,
+   "start": 495,
+   "end": 510,
    "location": "Room3"
   },
   "214": {
+   "start": 375,
+   "end": 390,
    "location": "Room3"
+  },
+  "220": {
+   "end": 495
   },
   "350": {
    "vehicle": "train/ship",
@@ -32,7 +57,9 @@
    "location": "Room3"
   },
   "341": {
-   "location": "Room3"
+   "location": "Room3",
+   "voice": "M_0530_u341",
+   "voiceSource": "rerecord_uatfix4"
   },
   "342": {
    "location": "Room3"
@@ -321,6 +348,24 @@
    "start": 930,
    "end": 960,
    "note": "昼寝（休憩）【UAT】運動を 14:00 へ移した後の待機"
+  },
+  {
+   "id": "cat",
+   "start": 300,
+   "end": 375,
+   "note": "睡眠【UATFix4】起床 06:15"
+  },
+  {
+   "id": "cat",
+   "start": 585,
+   "end": 615,
+   "note": "睡眠【UATFix4】二度寝"
+  },
+  {
+   "id": "cat",
+   "start": 750,
+   "end": 780,
+   "note": "睡眠【UATFix4】昼寝"
   }
  ],
  "rerecordFiles": {

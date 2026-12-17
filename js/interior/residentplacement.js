@@ -224,6 +224,34 @@ export const EVENT_PLACEMENTS = Object.freeze({
 });
 
 /**
+ * 【UATFix4】View Room の席替え（v5 の行の開始時刻 [from, to) で決める。同じ住人に複数の時間帯を持てるよう配列）
+ *   左右は「ソファーに座った人の向き（展望窓 = -X）から見て」：左 = +Z 側（列車 sofa-3 / 船 sofa-s3）・右 = -Z 側（sofa-1 / sofa-s1）。
+ *   （08:00 H は sofa-1・20:00 A は sofa-3 に座っているので、ご指示の 5 件がすべて重ならずに成り立つのはこの向きだけ）
+ *   M 08:00–10:00 … C（sofa-2）の左隣 = H と同じ 3 人掛けソファーの左端（sofa-3）。旧：アームチェア armchair-p
+ *   M 19:00–22:00 … 3 人掛けソファーの右端（sofa-1）。旧：armchair-p
+ *   リンさん 19:00–20:00 … 3 人掛けソファーの左端。肘掛けの内側から 0.28 m（アームチェアと同じ余白。ひざ掛けが肘掛け・座面を貫通しない）。旧：armchair-s
+ *   D 16:00–17:00 … ソファーの左側（+Z 側）の空いた床。C（sofa-2）・H・Y の前を空ける。旧：floor-front（sofa-2 の正面で C に話しかけられなかった）
+ *     列車：sofa（z 1.0〜2.9）の +Z の先・アームチェア armchair-p（x ≤ -11.95）と小卓（x ≥ -10.8）の間・左舷の壁（z 4.3）の手前
+ *     船  ：2 つのソファー（右舷 z 1.15〜3.25・左舷 z 4.89〜6.99）の間の床（体は前後方向・頭は展望窓の方）
+ */
+export const SEAT_PLACEMENTS = Object.freeze({
+  train: Object.freeze({
+    'View Room': Object.freeze({
+      rabbit: Object.freeze([EV(480, 600, P(-10.64, ARM, 2.6, HALF, 'sofa-3')), EV(1140, 1320, P(-10.64, ARM, 1.3, HALF, 'sofa-1'))]),
+      rin: Object.freeze([EV(1140, 1200, P(-10.62, RIN_Y, 2.5, HALF, 'sofa-3-rin'))]),
+      pony: Object.freeze([EV(960, 1020, P(-11.375, 0, 3.64, 0.25, 'floor-sofa-left', { footprint: true }))]),
+    }),
+  }),
+  ship: Object.freeze({
+    'View Room': Object.freeze({
+      rabbit: Object.freeze([EV(480, 600, P(-8.24, ARM, 2.8, HALF, 'sofa-s3')), EV(1140, 1320, P(-8.24, ARM, 1.6, HALF, 'sofa-s1'))]),
+      rin: Object.freeze([EV(1140, 1200, P(-8.22, RIN_Y, 2.8, HALF, 'sofa-s3-rin'))]),
+      pony: Object.freeze([EV(960, 1020, P(-8.3, 0, 4.07, HALF, 'floor-sofa-left', { footprint: true }))]),
+    }),
+  }),
+});
+
+/**
  * 【UATFix】自分の部屋・訪問先の Room の中で、イベントの間だけ席を替える（v5 の行の開始時刻 [from, to) で決める）
  *   13:15–13:30 C がリンさんの PC を触る：C … リンさんのオフィスチェア（席・向き・話しかける位置はリンさんの席と同じ）
  *                                      リンさん … ベッドの上（列車：簡易ベッドの足元寄り／船：ベッド A の中央）。オフィスチェアの方を向く
@@ -285,9 +313,11 @@ export function roomEventPlacement(vehicle, residentId, location, state) {
 
 /** その時刻の住人のイベント用の置き場所（無ければ null） */
 export function eventPlacement(vehicle, residentId, location, state) {
-  const e = EVENT_PLACEMENTS[vehicle]?.[location]?.[residentId];
-  if (!e || !state || state.sleeping || !(state.startMinutes >= e.from && state.startMinutes < e.to)) return null;
-  return e.placement;
+  if (!state || state.sleeping) return null;
+  for (const e of [EVENT_PLACEMENTS[vehicle]?.[location]?.[residentId], ...(SEAT_PLACEMENTS[vehicle]?.[location]?.[residentId] ?? [])]) { // 【UATFix4】席替え
+    if (e && state.startMinutes >= e.from && state.startMinutes < e.to) return e.placement;
+  }
+  return null;
 }
 
 /** vehicle → location → residentId → placement（Room は 'home'） */

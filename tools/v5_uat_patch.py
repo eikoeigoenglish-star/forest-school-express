@@ -68,6 +68,11 @@ RERECORD4_FILES = {
     'S_2000_u119': 'Squirrel-2026-12-16-00-17-リン師匠に使う英単語なら_デミュアよりインコリッジブルの方がよさそうですね_Mさんにも教えてあげ.mp3',  # 2026-12-16 00:19 追加
 }
 
+# 【UATFix4】M 05:30「現存（げんぞん）」の読みを直した再収録 1 本（2026-12-17 受領。audio_source = 'rerecord_uatfix4'。バイト列のままコピー）
+RERECORD5_FILES = {
+    'M_0530_u341': 'edaadb99-rabbit-0530-0600.mp3',
+}
+
 H = lambda h, m=0: h * 60 + m
 
 MODIFY = {
@@ -77,12 +82,19 @@ MODIFY = {
     59: {'vehicle': 'train/ship', 'location': 'Corridor (train) / Aft Observation Deck (ship)'},   # C 11:00「ちょっと歩いてこよっと」（船の「甲板」版 row 57 は外す）
     111: {'vehicle': 'train/ship'},                                                                # S 16:00–16:30 Room2「今日はもう十分歩きました」
     110: {'end': H(16)},                                                                           # S 15:30 の散歩（船は 16:30 まで延長していた）
-    216: {'vehicle': 'train/ship', 'location': 'Corridor (train) / Aft Observation Deck (ship)'},  # A 06:00「朝は静かでいいわね…」
-    215: {'end': H(6), 'location': 'Room3'},                                                       # A 05:30（船は Aft・6:30 まで延長していた）→ 列車と同じ自分の部屋
-    214: {'location': 'Room3'},                                                                    # A 05:00（船は Aft）→ 自分の部屋
+    216: {'vehicle': 'train/ship', 'location': 'Corridor (train) / Aft Observation Deck (ship)', 'start': H(6, 30), 'end': H(6, 45)},  # A「朝は静かでいいわね…」【UATFix4】起床 06:30 → 06:30–06:45（旧：06:00–06:30）
+    217: {'start': H(6, 45), 'end': H(7)},  # 【UATFix4】A「朝から元気なSさん…」06:30–07:00 → 06:45–07:00（セリフ・音声・場所はそのまま）
+    223: {'end': H(9, 45)},  # 【UATFix4】A「…今から寝るんだけど。」09:30–10:00 → 09:30–09:45（09:45–10:15 は自室で睡眠）
+    224: {'start': H(10, 15)},  # 【UATFix4】A「毛布のちょうどいい温度…」10:00–10:30 → 10:15–10:30
+    228: {'end': H(12, 15)},  # 【UATFix4】A 櫛 12:00–12:30 → 12:00–12:15
+    229: {'start': H(12, 15), 'end': H(12, 30)},  # 【UATFix4】A「飛行機は斜め前から見る787…」12:30–13:00 → 12:15–12:30（既存音声 A_1230_r229 は字幕と同一のセリフ。新しい音声の添付なし）
+    # 【UATFix4】A の起床 06:15：会話を消さないよう 30 分の場面を 15 分に（ご指示・リコメンド採用）。旧 05:00 / 05:30 の 2 行は retired にせず時刻を移す
+    215: {'start': H(8, 15), 'end': H(8, 30), 'location': 'Room3'},                                # A「ドーミーインの朝風呂…」旧 05:30–06:00（【Collection】旧：'end': H(6)）→ 08:15–08:30（大浴場の話の続き）
+    214: {'start': H(6, 15), 'end': H(6, 30), 'location': 'Room3'},                                # A「朝って、どうしてこんなに早く来るのかしら…」旧 05:00–05:30 → 06:15–06:30（起きたばかりの一言）
+    220: {'end': H(8, 15)},                                                                        # 【UATFix4】A「大浴場が最上階に…」08:00–08:30 → 08:00–08:15
     350: {'vehicle': 'train/ship', 'location': 'Corridor (train) / Aft Observation Deck (ship)'},  # M 10:00「朝は体を動かしたくなるんです…」
     349: {'end': H(10)},                                                                           # M 09:30 View Room（船は 10:30 まで延長していた）
-    340: {'location': 'Room3'}, 341: {'location': 'Room3'}, 342: {'location': 'Room3'}, 343: {'location': 'Room3'},  # M 05:00–07:00（船は Aft）→ 自分の部屋
+    340: {'location': 'Room3'}, 341: {'location': 'Room3', 'voice': 'M_0530_u341', 'voiceSource': 'rerecord_uatfix4'}, 342: {'location': 'Room3'}, 343: {'location': 'Room3'},  # M 05:00–07:00（船は Aft）→ 自分の部屋
     88: {'location': 'Corridor (train) / Aft Observation Deck (ship)'},                            # S 05:00「あと何往復しようかな」（船は Room2）→ 船も散歩
     89: {'location': 'Corridor (train) / Aft Observation Deck (ship)'},                            # S 05:30「一日一万歩…」
     # ---- 【Collection】再収録 3 本（時間帯・場所は変えない）----
@@ -174,4 +186,8 @@ ADD = [
 # セリフの無い休憩（自分の部屋・sleeping）。運動を 14:00 へ移して空いた M 15:30–16:00
 REST = [
     {'id': 'rabbit', 'start': H(15, 30), 'end': H(16, 0), 'note': '昼寝（休憩）【UAT】運動を 14:00 へ移した後の待機'},
+    # 【UATFix4】A の睡眠（自分の部屋。既存の睡眠ポーズ・Dynamic Lock は既存のルールで再計算）
+    {'id': 'cat', 'start': H(5, 0), 'end': H(6, 15), 'note': '睡眠【UATFix4】起床 06:15'},
+    {'id': 'cat', 'start': H(9, 45), 'end': H(10, 15), 'note': '睡眠【UATFix4】二度寝'},
+    {'id': 'cat', 'start': H(12, 30), 'end': H(13, 0), 'note': '睡眠【UATFix4】昼寝'},
 ]

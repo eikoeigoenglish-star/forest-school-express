@@ -64,6 +64,7 @@ test('共通化：9 人 × 1440 分の全件検査で、列車と船の取得で
   assert.deepEqual(s.missing, []);
   assert.deepEqual([...t.ids].sort(), [...s.ids].sort());
   assert.deepEqual([...t.ids].sort(), REG.active.map((d) => d.id).sort());
+  // 【UATFix4】A の起床 06:15：A の旧 05:00 / 05:30 の会話（fse.a.002・fse.a.003）は 06:15–06:30・08:15–08:30 へ移した → 365 件のまま
   assert.equal(REG.active.length, 365);
   const per = Object.fromEntries(RESIDENT_IDS.map((c) => [c, REG.active.filter((d) => d.character === c).length]));
   assert.deepEqual(per, { rin: 44, monkey: 41, squirrel: 40, duck: 40, dog: 41, cat: 40, pony: 40, tiger: 40, rabbit: 39 });
@@ -84,8 +85,11 @@ test('共通化：指定の 7 件（C 11:00・S 16:00・A 6:00・M 10:00・S 5:0
     assert.deepEqual([at('monkey', 660, v).location, cat.resolve(at('monkey', 660, v), v)], [walk, '02_monkey_normal_04']);
     assert.deepEqual([at('squirrel', 960, v).location, at('squirrel', 960, v).startMinutes, cat.resolve(at('squirrel', 960, v), v)], ['Room2', 960, '03_squirrel_normal_08']);
     assert.equal(at('squirrel', 930, v).endMinutes, 960, 'S 15:30 の散歩は 16:00 まで');
-    assert.deepEqual([at('cat', 360, v).location, cat.resolve(at('cat', 360, v), v)], [walk, '06_cat_normal_02']);
-    assert.deepEqual([at('cat', 330, v).location, at('cat', 330, v).endMinutes], ['Room3', 360]);
+    // 【UATFix4】A の起床は 06:15：「朝は静かでいいわね」は 06:30–06:45 の散歩（旧：at('cat', 360) が散歩・06_cat_normal_02）。
+    //   05:00–06:15 は自分の部屋で睡眠・06:15–06:30 は Room3 の「朝って…」（旧：330 は Room3 の会話で 360 まで）
+    assert.deepEqual([at('cat', 390, v).location, cat.resolve(at('cat', 390, v), v)], [walk, '06_cat_normal_02']);
+    assert.deepEqual([at('cat', 330, v).location, at('cat', 330, v).sleeping, at('cat', 330, v).endMinutes], ['Room3', true, 375]);
+    assert.deepEqual([at('cat', 375, v).location, at('cat', 375, v).endMinutes, cat.resolve(at('cat', 375, v), v)], ['Room3', 390, '06_cat_normal_01']);
     assert.equal(at('cat', 300, v).location, 'Room3');
     assert.deepEqual([at('rabbit', 600, v).location, cat.resolve(at('rabbit', 600, v), v)], [walk, '09_rabbit_normal_04']);
     assert.deepEqual([at('rabbit', 570, v).location, at('rabbit', 570, v).endMinutes], ['View Room', 600]);

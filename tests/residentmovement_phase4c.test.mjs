@@ -383,7 +383,8 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
     // 【UATFix】UAT 後の表（tests/fixtures/uatfix/lock_intervals_uatfix.csv：リンさんの睡眠 1:00〜・夜中の 15 分は 4:30。旧：fullvoicev5/lock_intervals_v5.csv）
     // 【UATFix3】Sy の夜の Dining & Lounge を反映した表（tests/fixtures/uatfix3/lock_intervals_uatfix3.csv。Lock 区間は UATFix と同じ。旧：uatfix/lock_intervals_uatfix.csv）
     // 【Collection】会話の共通化（船の 5:00 台・16:00）を反映した表（tests/fixtures/collection/lock_intervals_collection.csv。旧：uatfix3/lock_intervals_uatfix3.csv）
-    const csv = readFileSync(fromRoot('tests/fixtures/collection/lock_intervals_collection.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.match(/^(\w+),(\w+),"([^"]*)"/)).filter((m) => m[1] === v);
+    // 【UATFix4】A の起床 06:30・二度寝 09:45–10:15・昼寝 12:30–13:00 を反映した表（tests/fixtures/uatfix4/lock_intervals_uatfix4.csv：列車 Room3 に 09:45–10:15 の Lock が増える。旧：collection/lock_intervals_collection.csv）
+    const csv = readFileSync(fromRoot('tests/fixtures/uatfix4/lock_intervals_uatfix4.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.match(/^(\w+),(\w+),"([^"]*)"/)).filter((m) => m[1] === v);
     assert.equal(csv.length, v === 'train' ? 3 : 4);
     for (const [, , room, after] of csv) assert.equal(r.lockTimes[room].join(' / '), after, `${v} ${room}`);
     // Lock = 「1 人以上・全員睡眠中」と TSV の Lock 列が全分一致
@@ -395,7 +396,8 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
   // 【UATFix】UAT 後の表（tests/fixtures/uatfix/movement_occupancy_uatfix.csv。旧：fullvoicev5/movement_occupancy_v5.csv）
   // 【UATFix3】Sy は 3:30–4:00・22:30–24:00 に Corridor / Aft にいない（tests/fixtures/uatfix3/movement_occupancy_uatfix3.csv。旧：uatfix/movement_occupancy_uatfix.csv）
   // 【Collection】tests/fixtures/collection/movement_occupancy_collection.csv（旧：uatfix3/movement_occupancy_uatfix3.csv）
-  const rows = readFileSync(fromRoot('tests/fixtures/collection/movement_occupancy_collection.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
+  // 【UATFix4】A の Corridor / Aft は 06:30–07:00（tests/fixtures/uatfix4/movement_occupancy_uatfix4.csv。旧：collection/movement_occupancy_collection.csv の 06:00–07:00）
+  const rows = readFileSync(fromRoot('tests/fixtures/uatfix4/movement_occupancy_uatfix4.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
   assert.equal(rows.length, 1440);
   let maxT = 0, maxS = 0;
   for (const [m, , tc, tr, sc, sr] of rows) {

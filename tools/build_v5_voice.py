@@ -46,6 +46,8 @@ def main():
     rows = json.load(open(ROWS, encoding='utf-8'))
     man = json.load(open(MANIFEST, encoding='utf-8'))
     man = {k: v for k, v in man.items() if re.match(r'^\d\d_', k)}  # 既存 99 本だけから作り直す（何度実行しても同じ結果）
+    for v in man.values():  # 【UATFix4】前回の実行で付けた superseded_by は持ち越さない（使われるようになった旧音声に残らないよう。毎回 superseded から付け直す）
+        v.pop('superseded_by', None)
     rer = {os.path.basename(p): p for p in a.rerecord}
     # 1) 音声ファイル
     if a.integrated or a.manual or rer:
@@ -67,7 +69,7 @@ def main():
     # 【UATFix】再収録 28 本（バイト列のままコピー。名前は v5 と同じ規則 <人物>_<HHMM>_u<行>）
     if a.uat:
         names = {unicodedata.normalize('NFC', f): os.path.join(d, f) for d in a.uat for f in os.listdir(d)}  # 受領 ZIP のファイル名は NFD（macOS）
-        for vid, src in {**UAT.RERECORD_FILES, **UAT.RERECORD2_FILES, **UAT.RERECORD3_FILES, **UAT.RERECORD4_FILES}.items():  # 【UATFix2】追加の 2 本も【UATFix3】しりとりの 3 本も【Collection】3 本も
+        for vid, src in {**UAT.RERECORD_FILES, **UAT.RERECORD2_FILES, **UAT.RERECORD3_FILES, **UAT.RERECORD4_FILES, **UAT.RERECORD5_FILES}.items():  #【UATFix4】M 05:30 の 1 本も。 【UATFix2】追加の 2 本も【UATFix3】しりとりの 3 本も【Collection】3 本も
             who = vid.split('_')[0]
             os.makedirs(os.path.join(V5DIR, who), exist_ok=True)
             shutil.copyfile(names[unicodedata.normalize('NFC', src)], os.path.join(V5DIR, who, vid + '.mp3'))
