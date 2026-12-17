@@ -65,27 +65,16 @@ const SHIP_GUIDE = {
   legend: '┅ バルコニー（Room 1〜4・View Room）　▤ Lower Deck への階段（立入不可）',
 };
 
-const NEWS = {
-  train: [
-    '本日の車窓：高架から見下ろす街並みと、ときどき緑の山',
-    'Dining & Lounge のカウンターで焼き菓子をご用意しています',
-    'Room 3 に新しい乗客（Aさん・Dさん・Syさん・Mさん）が乗車しました',
-  ],
-  ship: [
-    '本日の眺め：青い海と、ときどき島影',
-    'Dining & Lounge のカウンターで焼き菓子をご用意しています',
-    '船尾の Aft Observation Deck から白い航跡が見えます',
-  ],
-};
+// 【DemureBreaker】News の文言は外部 JSON（data/news.js：スプレッドシート summary2027 の J2〜J4）。ここには持たない（ハードコードしない）。
+//   旧：列車・船それぞれ 3 行の固定文（車窓・焼き菓子・Room 3 の乗客 / 海と島影・焼き菓子・航跡）
 
-/** 【v17】乗り物（'train' | 'ship'）のサイネージ。案内図・News だけを差し替え、ほかのスライドは共通 */
+/** 【v17】乗り物（'train' | 'ship'）のサイネージ。案内図だけを差し替え、ほかのスライドは共通（【DemureBreaker】News は列車・船とも同じ外部 JSON）*/
 export function signageFor(kind = 'train') {
   const ship = kind === 'ship';
   return {
     ...SIGNAGE,
     slides: SIGNAGE.slides.map((s) => {
       if (s.kind === 'guide') return ship ? SHIP_GUIDE : TRAIN_GUIDE;
-      if (s.kind === 'news') return { ...s, items: NEWS[ship ? 'ship' : 'train'] };
       return s;
     }),
   };
@@ -98,8 +87,7 @@ export const SIGNAGE = {
     TRAIN_GUIDE, // 【v17】列車の最新構成（View Room・Room 1〜3・Dining & Lounge）。船は signageFor('ship') で差し替え
     {
       kind: 'news',
-      title: 'News',
-      items: NEWS.train,
+      title: 'News', // 【DemureBreaker】文言は data/news.js（旧：items: NEWS.train）
     },
     { kind: 'ranking', title: 'DOHENTAI Ranking' },
     // 【v14】車内 CM（スポンサー広告）。kind: 'cm' … sponsor / product / sub / offerLabel / offer（行の配列）/ icon（bowl・soft・curry・【v21】stone・smoothie）

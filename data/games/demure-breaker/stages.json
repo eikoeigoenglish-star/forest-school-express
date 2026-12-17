@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "stages": [
+  {
+   "stageId": "japan-geography",
+   "title": "日本地理",
+   "titleEn": "JAPAN GEOGRAPHY",
+   "description": "名所・地形・県境の四択クイズ",
+   "questions": "questions/japan-geography.json",
+   "enabled": true,
+   "order": 1
+  }
+ ]
+}

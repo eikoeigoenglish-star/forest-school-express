@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/audio.css" /><!-- 【Voice】歯車・音声設定モーダル -->
   <link rel="stylesheet" href="./css/portal.css" /><!-- 【Portal】ホログラムの車内エンタメポータル・動画 / ラジオのプレイヤー -->
+  <link rel="stylesheet" href="./css/demurebreaker.css" /><!-- 【DemureBreaker】ミニゲーム DEMURE BREAKER -->
   <link rel="stylesheet" href="./css/urban.css" /><!-- 【City】都市圏の駅名・地区名・公園名・道路名のラベル -->
   <!-- Three.js はリポジトリ内に同梱（CDN 不要・相対パスなので GitHub Pages のサブパスでも動く） -->
   <script type="importmap">
@@ -267,6 +268,12 @@
         <p class="holo-panel__brand">FOREST SCHOOL EXPRESS · HOLOGRAM</p>
         <h2 class="holo-panel__title">DOHENTAI Ranking</h2>
         <p class="holo-panel__sub">各動物が<span data-holo="target">リンさん</span>へ「ド変態」と言った回数</p>
+        <!-- 【DemureBreaker】年度の切り替え（開いたときは 2027） -->
+        <div class="holo-panel__years" role="tablist" aria-label="年度" data-holo="years">
+          <button type="button" role="tab" data-year="2025" aria-selected="false">2025</button>
+          <button type="button" role="tab" data-year="2026" aria-selected="false">2026</button>
+          <button type="button" role="tab" data-year="2027" aria-selected="true">2027</button>
+        </div>
         <ol class="holo-panel__list" data-holo="list"></ol>
         <p class="holo-panel__meta" data-holo="meta"></p>
         <button type="button" class="holo-panel__close" data-act="close">閉じる<span class="only-pc">（E / Esc）</span></button>

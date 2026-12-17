@@ -1,5 +1,18 @@
 {
  "modify": {
+  "38": {
+   "voice": "Rin_2100_u038",
+   "voiceSource": "rerecord_demure"
+  },
+  "265": {
+   "location": "Room3 (train) / Dining & Lounge (ship)"
+  },
+  "266": {
+   "location": "Room3 (train) / Dining & Lounge (ship)"
+  },
+  "267": {
+   "location": "Room3 (train) / Dining & Lounge (ship)"
+  },
   "59": {
    "vehicle": "train/ship",
    "location": "Corridor (train) / Aft Observation Deck (ship)"

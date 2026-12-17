@@ -13,6 +13,13 @@
  *      ・Y の横：列車 Room 2 は後方側のベンチの座面（Y の席の窓側隣）、船 Room 3 はソファーが無いので Y のベッドの上（Y の足元側の隣）
  *      ・背もたれ（列車）・寝具（船）に立てかけ、部屋の中央の方へ向ける。紙面は media/calligraphy/dohentai.png（毛筆書体のグリフ）
  *      ・額縁 1 つ + 紙 1 枚の 2 Mesh。collider・interaction・raycast なし。時間外は visible = false（行が変わると隠す）
+ *   3. 【DemureBreaker】元日（2027-01-01・resident mode 'newyear'）のYさんの書き初め「脱淑入変」の額
+ *      ・Yさん「書き初めしました。「脱淑入変」です。…」（calendarmode.js の元日専用セリフ。終日）と同じ間だけ表示
+ *      ・列車 Room 2 の後方側のベンチ：Y（z 1.42・通路側）と H（z 0.42・窓側）の間（z 0.92）の座面に立てかける。
+ *        2 人とも -X（部屋の中央）を向いて座るので、Y から見て右横・H から見て左横。窓側のクッション（z 0.92）の前
+ *      ・紙面は media/calligraphy/datsushuku-nyuhen.jpg（2 列の縦書き：右列 脱・淑／左列 入・変。変の左に犬の肉球の朱印）
+ *      ・元日の mode は列車だけ（船は absent）。日付の判定は calendarmode.js のまま（TIME SETTINGS の時刻では変わらない）
+ *      ・collider・interaction・raycast なし（移動・カメラ・話しかけを妨げない）。元日以外は visible = false
  * three.js は import しない（THREE を受け取る）。判定（eventState）は three.js なしで Node のテストから呼べる。
  */
 import { getJourneyResidentMode, journeyResidentModeVersion } from '../journeyresidents.js';
@@ -23,6 +30,13 @@ export const BOUNCE = Object.freeze({ resident: 'monkey', location: 'Room1', sta
 
 /** 書道の額（Yさん）。行の開始 10:00–10:30・その住人の部屋にいるとき */
 export const CALLIGRAPHY = Object.freeze({ resident: 'dog', start: 600, end: 630, texture: 'media/calligraphy/dohentai.png', paperW: 0.2, paperH: 0.4, frame: 0.022 });
+
+/** 【DemureBreaker】元日の書き初めの額（Yさん・列車 Room 2）。紙 0.30 × 0.41 m（テクスチャ 768 × 1056 と同じ縦横比） */
+export const KAKIZOME = Object.freeze({ resident: 'dog', partner: 'duck', mode: 'newyear', room: 'Room2', texture: 'media/calligraphy/datsushuku-nyuhen.jpg', paperW: 0.3, paperH: 0.4125, frame: 0.026 });
+/** 【DemureBreaker】書き初めの額の置き場所（列車だけ）。Y（z 1.42）と H（z 0.42）の間の座面。額の幅 0.352 m → z 0.744〜1.096 */
+export const KAKIZOME_SPOTS = Object.freeze({
+  train: Object.freeze({ room: 'Room2', x: 1.6, y: 0.5, z: 0.92, yaw: -Math.PI / 2, lean: 0.3 }), // 正面 = -X（部屋の中央・扉の方から読める）
+});
 
 /**
  * 額の置き場所（その乗り物の Y の部屋の家具の上）。{ x, y, z, yaw, lean }：y = 立てかける面（座面・寝具）の高さ、yaw = 紙の正面の向き、lean = 後ろへ倒す角度
@@ -37,7 +51,12 @@ export const CALLIGRAPHY_SPOTS = Object.freeze({
 
 /** その分の演出の状態（純粋関数。states = その乗り物の住人 state、mode = resident mode） */
 export function eventState(vehicle, states, mode = 'schedule') {
-  const out = { bounce: false, calligraphy: false };
+  const out = { bounce: false, calligraphy: false, kakizome: false };
+  // 【DemureBreaker】元日：Y と H が自分の部屋（Room 2）で起きているとき（元日の mode は終日・列車だけ）
+  if (mode === KAKIZOME.mode && KAKIZOME_SPOTS[vehicle]) {
+    const at = (id) => (states ?? []).find((s) => s && s.residentId === id && !s.sleeping && s.location === KAKIZOME_SPOTS[vehicle].room);
+    out.kakizome = !!(at(KAKIZOME.resident) && at(KAKIZOME.partner));
+  }
   if (mode !== 'schedule') return out;
   for (const s of states ?? []) {
     if (!s || s.sleeping) continue;
@@ -62,7 +81,8 @@ export class SpecialEventLayer {
     this.THREE = THREE;
     this.vehicle = interior.kind;
     this.t = 0;
-    this.state = { bounce: false, calligraphy: false };
+    this.state = { bounce: false, calligraphy: false, kakizome: false };
+    this.kakizome = null; // 【DemureBreaker】元日の書き初めの額（初めて要るときに作る）
     this._key = null;
     this._bouncing = null; // { c, baseY, baseScaleY }
     this.maxBounceY = 0; // QA：跳ねた最高の高さ（置き場所から）
@@ -70,15 +90,13 @@ export class SpecialEventLayer {
     this.frame = null;
   }
 
-  _buildFrame() {
+  _buildFrame(C = CALLIGRAPHY, spot = CALLIGRAPHY_SPOTS[this.vehicle], tag = 'calligraphy') { // 【DemureBreaker】書き初めの額も同じ作り（C・spot・名前だけ違う）
     const THREE = this.THREE;
-    const spot = CALLIGRAPHY_SPOTS[this.vehicle];
     if (!spot) return null;
-    const C = CALLIGRAPHY;
     const zone = LOCATION_ZONES[this.vehicle][spot.room];
     const parent = this.I.sections?.[zone] ?? this.I.scene;
     const root = new THREE.Group();
-    root.name = 'event:calligraphy';
+    root.name = `event:${tag}`;
     root.position.set(spot.x, spot.y, spot.z);
     root.rotation.y = spot.yaw;
     root.userData.decorative = true;
@@ -99,14 +117,14 @@ export class SpecialEventLayer {
     const merged = mergeBoxes(THREE, geos);
     const frameMat = new THREE.MeshStandardMaterial({ color: '#3b2616', roughness: 0.6 });
     const frame = new THREE.Mesh(merged, frameMat);
-    frame.name = 'event:calligraphy-frame';
+    frame.name = `event:${tag}-frame`;
     // 紙（テクスチャ）
     const tex = new THREE.TextureLoader().load(C.texture, () => this.I.renderer && (this.I._needsRender = true), undefined, () => console.warn('[events] calligraphy texture failed to load'));
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     const paperMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92 });
     const paper = new THREE.Mesh(new THREE.PlaneGeometry(C.paperW, C.paperH).translate(0, C.frame + C.paperH / 2, 0.0035), paperMat);
-    paper.name = 'event:calligraphy-paper';
+    paper.name = `event:${tag}-paper`;
     for (const m of [frame, paper]) {
       m.raycast = () => {};
       m.userData.decorative = true;
@@ -123,6 +141,8 @@ export class SpecialEventLayer {
     this.state = eventState(this.vehicle, states, mode);
     if (this.state.calligraphy && !this.frame) this.frame = this._buildFrame();
     if (this.frame) this.frame.root.visible = this.state.calligraphy;
+    if (this.state.kakizome && !this.kakizome) this.kakizome = this._buildFrame(KAKIZOME, KAKIZOME_SPOTS[this.vehicle], 'kakizome'); // 【DemureBreaker】
+    if (this.kakizome) this.kakizome.root.visible = this.state.kakizome;
     const c = this.I.characters?.[BOUNCE.resident];
     if (this.state.bounce && c && !c.unplaced) {
       if (!this._bouncing || this._bouncing.c !== c) this._bouncing = { c, baseY: c.group.position.y, baseScaleY: c.group.scale.y };
@@ -166,11 +186,22 @@ export class SpecialEventLayer {
       frameBuilt: !!this.frame,
       frameWorld: this.frame ? (() => { const v = new this.THREE.Vector3(); this.frame.paper.getWorldPosition(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; })() : null,
       maxBounceY: this.maxBounceY,
+      kakizomeVisible: !!this.kakizome?.root.visible, // 【DemureBreaker】
+      kakizomeBuilt: !!this.kakizome,
+      kakizomeWorld: this.kakizome ? (() => { const v = new this.THREE.Vector3(); this.kakizome.paper.getWorldPosition(v); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; })() : null,
     };
   }
 
   dispose() {
     this._stopBounce();
+    if (this.kakizome) { // 【DemureBreaker】
+      this.kakizome.root.parent?.remove(this.kakizome.root);
+      this.kakizome.frame.geometry.dispose();
+      this.kakizome.paper.geometry.dispose();
+      this.kakizome.mats.forEach((m) => m.dispose());
+      this.kakizome.tex.dispose();
+      this.kakizome = null;
+    }
     if (this.frame) {
       this.frame.root.parent?.remove(this.frame.root);
       this.frame.frame.geometry.dispose();

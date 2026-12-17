@@ -323,3 +323,36 @@
 .room-hud__timeset { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 3px 8px; border-radius: 999px; font: 700 11px/1 var(--font); letter-spacing: 0.04em; color: #3b2a08; background: #f3d58c; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
 .room-hud__timeset[hidden] { display: none; }
 .room-hud__timeset b { font: 800 12px/1 var(--hud-num-font, var(--mono)); }
+
+/* ==========================================================================
+ * 【DemureBreaker】DIALOGUE COLLECTION の取得履歴リセット・確認ダイアログ（ポータル共通）
+ * ========================================================================== */
+.coll__reset { display: grid; justify-items: center; gap: 6px; padding: 8px 4px 2px; text-align: center; }
+.coll__reset small { font: 500 11.5px/1.5 var(--font); color: var(--pt-soft); max-width: 520px; }
+.coll__reset .coll__msg { margin: 0; min-height: 1em; font: 700 12.5px/1.4 var(--font); color: var(--pt-gold); }
+.coll__resetbtn {
+  appearance: none; cursor: pointer; min-height: 44px; padding: 0 18px; border-radius: 999px; font: 700 13px/1 var(--font); letter-spacing: 0.04em;
+  color: #ffd2c8; background: rgba(220, 80, 60, 0.12); border: 1px solid rgba(255, 140, 120, 0.55); transition: background 0.15s;
+}
+.coll__resetbtn:hover { background: rgba(220, 80, 60, 0.26); }
+.coll__resetbtn:focus-visible, .pconfirm__card button:focus-visible { outline: 2px solid var(--pt-gold); outline-offset: 2px; }
+.pconfirm { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: rgba(2, 8, 10, 0.72); }
+.pconfirm[hidden] { display: none; }
+.pconfirm__card {
+  width: min(460px, 100%); max-height: 100%; overflow: auto; padding: 20px 20px 16px; border-radius: 18px; background: var(--pt-bg);
+  border: 1px solid rgba(255, 140, 120, 0.6); box-shadow: var(--pt-glow); user-select: text;
+}
+.pconfirm__title { margin: 0 0 10px; font: 800 17px/1.4 var(--font); color: #fff; }
+.pconfirm__body p { margin: 0 0 8px; font: 500 13px/1.6 var(--font); color: var(--pt-ink); }
+.pconfirm__body b { color: #fff; }
+.pconfirm__warn { color: #ffb4a6 !important; font-weight: 800 !important; }
+.pconfirm__note { color: var(--pt-soft) !important; font-size: 12px !important; }
+.pconfirm__acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.pconfirm__acts button { appearance: none; cursor: pointer; min-height: 44px; min-width: 120px; padding: 0 16px; border-radius: 999px; font: 700 14px/1 var(--font); }
+.pconfirm__cancel { color: var(--pt-teal); background: rgba(166, 243, 226, 0.08); border: 1px solid var(--pt-line); }
+.pconfirm__ok { color: #10201d; background: var(--pt-teal); border: 1px solid var(--pt-teal); }
+.pconfirm__ok.is-danger { color: #fff; background: #c8442f; border-color: #ff8f7a; }
+/* 【DemureBreaker】ゲーム一覧：遊べるゲームのカード・読み込みの失敗 */
+.portal__card.is-game { cursor: pointer; border-color: rgba(243, 213, 140, 0.6); }
+.portal__card.is-game .portal__cardart img { object-fit: contain; background: radial-gradient(circle at 50% 40%, #3a1f4d, #120a18); }
+.portal__msg { margin: 10px 0 0; min-height: 1em; font: 600 12.5px/1.4 var(--font); color: #ffb4a6; text-align: center; }

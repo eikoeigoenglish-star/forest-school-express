@@ -126,6 +126,27 @@ export function loadDhtApi({ url = PROGRESS_API_URL, mode = 'auto', timeoutMs = 
 }
 
 /**
+ * 【DemureBreaker】任意の公開 JSON（GAS）を取得する共通の入口（fetch → 通信の失敗時だけ JSONP）。
+ *   キャッシュしない（呼び出し側が回数を管理する）。失敗は例外（呼び出し側で握る）。
+ * @returns {Promise<{ raw:any, source:'fetch'|'jsonp' }>}
+ */
+export async function fetchPublicJson(url, { mode = 'auto', timeoutMs = 12000 } = {}) {
+  if (mode !== 'jsonp') {
+    let res;
+    try {
+      res = await withTimeout(fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' }), timeoutMs, 'fetch');
+    } catch (e) {
+      if (mode === 'fetch') throw e;
+      return { raw: await viaJsonp(url, timeoutMs), source: 'jsonp' }; // 通信そのものの失敗（CORS・ネットワーク・タイムアウト）だけ JSONP へ
+    }
+    // 応答が届いた後の失敗（HTTP エラー・JSON でない＝ログイン画面など）は JSONP にしない（HTML をスクリプトとして読み込まない）
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return { raw: JSON.parse(await res.text()), source: 'fetch' };
+  }
+  return { raw: await viaJsonp(url, timeoutMs), source: 'jsonp' };
+}
+
+/**
  * 進捗を取得する。
  * @returns {Promise<{ progress:object, raw:any, source:'fetch'|'jsonp'|'url' }>}
  */

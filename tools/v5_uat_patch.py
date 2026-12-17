@@ -73,9 +73,20 @@ RERECORD5_FILES = {
     'M_0530_u341': 'edaadb99-rabbit-0530-0600.mp3',
 }
 
+# 【DemureBreaker】Phase 4：リンさん 21:00–22:00「今日のことを一行だけ残して…」の再収録 1 本（2026-12-17 23:43 受領。audio_source = 'rerecord_demure'。バイト列のままコピー）
+RERECORD6_FILES = {
+    'Rin_2100_u038': 'rin-2026-12-17-23-43.mp3',
+}
+
 H = lambda h, m=0: h * 60 + m
 
 MODIFY = {
+    38: {'voice': 'Rin_2100_u038', 'voiceSource': 'rerecord_demure'},
+    # 【DemureBreaker】列車だけ：D 09:30–11:00 は Room 3（旧：Dining & Lounge）。Room 3 の A・Sy の二度寝（09:45–10:15）の間も起きている同室の D がいるので
+    #   部屋は Lock されず、寝ている 2 匹にプレイヤーが気づける（2026-12-18 00:13 のご指示）。セリフ・音声・時刻・会話 ID はそのまま。船は Dining & Lounge のまま
+    265: {'location': 'Room3 (train) / Dining & Lounge (ship)'},  # D 09:30「リンさんが作った学習アプリ…」
+    266: {'location': 'Room3 (train) / Dining & Lounge (ship)'},  # D 10:00「情報セキュリティの勉強を始めると…」
+    267: {'location': 'Room3 (train) / Dining & Lounge (ship)'},  # D 10:30「SさんとHさんの…統計の問題が作れそうですね。」  # 【DemureBreaker】リンさん 21:00「今日のことを一行だけ残して…」音声だけ差し替え（字幕・時刻・場所・会話 ID fse.rin.040 はそのまま。旧 Rin_2100_r038）
     # ---- 【Collection】列車・船の会話の共通化（会話コレクション：列車だけでも船だけでも全会話を取得できる）----
     #   列車専用の既存音声 3 本を船にも置き（Corridor → 船は Aft）、船だけ延長していた直前の行を列車と同じ終了時刻へ戻す。
     #   'end' を書いた行は v5 の ADJUSTMENTS（船の延長）より優先（tools/build_v5_schedule.py）

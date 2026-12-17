@@ -246,14 +246,15 @@ async def run(browser, kind):
     await settime(P, 585)
     C = await P.ev(CH, ['cat'])
     lk = await P.ev(LOCK, 'room3')
-    expect(tag, C['cat']['sleeping'] and C['cat']['loc'] == 'Room3' and lk == (kind == 'train'), f'09:45：A は Room3 で睡眠（Room3 の Lock = {kind == "train"}：既存のルール）', [C, lk])
+    # 【DemureBreaker】列車の D が 09:30–11:00 に Room 3 で起きている → 列車でも Lock しない（旧：Lock = kind == 'train'）
+    expect(tag, C['cat']['sleeping'] and C['cat']['loc'] == 'Room3' and lk is False, '09:45：A は Room3 で睡眠（Room3 は Lock しない：列車は D・船は Y が起きている）', [C, lk])
     # ---- 10:14 → 10:15
     await settime(P, 614)
     C = await P.ev(CH, ['cat'])
     expect(tag, C['cat']['sleeping'], '10:14：A は睡眠', C)
     await settime(P, 615)
     C = await P.ev(CH, ['cat'])
-    expect(tag, not C['cat']['sleeping'] and C['cat']['start'] == 615 and (await P.ev(LOCK, 'room3')) is False, '10:15：A は起きる（「毛布」）・Room3 の Lock は解ける', C)
+    expect(tag, not C['cat']['sleeping'] and C['cat']['start'] == 615 and (await P.ev(LOCK, 'room3')) is False, '10:15：A は起きる（「毛布」）・Room3 は Lock していない', C)
     # ---- 12:15：787 のセリフ（既存の収録）
     await settime(P, 735)
     await P.ev("DHT.interior.jumpTo('room3')")

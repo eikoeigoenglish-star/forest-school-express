@@ -9,6 +9,7 @@ import { deriveJourney, JOURNEY_BOUNDARIES, JOURNEY_STATES as S } from '../js/jo
 import { LocationGuide } from '../js/guide.js';
 import { SceneryPlan } from '../js/sceneryplan.js';
 import { revertOmiya } from './fixtures/omiya/revert.mjs';
+import { revertDemure } from './fixtures/demure/revert.mjs'; // 【DemureBreaker】
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (f) => readFileSync(root + f, 'utf8');
@@ -103,7 +104,9 @@ test('旅程状態（journey state）：列車 d <= 1357、船 1358〜2092、完
   assert.deepEqual([0, 31, 1357, 1357.2, 1358, 2092, 2093].map(at), [S.TRAIN_JOURNEY, S.TRAIN_JOURNEY, S.TRAIN_JOURNEY, S.SHIP_JOURNEY, S.SHIP_JOURNEY, S.SHIP_JOURNEY, S.JOURNEY_COMPLETE]);
   // 距離の数え方（GSS の km → そのまま累積 km）は変えていない：progress.js は【Omiya】の注記 1 行だけ
   const prog = read('js/progress.js');
-  assert.equal(revertOmiya(prog).split('\n').filter((l, i) => l !== prog.split('\n')[i]).length, 1);
+  // 【DemureBreaker】progress.js に公開 JSON の共通の入口（fetchPublicJson）を足した → その差分を戻した版と比べる（旧：prog をそのまま）
+  const progNow = revertDemure(prog);
+  assert.equal(revertOmiya(prog).split('\n').filter((l, i) => l !== progNow.split('\n')[i]).length, 1);
   assert.equal(deriveJourney({ date: '2027-01-02', distance: 500 }).rawDistance, 500);
 });
 

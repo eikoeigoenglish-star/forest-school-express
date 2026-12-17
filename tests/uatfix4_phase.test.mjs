@@ -91,7 +91,8 @@ test('A：09:30–09:45「今から寝る」→ 09:45–10:15 自室で睡眠 �
     // 隙間・重なりなし
     for (let m = H('09:30'); m < H('10:30'); m++) assert.equal(getAllResidentStates(m, v).filter((x) => x.residentId === 'cat').length, 1);
   }
-  assert.equal(getRoomState('Room3', H('10:00'), 'train').locked, true, '列車 Room3：A・Sy が寝ている（D・M は外）');
+  // 【DemureBreaker】列車の D が 09:30–11:00 に Room 3 で起きている → 二度寝の A・Sy にプレイヤーが気づけるよう Lock しない（旧：true。A・Sy が寝ていて D・M は外）
+  assert.equal(getRoomState('Room3', H('10:00'), 'train').locked, false, '列車 Room3：A・Sy は寝ているが D が起きている');
   assert.equal(getRoomState('Room3', H('10:15'), 'train').locked, false);
   assert.equal(getRoomState('Room3', H('09:44'), 'train').locked, false);
   assert.equal(getRoomState('Room3', H('10:00'), 'ship').locked, false, '船 Room3：同室の Y が起きている');

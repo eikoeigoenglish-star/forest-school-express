@@ -39,6 +39,8 @@ import { buildLounge, HOLOGRAM_POS } from './lounge.js';
 import { buildViewRoom } from './viewroom.js';
 import { Hologram } from './hologram.js';
 import { signageFor } from './data/signage.js';
+import { DEFAULT_RANKING_YEAR, rankingYear } from './data/rankingyears.js'; // 【DemureBreaker】DOHENTAI RANKING の年度
+import { sharedNews } from './data/news.js'; // 【DemureBreaker】ホログラムの News（外部 JSON）
 import { sharedDohentai } from './data/dohentai.js';
 import { RESIDENTS } from './data/residents.js';
 import { getDialogueCollection } from '../collection/dialoguecollection.js'; // 【Collection】会話を開いたら取得済みに
@@ -194,7 +196,10 @@ export class TrainInterior {
     const P = this.holoPos;
     // 【v21】ランキングは列車・船で共通の 1 つの state（API はページ内で 1 回だけ取得）。届いたら自動スライドも E のパネルも描き直す
     this.holoSource = sharedDohentai();
-    this.hologram = new Hologram({ position: P, mats: this.mats, source: this.holoSource, signage: signageFor(this.kind) }); // 【v17】案内図は乗り物ごと
+    this.newsSource = sharedNews(); // 【DemureBreaker】列車・船で共有（通信は最初の 1 回と 10 分ごと）
+    this.hologram = new Hologram({ position: P, mats: this.mats, source: this.holoSource, news: this.newsSource, signage: signageFor(this.kind) }); // 【v17】案内図は乗り物ごと
+    this._newsUnsub = this.newsSource.subscribe((n) => this.hologram?.setNews(n));
+    this.newsSource.start();
     this._holoUnsub = this.holoSource.subscribe((d) => {
       this.hologram?.setData(d);
       if (this.holoOpen) this._renderHoloPanel(d, false);
@@ -1159,6 +1164,14 @@ export class TrainInterior {
         if (this.active && this._zoneMenuOpen && !e.target.closest?.('[data-room1="zone-menu"], [data-room1="zone-btn"]')) this._toggleZoneMenu(false);
       });
     }
+    // 【DemureBreaker】年度の切り替え（2025 / 2026 / 2027。API・集計・旅の進捗には触れない）
+    this.rankYear = DEFAULT_RANKING_YEAR;
+    this.$holo.querySelector('[data-holo="years"]')?.addEventListener('click', (e) => {
+      const b = e.target.closest?.('[data-year]');
+      if (!b || !this.active) return;
+      this.rankYear = Number(b.dataset.year);
+      this._renderHoloPanel(this.holoSource.last, false);
+    });
     this.$holo.querySelector('[data-act="close"]').addEventListener('click', () => this.active && (getPortal()?.isOpen ? getPortal().back() : this._closeHolo())); // 【Portal】ランキングの「閉じる」→ 総合メニューへ戻る
     // 【v13】タッチ端末：仮想スティック・右下のボタン。相手の上の表示（話しかける など）もタップできる
     this.touch = new TouchControls({
@@ -1415,6 +1428,7 @@ export class TrainInterior {
     this._faceTo(this.holoPos.x, this.holoPos.z);
     this.hologram.setMode('stats');
     this.$holo.classList.add('is-on');
+    this.rankYear = DEFAULT_RANKING_YEAR; // 【DemureBreaker】開いたときは 2027
     // 【v21】共通 state をそのまま表示（取得済みなら通信しない。失敗していたらここで取り直す）
     const cur = this.holoSource.last;
     this._renderHoloPanel(cur, cur.status === 'loading' || cur.status === 'error');
@@ -1424,6 +1438,15 @@ export class TrainInterior {
   /** 【v21】E で開く全員ランキング（DOM）。自動スライドと同じ state（順位・回数は API の値） */
   _renderHoloPanel(d, loading) {
     const list = this.$holo.querySelector('[data-holo="list"]');
+    // 【DemureBreaker】年度：選択中のボタンを強調。2025（確定値）・2026（COMING SOON）は API の state を使わない
+    const Y = rankingYear(this.rankYear);
+    for (const b of this.$holo.querySelectorAll('[data-holo="years"] [data-year]')) {
+      const on = Number(b.dataset.year) === Y.year;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    this.$holo.dataset.year = String(Y.year);
+    if (Y.kind !== 'live') return this._renderRankingArchive(Y, list);
     const ok = d.status === 'live' || d.status === 'cached';
     const max = Math.max(1, ...d.entries.map((e) => e.count));
     if (ok) {
@@ -1444,12 +1467,46 @@ export class TrainInterior {
       li.textContent = d.status === 'empty' ? 'まだ記録がありません' : loading || d.status === 'loading' ? 'ランキングを読み込み中…' : 'ランキングデータを取得できませんでした';
       list.replaceChildren(li);
     }
-    this.$holo.querySelector('.holo-panel__title').textContent = d.year ? `DOHENTAI Ranking ${d.year}` : 'DOHENTAI Ranking';
+    this.$holo.querySelector('.holo-panel__title').textContent = `DOHENTAI Ranking ${d.year ?? Y.year}`; // 【DemureBreaker】取得前・失敗時も選択中の年度（旧：d.year が無ければ年なし）
     this.$holo.querySelector('[data-holo="target"]').textContent = d.target;
     const t = d.updatedAt ? new Date(d.updatedAt) : null;
     const when = t && !Number.isNaN(t.getTime()) ? t.toLocaleString('ja-JP') : d.updatedAt ?? '';
     const src = d.status === 'live' || d.status === 'empty' ? 'ライブデータ' : d.status === 'cached' ? '前回取得分（通信できませんでした）' : '';
     this.$holo.querySelector('[data-holo="meta"]').textContent = [src, when && `更新 ${when}`].filter(Boolean).join(' ・ ');
+  }
+
+  /** 【DemureBreaker】2025（確定値の総数と内訳）・2026（COMING SOON）。値はすべて textContent（HTML として実行しない） */
+  _renderRankingArchive(Y, list) {
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+    this.$holo.querySelector('.holo-panel__title').textContent = `DOHENTAI Ranking ${Y.year}`;
+    if (Y.kind === 'summary') {
+      const max = Math.max(1, ...Y.items.map((i) => i.count));
+      const total = el('li', 'is-total');
+      total.append(el('span', 'nm', 'TOTAL'), el('b', 'ct', Y.total.toLocaleString('en-US')));
+      list.replaceChildren(
+        total,
+        ...Y.items.map((i) => {
+          const li = el('li', 'is-split');
+          const bar = el('span', 'bar');
+          const w = el('i');
+          w.style.width = `${((i.count / max) * 100).toFixed(1)}%`;
+          bar.append(w);
+          li.append(el('span', 'rk', ''), el('span', 'nm', i.emoji ? `${i.label}（${i.emoji}）` : i.label), bar, el('b', 'ct', i.count.toLocaleString('en-US')));
+          return li;
+        }),
+      );
+      this.$holo.querySelector('[data-holo="meta"]').textContent = Y.note ?? '確定値';
+    } else {
+      const li = el('li', 'is-soon');
+      li.append(el('b', null, 'COMING SOON'));
+      list.replaceChildren(li);
+      this.$holo.querySelector('[data-holo="meta"]').textContent = '';
+    }
   }
 
   _closeHolo() {
@@ -1876,6 +1933,7 @@ export class TrainInterior {
     Object.values(this.tex ?? {}).forEach((t) => t.dispose());
     this.scenery?.dispose();
     this._holoUnsub?.(); // 【v21】共通のランキング state の購読を解除
+    this._newsUnsub?.(); // 【DemureBreaker】News の購読を解除（取得は共有のまま）
     this.hologram?.tex.dispose();
     this.envMap?.dispose();
     this.showPlacementMarkers(false); // 【Phase 4A】Debug の印

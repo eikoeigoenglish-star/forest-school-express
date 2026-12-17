@@ -25,10 +25,11 @@ test('generated data module is in sync with BOTH TSVs (single source of truth, d
   // 【UATFix】UAT 後の修正（行の追加・分割・削除・M の休憩）：列車 382 行・船 379 行（旧 377 / 374）
   // 【UATFix3】10:15–10:30 のしりとり（リンさん・C の行を分割）：列車 384 行・船 381 行（旧 382 / 379）
   // 【UATFix4】A の睡眠（05:00–06:15・09:45–10:15・12:30–13:00）・30 分の場面の 15 分化・列車 Sy の睡眠が Lock の変わり目で分かれる：列車 389 行・船 388 行（旧 384 / 385）
-  assert.equal(R.SCHEDULE_SOURCES.train.rows, 389); // 【UATFix4】旧 384
+  // 【DemureBreaker】列車の D 09:30–11:00 は Room 3 → 二度寝の間も Lock しないので Sy の睡眠の行は分かれない：列車 387 行（旧 389）
+  assert.equal(R.SCHEDULE_SOURCES.train.rows, 387); // 【DemureBreaker】旧 389【UATFix4】旧 384
   // 【Collection】船に列車専用だった S 16:00・A 6:00・M 10:00 の行を追加し、Y の睡眠の行が Lock の変わり目で分かれる：船 385 行（旧 381）
   assert.equal(R.SCHEDULE_SOURCES.ship.rows, 388); // 【UATFix4】旧 385
-  assert.equal(RAW.train.length, 389); // 【UATFix4】旧 384
+  assert.equal(RAW.train.length, 387); // 【DemureBreaker】旧 389【UATFix4】旧 384
   assert.equal(RAW.ship.length, 388); // 【Collection】旧 381【UATFix4】旧 385
   assert.throws(() => renderModule({ train: TSV.train }), /missing TSV for ship/, 'never generate only one vehicle');
 });
@@ -103,7 +104,7 @@ test('Lock times match the spec (train §10 / ship §11), including nap locks', 
   assert.deepEqual(VALID.train.lockTimes, {
     Room1: ['01:00–04:30', '04:45–05:00'],
     Room2: ['00:00–05:00'],
-    Room3: ['00:00–05:00', '09:45–10:15'], // 【UATFix4】A の二度寝 09:45–10:15（同室の Sy も睡眠・D と M は外）→ 既存のルールで Lock（旧：['00:00–05:00']）
+    Room3: ['00:00–05:00'], // 【DemureBreaker】列車の D が 09:30–11:00 に Room 3 で起きている → A・Sy の二度寝でも Lock しない（旧：【UATFix4】['00:00–05:00', '09:45–10:15']）
   });
   assert.deepEqual(VALID.ship.lockTimes, {
     Room1: ['01:00–04:30', '04:45–05:00'], // 【UATFix】
@@ -325,8 +326,8 @@ test('generator rejects malformed TSV (incl. Lock rule violations) without fixin
   assert.throws(() => buildScheduleFromTsv(tr.replace('Room1(Lock)\t-\t睡眠・入室不可\tTRUE', 'Room1(Lock)\t-\t睡眠・入室不可\tFALSE'), 'train'), /disagrees with Lock/);
   // 【FullVoiceV5】v5 の睡眠の行で同じ 2 種類の違反を作る（旧：C 21:00–23:00 の行）
   // Lock ルール違反：列車 08:00-13:00 の Sy を Lock にする（同室の A が起きている）
-  // 【UATFix4】Sy の睡眠の行は A の二度寝の Lock で 08:00–09:45 / 09:45–10:15 / 10:15–13:00 に分かれた → 08:00–09:45 の行で同じ違反を作る（旧：08:00<=t<13:00）
-  assert.throws(() => buildScheduleFromTsv(tr.replace('Syさん\t08:00<=t<09:45\tRoom3\t-\t睡眠状態\tFALSE', 'Syさん\t08:00<=t<09:45\tRoom3(Lock)\t-\t睡眠状態\tTRUE'), 'train'), /Room Lock rule mismatch/);
+  // 【DemureBreaker】二度寝の間も D が Room 3 にいるので Sy の睡眠の行は 08:00–13:00 の 1 行に戻った（【UATFix4】では 08:00<=t<09:45）
+  assert.throws(() => buildScheduleFromTsv(tr.replace('Syさん\t08:00<=t<13:00\tRoom3\t-\t睡眠状態\tFALSE', 'Syさん\t08:00<=t<13:00\tRoom3(Lock)\t-\t睡眠状態\tTRUE'), 'train'), /Room Lock rule mismatch/);
   // Lock ルール違反：全員寝ているのに Lock していない（船 Room4 08:00-12:00 の Sy）
   assert.throws(() => buildScheduleFromTsv(sh.replace('Syさん\t08:00<=t<12:00\tRoom4(Lock)\t-\t睡眠・入室不可\tTRUE', 'Syさん\t08:00<=t<12:00\tRoom4\t-\t睡眠・入室不可\tFALSE'), 'ship'), /Room Lock rule mismatch/);
   assert.throws(() => buildScheduleFromTsv(tr.replace('Lock\n', 'Lck\n'), 'train'), /header/);

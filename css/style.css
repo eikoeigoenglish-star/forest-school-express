@@ -862,3 +862,18 @@ body.is-touch .board-hint { font-size: 12.5px; padding: 6px 11px 6px 9px; }
 /* 【Portal:begin】Snapshot Mode の再生ボタン：ペイン上部の右端 → 「現在地」の直下（中央）。大きさ・意匠は【UX】のまま */
 .snap__main .snap__play.dht-play { margin: 0 auto; }
 /* 【Portal:end】 */
+
+/* 【DemureBreaker】DOHENTAI RANKING の年度の切り替え・2025（総数と内訳）・2026（COMING SOON） */
+.holo-panel__years { display: flex; gap: 6px; margin: 0 0 12px; }
+.holo-panel__years button {
+  appearance: none; cursor: pointer; flex: 1; min-height: 34px; border-radius: 999px; font: 700 13px/1 var(--mono); letter-spacing: 0.06em;
+  color: #9fd8e8; background: rgba(166, 243, 226, 0.06); border: 1px solid rgba(166, 243, 226, 0.35); transition: background 0.15s, color 0.15s;
+}
+.holo-panel__years button:hover { background: rgba(166, 243, 226, 0.16); color: #fff; }
+.holo-panel__years button.is-on { color: #10201d; background: linear-gradient(90deg, #d9b864, #f3d58c); border-color: #f3d58c; box-shadow: 0 0 12px rgba(243, 213, 140, 0.45); }
+.holo-panel__years button:focus-visible { outline: 2px solid #f3d58c; outline-offset: 2px; }
+.holo-panel__list li.is-total { grid-template-columns: 1fr auto; padding: 6px 4px 8px; border-bottom: 1px solid rgba(166, 243, 226, 0.25); font: 800 15px/1.2 var(--font); color: #f3d58c; }
+.holo-panel__list li.is-total .ct { font-size: 20px; }
+.holo-panel__list li.is-split { grid-template-columns: 0 8.5em 1fr 3.4em; }
+.holo-panel__list li.is-soon { display: block; padding: 26px 4px; text-align: center; font: 800 20px/1 var(--mono); letter-spacing: 0.18em; color: #f3d58c; }
+body.is-touch .holo-panel__years button { min-height: 44px; }

@@ -118,6 +118,17 @@ export class HologramPortal {
         </div>
         <div class="portal__rankslot" data-portal="rankslot"></div>
       </div>
+      <!-- 【DemureBreaker】確認ダイアログ（DIALOGUE COLLECTION の取得履歴のリセットなど。キャンセルなら何も変えない） -->
+      <div class="pconfirm" data-portal="confirm" hidden>
+        <div class="pconfirm__card" role="alertdialog" aria-modal="true" aria-labelledby="pconfirm-title" aria-describedby="pconfirm-body">
+          <h3 class="pconfirm__title" id="pconfirm-title" data-confirm="title"></h3>
+          <div class="pconfirm__body" id="pconfirm-body" data-confirm="body"></div>
+          <div class="pconfirm__acts">
+            <button type="button" class="pconfirm__cancel" data-act="confirm-cancel">キャンセル</button>
+            <button type="button" class="pconfirm__ok" data-act="confirm-ok" data-confirm="ok"></button>
+          </div>
+        </div>
+      </div>
       <div class="pmodal pmodal--video" data-portal="promotion" hidden>
         <div class="pmodal__card" role="group" aria-label="プロモーションビデオ">
           <header class="pmodal__head">
@@ -197,6 +208,8 @@ export class HologramPortal {
     this.$audio = q('[data-radio="el"]');
     this.$seek = q('[data-radio="seek"]');
     this.$vol = q('[data-radio="volume"]');
+    this.$confirm = q('[data-portal="confirm"]'); // 【DemureBreaker】
+    this._confirmOk = null;
 
     root.addEventListener('click', (e) => this._click(e));
     // 背景（総合メニュー・一覧の外）：押し始めと離した位置が両方とも背景のときだけ
@@ -247,7 +260,9 @@ export class HologramPortal {
   /** すべて閉じる（再生中の動画・ラジオも止めて BGM を戻す） */
   close() {
     if (!this.isOpen) return false;
+    if (this.gameOpen) this.game?.close?.(); // 【DemureBreaker】Warp・降車など：ゲームも閉じる（音を止めて車内の BGM へ）
     this._stopVoice('portal-close'); // 【Collection】コレクションの音声を止める
+    this._hideConfirm(); // 【DemureBreaker】開いていた確認は取り消し（何も変えない）
     this._stopTick();
     this._closeMedia();
     this._hideRanking();
@@ -267,6 +282,7 @@ export class HologramPortal {
   /** 1 つ前へ（プレイヤー → 一覧 / 総合メニュー、一覧 → 総合メニュー、総合メニュー → 閉じる） */
   back() {
     if (!this.isOpen) return;
+    if (this._confirmOk) return this._cancelConfirm(); // 【DemureBreaker】確認ダイアログ → キャンセル
     if (this.modal) return this._closeMedia(true);
     if (this.view !== 'menu') return this._show(VIEW_PARENT[this.view] ?? 'menu'); // 【Collection】キャラクター別の一覧 → コレクション
     this.close();
@@ -281,6 +297,7 @@ export class HologramPortal {
   }
 
   _show(view) {
+    this._hideConfirm(); // 【DemureBreaker】
     if (this.modal) this._closeMedia();
     if (view !== 'ranking') this._hideRanking();
     if (view !== 'collection-char') this._stopVoice('view-change'); // 【Collection】一覧を離れたら音声を止める
@@ -364,14 +381,15 @@ export class HologramPortal {
     const list = gameList(this.config.games, this.now());
     this.$body.innerHTML = list.length
       ? `<ul class="portal__cards" role="list">${list
-          .map(
-            (g) => `<li><button type="button" class="portal__card is-soon" data-item="game" data-game="${esc(g.id)}" disabled aria-disabled="true">
+          .map((g) => {
+            const ok = g.state === 'playable'; // 【DemureBreaker】遊べるゲームはボタンを押せる（旧：すべて disabled・「まもなく遊べます」）
+            return `<li><button type="button" class="portal__card${ok ? ' is-game' : ' is-soon'}" data-item="game-play" data-game="${esc(g.id)}" ${ok ? '' : 'disabled aria-disabled="true"'}>
               <span class="portal__cardart">${g.thumbnail ? `<img src="${esc(g.thumbnail)}" alt="" loading="lazy" />` : ICONS.game}</span>
               <span class="portal__cardtext"><b>${esc(g.title)}</b>${g.description ? `<i>${esc(g.description)}</i>` : ''}</span>
-              <span class="portal__status">${g.state === 'playable' ? 'まもなく遊べます' : 'COMING SOON'}</span>
-            </button></li>`,
-          )
-          .join('')}</ul>`
+              <span class="portal__status${ok ? ' is-on' : ''}">${ok ? `${ICONS.play}遊ぶ` : 'COMING SOON'}</span>
+            </button></li>`;
+          })
+          .join('')}</ul><p class="portal__msg" data-portal="gamemsg" role="status" aria-live="polite"></p>`
       : `<div class="portal__soon"><span class="portal__sooncon">${ICONS.game}</span><b>COMING SOON</b><p>車内で遊べるミニゲームを準備中です。</p></div>`;
   }
 
@@ -416,8 +434,101 @@ export class HologramPortal {
           </button></li>`,
         )
         .join('')}</ul>
+      <div class="coll__reset">
+        <p class="coll__msg" data-coll="msg" role="status" aria-live="polite"></p>
+        <button type="button" class="coll__resetbtn" data-act="coll-reset">取得履歴をリセット</button>
+        <small>すべてのキャラクターの取得履歴（列車・船で共通）を消去します。会話の一覧・音声・総数は変わりません。</small>
+      </div>
     </section>`;
   }
+
+  /* 【DemureBreaker:begin】ゲームを開く（module を読み込んで openGame。閉じたらゲーム一覧へ戻る）。
+   *   ゲームの画面は portal の上に重なる（z-index 38）。開いている間、portal はキー操作を受け取らない（ゲームが受け取る） */
+  async openGame(id) {
+    const g = gameList(this.config.games, this.now()).find((x) => x.id === id && x.state === 'playable');
+    if (!g || this.gameOpen) return false;
+    this.gameOpen = id;
+    const msg = this.$body.querySelector('[data-portal="gamemsg"]');
+    try {
+      const mod = await import(g.module);
+      if (!this.isOpen) return (this.gameOpen = null), false;
+      this.game = mod.openGame({
+        getAudio: this.getAudio,
+        onExit: () => {
+          this.gameOpen = null;
+          if (this.isOpen && this.view === 'game') this.$body.querySelector(`[data-game="${id}"]`)?.focus?.({ preventScroll: true });
+        },
+      });
+      this.gameOpens = (this.gameOpens ?? 0) + 1;
+      return true;
+    } catch (e) {
+      this.gameOpen = null;
+      console.warn('[portal] ゲームを開けませんでした', e);
+      if (msg) msg.textContent = 'ゲームを読み込めませんでした。再読み込みしてからお試しください。';
+      return false;
+    }
+  }
+
+  /* 【DemureBreaker】DIALOGUE COLLECTION の取得履歴のリセット（確認 → OK のときだけ。キャンセルなら何も変えない） */
+  _askCollectionReset() {
+    const c = this.getCollection();
+    if (!c) return;
+    const s = c.summary();
+    this._openConfirm({
+      title: '会話の取得履歴をリセットしますか？',
+      body: `<p><b>取得済みのすべてのキャラクター（リンさん・Cさん・Sさん・Hさん・Yさん・Aさん・Dさん・Syさん・Mさん）の会話の取得履歴を消去します。</b></p>
+        <p>現在の取得数：${s.got} / ${s.total}（列車・船で共通の履歴）</p>
+        <p class="pconfirm__warn">この操作は元に戻せません。</p>
+        <p class="pconfirm__note">会話の一覧・セリフ・音声・総会話数、ゲームのハイスコア・音量設定などほかの保存データは変わりません。</p>`,
+      okLabel: 'リセットする',
+      danger: true,
+      onOk: () => {
+        const n = c.reset();
+        this._stopVoice('collection-reset');
+        if (this.view === 'collection') this._renderCollection();
+        const msg = this.$body.querySelector('[data-coll="msg"]');
+        if (msg) msg.textContent = `取得履歴をリセットしました（${n} 件を消去）。`;
+        this.$body.querySelector('[data-act="coll-reset"]')?.focus?.({ preventScroll: true });
+      },
+    });
+  }
+
+  /** 確認ダイアログを開く（本文は呼び出し側の固定の文言。利用者の入力は入れない） */
+  _openConfirm({ title, body, okLabel, danger = false, onOk }) {
+    this._confirmOk = onOk;
+    this._confirmReturn = this.doc.activeElement;
+    this.$confirm.querySelector('[data-confirm="title"]').textContent = title;
+    this.$confirm.querySelector('[data-confirm="body"]').innerHTML = body;
+    const ok = this.$confirm.querySelector('[data-confirm="ok"]');
+    ok.textContent = okLabel;
+    ok.classList.toggle('is-danger', danger);
+    this.$confirm.hidden = false;
+    this.$confirm.querySelector('[data-act="confirm-cancel"]').focus({ preventScroll: true }); // 既定はキャンセル（Enter の押し間違いで消さない）
+  }
+
+  _hideConfirm() {
+    if (!this.$confirm || this.$confirm.hidden) return false;
+    this.$confirm.hidden = true;
+    this._confirmOk = null;
+    return true;
+  }
+
+  _cancelConfirm() {
+    if (!this._hideConfirm()) return;
+    this.confirmCancels = (this.confirmCancels ?? 0) + 1;
+    this._confirmReturn?.focus?.({ preventScroll: true });
+  }
+
+  _acceptConfirm() {
+    const fn = this._confirmOk;
+    this._hideConfirm();
+    try {
+      fn?.();
+    } catch (e) {
+      console.warn('[portal] 確認後の処理でエラー', e);
+    }
+  }
+  /* 【DemureBreaker:end】 */
 
   openCollectionChar(charId) {
     if (!this.isOpen || !this.getCollection()) return false;
@@ -748,6 +859,7 @@ export class HologramPortal {
   /* ------------------------------------------------------------------ */
   _click(e) {
     const t = e.target;
+    if (t === this.$confirm) return this._cancelConfirm(); // 【DemureBreaker】確認ダイアログの外 → キャンセル
     if (this._isBackdrop(t)) {
       // 総合メニュー：閉じる／一覧・ランキング：1 つ前へ（プレイヤーの背景では閉じない）
       if (this._downOnBackdrop && !this.modal) this.back();
@@ -774,12 +886,16 @@ export class HologramPortal {
       return this._renderRadio();
     }
     if (act === 'dlg-play') return this._playVoice(b.dataset.voice, b.dataset.char); // 【Collection】
+    if (act === 'coll-reset') return this._askCollectionReset(); // 【DemureBreaker】
+    if (act === 'confirm-cancel') return this._cancelConfirm();
+    if (act === 'confirm-ok') return this._acceptConfirm();
     if (act === 'time-step') return this._timeStep(Number(b.dataset.step));
     if (act === 'time-apply') return this._timeApply();
     if (act === 'time-reset') return this._timeReset();
     const item = b.dataset.item;
     if (item === 'char') return this.openCollectionChar(b.dataset.char); // 【Collection】
     if (item === 'episode') return this.openEpisode(b.dataset.episode);
+    if (item === 'game-play') return this.openGame(b.dataset.game); // 【DemureBreaker】
     if (item) return this.select(item);
   }
 
@@ -797,6 +913,7 @@ export class HologramPortal {
 
   _keydown(e) {
     if (!this.isOpen) return;
+    if (this.gameOpen) return; // 【DemureBreaker】ゲームの画面がキー操作を受け取る
     const k = e.key;
     if (k === 'Escape' || e.code === 'Escape') {
       e.preventDefault();
@@ -813,6 +930,7 @@ export class HologramPortal {
       return;
     }
     if (k === 'Tab') this._trapTab(e);
+    else if (this._confirmOk) { /* 【DemureBreaker】確認ダイアログ中は ↑↓ で一覧を動かさない */ }
     else if (!this.modal && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k) && this.view !== 'ranking' && !(e.target?.tagName === 'SELECT')) this._moveFocus(e); // 【Collection】時刻の選択（select）の ↑↓ はそのまま
     else if (this.modal === 'radio-player' && (e.code === 'Space' || k === ' ') && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof HTMLInputElement)) {
       e.preventDefault();
@@ -822,7 +940,7 @@ export class HologramPortal {
   }
 
   _focusables() {
-    const scope = this.modal ? this._modalEl() : this.view === 'ranking' ? this.$rank : this.$frame;
+    const scope = this._confirmOk ? this.$confirm : this.modal ? this._modalEl() : this.view === 'ranking' ? this.$rank : this.$frame; // 【DemureBreaker】確認ダイアログの中だけ
     return [...scope.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), video[controls]')] // 【Collection】select も.filter((el) => !el.closest('[hidden]') && el.offsetParent !== null);
   }
 
@@ -845,7 +963,7 @@ export class HologramPortal {
   }
 
   snapshot() {
-    return { isOpen: this.isOpen, view: this.view, modal: this.modal, opens: this.opens, episode: this.episode?.id ?? null, session: this.session?.snapshot() ?? null, rankingShown: !this.$rank.hidden, collChar: this.collChar }; // 【Collection】collChar
+    return { isOpen: this.isOpen, view: this.view, modal: this.modal, opens: this.opens, episode: this.episode?.id ?? null, session: this.session?.snapshot() ?? null, rankingShown: !this.$rank.hidden, collChar: this.collChar, confirmOpen: !!this._confirmOk, confirmCancels: this.confirmCancels ?? 0, gameOpen: this.gameOpen ?? null }; // 【Collection】collChar【DemureBreaker】confirm
   }
 }
 

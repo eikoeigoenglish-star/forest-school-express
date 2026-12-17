@@ -38,6 +38,7 @@ export class Hologram {
   constructor(o) {
     this.source = o.source;
     this.data = o.source.last;
+    this.news = o.news?.last ?? { status: 'loading', items: [] }; // 【DemureBreaker】News スライドの文言（data/news.js の外部 JSON）
     // 【v17】表示データ（列車／船で案内図・News が違う）。部品と描画は共用
     this.signage = o.signage ?? SIGNAGE;
     this.mode = 'signage';
@@ -117,6 +118,12 @@ export class Hologram {
   setData(d) {
     this.data = d;
     this._draw();
+  }
+
+  /** 【DemureBreaker】News の文言が変わった（取得・失敗）。描き直しは次の update で 1 回だけ */
+  setNews(n) {
+    this.news = n;
+    this._dirty = true;
   }
 
   /**
@@ -409,9 +416,18 @@ export class Hologram {
   }
 
   _slide_news(g, s) {
-    this._title(g, s.title);
+    // 【DemureBreaker】文言は外部 JSON（data/news.js）。fillText で描く（HTML として解釈しない）。デザイン・位置・アニメーションは従来どおり
+    const n = this.news ?? { status: 'loading', items: [] };
+    this._title(g, s.title, n.status === 'cached' ? '（前回取得分）' : undefined);
+    if (!n.items.length) {
+      g.textAlign = 'center';
+      g.font = this._font(700, 20);
+      g.fillStyle = MINT;
+      g.fillText(n.status === 'loading' ? 'ニュースを読み込み中…' : n.status === 'empty' ? '現在お知らせはありません' : 'ニュースを取得できませんでした', CW / 2, 200);
+      return;
+    }
     g.textAlign = 'left';
-    s.items.forEach((t, i) => {
+    n.items.forEach((t, i) => {
       const y = 140 + i * 54;
       g.fillStyle = GOLD;
       g.beginPath();

@@ -384,7 +384,8 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
     // 【UATFix3】Sy の夜の Dining & Lounge を反映した表（tests/fixtures/uatfix3/lock_intervals_uatfix3.csv。Lock 区間は UATFix と同じ。旧：uatfix/lock_intervals_uatfix.csv）
     // 【Collection】会話の共通化（船の 5:00 台・16:00）を反映した表（tests/fixtures/collection/lock_intervals_collection.csv。旧：uatfix3/lock_intervals_uatfix3.csv）
     // 【UATFix4】A の起床 06:30・二度寝 09:45–10:15・昼寝 12:30–13:00 を反映した表（tests/fixtures/uatfix4/lock_intervals_uatfix4.csv：列車 Room3 に 09:45–10:15 の Lock が増える。旧：collection/lock_intervals_collection.csv）
-    const csv = readFileSync(fromRoot('tests/fixtures/uatfix4/lock_intervals_uatfix4.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.match(/^(\w+),(\w+),"([^"]*)"/)).filter((m) => m[1] === v);
+    // 【DemureBreaker】列車の D は 09:30–11:00 に Room 3 で起きている → A・Sy の二度寝（09:45–10:15）でも Lock しない（tests/fixtures/demure/lock_intervals_demure.csv。旧：uatfix4/lock_intervals_uatfix4.csv）
+    const csv = readFileSync(fromRoot('tests/fixtures/demure/lock_intervals_demure.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.match(/^(\w+),(\w+),"([^"]*)"/)).filter((m) => m[1] === v);
     assert.equal(csv.length, v === 'train' ? 3 : 4);
     for (const [, , room, after] of csv) assert.equal(r.lockTimes[room].join(' / '), after, `${v} ${room}`);
     // Lock = 「1 人以上・全員睡眠中」と TSV の Lock 列が全分一致

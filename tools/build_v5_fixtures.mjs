@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { validateResidentSchedule, getAllResidentStates, RESIDENT_INFO } from '../js/residentschedule.js';
 // 【UATFix】引数 uatfix：UAT 後の表を tests/fixtures/uatfix/*_uatfix.csv に書き出す（v5 の表は残す）
 // 【UATFix3】引数 uatfix3：Sy の夜の Dining & Lounge を反映した表を tests/fixtures/uatfix3/*_uatfix3.csv に書き出す
-const tag = ['uatfix', 'uatfix3', 'collection', 'uatfix4'].includes(process.argv[2]) ? process.argv[2] : 'v5'; // 【Collection】collection も【UATFix4】uatfix4 も
+const tag = ['uatfix', 'uatfix3', 'collection', 'uatfix4', 'demure'].includes(process.argv[2]) ? process.argv[2] : 'v5'; // 【Collection】collection も【UATFix4】uatfix4 も【DemureBreaker】demure も
 const out = new URL(tag === 'v5' ? '../tests/fixtures/fullvoicev5/' : `../tests/fixtures/${tag}/`, import.meta.url);
 const L = ['vehicle,room,v5'];
 for (const v of ['train', 'ship']) for (const [room, t] of Object.entries(validateResidentSchedule({ vehicle: v }).lockTimes)) L.push(`${v},${room},"${t.join(' / ')}"`);

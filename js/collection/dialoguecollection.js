@@ -98,6 +98,25 @@ export class CollectionStore {
     }
   }
 
+  /**
+   * 【DemureBreaker】取得履歴をすべて消す（localStorage のこのキーだけ。台帳・セリフ・音声・総数・ほかの保存データは触らない）。
+   *   壊れたデータの退避（.corrupt）も残す。戻り値：消した件数
+   */
+  reset() {
+    const n = Object.keys(this.heard).length;
+    this.heard = {};
+    if (this.storage) {
+      try {
+        this.storage.removeItem(this.key);
+        this.saveError = null;
+      } catch (e) {
+        this.saveError = String(e?.message ?? e);
+        console.warn('[collection] 取得履歴を消せませんでした（このページの間は空の履歴で続けます）', e);
+      }
+    }
+    return n;
+  }
+
   has(id) {
     return Object.prototype.hasOwnProperty.call(this.heard, id);
   }
@@ -137,6 +156,20 @@ export class DialogueCollection {
       }
     }
     return { id, isNew };
+  }
+
+  /** 【DemureBreaker】取得履歴のリセット（列車・船で共通の 1 つの履歴）。listener には null を渡す。戻り値：消した件数 */
+  reset() {
+    const n = this.store.reset();
+    this.resets = (this.resets ?? 0) + 1;
+    for (const fn of this.listeners) {
+      try {
+        fn(null);
+      } catch (e) {
+        console.warn('[collection] listener', e);
+      }
+    }
+    return n;
   }
 
   onChange(fn) {

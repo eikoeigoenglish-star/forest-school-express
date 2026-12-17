@@ -15,6 +15,7 @@ import { PORTAL_MENU, PROMOTION_VIDEO, RADIO_EPISODES, GAMES, radioList, episode
 import { MediaSession } from '../js/portal/mediasession.js';
 import { FakeBackend, FakeStorage, FakeDoc, FakeChar, FakeInterior, flush } from './fixtures/voice/fakes.mjs';
 import { PORTAL_NEW_FILES, PORTAL_CHANGED_FILES, PORTAL_REPLACEMENTS, revertPortal } from './fixtures/portal/revert.mjs';
+import { revertDemure } from './fixtures/demure/revert.mjs'; // 【DemureBreaker】ランキングの年度・確認ダイアログ・ゲームの追加を戻して前の版と比べる
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (f) => readFileSync(root + f, 'utf8');
@@ -286,7 +287,9 @@ test('総合メニュー：閉じ方は × / Esc / 背景。下の画面から�
   assert.match(portalJs, /if \(this\._downOnBackdrop && !this\.modal\) this\.back\(\);/);
   // back：プレイヤー → 一覧、一覧 → 総合メニュー、総合メニュー → 閉じる
   // 【Collection】キャラクター別の会話一覧 → DIALOGUE COLLECTION（VIEW_PARENT）、それ以外の一覧 → 総合メニュー（旧：this._show('menu')）
-  assert.match(portalJs, /back\(\) \{\n {4}if \(!this\.isOpen\) return;\n {4}if \(this\.modal\) return this\._closeMedia\(true\);\n {4}if \(this\.view !== 'menu'\) return this\._show\(VIEW_PARENT\[this\.view\] \?\? 'menu'\);[^\n]*\n {4}this\.close\(\);/);
+  // 【DemureBreaker】確認ダイアログが開いていれば先にキャンセル（1 行足した）→ その行を戻した版で従来の順を確かめる（旧：portalJs をそのまま）
+  assert.match(portalJs, /back\(\) \{\n {4}if \(!this\.isOpen\) return;\n {4}if \(this\._confirmOk\) return this\._cancelConfirm\(\);/);
+  assert.match(revertDemure(portalJs), /back\(\) \{\n {4}if \(!this\.isOpen\) return;\n {4}if \(this\.modal\) return this\._closeMedia\(true\);\n {4}if \(this\.view !== 'menu'\) return this\._show\(VIEW_PARENT\[this\.view\] \?\? 'menu'\);[^\n]*\n {4}this\.close\(\);/);
   // z-index：歯車（25）・車内 HUD（10）より上、音声設定（40）より下
   assert.match(css, /position: fixed; inset: 0; z-index: 35;/);
   // スマートフォン：縦 1 列
@@ -303,15 +306,19 @@ test('総合メニュー：画面遷移（降車・MAP へ戻る・Warp・乗車
 /* 15. DOHENTAI RANKING（本体は変えない）                                  */
 /* ---------------------------------------------------------------------- */
 test('DOHENTAI RANKING：本体（データ・描画・HTML・CSS）は前の版と同一。入口だけ総合メニューから（既存のパネルをそのまま移して表示）', () => {
+  // 【DemureBreaker】年度の切り替え（2025 / 2026 / 2027）を足した。年度の行を戻すと前の版と同一（旧：train・html・style.css をそのまま md5）
   const body = (s) => s.slice(s.indexOf('  _renderHoloPanel(d, loading) {'), s.indexOf('\n  }\n', s.indexOf('  _renderHoloPanel(d, loading) {')) + 4);
-  assert.equal(md5(body(train)), '6c5b48112df028ee490a96d6a431a0fe', '_renderHoloPanel');
-  const i = html.indexOf('<div class="holo-panel"');
-  assert.equal(md5(html.slice(i, html.indexOf('</div>', i) + 6)), '0b497fea0bcf2f26410f3ca28c381162', '.holo-panel の HTML');
-  assert.equal(md5(read('css/style.css').split('\n').filter((l) => l.includes('holo-panel') || l.includes('holo-in')).join('\n')), '3de482de38e70f6a4b73b2e1696f6645', '.holo-panel の CSS');
+  assert.equal(md5(body(revertDemure(train))), '6c5b48112df028ee490a96d6a431a0fe', '_renderHoloPanel');
+  const h0 = revertDemure(html);
+  const i = h0.indexOf('<div class="holo-panel"');
+  assert.equal(md5(h0.slice(i, h0.indexOf('</div>', i) + 6)), '0b497fea0bcf2f26410f3ca28c381162', '.holo-panel の HTML');
+  assert.equal(md5(revertDemure(read('css/style.css')).split('\n').filter((l) => l.includes('holo-panel') || l.includes('holo-in')).join('\n')), '3de482de38e70f6a4b73b2e1696f6645', '.holo-panel の CSS');
   assert.equal(md5(read('js/interior/data/dohentai.js')), 'a9d10965f0d007b28dea1799da24e25c', 'data/dohentai.js');
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /holo-panel|holo-in/, 'portal.css はランキングの見た目に触らない（規則なし）');
   // 中身は従来の _openHolo のまま（名前だけ _openRanking）。閉じる → 総合メニューへ
-  const r = train.slice(train.indexOf('  async _openRanking() {'), train.indexOf('  /** 【v21】E で開く全員ランキング'));
+  const t0 = revertDemure(train); // 【DemureBreaker】開いたときは 2027 年（1 行足した）→ 戻した版で従来の中身を確かめる（旧：train をそのまま）
+  const r = t0.slice(t0.indexOf('  async _openRanking() {'), t0.indexOf('  /** 【v21】E で開く全員ランキング'));
+  assert.match(train, /this\.\$holo\.classList\.add\('is-on'\);\n {4}this\.rankYear = DEFAULT_RANKING_YEAR;/);
   assert.match(r, /this\.\$holo\.classList\.add\('is-on'\);\n {4}\/\/ 【v21】共通 state をそのまま表示/);
   assert.match(r, /this\._renderHoloPanel\(cur, cur\.status === 'loading' \|\| cur\.status === 'error'\);/);
   assert.match(train, /show: \(\) => this\._openRanking\(\), hide: \(\) => this\.\$holo\.classList\.remove\('is-on'\)/);
@@ -517,8 +524,9 @@ test('旅人ラジオ：再生 → BGM 一時停止・ボイス停止。プレ�
 /* 25〜26. ゲーム                                                          */
 /* ---------------------------------------------------------------------- */
 test('ゲーム：config（GAMES）は空 → 一覧は COMING SOON。config に足せば一覧に出る（module が無い・enabled false は COMING SOON）', () => {
-  assert.deepEqual(GAMES, []);
-  assert.deepEqual(gameList(), []);
+  // 【DemureBreaker】1 本目のゲーム DEMURE BREAKER を config に足した → 一覧に出て遊べる（旧：GAMES・gameList() は []）。空のときの COMING SOON の表示は残す
+  assert.deepEqual(GAMES.map((g) => [g.id, g.module]), [['demure-breaker', '../games/demurebreaker/ui.js']]);
+  assert.deepEqual(gameList().map((g) => [g.id, g.state]), [['demure-breaker', 'playable']]);
   assert.match(portalJs, /<b>COMING SOON<\/b><p>車内で遊べるミニゲームを準備中です。<\/p>/);
   const g = [
     { id: 'game-a', title: 'ゲーム A', description: '説明', thumbnail: null, enabled: true, module: null, unlockCondition: null },
@@ -571,7 +579,9 @@ test('media：閉じたら停止・src を外す・listener をすべて外す�
   assert.equal(sys.bgm.held, false);
   // ポータルを閉じる・画面遷移ではプレイヤーも閉じる
   // 【Collection】閉じる前に DIALOGUE COLLECTION の音声・時計の更新も止める（旧：isOpen の判定の直後に _closeMedia）
-  assert.match(portalJs, /close\(\) \{\n {4}if \(!this\.isOpen\) return false;\n {4}this\._stopVoice\('portal-close'\);[^\n]*\n {4}this\._stopTick\(\);\n {4}this\._closeMedia\(\);/);
+  // 【DemureBreaker】閉じるときはゲーム・確認ダイアログも閉じる（2 行足した）→ その行を戻した版で従来の順を確かめる（旧：portalJs をそのまま）
+  assert.match(portalJs, /close\(\) \{\n {4}if \(!this\.isOpen\) return false;\n {4}if \(this\.gameOpen\) this\.game\?\.close\?\.\(\);/);
+  assert.match(revertDemure(portalJs), /close\(\) \{\n {4}if \(!this\.isOpen\) return false;\n {4}this\._stopVoice\('portal-close'\);[^\n]*\n {4}this\._stopTick\(\);\n {4}this\._closeMedia\(\);/);
   assert.match(portalJs, /this\.session\?\.close\(\);\n {4}this\.session = null;/);
 });
 

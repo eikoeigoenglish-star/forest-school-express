@@ -26,7 +26,7 @@ export const PORTAL_MENU = Object.freeze([
   Object.freeze({ id: 'radio', no: '03', title: '旅人ラジオ', en: 'TRAVELER RADIO', caption: '旅の途中で聴く番組', icon: 'radio' }),
   // 【Collection】旅人ラジオとゲームの間に DIALOGUE COLLECTION、最後に TIME SETTINGS（旧：ゲームは '04'・項目は 4 つ）
   Object.freeze({ id: 'collection', no: '04', title: 'DIALOGUE COLLECTION', en: 'DIALOGUE COLLECTION', caption: '聞いた会話を集める', icon: 'collection' }),
-  Object.freeze({ id: 'game', no: '05', title: 'ゲーム', en: 'GAMES', caption: 'COMING SOON', icon: 'game' }),
+  Object.freeze({ id: 'game', no: '05', title: 'ゲーム', en: 'GAMES', caption: 'DEMURE BREAKER', icon: 'game' }), // 【DemureBreaker】旧 caption：'COMING SOON'
   Object.freeze({ id: 'time', no: '06', title: 'TIME SETTINGS', en: 'TIME SETTINGS', caption: '車内・船内の時刻を設定', icon: 'clock' }),
 ]);
 
@@ -53,7 +53,18 @@ export const RADIO_EPISODES = Object.freeze([
   }),
 ]);
 
-export const GAMES = Object.freeze([]);
+// 【DemureBreaker】1 本目のゲーム（module は portal.js からの相対パス。openGame(opts) を持つ）
+export const GAMES = Object.freeze([
+  Object.freeze({
+    id: 'demure-breaker',
+    title: 'DEMURE BREAKER',
+    description: '敵カードを選んで四択クイズで撃破する、100 秒のクイズバトル（ステージ：日本地理）',
+    thumbnail: 'media/games/demure-breaker/img/kaijin-demure.webp',
+    enabled: true,
+    module: '../games/demurebreaker/ui.js',
+    unlockCondition: null,
+  }),
+]);
 
 const ymd = (d) => {
   const t = d instanceof Date ? d : new Date(d);

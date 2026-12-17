@@ -700,6 +700,8 @@ async function start() {
     timer.update();
     const rawDt = timer.getDelta();
     const dt = Math.min(0.1, rawDt);
+    // 【DemureBreaker】ミニゲーム（画面全体を覆う 2D）を開いている間は 3D の更新・描画を止める（スマートフォンの負荷・電池。閉じれば次のフレームから再開）
+    if (document.body.classList.contains('is-dbg')) return;
     // v11: Room 1 表示中は Room 1 だけを更新・描画（MAP の地形・都市・列車の再生は止めたまま保持）
     snapshotFrame(dt); // 【Snapshot】乗車ダイアログ・車内では Snapshot を閉じて通常の投影
     if (boarding.frame(dt)) return;
