@@ -78,10 +78,18 @@ RERECORD6_FILES = {
     'Rin_2100_u038': 'rin-2026-12-17-23-43.mp3',
 }
 
+# 【Final:voice】Phase 6：Cさん 20:30–21:00 Room2「…今度は青色のスムージー…」の差し替え 1 本（2026-12-18 19:57 収録・2026-12-19 受領。audio_source = 'rerecord_final'。
+#   バイト列のままコピー（再生成・再エンコード・速度変更なし）。旧音声 C_2030_r079 は manifest とファイルに残す（usages だけ空）
+RERECORD7_FILES = {
+    'C_2030_u079': 'c-2026-12-18-19-57.mp3',
+}
+
 H = lambda h, m=0: h * 60 + m
 
 MODIFY = {
     38: {'voice': 'Rin_2100_u038', 'voiceSource': 'rerecord_demure'},
+    # 【Final:voice】C 20:30「…今度は緑色のスムージー…」→「青色」（変更は「緑色」→「青色」だけ。時刻・場所・列車と船・会話 ID fse.c.037 はそのまま）
+    79: {'text': f'{STAR}先生は今度は青色のスムージーをもらうんだって。今日はいっぱい愛情をもらえてよかったね！', 'voice': 'C_2030_u079', 'voiceSource': 'rerecord_final'},
     # 【DemureBreaker】列車だけ：D 09:30–11:00 は Room 3（旧：Dining & Lounge）。Room 3 の A・Sy の二度寝（09:45–10:15）の間も起きている同室の D がいるので
     #   部屋は Lock されず、寝ている 2 匹にプレイヤーが気づける（2026-12-18 00:13 のご指示）。セリフ・音声・時刻・会話 ID はそのまま。船は Dining & Lounge のまま
     265: {'location': 'Room3 (train) / Dining & Lounge (ship)'},  # D 09:30「リンさんが作った学習アプリ…」

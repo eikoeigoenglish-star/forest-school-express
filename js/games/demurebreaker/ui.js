@@ -236,7 +236,8 @@ export class DemureBreakerUI {
         </button></li>`;
       })
       .join('');
-    const enemies = ENEMIES.map((e) => `<li><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" /><span>${esc(e.name)}</span><em class="t-${e.tier.toLowerCase()}">${e.tier}</em><b>+${e.score}</b><i>-${e.damage}</i></li>`).join('');
+    // 【Final:balance】敵の表：正解 +スコア／不正解 スコア -減点・ライフ -減少／撃破人数換算（旧：+score と -damage の 2 列）
+    const enemies = ENEMIES.map((e) => `<li data-enemy="${esc(e.id)}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" /><span>${esc(e.name)}</span><em class="t-${e.tier.toLowerCase()}">${e.tier}</em><b title="正解時のスコア">+${e.score}</b><i title="不正解時のスコア／ライフ">-${e.wrongScore}<small>／♥-${e.damage}</small></i></li>`).join('');
     this._set(
       'stage',
       `${this._topbar('STAGE SELECT')}
@@ -250,8 +251,10 @@ export class DemureBreakerUI {
           <button type="button" class="dbg__btn" data-act="exit">EXIT GAME</button>
         </div>
         <details class="dbg__rules"><summary>敵とルール</summary>
+          <p class="dbg__enemyhead" aria-hidden="true"><span>敵</span><span>難易度</span><span>正解</span><span>不正解（スコア／ライフ）</span></p>
           <ul class="dbg__enemytable" role="list">${enemies}</ul>
-          <p class="dbg__muted">正解で撃破してスコア加算、不正解は敵の強さぶんライフが減ります（怪人デミュールへの不正解は即ゲームオーバー）。NORMAL に 2 回正解で HARD、HARD に 2 回で EXPERT、EXPERT に 2 回で EXTREME が出現。2 回連続で不正解すると出現する最高難易度が 1 段階下がります。</p>
+          <p class="dbg__muted" data-dbg="rules">正解で敵を撃破してスコア加算。不正解はスコアが減り（0 未満にはなりません）、ライフも減ります。強い敵ほど報酬もリスクも大きく、怪人デミュールの不正解はスコア -6・ライフ -7。ライフが 0 で GAME OVER、残り時間が 0 で TIME UP。撃破人数（換算）はスコアとは別に数え、不正解でも減りません。NORMAL に 2 回正解で HARD、HARD に 2 回で EXPERT、EXPERT に 2 回で EXTREME が出現。2 回連続で不正解すると出現する最高難易度が 1 段階下がります。</p>
+          <p class="dbg__muted dbg__rulever">新ルール（2026 年 12 月改定）のハイスコアは、旧ルールの記録とは別に記録します。</p>
         </details>
       </div>`,
     );
@@ -473,10 +476,10 @@ export class DemureBreakerUI {
 
   _cardHtml(c, i) {
     const e = c.enemy;
-    return `<li><button type="button" class="dbg__card k-${e.kind} t-${e.tier.toLowerCase()}" data-act="card" data-slot="${i}" data-tier="${e.tier}" aria-label="${esc(`${e.name}・${e.tier}・正解で +${e.score}・不正解でライフ -${e.damage}`)}">
+    return `<li><button type="button" class="dbg__card k-${e.kind} t-${e.tier.toLowerCase()}" data-act="card" data-slot="${i}" data-tier="${e.tier}" aria-label="${esc(`${e.name}・${e.tier}・正解でスコア +${e.score}・不正解でスコア -${e.wrongScore}・ライフ -${e.damage}`)}">
       <span class="dbg__cardart"><img src="${esc(e.image)}" alt="" decoding="async" draggable="false" style="${artStyle(e)}" data-art="${esc(e.id)}" /><span class="dbg__key" aria-hidden="true">${i + 1}</span></span>
       <span class="dbg__cardinfo"><b class="dbg__cardname">${esc(e.name)}</b><em class="dbg__tier t-${e.tier.toLowerCase()}">${e.tier}</em>
-        <span class="dbg__cardnums"><span class="dbg__plus">正解 <b>+${e.score}</b></span><span class="dbg__minus">不正解 ライフ <b>-${e.damage}</b></span></span></span>
+        <span class="dbg__cardnums"><span class="dbg__plus">正解 <b>+${e.score}</b></span><span class="dbg__minus">不正解 <b>-${e.wrongScore}</b> ライフ <b>-${e.damage}</b></span></span></span>
     </button></li>`;
     // 【DemureBreaker:art】番号（1〜3 キー）は絵の枠の左下（足元）へ。旧：カードの左上（左の人の頭に重なっていた）
   }
@@ -518,7 +521,7 @@ export class DemureBreakerUI {
       `${this._hud()}
       <div class="dbg__quiz k-${e.kind}">
         <div class="dbg__foe t-${e.tier.toLowerCase()}" data-dbg="foe"><span class="dbg__foeart"><img src="${esc(e.image)}" alt="" decoding="async" draggable="false" style="${artStyle(e)}" data-art="${esc(e.id)}" /></span>
-          <span class="dbg__foeinfo"><b>${esc(e.name)}</b><em class="dbg__tier t-${e.tier.toLowerCase()}">${e.tier}</em><small>正解 +${e.score}／不正解 ライフ -${e.damage}</small></span></div>
+          <span class="dbg__foeinfo"><b>${esc(e.name)}</b><em class="dbg__tier t-${e.tier.toLowerCase()}">${e.tier}</em><small>正解 +${e.score}／不正解 スコア -${e.wrongScore}・ライフ -${e.damage}</small></span></div>
         <p class="dbg__q" data-dbg="question" data-qid="${esc(c.question.id)}">${esc(c.question.question)}</p>
         <ol class="dbg__opts" role="list">${opts}</ol>
         <p class="dbg__verdict" data-dbg="verdict" role="status" aria-live="assertive"></p>
@@ -550,18 +553,26 @@ export class DemureBreakerUI {
     if (r.correct) {
       this.audio.play('correct');
       this.audio.play(e.defeatSe); // 撃破音は 1 回だけ（人数にかかわらず）
-      v.innerHTML = `<b class="is-ok">正解！</b> ${esc(e.name)}を撃破 <span class="dbg__gain">+${r.scoreDelta}</span>`;
+      v.innerHTML = `<b class="is-ok">正解！</b> ${esc(e.name)}を撃破 <span class="dbg__gain">+${r.scoreDelta}</span><span class="dbg__kills">撃破人数 +${r.defeatDelta}</span>`;
       this.$screen.querySelector('[data-dbg="foe"]')?.classList.add('is-defeated');
       this._fx(`hit k-${e.kind}`, `+${r.scoreDelta}`);
       wait = FEEDBACK_MS.correct[e.kind] ?? FEEDBACK_MS.correct.normal;
     } else {
       this.audio.play('wrong');
       const right = g.current.options.find((o) => o.key === r.correctKey)?.text ?? '';
-      v.innerHTML = `<b class="is-ng">不正解</b> ライフ -${r.damage}<span class="dbg__right">正解：${esc(right)}</span>`;
+      // 【Final:balance】不正解：スコア -（実際に減った分。0 なら 0）とライフ -damage を並べて出す
+      v.innerHTML = `<b class="is-ng">不正解</b> <span class="dbg__loss" data-dbg="loss">スコア -${-r.scoreDelta}</span> ライフ -${r.damage}<span class="dbg__right">正解：${esc(right)}</span>`;
       this.$root.classList.remove('is-shake');
       void this.$root.offsetWidth;
       this.$root.classList.add('is-shake');
-      this._fx('dmg', `-${r.damage}`);
+      this._fx('dmg', `♥-${r.damage}`);
+      this._fx('penalty', `SCORE -${-r.scoreDelta}`); // 【Final:balance】減点の演出（HUD のスコアの近くで赤く沈む）
+      const sc = this.$screen.querySelector('.dbg__hudscore');
+      if (sc) {
+        sc.classList.remove('is-penalty');
+        void sc.offsetWidth;
+        sc.classList.add('is-penalty');
+      }
       wait = r.gameOver ? FEEDBACK_MS.gameOver : FEEDBACK_MS.wrong;
     }
     if (r.unlocked) this._toastFx(`${r.unlocked} 解禁！`);
@@ -636,6 +647,7 @@ export class DemureBreakerUI {
           <p class="dbg__final"><small>SCORE</small><b data-res="score">${res.score}</b>${saved.newRecord ? '<span class="dbg__new" data-dbg="new-record">NEW RECORD</span>' : ''}</p>
           <dl class="dbg__stats">
             <div><dt>HIGH SCORE</dt><dd data-res="highScore">${saved.record.highScore}</dd></div>
+            <div><dt>撃破人数（換算）</dt><dd data-res="defeatCount">${res.defeatCount}</dd></div>
             <div><dt>正解数</dt><dd data-res="correct">${res.correct}</dd></div>
             <div><dt>不正解数</dt><dd data-res="wrong">${res.wrong}</dd></div>
             <div><dt>正答率</dt><dd data-res="accuracy">${res.accuracy.toFixed(1)}%</dd></div>

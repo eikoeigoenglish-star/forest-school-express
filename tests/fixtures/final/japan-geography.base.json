@@ -1,0 +1,330 @@
+{
+ "stageId": "japan-geography",
+ "version": 1,
+ "questions": [
+  {
+   "id": "geo-001",
+   "difficulty": "EASY",
+   "question": "清水寺がある都市は？",
+   "options": {
+    "A": "奈良",
+    "B": "京都",
+    "C": "鎌倉",
+    "D": "金沢"
+   },
+   "answer": "B"
+  },
+  {
+   "id": "geo-002",
+   "difficulty": "EASY",
+   "question": "富士山がまたがる都道府県は？",
+   "options": {
+    "A": "静岡・長野",
+    "B": "山梨・長野",
+    "C": "静岡・神奈川",
+    "D": "静岡・山梨"
+   },
+   "answer": "D"
+  },
+  {
+   "id": "geo-003",
+   "difficulty": "EASY",
+   "question": "讃岐うどんで有名な県は？",
+   "options": {
+    "A": "香川",
+    "B": "愛媛",
+    "C": "徳島",
+    "D": "高知"
+   },
+   "answer": "A"
+  },
+  {
+   "id": "geo-004",
+   "difficulty": "EASY",
+   "question": "阿蘇山がある県は？",
+   "options": {
+    "A": "大分",
+    "B": "宮崎",
+    "C": "熊本",
+    "D": "鹿児島"
+   },
+   "answer": "C"
+  },
+  {
+   "id": "geo-005",
+   "difficulty": "EASY",
+   "question": "大通公園で雪まつりが開催される都市は？",
+   "options": {
+    "A": "旭川",
+    "B": "札幌",
+    "C": "函館",
+    "D": "青森"
+   },
+   "answer": "B"
+  },
+  {
+   "id": "geo-006",
+   "difficulty": "NORMAL",
+   "question": "下呂温泉がある県は？",
+   "options": {
+    "A": "長野",
+    "B": "福井",
+    "C": "岐阜",
+    "D": "富山"
+   },
+   "answer": "C"
+  },
+  {
+   "id": "geo-007",
+   "difficulty": "NORMAL",
+   "question": "角島大橋がある県は？",
+   "options": {
+    "A": "山口",
+    "B": "島根",
+    "C": "広島",
+    "D": "長崎"
+   },
+   "answer": "A"
+  },
+  {
+   "id": "geo-008",
+   "difficulty": "NORMAL",
+   "question": "祖谷のかずら橋がある県は？",
+   "options": {
+    "A": "愛媛",
+    "B": "高知",
+    "C": "香川",
+    "D": "徳島"
+   },
+   "answer": "D"
+  },
+  {
+   "id": "geo-009",
+   "difficulty": "NORMAL",
+   "question": "日本の最西端に位置する島は？",
+   "options": {
+    "A": "波照間島",
+    "B": "与那国島",
+    "C": "西表島",
+    "D": "石垣島"
+   },
+   "answer": "B"
+  },
+  {
+   "id": "geo-010",
+   "difficulty": "NORMAL",
+   "question": "中禅寺湖がある県は？",
+   "options": {
+    "A": "群馬",
+    "B": "長野",
+    "C": "栃木",
+    "D": "福島"
+   },
+   "answer": "C"
+  },
+  {
+   "id": "geo-011",
+   "difficulty": "HARD",
+   "question": "立山黒部アルペンルートの長野県側の入口は？",
+   "options": {
+    "A": "室堂",
+    "B": "美女平",
+    "C": "大観峰",
+    "D": "扇沢"
+   },
+   "answer": "D"
+  },
+  {
+   "id": "geo-012",
+   "difficulty": "HARD",
+   "question": "高千穂峡を形成した河川は？",
+   "options": {
+    "A": "球磨川",
+    "B": "五ヶ瀬川",
+    "C": "大淀川",
+    "D": "川内川"
+   },
+   "answer": "B"
+  },
+  {
+   "id": "geo-013",
+   "difficulty": "HARD",
+   "question": "十和田湖がまたがる県は？",
+   "options": {
+    "A": "青森・岩手",
+    "B": "岩手・秋田",
+    "C": "青森・秋田",
+    "D": "秋田・山形"
+   },
+   "answer": "C"
+  },
+  {
+   "id": "geo-014",
+   "difficulty": "HARD",
+   "question": "上高地の河童橋の下を流れる川は？",
+   "options": {
+    "A": "梓川",
+    "B": "犀川",
+    "C": "木曽川",
+    "D": "姫川"
+   },
+   "answer": "A"
+  },
+  {
+   "id": "geo-015",
+   "difficulty": "HARD",
+   "question": "佐田岬半島の両側に広がる海は？",
+   "options": {
+    "A": "周防灘・伊予灘",
+    "B": "燧灘・宇和海",
+    "C": "土佐湾・宇和海",
+    "D": "伊予灘・宇和海"
+   },
+   "answer": "D"
+  },
+  {
+   "id": "geo-016",
+   "difficulty": "EXPERT",
+   "question": "北海道の野付半島を形成する地形は？",
+   "options": {
+    "A": "砂嘴",
+    "B": "海岸段丘",
+    "C": "三角州",
+    "D": "リアス海岸"
+   },
+   "answer": "A"
+  },
+  {
+   "id": "geo-017",
+   "difficulty": "EXPERT",
+   "question": "「海上アルプス」と呼ばれる山口県の島は？",
+   "options": {
+    "A": "角島",
+    "B": "見島",
+    "C": "青海島",
+    "D": "屋代島"
+   },
+   "answer": "C"
+  },
+  {
+   "id": "geo-018",
+   "difficulty": "EXPERT",
+   "question": "約7万年分の年縞で知られる三方五湖の湖は？",
+   "options": {
+    "A": "三方湖",
+    "B": "水月湖",
+    "C": "日向湖",
+    "D": "久々子湖"
+   },
+   "answer": "B"
+  },
+  {
+   "id": "geo-019",
+   "difficulty": "EXPERT",
+   "question": "島根県の三瓶山が属する国立公園は？",
+   "options": {
+    "A": "山陰海岸",
+    "B": "瀬戸内海",
+    "C": "足摺宇和海",
+    "D": "大山隠岐"
+   },
+   "answer": "D"
+  },
+  {
+   "id": "geo-020",
+   "difficulty": "EXPERT",
+   "question": "青ヶ島の二重カルデラの内側にある火山は？",
+   "options": {
+    "A": "丸山",
+    "B": "三原山",
+    "C": "天上山",
+    "D": "雄山"
+   },
+   "answer": "A"
+  },
+  {
+   "id": "geo-021",
+   "difficulty": "EXTREME",
+   "question": "砺波平野の扇状地を主に形成した河川は？",
+   "options": {
+    "A": "神通川",
+    "B": "庄川",
+    "C": "黒部川",
+    "D": "常願寺川"
+   },
+   "answer": "B",
+   "revision": {
+    "changed": [
+     "options"
+    ],
+    "original": {
+     "options": {
+      "A": "神通川・常願寺川",
+      "B": "庄川・小矢部川",
+      "C": "黒部川・片貝川",
+      "D": "姫川・早月川"
+     },
+     "answer": "B"
+    },
+    "reason": "砺波平野の扇状地（庄川扇状地）を形成したのは庄川。小矢部川は扇状地の西縁（扇端）を流れる川で扇状地は形成していないため、正答「庄川・小矢部川」は不正確。選択肢を河川 1 つずつにし、正答を「庄川」とした（正答の記号 B は同じ）。"
+   }
+  },
+  {
+   "id": "geo-022",
+   "difficulty": "EXTREME",
+   "question": "北大東島・南大東島の成り立ちは？",
+   "options": {
+    "A": "海底火山の噴火",
+    "B": "大陸からの分離",
+    "C": "河川堆積物の形成",
+    "D": "サンゴ礁の隆起"
+   },
+   "answer": "D"
+  },
+  {
+   "id": "geo-023",
+   "difficulty": "EXTREME",
+   "question": "明治時代に旧海軍が開削した、対馬の浅茅湾と三浦湾を結ぶ水路は？",
+   "options": {
+    "A": "万関瀬戸",
+    "B": "大船越瀬戸",
+    "C": "早鞆ノ瀬戸",
+    "D": "黒之瀬戸"
+   },
+   "answer": "A",
+   "revision": {
+    "changed": [
+     "question"
+    ],
+    "original": {
+     "question": "対馬の浅茅湾と三浦湾を結ぶ人工水路は？"
+    },
+    "reason": "大船越瀬戸（1672 年に対馬藩が開削）も浅茅湾と対馬の東岸を結ぶ人工の水路で、「人工水路」だけでは複数正答のおそれがある。万関瀬戸を一意に決める「明治時代に旧海軍が開削した」を問題文に加えた（選択肢・正答は同じ）。"
+   }
+  },
+  {
+   "id": "geo-024",
+   "difficulty": "EXTREME",
+   "question": "上甑島の里集落が立地する特徴的な地形は？",
+   "options": {
+    "A": "カルスト",
+    "B": "海岸段丘",
+    "C": "トンボロ",
+    "D": "溶岩台地"
+   },
+   "answer": "C"
+  },
+  {
+   "id": "geo-025",
+   "difficulty": "EXTREME",
+   "question": "鳥取・島根県境の境水道が結ぶ水域は？",
+   "options": {
+    "A": "宍道湖・中海",
+    "B": "美保湾・宍道湖",
+    "C": "美保湾・加茂川",
+    "D": "中海・美保湾"
+   },
+   "answer": "D"
+  }
+ ]
+}

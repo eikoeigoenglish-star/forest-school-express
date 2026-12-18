@@ -78,8 +78,16 @@ export function normalizeDohentai(json) {
     updatedAt: json.generatedAt ?? json.updatedAt ?? null,
     target: TARGET,
     total,
+    yearTotal: yearTotalOf(json), // 【Final:rankingTotal】API の年間の総数（totals.currentYear）。ランキングの TOTAL 行に出す（無ければ null）
     entries: rows,
   };
+}
+
+/** 【Final:rankingTotal】API の年間の総数：totals.currentYear → totals.y<年>。数でなければ null */
+export function yearTotalOf(json) {
+  const t = json?.totals ?? json?.data?.totals;
+  const v = num(t?.currentYear ?? (json?.year != null ? t?.[`y${json.year}`] : undefined));
+  return Number.isFinite(v) && v >= 0 ? v : null;
 }
 
 function readCache() {

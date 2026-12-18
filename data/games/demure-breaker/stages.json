@@ -9,6 +9,15 @@
    "questions": "questions/japan-geography.json",
    "enabled": true,
    "order": 1
+  },
+  {
+   "stageId": "tsukiji-market",
+   "title": "築地市場",
+   "titleEn": "TSUKIJI MARKET",
+   "description": "築地の歴史・名物・店舗・観光案内の四択クイズ",
+   "questions": "questions/tsukiji-market.json",
+   "enabled": true,
+   "order": 2
   }
  ]
 }

@@ -12,6 +12,7 @@
  *                       同じ会話は何回聞いても 1 件。取得日時は実時間（時刻設定とは無関係）
  * three.js にも DOM にも依存しない（Node の単体テストから読める）。
  */
+import { loadSpecialDialogues } from './specialdialogues.js'; // 【Final:special】限定会話の台帳（通常会話とは別。summary には入れない）
 export const COLLECTION_STORAGE_KEY = 'forestSchoolExpress.dialogueCollection.v1';
 export const DIALOGUE_REGISTRY_URL = './data/dialogue/dialogue_registry.json';
 export const COLLECTION_CHARACTERS = Object.freeze(['rin', 'monkey', 'squirrel', 'duck', 'dog', 'cat', 'pony', 'tiger', 'rabbit']);
@@ -214,6 +215,7 @@ export function initDialogueCollection({ url = DIALOGUE_REGISTRY_URL, fetchFn = 
       const res = await fetchFn(url, { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       shared = new DialogueCollection({ registry: new DialogueRegistry(await res.json()), store });
+      shared.special = await loadSpecialDialogues({ fetchFn }); // 【Final:special】読めなくても通常会話のコレクションは使える（null）
     } catch (e) {
       console.warn('[collection] 会話 ID 台帳を読み込めませんでした（DIALOGUE COLLECTION は使えません）', e);
       shared = null;

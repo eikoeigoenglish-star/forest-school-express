@@ -1,0 +1,179 @@
+{
+ "version": 1,
+ "note": "限定会話台帳（tools/build_special_dialogues.mjs）。公開日時（publishAt・JST）以降、DIALOGUE COLLECTION の SPECIAL DIALOGUES で字幕・音声を再生できる。通常会話の台帳（dialogue_registry.json）・達成率には含めない。イベントを足すときはここに 1 件足す（画面側の個別実装は不要）",
+ "timezone": "Asia/Tokyo",
+ "events": [
+  {
+   "eventId": "prelaunch-2026",
+   "name": "出発前（乗車開始〜大晦日）",
+   "nameEn": "BEFORE DEPARTURE",
+   "startDate": "2026-12-26",
+   "endDate": "2026-12-31",
+   "publishAt": "2027-01-01T00:00:00+09:00",
+   "scene": "prelaunch",
+   "vehicles": [
+    "train"
+   ],
+   "dialogues": [
+    {
+     "id": "fse.special.prelaunch2026.rin",
+     "character": "rin",
+     "text": "いよいよ出発ですね。旅先の観光情報も、本も、Ankiも、準備はできています。　",
+     "voiceId": "01_rin_prelaunch",
+     "audio": "audio/voice/01_rin_prelaunch.mp3",
+     "sha256": "92a700a246d3b89aef9e369091abe312bcb0f896c6c1359ab510d63204b8c347"
+    },
+    {
+     "id": "fse.special.prelaunch2026.monkey",
+     "character": "monkey",
+     "text": "もうすぐ出発だね！ 岡山も楽しみだけど、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生とずっと一緒に旅できるのが一番楽しみ！",
+     "voiceId": "02_monkey_prelaunch",
+     "audio": "audio/voice/02_monkey_prelaunch.mp3",
+     "sha256": "d223de40e5547dfddab21a7911e69d3b76e570029c30012ed17690e4d0a7e168"
+    },
+    {
+     "id": "fse.special.prelaunch2026.squirrel",
+     "character": "squirrel",
+     "text": "出発が待ち遠しいです。旅先の博物館、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️師匠とまわりたいです。",
+     "voiceId": "03_squirrel_prelaunch",
+     "audio": "audio/voice/03_squirrel_prelaunch.mp3",
+     "sha256": "41264bf6e70ea3960434032b1b52a2c90fa814ff5bba592c067eb3bb28af23df"
+    },
+    {
+     "id": "fse.special.prelaunch2026.duck",
+     "character": "duck",
+     "text": "出発が待ち遠しいです。リン先生が⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なことをしていても、史跡だけは見逃さないようにします。",
+     "voiceId": "04_duck_prelaunch",
+     "audio": "audio/voice/04_duck_prelaunch.mp3",
+     "sha256": "1059f2a74b4e05fbf6a3b2dfe28b8a9c3da395153fb35e7581280e82c5455765"
+    },
+    {
+     "id": "fse.special.prelaunch2026.dog",
+     "character": "dog",
+     "text": "もうすぐ旅が始まるんですね。書道セットも万全です。",
+     "voiceId": "05_dog_prelaunch",
+     "audio": "audio/voice/05_dog_prelaunch.mp3",
+     "sha256": "5cc04d130cf370b47422aa7132465a356c6541500f418913dc182b956a17067e"
+    },
+    {
+     "id": "fse.special.prelaunch2026.cat",
+     "character": "cat",
+     "text": "もうすぐ出発ね。旅先にドーミーインがあったら、大浴場の階と夜景は先に調べておきたいわ。",
+     "voiceId": "06_cat_prelaunch",
+     "audio": "audio/voice/06_cat_prelaunch.mp3",
+     "sha256": "9462187b6a40eb803817764b03f29bb8f06285ac77cfce917cf8e3a0380c35cb"
+    },
+    {
+     "id": "fse.special.prelaunch2026.pony",
+     "character": "pony",
+     "text": "もうすぐ出発ですね。旅の途中でも勉強できるように、参考書はちゃんと持ってきました。",
+     "voiceId": "07_foal_prelaunch",
+     "audio": "audio/voice/07_foal_prelaunch.mp3",
+     "sha256": "260dd0a9fed595ad68744b6088d15b6e214035f5365e2157e73bef9022aa3f8e"
+    },
+    {
+     "id": "fse.special.prelaunch2026.tiger",
+     "character": "tiger",
+     "text": "旅が始まるのが待ち遠しいです。途中で見つけた郷土料理、できるだけ覚えて帰りたいですね。",
+     "voiceId": "08_tiger_prelaunch",
+     "audio": "audio/voice/08_tiger_prelaunch.mp3",
+     "sha256": "6530b49a57f0fe1337281ff7d8834797b76c14ebb70f393a7d92922497a56235"
+    },
+    {
+     "id": "fse.special.prelaunch2026.rabbit",
+     "character": "rabbit",
+     "text": "もうすぐ出発ですね！ 旅の途中で、いくつお城を見つけられるか楽しみです。",
+     "voiceId": "09_rabbit_prelaunch",
+     "audio": "audio/voice/09_rabbit_prelaunch.mp3",
+     "sha256": "f36572ce6912ceff6c101300a08184cdf8b16dd21dfed946e7eb011d8711f2fb"
+    }
+   ]
+  },
+  {
+   "eventId": "newyear-2027",
+   "name": "元日",
+   "nameEn": "NEW YEAR'S DAY",
+   "startDate": "2027-01-01",
+   "endDate": "2027-01-01",
+   "publishAt": "2027-01-02T00:00:00+09:00",
+   "scene": "newyear",
+   "vehicles": [
+    "train"
+   ],
+   "dialogues": [
+    {
+     "id": "fse.special.newyear2027.rin",
+     "character": "rin",
+     "text": "あけましておめでとうございます。今年もお淑やかな人であり続けたいですね。",
+     "voiceId": "01_rin_newyear",
+     "audio": "audio/voice/01_rin_newyear.mp3",
+     "sha256": "4b841a6484560e8bb1c06479a4dc7bc1554e41f1a925f105292ec5aa3e5470c3"
+    },
+    {
+     "id": "fse.special.newyear2027.monkey",
+     "character": "monkey",
+     "text": "あけましておめでとう！ 今年も⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生にいっぱいくっついて、いっぱい困らせるからね！",
+     "voiceId": "02_monkey_newyear",
+     "audio": "audio/voice/02_monkey_newyear.mp3",
+     "sha256": "f3fbf370306d2e90467f9b83f3fcf5572b797f9455d46fd9fc9a6ba333e61c32"
+    },
+    {
+     "id": "fse.special.newyear2027.squirrel",
+     "character": "squirrel",
+     "text": "あけましておめでとうございます。リン師匠は今年も⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️であり続けると思います。",
+     "voiceId": "03_squirrel_newyear",
+     "audio": "audio/voice/03_squirrel_newyear.mp3",
+     "sha256": "ae1df5c434b107f3853159a58a4abfa2cfd504d3ec909f976ee4e3da6f1368b4"
+    },
+    {
+     "id": "fse.special.newyear2027.duck",
+     "character": "duck",
+     "text": "あけましておめでとうございます。今年もリン先生の⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️史料が増えそうですね。",
+     "voiceId": "04_duck_newyear",
+     "audio": "audio/voice/04_duck_newyear.mp3",
+     "sha256": "778cb27af39297baea17ed7ffadd9332d3e96c1e6a3ec458e13861217c6dfd92"
+    },
+    {
+     "id": "fse.special.newyear2027.dog",
+     "character": "dog",
+     "text": "書き初めしました。「脱淑入変」です。リン師匠みたいに⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️にならねばですね。",
+     "voiceId": "05_dog_newyear",
+     "audio": "audio/voice/05_dog_newyear.mp3",
+     "sha256": "721b19f3f80e27264db5b5770c4e6d67e05ed2968f9d533ccb701ce4115b20b0"
+    },
+    {
+     "id": "fse.special.newyear2027.cat",
+     "character": "cat",
+     "text": "あけましておめでとう。元日から旅立ちなんて悪くないわね。今年もいい景色と、いいサウナに出会いたいわ。",
+     "voiceId": "06_cat_newyear",
+     "audio": "audio/voice/06_cat_newyear.mp3",
+     "sha256": "7176663a6e17da3f3bcb2221001ec8d80a04bbcf5171d7907d8579123e2b9aa6"
+    },
+    {
+     "id": "fse.special.newyear2027.pony",
+     "character": "pony",
+     "text": "あけましておめでとうございます。今年も何か一つ、新しい資格に挑戦したいですね。",
+     "voiceId": "07_foal_newyear",
+     "audio": "audio/voice/07_foal_newyear.mp3",
+     "sha256": "5916217a2289dc6507789979691f11a390e97472d5e328bb6ccc6b28cc8daab6"
+    },
+    {
+     "id": "fse.special.newyear2027.tiger",
+     "character": "tiger",
+     "text": "あけましておめでとうございます。今年は旅先の料理をたくさん覚えて、みんなに作ってみたいです。",
+     "voiceId": "08_tiger_newyear",
+     "audio": "audio/voice/08_tiger_newyear.mp3",
+     "sha256": "ac7672c3712a39905042e1c1fecb64036547a8fbc80512beb2990deb9e5a428a"
+    },
+    {
+     "id": "fse.special.newyear2027.rabbit",
+     "character": "rabbit",
+     "text": "あけましておめでとうございます！ 今年もたくさん走って、たくさんお城を見たいです。",
+     "voiceId": "09_rabbit_newyear",
+     "audio": "audio/voice/09_rabbit_newyear.mp3",
+     "sha256": "7700c58804a059cbb55e429f835a4d35a4a85e565f92a156a6ac82b26f2881c0"
+    }
+   ]
+  }
+ ]
+}

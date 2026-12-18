@@ -49,6 +49,7 @@ import { TouchControls } from './touch.js';
 import { REASON_TEXT } from './roomaccess.js';
 import { JourneyResidentPlacer, JourneyRoomAccess } from './journeyinterior.js'; // 【Phase 4F-1】入力だけ journey state 込み（Phase 4A / Phase 3 の本体は無変更）
 import { SpecialEventLayer } from './specialevents.js'; // 【FullVoiceV5】Cさんのベッドの跳躍・Yさんの書道の額
+import { PersonalItemsLayer } from './personalitems.js'; // 【Final:items】9 人の居室の私物（2027-01-02 以降）
 import { MealPropLayer } from './mealvisual.js'; // 【Phase 4F-7】食事の場面の料理（固定 meal slot・赤／緑の煙。collider・interaction なし）
 import { getSeasonalDecorationSlot, seasonalSlotBox } from './seasonalslots.js'; // 【Phase B】季節装飾スロット（?debug=1 の確認用の箱だけ。装飾は置かない）
 import { SeasonalDecorLayer } from './seasonaldecor.js'; // 【Phase C】日付 → 季節テーマ → 共通の装飾を季節装飾スロットへ（Train / Ship 共通）
@@ -256,6 +257,7 @@ export class TrainInterior {
     // 【Phase 4F-7】meal props：住人の座る slot ごとの固定 meal slot（区画の section の子 → 既存の culling に従う）
     this.meals = new MealPropLayer(this, { THREE, material: this.mats.paint });
     this.events = new SpecialEventLayer(this, { THREE }); // 【FullVoiceV5】
+    this.personal = new PersonalItemsLayer(this, { THREE }); // 【Final:items】
   }
 
   /** 【Phase 4A】住人の当たり判定・話しかける位置を、いまの席（c.seat / c.facing）に合わせる */
@@ -1450,7 +1452,14 @@ export class TrainInterior {
     const ok = d.status === 'live' || d.status === 'cached';
     const max = Math.max(1, ...d.entries.map((e) => e.count));
     if (ok) {
+      // 【Final:rankingTotal】2027（live）も 2025 と同じ TOTAL 行を先頭に（2026-12-19 00:14 のご依頼）。
+      //   値は API の年間の総数 totals.currentYear（d.yearTotal・2026-12-19 のご判断）。無い（前回取得分の古いキャッシュなど）ときだけ人物別の合計 d.total
+      const total = document.createElement('li');
+      total.className = 'is-total';
+      total.innerHTML = '<span class="nm">TOTAL</span><b class="ct"></b>';
+      total.querySelector('.ct').textContent = Number(d.yearTotal ?? d.total ?? 0).toLocaleString('en-US');
       list.replaceChildren(
+        total,
         ...d.entries.map((e) => {
           const li = document.createElement('li');
           if (e.rank === 1 && e.count > 0) li.className = 'is-top';
@@ -1730,6 +1739,7 @@ export class TrainInterior {
     this._tickResidents(dt);
     this.meals?.update(dt); // 【Phase 4F-7】分・mode が変わったときだけ判定。見えている煙だけ動かす
     this.events?.update(dt); // 【FullVoiceV5】跳躍・書道の額（分・置き直しが変わったときだけ判定）
+    this.personal?.update(); // 【Final:items】日付が変わったときだけ表示を切り替える
     this._updatePrompt();
     this.voice?.tick(); // 【Voice】会話の条件（距離・部屋）を失ったらボイス停止・今いる部屋の音声の preload
     const st = this.stats;
@@ -1940,6 +1950,7 @@ export class TrainInterior {
     this.showSeasonalSlots(false); // 【Phase B】Debug の季節装飾スロットの箱
     this.seasonalDecor?.dispose(); // 【Phase C】季節装飾
     this.events?.dispose(); // 【FullVoiceV5】
+    this.personal?.dispose(); // 【Final:items】
     this.placer?.dispose();
     this.placer = null;
     this.mover?.dispose(); // 【Phase 4B】route / movement state

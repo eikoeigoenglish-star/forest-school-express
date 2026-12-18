@@ -36,17 +36,27 @@ export const ART_BG = Object.freeze([254, 254, 254]);
 const art = (crop, zoom, focus) => Object.freeze({ crop: Object.freeze(crop), zoom, focus: Object.freeze(focus) });
 
 /**
- * 敵（難易度ごとに 1 種類）。score = 正解時の加算（＝撃破した通常淑ッカー換算の人数）、damage = 不正解時のライフ減少
+ * 敵（難易度ごとに 1 種類）
+ *   score       … 正解時のスコア加算
+ *   wrongScore  … 不正解時のスコア減点（スコアの下限は 0）
+ *   damage      … 不正解時のライフ減少（ライフの下限は 0。0 で GAME OVER）
+ *   defeatCount … 撃破人数換算（正解時に加算。スコアとは別に数え、不正解でも減らさない）
  *   kind：normal（淑ッカー戦闘員）/ elite（エリート）/ boss（怪人）。演出・撃破音の種類
  *   名称（2026-12-18 変更）：淑ッカー戦闘員1人・2人・3人・エリート淑ッカー戦闘員（旧：淑ッカー1人・2人・3人・エリート淑ッカー）
+ * 【Final:balance】ルール v2（2026-12-19 確定パラメーター）。強い敵ほど報酬もリスクも大きい
+ *   旧（ルール v1）：score = damage = 1 / 2 / 3 / 5 / 10（スコア = 撃破人数換算）、不正解の減点なし、怪人デミュールへの不正解は即 GAME OVER（instantGameOver）
+ *   想定正解率（設計上の仮定。出現確率には使わない）：EASY 99% / NORMAL 80% / HARD 50% / EXPERT 30% / EXTREME 25%
  */
 export const ENEMIES = Object.freeze([
-  Object.freeze({ id: 'shukker-1', tier: 'EASY', name: '淑ッカー戦闘員1人', score: 1, damage: 1, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-1.webp', defeatSe: 'defeatShukker', art: art([150, 40, 840, 1520], 1, [50, 100]) }),
-  Object.freeze({ id: 'shukker-2', tier: 'NORMAL', name: '淑ッカー戦闘員2人', score: 2, damage: 2, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-2.webp', defeatSe: 'defeatShukker', art: art([395, 62, 1263, 940], 1, [50, 100]) }),
-  Object.freeze({ id: 'shukker-3', tier: 'HARD', name: '淑ッカー戦闘員3人', score: 3, damage: 3, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-3.webp', defeatSe: 'defeatShukker', art: art([300, 80, 1686, 1165], 1.14, [60, 0]) }),
-  Object.freeze({ id: 'elite-shukker', tier: 'EXPERT', name: 'エリート淑ッカー戦闘員', score: 5, damage: 5, kind: 'elite', image: 'media/games/demure-breaker/img/elite-shukker.webp', defeatSe: 'defeatElite', art: art([110, 10, 894, 1530], 1.12, [50, 0]) }),
-  Object.freeze({ id: 'kaijin-demure', tier: 'EXTREME', name: '怪人デミュール', score: 10, damage: 10, kind: 'boss', image: 'media/games/demure-breaker/img/kaijin-demure.webp', defeatSe: 'defeatDemure', instantGameOver: true, art: art([40, 0, 967, 1530], 1.2, [50, 0]) }),
+  Object.freeze({ id: 'shukker-1', tier: 'EASY', name: '淑ッカー戦闘員1人', score: 1, wrongScore: 1, damage: 1, defeatCount: 1, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-1.webp', defeatSe: 'defeatShukker', art: art([150, 40, 840, 1520], 1, [50, 100]) }),
+  Object.freeze({ id: 'shukker-2', tier: 'NORMAL', name: '淑ッカー戦闘員2人', score: 2, wrongScore: 1, damage: 2, defeatCount: 2, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-2.webp', defeatSe: 'defeatShukker', art: art([395, 62, 1263, 940], 1, [50, 100]) }),
+  Object.freeze({ id: 'shukker-3', tier: 'HARD', name: '淑ッカー戦闘員3人', score: 5, wrongScore: 2, damage: 3, defeatCount: 3, kind: 'normal', image: 'media/games/demure-breaker/img/shukker-3.webp', defeatSe: 'defeatShukker', art: art([300, 80, 1686, 1165], 1.14, [60, 0]) }),
+  Object.freeze({ id: 'elite-shukker', tier: 'EXPERT', name: 'エリート淑ッカー戦闘員', score: 10, wrongScore: 3, damage: 5, defeatCount: 5, kind: 'elite', image: 'media/games/demure-breaker/img/elite-shukker.webp', defeatSe: 'defeatElite', art: art([110, 10, 894, 1530], 1.12, [50, 0]) }),
+  Object.freeze({ id: 'kaijin-demure', tier: 'EXTREME', name: '怪人デミュール', score: 20, wrongScore: 6, damage: 7, defeatCount: 10, kind: 'boss', image: 'media/games/demure-breaker/img/kaijin-demure.webp', defeatSe: 'defeatDemure', art: art([40, 0, 967, 1530], 1.2, [50, 0]) }),
 ]);
+
+/** 【Final:balance】スコア体系のルールバージョン（記録を分ける。v1 = 旧ルール・v2 = 2026-12-19 の新ルール） */
+export const RULE_VERSION = 2;
 
 /**
  * 適応型難易度

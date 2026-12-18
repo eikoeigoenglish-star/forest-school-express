@@ -12,6 +12,8 @@
  *   締め切りを過ぎた後の解答は受け付けない（スコアは増えない）。1 問に 2 回は答えられない（連打・二重クリック）。
  * 出題：選んだ敵の難易度の問題だけ。未出題を優先 → 全部出したらその難易度の履歴を空にして再出題（直前と同じ問題は避ける）。
  *   選択肢は毎回並べ替える（正誤は元の記号 A〜D で判定するので並べ替えでずれない）。
+ * 【Final:balance】ルール v2：正解 = スコア +score・撃破人数換算 +defeatCount／不正解 = スコア -wrongScore（下限 0）・ライフ -damage（下限 0）。
+ *   ライフ 0 で GAME OVER（怪人デミュールも同じ。即 GAME OVER はなくした）。撃破人数換算は不正解でも減らさない。
  */
 import { DB_RULES, TIERS, ENEMIES, DIFFICULTY, SPAWN, enemyByTier, tierIndex } from './config.js';
 
@@ -103,6 +105,8 @@ export class DemureBreakerGame {
     this.wrong = 0;
     this.damageTaken = 0;
     this.defeated = Object.fromEntries(ENEMIES.map((e) => [e.id, 0]));
+    this.defeatCount = 0; // 【Final:balance】撃破人数換算（正解のたびに enemy.defeatCount。スコアとは別）
+    this.scoreLost = 0; // 【Final:balance】不正解で実際に減ったスコアの合計（下限 0 で切った後）
     this.asked = Object.fromEntries(TIERS.map((t) => [t, new Set()]));
     this.lastQuestionId = null;
     this.cards = [];
@@ -193,7 +197,8 @@ export class DemureBreakerGame {
 
   /**
    * 解答（quiz のときだけ・1 問 1 回・締め切り前だけ）。key = 元の記号 A〜D（並べ替え後の表示位置ではない）
-   * 戻り値：{ accepted: false, why } または { accepted: true, correct, correctKey, enemy, scoreDelta, damage, life, score, gameOver, unlocked, demoted }
+   * 戻り値：{ accepted: false, why } または { accepted: true, correct, correctKey, enemy, scoreDelta, scorePenalty, damage, defeatDelta, defeatCount, life, score, gameOver, unlocked, demoted }
+   *   【Final:balance】scoreDelta：スコアの増減（正解 +score／不正解 -実際に減った分）。scorePenalty：不正解の減点（表の値 wrongScore）
    */
   answer(key) {
     if (this.phase !== 'quiz' || !this.current || this.current.answered) return { accepted: false, why: this.phase === 'over' ? 'over' : 'not-quiz' };
@@ -203,7 +208,7 @@ export class DemureBreakerGame {
     const enemy = c.enemy;
     const ok = key === c.question.answer;
     const ti = tierIndex(enemy.tier);
-    const res = { accepted: true, correct: ok, key, correctKey: c.question.answer, enemy, questionId: c.question.id, scoreDelta: 0, damage: 0, unlocked: null, demoted: null, gameOver: false };
+    const res = { accepted: true, correct: ok, key, correctKey: c.question.answer, enemy, questionId: c.question.id, scoreDelta: 0, scorePenalty: 0, damage: 0, defeatDelta: 0, unlocked: null, demoted: null, gameOver: false };
     if (ok) {
       this.score += enemy.score;
       res.scoreDelta = enemy.score;
@@ -211,6 +216,8 @@ export class DemureBreakerGame {
       this.combo++;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
       this.defeated[enemy.id]++;
+      this.defeatCount += enemy.defeatCount ?? 0; // 【Final:balance】撃破人数換算
+      res.defeatDelta = enemy.defeatCount ?? 0;
       this.wrongStreak = 0;
       // 解禁：今の最高難易度の敵に unlock[maxTier] 回正解 → 1 段階上
       const need = this.diff.unlock[this.maxTier];
@@ -224,8 +231,14 @@ export class DemureBreakerGame {
         }
       }
     } else {
-      res.damage = enemy.damage; // 表のとおり（-1 / -2 / -3 / -5 / -10）
-      this.life = enemy.instantGameOver ? 0 : Math.max(0, this.life - enemy.damage); // 怪人デミュールへの不正解は即ゲームオーバー
+      res.damage = enemy.damage; // 表のとおり（ライフ -1 / -2 / -3 / -5 / -7）
+      // 【Final:balance】旧：this.life = enemy.instantGameOver ? 0 : Math.max(0, this.life - enemy.damage)（怪人デミュールへの不正解は即ゲームオーバー）
+      this.life = Math.max(0, this.life - enemy.damage);
+      const lost = Math.min(this.score, enemy.wrongScore ?? 0); // スコアの減点（-1 / -1 / -2 / -3 / -6。下限 0）
+      this.score -= lost;
+      this.scoreLost += lost;
+      res.scorePenalty = enemy.wrongScore ?? 0;
+      res.scoreDelta = lost ? -lost : 0; // 下限で減らなかったときは 0（-0 にしない）
       this.damageTaken += enemy.damage;
       this.wrong++;
       this.combo = 0;
@@ -243,6 +256,7 @@ export class DemureBreakerGame {
     }
     res.life = this.life;
     res.score = this.score;
+    res.defeatCount = this.defeatCount;
     res.maxTier = TIERS[this.maxTier];
     this.log.push({ round: this.round, q: c.question.id, tier: enemy.tier, key, ok, life: this.life, score: this.score, ms: Math.round(this.now() - (this.startedAt ?? 0)) });
     this.phase = 'feedback';
@@ -276,6 +290,8 @@ export class DemureBreakerGame {
       accuracy: answered ? Math.round((this.correct / answered) * 1000) / 10 : 0,
       maxCombo: this.maxCombo,
       defeated: { ...this.defeated },
+      defeatCount: this.defeatCount, // 【Final:balance】撃破人数換算
+      scoreLost: this.scoreLost,
       life: this.life,
       perfect: this.reason === 'timeup' && this.damageTaken === 0,
       elapsedMs: this.startedAt == null ? 0 : Math.round((this.endedAt ?? this.now()) - this.startedAt),
@@ -288,6 +304,7 @@ export class DemureBreakerGame {
       reason: this.reason,
       life: this.life,
       score: this.score,
+      defeatCount: this.defeatCount, // 【Final:balance】
       remainingMs: Math.round(this.remainingMs()),
       maxTier: TIERS[this.maxTier],
       towardUnlock: this.towardUnlock,

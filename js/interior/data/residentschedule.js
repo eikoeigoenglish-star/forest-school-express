@@ -33,7 +33,7 @@ export const SCHEDULE_RESIDENTS = [
 
 export const RESIDENT_SCHEDULES = {
   train: {
-    source: { file: "data/residents/dht_express_resident_schedule_train_v5.tsv", sha256: "08ee569b90a2cd9253b8343766ca498efd50e559292a345f02f9c91c9df25c13", rows: 387 },
+    source: { file: "data/residents/dht_express_resident_schedule_train_v5.tsv", sha256: "cec78ba38150242795f9feab04672f194c29fdf9389b9c20b372b31ba28068d5", rows: 387 },
     rooms: ["Room1","Room2","Room3"],
     locations: ["Room1","Room2","Room3","Corridor","View Room","Dining & Lounge"],
     entries: [
@@ -120,7 +120,7 @@ export const RESIDENT_SCHEDULES = {
       {"id":"monkey","start":1170,"end":1200,"location":"Room2","locked":false,"sleeping":false,"dialogue":"Yさんが書いた「弩変態」、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のお誕生日にプレゼントしようよ！","note":"遊び","row":82},
       {"id":"monkey","start":1200,"end":1215,"location":"Room1","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、遊びに来たよ！ ベッドに座って待ってていい？","note":"【新規イベント】リンさんのRoom1へ遊びに行く・前半","row":83},
       {"id":"monkey","start":1215,"end":1230,"location":"Room1","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のベッド、よく弾むね！ Sさんも呼んできていい？","note":"【新規イベント】リンさんのRoom1へ遊びに行く・後半","row":84},
-      {"id":"monkey","start":1230,"end":1260,"location":"Room2","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生は今度は緑色のスムージーをもらうんだって。今日はいっぱい愛情をもらえてよかったね！","note":"就寝準備","row":85},
+      {"id":"monkey","start":1230,"end":1260,"location":"Room2","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生は今度は青色のスムージーをもらうんだって。今日はいっぱい愛情をもらえてよかったね！","note":"就寝準備","row":85},
       {"id":"monkey","start":1260,"end":1320,"location":"Room2","locked":false,"sleeping":false,"dialogue":"Sさん、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のお家に北木石を届ける時、一緒に来てくれる？ 大きすぎて一人じゃ運べないんだよ。","note":"Sさんと雑談・リンさんいじり","row":86},
       {"id":"monkey","start":1320,"end":1350,"location":"Room2","locked":false,"sleeping":false,"dialogue":"Aさんはお昼まで寝てたのに、まだ眠くならないのかな。自分はもう眠いよ。","note":"眠気","row":87},
       {"id":"monkey","start":1350,"end":1380,"location":"Room2","locked":false,"sleeping":false,"dialogue":"明日はYさんにバナナの絵を描いてもらおうかな。掛け軸にしたいな。","note":"明日の楽しみ","row":88},
@@ -427,7 +427,7 @@ export const RESIDENT_SCHEDULES = {
     ],
   },
   ship: {
-    source: { file: "data/residents/dht_express_resident_schedule_ship_v5.tsv", sha256: "533b9e7e54562a07ae52c2cd0ccf90662b2373db52ee2fef1730a01f4901f565", rows: 388 },
+    source: { file: "data/residents/dht_express_resident_schedule_ship_v5.tsv", sha256: "9f7d5fc7ac0e22c5b4c86ed1924a3c22f919ece6e392768639e050bd1441b1bc", rows: 388 },
     rooms: ["Room1","Room2","Room3","Room4"],
     locations: ["Room1","Room2","Room3","Room4","Aft Observation Deck","View Room","Dining & Lounge"],
     entries: [
@@ -514,7 +514,7 @@ export const RESIDENT_SCHEDULES = {
       {"id":"monkey","start":1170,"end":1200,"location":"Room2","locked":false,"sleeping":false,"dialogue":"Yさんが書いた「弩変態」、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のお誕生日にプレゼントしようよ！","note":"遊び","row":82},
       {"id":"monkey","start":1200,"end":1215,"location":"Room1","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、遊びに来たよ！ ベッドに座って待ってていい？","note":"【新規イベント】リンさんのRoom1へ遊びに行く・前半","row":83},
       {"id":"monkey","start":1215,"end":1230,"location":"Room1","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のベッド、よく弾むね！ Sさんも呼んできていい？","note":"【新規イベント】リンさんのRoom1へ遊びに行く・後半","row":84},
-      {"id":"monkey","start":1230,"end":1260,"location":"Room2","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生は今度は緑色のスムージーをもらうんだって。今日はいっぱい愛情をもらえてよかったね！","note":"就寝準備","row":85},
+      {"id":"monkey","start":1230,"end":1260,"location":"Room2","locked":false,"sleeping":false,"dialogue":"⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生は今度は青色のスムージーをもらうんだって。今日はいっぱい愛情をもらえてよかったね！","note":"就寝準備","row":85},
       {"id":"monkey","start":1260,"end":1320,"location":"Room2","locked":false,"sleeping":false,"dialogue":"Sさん、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のお家に北木石を届ける時、一緒に来てくれる？ 大きすぎて一人じゃ運べないんだよ。","note":"Sさんと雑談・リンさんいじり","row":86},
       {"id":"monkey","start":1320,"end":1350,"location":"Room2","locked":false,"sleeping":false,"dialogue":"Aさんはお昼まで寝てたのに、まだ眠くならないのかな。自分はもう眠いよ。","note":"眠気","row":87},
       {"id":"monkey","start":1350,"end":1380,"location":"Room2","locked":false,"sleeping":false,"dialogue":"明日はYさんにバナナの絵を描いてもらおうかな。掛け軸にしたいな。","note":"明日の楽しみ","row":88},

@@ -167,7 +167,8 @@ async def run(browser, kind):
     await pg.wait_for_function("!!DHT.collection", timeout=60000)
     await P.ev(PAD)
     # 他の保存データ（独立性の確認用）
-    await P.ev("(() => { localStorage.setItem('forestSchoolExpress.demureBreaker.records.v1', JSON.stringify({ version: 1, stages: { 'japan-geography': { highScore: 7, maxCombo: 3, playCount: 2, perfectRuns: 0 } } })); })()")
+    # 【Final:balance】記録はルール v2 のキー（旧：records.v1・version 1）
+    await P.ev("(() => { localStorage.setItem('forestSchoolExpress.demureBreaker.records.v2', JSON.stringify({ version: 2, ruleVersion: 2, stages: { 'japan-geography': { highScore: 7, maxCombo: 3, playCount: 2, perfectRuns: 0 } } })); })()")
     await P.board(kind)
     other0 = await P.ev("(() => ({ audio: localStorage.getItem('forestSchoolExpress.audioSettings.v1'), dohentai: localStorage.getItem('dht.dohentai.lastGood.v1') }))()")
     # ---------------- Phase 3：ニュース ----------------
@@ -202,7 +203,7 @@ async def run(browser, kind):
     expect(tag, g1b[0] == g0 and not g1b[1] and g1b[2] == 'collection', 'リセット：Esc / キャンセルでも何も変えない（画面もそのまま）', g1b)
     await tap(P, '#holo-portal [data-act="coll-reset"]')
     await tap(P, '#holo-portal [data-act="confirm-ok"]')
-    after = await P.ev("(() => { const s = DHT.collection.summary(); return { got: s.got, total: s.total, shown: document.querySelector('#holo-portal [data-coll=\"total\"]').textContent.replace(/\\s+/g, ' '), bars: [...document.querySelectorAll('#holo-portal .coll__bar i')].map((i) => i.style.width), chars: [...document.querySelectorAll('#holo-portal .coll__cnum b')].map((b) => b.textContent), ls: localStorage.getItem('forestSchoolExpress.dialogueCollection.v1'), rec: localStorage.getItem('forestSchoolExpress.demureBreaker.records.v1'), audio: localStorage.getItem('forestSchoolExpress.audioSettings.v1'), dohentai: localStorage.getItem('dht.dohentai.lastGood.v1') }; })()")
+    after = await P.ev("(() => { const s = DHT.collection.summary(); return { got: s.got, total: s.total, shown: document.querySelector('#holo-portal [data-coll=\"total\"]').textContent.replace(/\\s+/g, ' '), bars: [...document.querySelectorAll('#holo-portal .coll__bar i')].map((i) => i.style.width), chars: [...document.querySelectorAll('#holo-portal .coll__cnum b')].map((b) => b.textContent), ls: localStorage.getItem('forestSchoolExpress.dialogueCollection.v1'), rec: localStorage.getItem('forestSchoolExpress.demureBreaker.records.v2'), audio: localStorage.getItem('forestSchoolExpress.audioSettings.v1'), dohentai: localStorage.getItem('dht.dohentai.lastGood.v1') }; })()")
     expect(tag, after['got'] == 0 and after['total'] == 365 and after['shown'].replace(' ', '').startswith('0/365') and all(w == '0%' for w in after['bars']) and all(c == '0' for c in after['chars']), 'リセット：OK → 全体・キャラクター別の取得数・達成率・バーが 0（総数 365 は同じ）', after)
     expect(tag, after['ls'] is None and '"highScore":7' in (after['rec'] or '') and after['audio'] == other0['audio'] and after['dohentai'] == other0['dohentai'], 'リセット：会話の取得履歴のキーだけ消える（ハイスコア・音量設定・DOHENTAI のキャッシュは同じ）', after)
     await shot(P, f'{tag}_collection_after_reset')
@@ -359,14 +360,15 @@ async def run(browser, kind):
     await pg.wait_for_function("DHT.portal.game.game && DHT.portal.game.game.phase === 'select'", timeout=10000)
     r0 = await P.ev(GSNAP)
     expect(tag, r0['game']['life'] == 10 and r0['game']['score'] == 0 and r0['game']['maxTier'] == 'NORMAL' and r0['game']['remainingMs'] > 99000 and all(v == 0 for v in r0['game']['asked'].values()), 'RETRY：ライフ・スコア・時間・解禁状況・出題履歴を初期化', r0['game'])
-    await P.ev("(() => { const ui = DHT.portal.game; const g = ui.game; g.cards = [0, 1, 2].map((i) => ({ slot: i, enemy: i === 2 ? window.__dbBoss : g.cards[i].enemy })); ui._renderBattle(); })()")
+    # 【Final:balance】怪人への不正解は即 GAME OVER ではなくライフ -7 → ライフ 7 から 0 にして GAME OVER を確かめる（旧：ライフ 10 のまま即 GAME OVER）
+    await P.ev("(() => { const ui = DHT.portal.game; const g = ui.game; g.life = 7; g.cards = [0, 1, 2].map((i) => ({ slot: i, enemy: i === 2 ? window.__dbBoss : g.cards[i].enemy })); ui._renderBattle(); })()")
     await tap(P, '#demure-breaker [data-act="card"][data-slot="2"]')
     q4 = await P.ev(GSNAP)
     wk = [k for k in ['A', 'B', 'C', 'D'] if k != q4['game']['current']['answer']][0]
     await tap(P, f'#demure-breaker [data-act="answer"][data-key="{wk}"]', 100)
     await pg.wait_for_function("DHT.portal.game.screen === 'result'", timeout=8000)
     go = await P.ev(GSNAP)
-    expect(tag, go['result']['reason'] == 'gameover' and go['result']['life'] == 0 and any(x.get('id') == 'gameOver' for x in go['audio']['log']), '怪人デミュールに不正解 → 即 GAME OVER・ゲームオーバー.wav', go['result'])
+    expect(tag, go['result']['reason'] == 'gameover' and go['result']['life'] == 0 and any(x.get('id') == 'gameOver' for x in go['audio']['log']), '怪人デミュールに不正解（ライフ 7 → 0）→ GAME OVER・ゲームオーバー.wav', go['result'])
     await shot(P, f'{tag}_game_result_gameover')
     # 途中退出：プレイ中に ✕ → ステージ選択（記録しない）→ EXIT GAME → 車内の BGM へ
     await tap(P, '#demure-breaker [data-act="retry"]', 300)
@@ -380,7 +382,7 @@ async def run(browser, kind):
     box = await pg.locator('#demure-breaker [data-hold="all"]').bounding_box()
     await pg.mouse.move(box['x'] + 20, box['y'] + box['height'] / 2); await pg.mouse.down(); await pg.wait_for_timeout(2400); await pg.mouse.up()
     await tap(P, '#demure-breaker [data-act="confirm-ok"]')
-    rz = await P.ev("(() => ({ rec: localStorage.getItem('forestSchoolExpress.demureBreaker.records.v1'), audio: localStorage.getItem('forestSchoolExpress.audioSettings.v1'), coll: DHT.collection.summary().total }))()")
+    rz = await P.ev("(() => ({ rec: localStorage.getItem('forestSchoolExpress.demureBreaker.records.v2'), audio: localStorage.getItem('forestSchoolExpress.audioSettings.v1'), coll: DHT.collection.summary().total }))()")
     expect(tag, rz['rec'] is None and rz['audio'] == other0['audio'] and rz['coll'] == 365, '全ステージの記録のリセット：ゲームの記録だけ消える', rz)
     await tap(P, '#demure-breaker [data-act="stage-select"]')
     await tap(P, '#demure-breaker [data-act="exit"]', 900)

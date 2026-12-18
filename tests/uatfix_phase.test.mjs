@@ -158,7 +158,7 @@ test('再収録 29 本：人物・時刻・場所・表示セリフ（確定原�
 
 test('差し替えた旧音声：manifest とファイルは残し、どの区間からも引かれない（superseded_by）。ほかの音声は無変更', () => {
   const sup = Object.entries(manifest).filter(([, e]) => 'superseded_by' in e);
-  assert.equal(sup.length, 26 + 1 + 1 + 5 + 1 + 1); // 【DemureBreaker】+ リンさん 21:00 の旧音声 Rin_2100_r038（旧：26 + 1 + 1 + 5 + 1）。 【UATFix4】+ M 05:30 の旧音声 M_0530_r341（旧：26 + 1 + 1 + 5）。 【Collection】+ C の船の「甲板」版・Rin 07:00・D 14:30・M 13:30・S 20:00 の旧音声（旧：26 + 1 + 1）。 【UATFix3】+ S 10:15 の旧音声 S_1015_r099（旧：26 + 1）。 再収録で差し替え 22（Rin 13:00 の既存音声を含む）+ 削除した行 4（M 七尾城・松本城・Dさん・旧 M 19:30 は差し替え）。【UATFix2】+ S 14:00 の旧音声 S_1400_r107（旧：26）
+  assert.equal(sup.length, 26 + 1 + 1 + 5 + 1 + 1 + 1); // 【Final:voice】+ C 20:30 の旧音声 C_2030_r079（旧：26 + 1 + 1 + 5 + 1 + 1）。 【DemureBreaker】+ リンさん 21:00 の旧音声 Rin_2100_r038（旧：26 + 1 + 1 + 5 + 1）。 【UATFix4】+ M 05:30 の旧音声 M_0530_r341（旧：26 + 1 + 1 + 5）。 【Collection】+ C の船の「甲板」版・Rin 07:00・D 14:30・M 13:30・S 20:00 の旧音声（旧：26 + 1 + 1）。 【UATFix3】+ S 10:15 の旧音声 S_1015_r099（旧：26 + 1）。 再収録で差し替え 22（Rin 13:00 の既存音声を含む）+ 削除した行 4（M 七尾城・松本城・Dさん・旧 M 19:30 は差し替え）。【UATFix2】+ S 14:00 の旧音声 S_1400_r107（旧：26）
   const used = new Set();
   for (const v of VEH) for (let m = 0; m < 1440; m++) for (const s of getAllResidentStates(m, v)) { const k = cat.resolve(s, v); if (k) used.add(k); }
   for (const [k, e] of sup) {

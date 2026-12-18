@@ -1,7 +1,9 @@
 /**
  * games/demurebreaker/records.js — 【DemureBreaker】ステージごとのプレイ記録（localStorage・列車 / 船で共通）
  * ---------------------------------------------------------------------------
- * キー：forestSchoolExpress.demureBreaker.records.v1 = { version: 1, stages: { [stageId]: { highScore, maxCombo, playCount, perfectRuns, updatedAt } } }
+ * キー：forestSchoolExpress.demureBreaker.records.v2 = { version: 2, ruleVersion: 2, stages: { [stageId]: { highScore, maxCombo, playCount, perfectRuns, updatedAt } } }
+ *   【Final:balance】ルール v2（2026-12-19 のスコア体系）から新しいキーに分けた。旧ルールの記録（records.v1）とはスコアの意味が違うので混ぜない。
+ *   旧キー（LEGACY_RECORDS_STORAGE_KEY）は読みも書きも消しもしない（記録リセットでも残す）
  *   stageId をキーにするので、ステージを足しても既存の記録は消えない（知らない stageId の記録もそのまま残す）。
  *   HIGH SCORE … 最高スコア / MAX COMBO … 最大連続正解数 / PLAY COUNT … 最後まで遊んだ回数（TIME UP・GAME OVER。途中退出は数えない）
  *   PERFECT RUN … ライフを一度も失わずに時間切れまで到達した回数
@@ -9,7 +11,10 @@
  *   壊れたデータは消さずに `${key}.corrupt` へ退避してから空の記録で始める。
  * リセットはこのキーの中だけ（DIALOGUE COLLECTION・音声設定・DOHENTAI カウンターなどほかの保存データには触れない）。
  */
-export const RECORDS_STORAGE_KEY = 'forestSchoolExpress.demureBreaker.records.v1';
+// 【Final:balance】旧：'forestSchoolExpress.demureBreaker.records.v1'（ルール v1 の記録。そのまま残す）
+export const RECORDS_STORAGE_KEY = 'forestSchoolExpress.demureBreaker.records.v2';
+export const LEGACY_RECORDS_STORAGE_KEY = 'forestSchoolExpress.demureBreaker.records.v1';
+export const RECORDS_RULE_VERSION = 2; // config.js の RULE_VERSION と同じ（テストで確認）
 
 const EMPTY = Object.freeze({ highScore: 0, maxCombo: 0, playCount: 0, perfectRuns: 0, updatedAt: null });
 const nonNeg = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0);
@@ -42,6 +47,7 @@ export class RecordStore {
       if (raw == null) return;
       const v = JSON.parse(raw);
       if (!v || typeof v !== 'object' || !v.stages || typeof v.stages !== 'object' || Array.isArray(v.stages)) throw new Error('invalid records');
+      if (v.ruleVersion != null && v.ruleVersion !== RECORDS_RULE_VERSION) throw new Error(`rule version ${v.ruleVersion}`); // 別ルールの記録は混ぜない（退避して空で始める）
       for (const [id, r] of Object.entries(v.stages)) {
         if (!id || !r || typeof r !== 'object') continue;
         this.stages[id] = { highScore: nonNeg(r.highScore), maxCombo: nonNeg(r.maxCombo), playCount: nonNeg(r.playCount), perfectRuns: nonNeg(r.perfectRuns), updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : null };
@@ -59,7 +65,7 @@ export class RecordStore {
   _save() {
     if (!this.storage) return false;
     try {
-      if (Object.keys(this.stages).length) this.storage.setItem(this.key, JSON.stringify({ version: 1, stages: this.stages }));
+      if (Object.keys(this.stages).length) this.storage.setItem(this.key, JSON.stringify({ version: 2, ruleVersion: RECORDS_RULE_VERSION, stages: this.stages }));
       else this.storage.removeItem(this.key);
       this.saveError = null;
       return true;

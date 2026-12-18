@@ -51,7 +51,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const VIEW_TITLES = { menu: '車内エンタメ', ranking: 'DOHENTAI RANKING', radio: '旅人ラジオ', game: 'ゲーム', collection: 'DIALOGUE COLLECTION', 'collection-char': 'DIALOGUE COLLECTION', time: 'TIME SETTINGS' }; // 【Collection】
 const VIEW_EN = { menu: 'ONBOARD ENTERTAINMENT', ranking: 'RANKING', radio: 'TRAVELER RADIO', game: 'GAMES', collection: '会話コレクション', 'collection-char': '会話コレクション', time: '車内・船内の時刻' }; // 【Collection】
 /** 【Collection】1 つ前の画面（「戻る」・Esc）。書いていない画面は総合メニューへ */
-const VIEW_PARENT = { 'collection-char': 'collection' };
+const VIEW_PARENT = { 'collection-char': 'collection', 'collection-special': 'collection' }; // 【Final:special】限定会話の一覧 → コレクション
+// 【Final:special】限定会話の一覧の画面（題名は通常の会話の一覧と同じ）
+VIEW_TITLES['collection-special'] = 'DIALOGUE COLLECTION';
+VIEW_EN['collection-special'] = '会話コレクション';
+const SUBVIEWS = new Set(['collection-char', 'collection-special']); // 「戻る」でコレクションへ戻る画面・音声を止めない画面
 /** 【Collection】場所の表示名 */
 const PLACE = { Room1: 'Room 1', Room2: 'Room 2', Room3: 'Room 3', Room4: 'Room 4', Corridor: 'Corridor', 'View Room': 'View Room', 'Dining & Lounge': 'Dining & Lounge', 'Aft Observation Deck': 'Aft Observation Deck' };
 
@@ -68,6 +72,7 @@ export class HologramPortal {
     this.timeControl = opts.timeControl ?? null; // 【Collection】
     this.getVehicle = opts.getVehicle ?? (() => null); // 【Collection】
     this.collChar = null; // 【Collection】一覧を開いているキャラクター
+    this.collSpecial = null; // 【Final:special】一覧を開いている限定イベント
     this._tick = null; // 【Collection】時計・再生状態の更新（画面を開いている間だけ）
     this.config = { menu: PORTAL_MENU, promotion: PROMOTION_VIDEO, radio: RADIO_EPISODES, games: GAMES, ...(opts.config ?? {}) };
     this.now = opts.now ?? (() => new Date());
@@ -300,7 +305,7 @@ export class HologramPortal {
     this._hideConfirm(); // 【DemureBreaker】
     if (this.modal) this._closeMedia();
     if (view !== 'ranking') this._hideRanking();
-    if (view !== 'collection-char') this._stopVoice('view-change'); // 【Collection】一覧を離れたら音声を止める
+    if (!SUBVIEWS.has(view)) this._stopVoice('view-change'); // 【Collection】一覧を離れたら音声を止める【Final:special】限定会話の一覧も（旧：view !== 'collection-char'）
     this._stopTick();
     this.view = view;
     this.$root.dataset.view = view;
@@ -308,8 +313,8 @@ export class HologramPortal {
     this.$en.textContent = VIEW_EN[view] ?? '';
     const back = this.$frame.querySelector('.portal__bar .portal__back');
     back.hidden = view === 'menu';
-    back.querySelector('span').textContent = view === 'collection-char' ? 'コレクション' : 'メニュー'; // 【Collection】
-    back.setAttribute('aria-label', view === 'collection-char' ? 'DIALOGUE COLLECTION へ戻る' : '総合メニューへ戻る');
+    back.querySelector('span').textContent = SUBVIEWS.has(view) ? 'コレクション' : 'メニュー'; // 【Collection】【Final:special】旧：view === 'collection-char'
+    back.setAttribute('aria-label', SUBVIEWS.has(view) ? 'DIALOGUE COLLECTION へ戻る' : '総合メニューへ戻る');
     if (view === 'ranking') return this._showRanking();
     this.$frame.hidden = false;
     if (view === 'menu') this._renderMenu();
@@ -317,6 +322,7 @@ export class HologramPortal {
     else if (view === 'game') this._renderGameList();
     else if (view === 'collection') this._renderCollection(); // 【Collection】
     else if (view === 'collection-char') this._renderCollectionChar();
+    else if (view === 'collection-special') this._renderCollectionSpecial(); // 【Final:special】
     else if (view === 'time') this._renderTime();
     this._focusFirst();
   }
@@ -434,6 +440,7 @@ export class HologramPortal {
           </button></li>`,
         )
         .join('')}</ul>
+      ${this._specialSection(c)}
       <div class="coll__reset">
         <p class="coll__msg" data-coll="msg" role="status" aria-live="polite"></p>
         <button type="button" class="coll__resetbtn" data-act="coll-reset">取得履歴をリセット</button>
@@ -529,6 +536,63 @@ export class HologramPortal {
     }
   }
   /* 【DemureBreaker:end】 */
+
+  /* 【Final:special】SPECIAL DIALOGUES（限定会話）。通常会話の達成率・取得履歴とは別。公開判定は実時間（this.now()）と台帳の publishAt だけ
+   *   公開前：イベント名・会話の数・公開日時だけ（字幕・音声・キャラクターは出さない）／公開後：一覧を開いて字幕を読み、音声を再生できる */
+  _specialView(c = this.getCollection()) {
+    const L = c?.special;
+    return L && L.events.length ? L.publicView(this.now().getTime()) : null;
+  }
+
+  _specialSection(c) {
+    const list = this._specialView(c);
+    if (!list) return '';
+    return `<section class="coll__special" aria-label="SPECIAL DIALOGUES（限定会話）" data-coll="special">
+        <h3 class="coll__sptitle">SPECIAL DIALOGUES<small>限定会話</small></h3>
+        <p class="coll__splead">イベント期間の限定会話は、公開日時（翌日 0:00）を過ぎるといつでも聞けます。通常会話の達成率には含みません。</p>
+        <ul class="coll__spevents" role="list">${list
+          .map((e) =>
+            e.published
+              ? `<li><button type="button" class="coll__spevent is-open" data-item="special" data-event="${esc(e.eventId)}" aria-label="${esc(`${e.name}の限定会話 ${e.count} 件を開く`)}">
+                  <span class="coll__spname"><b>${esc(e.name)}</b><small>${esc(e.nameEn ?? '')}</small></span>
+                  <span class="coll__spmeta">${e.count} 件<em>公開中</em></span></button></li>`
+              : `<li><div class="coll__spevent is-locked" data-event="${esc(e.eventId)}" aria-label="${esc(`${e.name}の限定会話（${e.publishLabel} 公開）`)}">
+                  <span class="coll__spname">${ICONS.lock}<b>${esc(e.name)}</b></span>
+                  <span class="coll__spmeta">${e.count} 件<em>${esc(e.publishLabel)} 公開</em></span></div></li>`,
+          )
+          .join('')}</ul>
+      </section>`;
+  }
+
+  openCollectionSpecial(eventId) {
+    if (!this.isOpen || !this.getCollection()?.special?.dialoguesFor(eventId, this.now().getTime())) return false;
+    this.collSpecial = eventId;
+    this._show('collection-special');
+    return true;
+  }
+
+  _renderCollectionSpecial() {
+    const c = this.getCollection();
+    const L = c?.special;
+    const ev = L?.event(this.collSpecial);
+    const list = ev ? L.dialoguesFor(ev.eventId, this.now().getTime()) : null;
+    if (!list) return this._show('collection'); // 公開前・台帳なし：一覧へは入れない
+    this.$title.textContent = `${ev.name}の限定会話`;
+    this.$body.innerHTML = `<section class="coll coll--special" data-special="${esc(ev.eventId)}">
+      <p class="coll__splead">${esc(ev.startDate === ev.endDate ? ev.startDate : `${ev.startDate}〜${ev.endDate}`)} の限定会話（列車）。${ev.dialogues.length} 件</p>
+      <p class="coll__msg" data-coll="msg" role="status" aria-live="polite"></p>
+      <ol class="coll__list" role="list">${list
+        .map(
+          (d, i) => `<li class="dlg is-got is-special" data-dialogue="${esc(d.id)}">
+              <p class="dlg__time"><span class="dlg__no">${String(i + 1).padStart(2, '0')}</span>${this._face(d.character)}<span class="dlg__who">${esc(this._name(d.character))}</span></p>
+              <p class="dlg__text">${esc(d.text)}</p>
+              <p class="dlg__foot"><button type="button" class="dlg__play" data-act="dlg-play" data-voice="${esc(d.voiceId)}" data-char="${esc(d.character)}" aria-label="音声を再生">${ICONS.play}<span>再生</span></button><small>SPECIAL</small></p>
+            </li>`,
+        )
+        .join('')}</ol>
+    </section>`;
+    this._startTick(() => this._renderPlayState());
+  }
 
   openCollectionChar(charId) {
     if (!this.isOpen || !this.getCollection()) return false;
@@ -894,6 +958,7 @@ export class HologramPortal {
     if (act === 'time-reset') return this._timeReset();
     const item = b.dataset.item;
     if (item === 'char') return this.openCollectionChar(b.dataset.char); // 【Collection】
+    if (item === 'special') return this.openCollectionSpecial(b.dataset.event); // 【Final:special】
     if (item === 'episode') return this.openEpisode(b.dataset.episode);
     if (item === 'game-play') return this.openGame(b.dataset.game); // 【DemureBreaker】
     if (item) return this.select(item);

@@ -313,7 +313,8 @@ test('DOHENTAI RANKING：本体（データ・描画・HTML・CSS）は前の版
   const i = h0.indexOf('<div class="holo-panel"');
   assert.equal(md5(h0.slice(i, h0.indexOf('</div>', i) + 6)), '0b497fea0bcf2f26410f3ca28c381162', '.holo-panel の HTML');
   assert.equal(md5(revertDemure(read('css/style.css')).split('\n').filter((l) => l.includes('holo-panel') || l.includes('holo-in')).join('\n')), '3de482de38e70f6a4b73b2e1696f6645', '.holo-panel の CSS');
-  assert.equal(md5(read('js/interior/data/dohentai.js')), 'a9d10965f0d007b28dea1799da24e25c', 'data/dohentai.js');
+  // 【Final:rankingTotal】2027 の TOTAL（年間の総数 yearTotal）を足したので FINAL の差分を戻して比べる（旧：md5(read('js/interior/data/dohentai.js'))）
+  assert.equal(md5(revertDemure(read('js/interior/data/dohentai.js'))), 'a9d10965f0d007b28dea1799da24e25c', 'data/dohentai.js');
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /holo-panel|holo-in/, 'portal.css はランキングの見た目に触らない（規則なし）');
   // 中身は従来の _openHolo のまま（名前だけ _openRanking）。閉じる → 総合メニューへ
   const t0 = revertDemure(train); // 【DemureBreaker】開いたときは 2027 年（1 行足した）→ 戻した版で従来の中身を確かめる（旧：train をそのまま）

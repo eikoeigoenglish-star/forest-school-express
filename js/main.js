@@ -76,6 +76,7 @@ import * as journeyState from './journeystate.js';
 import * as journeyResidents from './journeyresidents.js';
 import * as calendarMode from './calendarmode.js';
 import * as seasonal from './seasonaltheme.js'; // 【Phase C】季節テーマ（Journey State の date から。Train / Ship の装飾が読む）
+import { setPersonalItemsDate } from './interior/personalitems.js'; // 【Final:items】居室の私物（2027-01-02 以降。同じ effective date）
 import { SnapshotFraming, SNAPSHOT_LAYOUTS } from './snapshotframing.js'; // 【Snapshot】景観ペインの中央に車両を見せる投影のずらし
 import { BoardingHint, createBoardingHintElement } from './boardinghint.js'; // 【UX】止まって乗れる状態が 2 秒続いたら乗車案内
 import { initAudioSystem } from './audio/audiosystem.js'; // 【Voice】フルボイス（設定・manifest・会話ボイス・BGM の状態）
@@ -541,6 +542,7 @@ function applyJourney(j) {
   app.calendar = cal;
   if (seasonal.setSeasonalDate(j.date)) console.info(`[seasonal] ${seasonal.getEffectiveSeasonalTheme()}  date ${j.date ?? 'unknown'}`); // 【Phase C】同じ effective date（?date= ＞ GSS today）
   journeyResidents.setJourneyResidentMode((v) => cal.residentMode[v]); // 住人：train / ship ごとに schedule / absent / prelaunch / newyear
+  setPersonalItemsDate(j.date); // 【Final:items】JST の暦日（?date= ＞ GSS today）。TIME SETTINGS の時刻では変わらない
   ui.setShipAvailable(j.shipAvailable); // MAP HUD の Ship mode button（使えない間は表示しない）
   vehicles.applyJourney(j); // MAP の船モデル・既定の追跡対象
   if (!j.shipAvailable && mode === 'vehicle') ui.setVehicleKind('train');

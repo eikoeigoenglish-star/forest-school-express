@@ -16,6 +16,7 @@ import { BENCH } from '../js/interior/layout.js';
 import { GAMES, gameList, PORTAL_MENU } from '../js/portal/portalconfig.js';
 import { DB_RULES, TIERS, ENEMIES, DIFFICULTY, SPAWN, FEEDBACK_MS, DB_AUDIO, enemyByTier } from '../js/games/demurebreaker/config.js';
 import { DemureBreakerGame, validateQuestions, dealTiers, shuffle } from '../js/games/demurebreaker/engine.js';
+import { revertFinal } from './fixtures/final/revert.mjs'; // 【Final】
 import { RecordStore, RECORDS_STORAGE_KEY } from '../js/games/demurebreaker/records.js';
 import { FakeStorage } from './fixtures/voice/fakes.mjs';
 
@@ -112,7 +113,9 @@ test('Phase 2：2025 / 2026 / 2027 を切り替え。開いたときは 2027（�
   assert.match(arch, /el\('b', 'ct', Y\.total\.toLocaleString\('en-US'\)\)/);
   assert.match(arch, /'COMING SOON'/);
   assert.match(read('css/style.css'), /\.holo-panel__years button\.is-on \{/);
-  assert.equal(md5(read('js/interior/data/dohentai.js')), 'a9d10965f0d007b28dea1799da24e25c', '2027 の取得・集計（data/dohentai.js）は無変更');
+  // 【Final:rankingTotal】2027 の TOTAL のため dohentai.js に年間の総数（yearTotal）を足した（2026-12-19 のご依頼）。FINAL の差分を戻すとこの時点のまま
+  //   旧：md5(read('js/interior/data/dohentai.js'))
+  assert.equal(md5(revertFinal(read('js/interior/data/dohentai.js'))), 'a9d10965f0d007b28dea1799da24e25c', '2027 の取得・集計（data/dohentai.js）は無変更');
 });
 const md5 = (s) => createHash('md5').update(s).digest('hex');
 
@@ -293,18 +296,20 @@ const EXPECTED = {
   'geo-021': ['EXTREME', '庄川'], 'geo-022': ['EXTREME', 'サンゴ礁の隆起'], 'geo-023': ['EXTREME', '万関瀬戸'], 'geo-024': ['EXTREME', 'トンボロ'], 'geo-025': ['EXTREME', '中海・美保湾'],
 };
 
+// 【Final:questions】日本地理は 25 問 → 50 問（2026-12-19 の追加 25 問。各難易度 10 問）。既存 25 問（geo-001〜025）の ID・問題・正答はこの EXPECTED のまま
+//   旧：assert.equal(Q.length, 25)・各難易度 [5, 5, 5, 5, 5]・Q の ID = EXPECTED の 25 件。追加分の検査は tests/final_phase.test.mjs
 test('Phase 6：日本地理の 25 問（各難易度 5 問）。ID 固定・形式の検査・全問の正答（修正した 2 問は理由を記録）', () => {
   assert.deepEqual(validateQuestions(QDATA), []);
   assert.equal(QDATA.stageId, 'japan-geography');
-  assert.equal(Q.length, 25);
-  assert.deepEqual(TIERS.map((t) => Q.filter((q) => q.difficulty === t).length), [5, 5, 5, 5, 5]);
-  assert.deepEqual(Q.map((q) => q.id), Object.keys(EXPECTED));
-  for (const q of Q) {
+  assert.equal(Q.length, 50); // 【Final:questions】旧：25
+  assert.deepEqual(TIERS.map((t) => Q.filter((q) => q.difficulty === t).length), [10, 10, 10, 10, 10]); // 【Final:questions】旧：[5, 5, 5, 5, 5]
+  assert.deepEqual(Q.slice(0, 25).map((q) => q.id), Object.keys(EXPECTED)); // 【Final:questions】旧：Q.map(...)（既存 25 問は先頭のまま）
+  for (const q of Q.slice(0, 25)) {
     const [tier, text] = EXPECTED[q.id];
     assert.equal(q.difficulty, tier, q.id);
     assert.equal(q.options[q.answer], text, `${q.id} の正答`);
   }
-  assert.deepEqual(Q.filter((q) => q.revision).map((q) => q.id), ['geo-021', 'geo-023']);
+  assert.deepEqual(Q.filter((q) => q.revision).map((q) => q.id), ['geo-021', 'geo-023', 'geo-034']); // 【Final:questions】geo-034（受領 No.34 の重複）を差し替え。旧：['geo-021', 'geo-023']
   assert.match(Q.find((q) => q.id === 'geo-023').question, /^明治時代に旧海軍が開削した、対馬の浅茅湾と三浦湾を結ぶ水路は？$/);
   // 不正なデータは検出する
   assert.ok(validateQuestions({ questions: [{ id: 'x', difficulty: 'EASY', question: 'q', options: { A: 'a', B: 'a', C: 'c', D: 'd' }, answer: 'A' }] }).length);
@@ -313,7 +318,8 @@ test('Phase 6：日本地理の 25 問（各難易度 5 問）。ID 固定・形
 
 test('Phase 6：ステージ定義（stageId 固定）と問題 JSON はゲーム本体と分離。ポータルの GAMES に追加（既存の一覧の仕組みのまま）', () => {
   const s = json('data/games/demure-breaker/stages.json');
-  assert.deepEqual(s.stages.map((x) => [x.stageId, x.title, x.questions, x.enabled]), [['japan-geography', '日本地理', 'questions/japan-geography.json', true]]);
+  // 【Final:questions】築地市場ステージを追加（旧：日本地理の 1 件だけ）
+  assert.deepEqual(s.stages.map((x) => [x.stageId, x.title, x.questions, x.enabled]), [['japan-geography', '日本地理', 'questions/japan-geography.json', true], ['tsukiji-market', '築地市場', 'questions/tsukiji-market.json', true]]);
   assert.deepEqual(gameList().map((g) => [g.id, g.state]), [['demure-breaker', 'playable']]);
   assert.ok(existsSync(fileURLToPath(new URL(GAMES[0].module, new URL('../js/portal/portal.js', import.meta.url)))));
   assert.equal(PORTAL_MENU.find((m) => m.id === 'game').caption, 'DEMURE BREAKER');
@@ -345,10 +351,12 @@ test('Phase 6：選択肢を並べ替えても正誤は元の記号で判定（1
   assert.equal(g.answer(wrong.key).correct, false);
 });
 
+// 【Final:balance】ルール v2（2026-12-19 確定パラメーター）。旧（v1）：スコア・ダメージ +1/-1・+2/-2・+3/-3・+5/-5・+10/-10、不正解の減点なし、怪人デミュールへの不正解は即ゲームオーバー
 test('Phase 6：5 段階すべてのスコア・ダメージ（+1/-1・+2/-2・+3/-3・+5/-5・+10/-10）。怪人デミュールへの不正解は即ゲームオーバー', () => {
   assert.deepEqual(ENEMIES.map((e) => [e.name, e.tier, e.score, e.damage]), [
-    // 【DemureBreaker:art】名称の変更（2026-12-18）：淑ッカー戦闘員1人・2人・3人・エリート淑ッカー戦闘員（旧：淑ッカー1人・2人・3人・エリート淑ッカー）。スコア・ダメージは同じ
-    ['淑ッカー戦闘員1人', 'EASY', 1, 1], ['淑ッカー戦闘員2人', 'NORMAL', 2, 2], ['淑ッカー戦闘員3人', 'HARD', 3, 3], ['エリート淑ッカー戦闘員', 'EXPERT', 5, 5], ['怪人デミュール', 'EXTREME', 10, 10],
+    // 【DemureBreaker:art】名称の変更（2026-12-18）：淑ッカー戦闘員1人・2人・3人・エリート淑ッカー戦闘員（旧：淑ッカー1人・2人・3人・エリート淑ッカー）
+    // 【Final:balance】正解スコア 1/2/5/10/20・ライフ減少 1/2/3/5/7（旧：[1, 1]・[2, 2]・[3, 3]・[5, 5]・[10, 10]）
+    ['淑ッカー戦闘員1人', 'EASY', 1, 1], ['淑ッカー戦闘員2人', 'NORMAL', 2, 2], ['淑ッカー戦闘員3人', 'HARD', 5, 3], ['エリート淑ッカー戦闘員', 'EXPERT', 10, 5], ['怪人デミュール', 'EXTREME', 20, 7],
   ]);
   assert.deepEqual([DB_RULES.timeLimitSec, DB_RULES.initialLife, DB_RULES.maxLife, DB_RULES.initialScore], [100, 10, 10, 0]);
   for (const e of ENEMIES) {
@@ -363,10 +371,9 @@ test('Phase 6：5 段階すべてのスコア・ダメージ（+1/-1・+2/-2・+
     g.cards = [{ slot: 0, enemy: e }];
     g.selectCard(0);
     const ng = g.answer(g.current.options.find((o) => o.key !== g.current.question.answer).key);
-    assert.deepEqual([ng.correct, ng.damage, g.score], [false, e.damage, e.score], e.name);
-    if (e.tier === 'EXTREME') {
-      assert.deepEqual([g.life, ng.gameOver, g.phase, g.reason], [0, true, 'over', 'gameover']);
-    } else assert.equal(g.life, 10 - e.damage);
+    // 【Final:balance】不正解でスコアも減る（旧：g.score は e.score のまま）。怪人デミュールも即ゲームオーバーではない（旧：life 0・gameover）
+    assert.deepEqual([ng.correct, ng.damage, g.score], [false, e.damage, e.score - e.wrongScore], e.name);
+    assert.deepEqual([g.life, ng.gameOver, g.phase], [10 - e.damage, false, 'feedback'], e.name);
   }
   // ライフ 3 で HARD（-3）に不正解 → 0 でゲームオーバー（マイナスにならない）
   const g = mkGame(5);
@@ -530,8 +537,10 @@ test('Phase 6：リザルトの数値（正解数・不正解数・正答率・�
   clock.t = 100000;
   g.tick();
   const r = g.result();
-  assert.deepEqual([r.correct, r.wrong, r.accuracy, r.maxCombo, r.score, r.defeated['shukker-1'], r.reason, r.perfect], [6, 2, 75, 3, 6, 6, 'timeup', false]);
-  assert.equal(r.score, 6 * 1, 'スコア = 撃破した人数（コンボの加算なし）');
+  // 【Final:balance】EASY の不正解は -1（旧：スコア 6 = 撃破した人数）。撃破人数換算（defeatCount）は 6 のまま
+  assert.deepEqual([r.correct, r.wrong, r.accuracy, r.maxCombo, r.score, r.defeated['shukker-1'], r.reason, r.perfect], [6, 2, 75, 3, 4, 6, 'timeup', false]);
+  assert.equal(r.score, 6 * 1 - 2 * 1, 'スコア = 正解 +1 × 6 − 不正解 1 × 2（コンボの加算なし）');
+  assert.equal(r.defeatCount, 6, '撃破人数換算は不正解で減らない');
 });
 
 test('Phase 6：記録（HIGH SCORE・MAX COMBO・PLAY COUNT・PERFECT RUN）は stageId ごと・列車 / 船で共通の localStorage。NEW RECORD・壊れたデータ・保存できない環境', () => {
@@ -735,12 +744,14 @@ test('敵の絵：画像ごとの切り出し（crop）・表示倍率（zoom）
   assert.match(read('tools/build_demure_art.py'), /m\.ENEMIES\.map\(\(e\) => \(\{ id: e\.id, art: e\.art \}\)\)/);
 });
 
+// 【Final:balance】スコア・ダメージ・記録のキーは FINAL のバランス調整で変更（このテストの時点＝名称変更では同じだった）。
+//   旧：score/damage = 1/1・2/2・3/3・5/5・10/10、RECORDS_STORAGE_KEY = '…records.v1'
 test('敵の名称の変更は表示だけ：id・難易度・スコア・ダメージ・撃破音・問題データ・記録のキーは同じ', async () => {
   const { ENEMIES: E } = await import('../js/games/demurebreaker/config.js');
   assert.deepEqual(E.map((e) => [e.id, e.tier, e.score, e.damage, e.kind, e.defeatSe]), [
-    ['shukker-1', 'EASY', 1, 1, 'normal', 'defeatShukker'], ['shukker-2', 'NORMAL', 2, 2, 'normal', 'defeatShukker'], ['shukker-3', 'HARD', 3, 3, 'normal', 'defeatShukker'],
-    ['elite-shukker', 'EXPERT', 5, 5, 'elite', 'defeatElite'], ['kaijin-demure', 'EXTREME', 10, 10, 'boss', 'defeatDemure'],
+    ['shukker-1', 'EASY', 1, 1, 'normal', 'defeatShukker'], ['shukker-2', 'NORMAL', 2, 2, 'normal', 'defeatShukker'], ['shukker-3', 'HARD', 5, 3, 'normal', 'defeatShukker'],
+    ['elite-shukker', 'EXPERT', 10, 5, 'elite', 'defeatElite'], ['kaijin-demure', 'EXTREME', 20, 7, 'boss', 'defeatDemure'],
   ]);
   assert.equal(sha('data/games/demure-breaker/questions/japan-geography.json'), sha('data/games/demure-breaker/questions/japan-geography.json'));
-  assert.equal(RECORDS_STORAGE_KEY, 'forestSchoolExpress.demureBreaker.records.v1');
+  assert.equal(RECORDS_STORAGE_KEY, 'forestSchoolExpress.demureBreaker.records.v2'); // 【Final:balance】旧：records.v1（ルール v1 の記録は LEGACY として残す）
 });
