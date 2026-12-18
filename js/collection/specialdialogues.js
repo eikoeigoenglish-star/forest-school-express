@@ -3,13 +3,30 @@
  * ---------------------------------------------------------------------------
  * 台帳：data/dialogue/special_dialogues.json（tools/build_special_dialogues.mjs が既存の限定会話から作る）
  *   { events: [{ eventId, name, nameEn, startDate, endDate, publishAt（ISO・+09:00）, scene, vehicles, dialogues: [{ id, character, text, voiceId, audio }] }] }
- * 公開判定：publishAt（イベント最終日の翌日 00:00 JST）と「実時間」の比較だけ。
- *   ・TIME SETTINGS（車内の生活時間）・旅程・イベント当日に会話を聞いたかどうかは使わない
+ * 公開判定：publishAt（イベント最終日の翌日 00:00 JST）と「今日の日付」の比較だけ。
+ *   【Final:specialDate】日付の優先順位（2026-12-19 02:05 のご指示。将来の限定セリフの検証のため）：
+ *     1. URL パラメータ ?date=YYYY-MM-DD　2. GSS の today（どちらも JST の暦日。main.js が Journey State の date を setSpecialDialoguesDate で渡す）
+ *     3. どちらも無いとき（GSS の取得失敗など）だけ端末の時計（実時間）
+ *     旧：端末の時計（実時間）だけ（?date= では公開されなかった）
+ *   公開日時は 00:00 JST なので、暦日どうしの比較（今日 >= 公開日）で「翌日 00:00 に公開」と同じになる
+ *   ・TIME SETTINGS（車内の生活時間）・旅程の距離・イベント当日に会話を聞いたかどうかは使わない
  *   ・公開前は字幕・音声・会話の数より細かい内容を画面へ出さない（publicView）
  * 通常会話（dialogue_registry.json・365 件）・取得履歴・達成率とは別。取得の記録もしない（公開後はいつでも聞ける）。
  * three.js にも DOM にも依存しない（Node の単体テストから読める）。
  */
+import { normalizeJourneyDate } from '../journeystate.js';
+
 export const SPECIAL_DIALOGUES_URL = './data/dialogue/special_dialogues.json';
+
+let currentDate = null;
+/** 【Final:specialDate】main.js から：Journey State の date（?date= ＞ GSS today。JST の暦日）。変わったら true */
+export function setSpecialDialoguesDate(date) {
+  const d = normalizeJourneyDate(date);
+  if (d === currentDate) return false;
+  currentDate = d;
+  return true;
+}
+export const specialDialoguesDate = () => currentDate;
 
 /** 'YYYY-MM-DDTHH:mm:ss+09:00' → epoch ms（読めなければ NaN） */
 export function publishTime(event) {
@@ -17,10 +34,24 @@ export function publishTime(event) {
   return Number.isFinite(t) ? t : NaN;
 }
 
-/** 公開済みか（nowMs = 実時間の epoch ms）。公開日時が読めないイベントは公開しない（安全側） */
-export function isPublished(event, nowMs) {
+/** 公開日（JST の暦日 'YYYY-MM-DD'。読めなければ null） */
+export function publishDateJst(event) {
+  return Number.isFinite(publishTime(event)) ? normalizeJourneyDate(event.publishAt) : null;
+}
+
+/**
+ * 公開済みか。when：{ date?: 'YYYY-MM-DD'（?date= ＞ GSS today）, nowMs?: 実時間 } または実時間の epoch ms（数）
+ *   date があれば暦日で比べ（今日 >= 公開日）、無いときだけ実時間で比べる。公開日時が読めないイベントは公開しない（安全側）
+ */
+export function isPublished(event, when) {
+  const w = typeof when === 'number' ? { nowMs: when } : when ?? {};
+  const date = normalizeJourneyDate(w.date ?? null);
+  if (date) {
+    const p = publishDateJst(event);
+    return !!p && date >= p;
+  }
   const t = publishTime(event);
-  return Number.isFinite(t) && Number.isFinite(nowMs) && nowMs >= t;
+  return Number.isFinite(t) && Number.isFinite(w.nowMs) && w.nowMs >= t;
 }
 
 /** 公開日時の表示（JST・'YYYY/MM/DD HH:mm'）。端末のタイムゾーンに関係なく JST で出す */
@@ -67,20 +98,20 @@ export class SpecialDialogueLedger {
 
   /**
    * 画面に出してよい形（公開前は字幕・音声・キャラクターを含めない）
-   * @param {number} nowMs 実時間（Date.now()）
+   * @param {{ date?: string|null, nowMs?: number } | number} when isPublished と同じ
    */
-  publicView(nowMs) {
+  publicView(when) {
     return this.events.map((e) => {
-      const published = isPublished(e, nowMs);
+      const published = isPublished(e, when);
       const base = { eventId: e.eventId, name: e.name, nameEn: e.nameEn, publishAt: e.publishAt, publishLabel: formatPublishJst(e), count: e.dialogues.length, published };
       return published ? { ...base, startDate: e.startDate, endDate: e.endDate, dialogues: e.dialogues } : base;
     });
   }
 
   /** 公開済みのイベントの会話（公開前は null） */
-  dialoguesFor(eventId, nowMs) {
+  dialoguesFor(eventId, when) {
     const e = this.event(eventId);
-    return e && isPublished(e, nowMs) ? e.dialogues : null;
+    return e && isPublished(e, when) ? e.dialogues : null;
   }
 }
 

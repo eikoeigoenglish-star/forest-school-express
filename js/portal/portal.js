@@ -23,6 +23,7 @@ import { PORTAL_MENU, PROMOTION_VIDEO, RADIO_EPISODES, GAMES, radioList, gameLis
 import { MediaSession } from './mediasession.js';
 import { RESIDENTS } from '../interior/data/residents.js'; // 【Collection】キャラクターの名前・アイコン（絵文字）
 import { hhmm } from '../collection/dialoguecollection.js'; // 【Collection】
+import { specialDialoguesDate } from '../collection/specialdialogues.js'; // 【Final:specialDate】限定会話の公開判定の日付（?date= ＞ GSS today）
 
 const ICONS = {
   movie: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="5" width="18.4" height="14" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.1v5.8c0 .4.4.6.8.4l4.6-2.9c.3-.2.3-.6 0-.8l-4.6-2.9c-.4-.2-.8 0-.8.4z" fill="currentColor"/></svg>',
@@ -538,10 +539,16 @@ export class HologramPortal {
   /* 【DemureBreaker:end】 */
 
   /* 【Final:special】SPECIAL DIALOGUES（限定会話）。通常会話の達成率・取得履歴とは別。公開判定は実時間（this.now()）と台帳の publishAt だけ
-   *   公開前：イベント名・会話の数・公開日時だけ（字幕・音声・キャラクターは出さない）／公開後：一覧を開いて字幕を読み、音声を再生できる */
+   *   公開前：イベント名・会話の数・公開日時だけ（字幕・音声・キャラクターは出さない）／公開後：一覧を開いて字幕を読み、音声を再生できる
+   *   【Final:specialDate】「今日」は ?date= ＞ GSS today（無いときだけ端末の時計）。旧：this.now()（端末の時計）だけ */
   _specialView(c = this.getCollection()) {
     const L = c?.special;
-    return L && L.events.length ? L.publicView(this.now().getTime()) : null;
+    return L && L.events.length ? L.publicView(this._specialWhen()) : null;
+  }
+
+  /** 【Final:specialDate】公開判定の「今日」：?date= ＞ GSS today（main.js が渡す暦日）。無いときだけ端末の時計（this.now()） */
+  _specialWhen() {
+    return { date: specialDialoguesDate(), nowMs: this.now().getTime() };
   }
 
   _specialSection(c) {
@@ -565,7 +572,7 @@ export class HologramPortal {
   }
 
   openCollectionSpecial(eventId) {
-    if (!this.isOpen || !this.getCollection()?.special?.dialoguesFor(eventId, this.now().getTime())) return false;
+    if (!this.isOpen || !this.getCollection()?.special?.dialoguesFor(eventId, this._specialWhen())) return false;
     this.collSpecial = eventId;
     this._show('collection-special');
     return true;
@@ -575,7 +582,7 @@ export class HologramPortal {
     const c = this.getCollection();
     const L = c?.special;
     const ev = L?.event(this.collSpecial);
-    const list = ev ? L.dialoguesFor(ev.eventId, this.now().getTime()) : null;
+    const list = ev ? L.dialoguesFor(ev.eventId, this._specialWhen()) : null;
     if (!list) return this._show('collection'); // 公開前・台帳なし：一覧へは入れない
     this.$title.textContent = `${ev.name}の限定会話`;
     this.$body.innerHTML = `<section class="coll coll--special" data-special="${esc(ev.eventId)}">

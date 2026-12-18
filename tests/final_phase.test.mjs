@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { ENEMIES, DB_RULES, TIERS, RULE_VERSION, DIFFICULTY, enemyByTier } from '../js/games/demurebreaker/config.js';
 import { DemureBreakerGame, validateQuestions } from '../js/games/demurebreaker/engine.js';
 import { RecordStore, RECORDS_STORAGE_KEY, LEGACY_RECORDS_STORAGE_KEY, RECORDS_RULE_VERSION } from '../js/games/demurebreaker/records.js';
-import { SpecialDialogueLedger, isPublished, formatPublishJst } from '../js/collection/specialdialogues.js';
+import { SpecialDialogueLedger, isPublished, formatPublishJst, publishDateJst, setSpecialDialoguesDate, specialDialoguesDate } from '../js/collection/specialdialogues.js';
 import { DialogueRegistry, DialogueCollection, CollectionStore } from '../js/collection/dialoguecollection.js';
 import {
   PERSONAL_ITEMS, OWNER_SEATS, ITEM_OWNERS, ownerOf, relativeToSeat, personalItemsVisible, setPersonalItemsDate, personalItemsDate, personalItemsVersion, PERSONAL_ITEMS_FROM, ITEM_RADIUS,
@@ -276,8 +276,36 @@ test('Phase 4：公開は翌日 00:00 JST（端末のタイムゾーンに関係
   const after = L.publicView(at('2027-01-02T00:00:00+09:00'));
   assert.deepEqual(after.map((e) => e.published), [true, true]);
   assert.equal(L.dialoguesFor('newyear-2027', at('2027-01-02T00:00:01+09:00')).length, 9);
-  // 当日の取得の有無・TIME SETTINGS は判定に使わない（引数は実時間だけ）
+  // 当日の取得の有無・TIME SETTINGS は判定に使わない
   assert.doesNotMatch(read('js/collection/specialdialogues.js'), /timecontrol|scheduleclock|heard|localStorage/);
+});
+
+// 【Final:specialDate】2026-12-19 02:05 のご指示：公開判定の日付は URL パラメータ（?date=）＞ GSS の today（将来の限定セリフの検証のため）
+test('Phase 4：公開判定の「今日」は ?date= ＞ GSS today（JST の暦日）。日付が無いときだけ端末の時計。日付があれば端末の時計は見ない', () => {
+  const ny = L.event('newyear-2027');
+  const pre = L.event('prelaunch-2026');
+  assert.deepEqual([publishDateJst(pre), publishDateJst(ny)], ['2027-01-01', '2027-01-02']);
+  const late = at('2027-06-01T00:00:00+09:00'); // 端末の時計が先へ進んでいても
+  const early = at('2026-12-19T02:05:00+09:00'); // 端末の時計が前でも
+  for (const nowMs of [late, early]) {
+    assert.deepEqual(L.publicView({ date: '2026-12-31', nowMs }).map((e) => e.published), [false, false], '12-31');
+    assert.deepEqual(L.publicView({ date: '2027-01-01', nowMs }).map((e) => e.published), [true, false], '01-01：出発前だけ');
+    assert.deepEqual(L.publicView({ date: '2027-01-02', nowMs }).map((e) => e.published), [true, true], '01-02');
+    assert.deepEqual(L.publicView({ date: '2027-01-07', nowMs }).map((e) => e.published), [true, true], '01-07（UAT の ?date=2027-01-07）');
+  }
+  assert.equal(L.dialoguesFor('newyear-2027', { date: '2027-01-01', nowMs: late }), null);
+  assert.equal(L.dialoguesFor('newyear-2027', { date: '2027-01-07', nowMs: early }).length, 9);
+  // 日付が不明（null・不正）のときだけ端末の時計
+  assert.deepEqual(L.publicView({ date: null, nowMs: early }).map((e) => e.published), [false, false]);
+  assert.deepEqual(L.publicView({ date: 'x', nowMs: late }).map((e) => e.published), [true, true]);
+  // main.js が Journey State の date（?date= ＞ GSS today）を渡す。TIME SETTINGS（車内の時刻）は使わない
+  assert.equal(setSpecialDialoguesDate('2027-01-07'), true);
+  assert.equal(specialDialoguesDate(), '2027-01-07');
+  assert.equal(setSpecialDialoguesDate('2027-01-07'), false);
+  assert.match(read('js/main.js'), /setPersonalItemsDate\(j\.date\);[^\n]*\n {2}setSpecialDialoguesDate\(j\.date\);/);
+  const portal = read('js/portal/portal.js');
+  assert.match(portal, /_specialWhen\(\) \{\n {4}return \{ date: specialDialoguesDate\(\), nowMs: this\.now\(\)\.getTime\(\) \};/);
+  assert.doesNotMatch(portal.slice(portal.indexOf('_specialView('), portal.indexOf('openCollectionChar(')), /timeControl|scheduleclock/);
 });
 
 test('Phase 4：通常会話は 365 件のまま。限定会話は通常の台帳・達成率・取得履歴に入れない。ポータルは台帳から描く（イベントごとの個別実装なし）', () => {
@@ -292,7 +320,8 @@ test('Phase 4：通常会話は 365 件のまま。限定会話は通常の台�
   assert.equal(C.recordState({ residentId: 'rin', dialogue: NEW_YEAR_DIALOGUE.rin, calendarOverride: 'NEW_YEAR_DAY', startMinutes: 0, endMinutes: 1440, location: 'Room1', vehicle: 'train' }), null);
   assert.equal(st.getItem('forestSchoolExpress.dialogueCollection.v1'), null);
   const portal = read('js/portal/portal.js');
-  assert.match(portal, /_specialView\(c = this\.getCollection\(\)\) \{\n {4}const L = c\?\.special;\n {4}return L && L\.events\.length \? L\.publicView\(this\.now\(\)\.getTime\(\)\) : null;/);
+  // 【Final:specialDate】旧：L.publicView(this.now().getTime())（端末の時計だけ）
+  assert.match(portal, /_specialView\(c = this\.getCollection\(\)\) \{\n {4}const L = c\?\.special;\n {4}return L && L\.events\.length \? L\.publicView\(this\._specialWhen\(\)\) : null;/);
   assert.doesNotMatch(portal, /newyear-2027|prelaunch-2026|2027-01-02/, 'イベントの ID・日付を画面のコードに書かない');
   assert.match(read('js/collection/dialoguecollection.js'), /shared\.special = await loadSpecialDialogues\(\{ fetchFn \}\);/);
 });

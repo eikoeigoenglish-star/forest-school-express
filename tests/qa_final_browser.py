@@ -230,15 +230,16 @@ async def game(browser):
     await P.close()
 
 async def special(browser):
+    # 【Final:specialDate】公開判定の日付は ?date= ＞ GSS today（2026-12-19 02:05 のご指示）。旧：DHT.portal.now（端末の時計）を差し替えて確認
     tag = f'special-{VP}'
     log('==', tag)
-    P = Page(browser, tag)
-    pg = await board_at(P, 'train', '2027-01-05')
-    await P.ev("localStorage.setItem('forestSchoolExpress.dialogueCollection.v1', JSON.stringify({ version: 1, heard: { 'fse.c.001': '2027-01-03T10:00:00.000Z' } }))")
-    await pg.wait_for_function("window.DHT && DHT.portal", timeout=20000)
-    await pg.wait_for_function("(() => { try { return !!DHT.portal.getCollection()?.special; } catch { return false; } })()", timeout=30000)
-    async def coll(now_iso, name):
-        await P.ev("(t) => { DHT.portal.now = () => new Date(t); }", now_iso)
+    async def page(q):
+        P = Page(browser, tag)
+        pg = await P.open(q)
+        await P.board('train') if 'km=' in q else None
+        await pg.wait_for_function("(() => { try { return !!DHT.portal.getCollection()?.special; } catch { return false; } })()", timeout=30000)
+        return P, pg
+    async def coll(P, pg, name):
         await portal_open(P)
         await P.ev("DHT.portal.select('collection')")
         await pg.wait_for_timeout(500)
@@ -246,14 +247,29 @@ async def special(browser):
         await pg.wait_for_timeout(300)
         await shot(P, f'{tag}_{name}')
         return await P.ev("(() => ({ total: document.querySelector('[data-coll=\"total\"]').textContent.replace(/\\s+/g, ' '), events: [...document.querySelectorAll('.coll__spevent')].map((e) => ({ id: e.dataset.event, open: e.classList.contains('is-open'), text: e.innerText.replace(/\\s+/g, ' ') })), html: document.querySelector('[data-coll=\"special\"]').innerHTML }))()")
-    a = await coll('2027-01-01T23:59:59+09:00', 'before_newyear_publish')
-    expect(tag, [e['open'] for e in a['events']] == [True, False], '2027-01-01 23:59:59：出発前（12/26〜31）は公開済み・元日は公開前', a['events'])
+    # 1) ?date=2027-01-01（端末の時計を 2027-06-01 にしても）：出発前だけ公開・元日は公開前
+    P, pg = await page('?date=2027-01-01&km=200&prev=200')
+    await P.ev("DHT.portal.now = () => new Date('2027-06-01T12:00:00+09:00')")
+    a = await coll(P, pg, 'before_newyear_publish')
+    expect(tag, [e['open'] for e in a['events']] == [True, False], '?date=2027-01-01：出発前（12/26〜31）は公開済み・元日は公開前（端末の時計が先でも ?date= を優先）', a['events'])
     expect(tag, 'あけましておめでとう' not in a['html'] and '01_' not in a['html'] and '2027/01/02 00:00 公開' in a['events'][1]['text'], '公開前：字幕・音声を出さない（公開日時だけ）', a['events'][1])
     expect(tag, a['total'].replace(' ', '').endswith('/3650.0%') or '/ 365' in a['total'], '通常会話の総数 365（限定会話を含めない）', a['total'])
     ok = await P.ev("DHT.portal.openCollectionSpecial('newyear-2027')")
     expect(tag, ok is False, '公開前のイベントの一覧は開けない', ok)
-    b = await coll('2027-01-02T00:00:00+09:00', 'after_newyear_publish')
-    expect(tag, [e['open'] for e in b['events']] == [True, True], '2027-01-02 00:00 JST：元日の限定会話を公開（当日聞いていなくても）', b['events'])
+    await P.ev("DHT.timeControl.set(1430)")
+    await portal_open(P)
+    await P.ev("DHT.portal.select('collection')")
+    await pg.wait_for_timeout(400)
+    c = await P.ev("[...document.querySelectorAll('.coll__spevent')].map((e) => e.classList.contains('is-open'))")
+    expect(tag, c == [True, False], 'TIME SETTINGS を 23:50 にしても判定は変わらない', c)
+    await P.runtime(f'{tag}-0101')
+    await P.close()
+    # 2) ?date=2027-01-07（端末の時計は 2026-12 のまま）：両方公開・当日聞いていなくても再生できる
+    P, pg = await page('?date=2027-01-07&km=200&prev=200')
+    await P.ev("DHT.portal.now = () => new Date('2026-12-19T02:05:00+09:00')")
+    heard0 = await P.ev("localStorage.getItem('forestSchoolExpress.dialogueCollection.v1')")
+    b = await coll(P, pg, 'after_newyear_publish')
+    expect(tag, [e['open'] for e in b['events']] == [True, True], '?date=2027-01-07：元日の限定会話も公開（端末の時計が 2026-12-19 でも）', b['events'])
     await tap(P, '.coll__spevent[data-event="newyear-2027"]', 600)
     lst = await P.ev("[...document.querySelectorAll('.coll--special .dlg')].map((d) => ({ id: d.dataset.dialogue, text: d.querySelector('.dlg__text').textContent, voice: d.querySelector('[data-act=\"dlg-play\"]').dataset.voice }))")
     expect(tag, len(lst) == 9 and all(x['voice'].endswith('_newyear') for x in lst), '元日の限定会話 9 件（字幕・再生ボタン）', lst)
@@ -267,17 +283,21 @@ async def special(browser):
     sess = await P.ev(SESS)
     expect(tag, sess and sess['voiceId'] == '01_rin_newyear' and sess['status'] == 'playing', '限定会話の音声を再生（既存の会話ボイスのチャンネル）', sess)
     await shot(P, f'{tag}_newyear_playing')
-    # TIME SETTINGS（車内の時刻）は公開判定に影響しない
-    await P.ev("DHT.portal.now = () => new Date('2027-01-01T12:00:00+09:00')")
-    await P.ev("DHT.timeControl.set(1430)")
-    await portal_open(P)
-    await P.ev("DHT.portal.select('collection')")
-    await pg.wait_for_timeout(400)
-    c = await P.ev("[...document.querySelectorAll('.coll__spevent')].map((e) => e.classList.contains('is-open'))")
-    expect(tag, c == [True, False], 'TIME SETTINGS を 23:50 にしても実時間 2027-01-01 12:00 では元日は公開前', c)
-    heard = await P.ev("JSON.parse(localStorage.getItem('forestSchoolExpress.dialogueCollection.v1')).heard")
-    expect(tag, list(heard.keys()) == ['fse.c.001'], '限定会話の再生で取得履歴は変えない', heard)
-    await P.runtime(tag)
+    heard1 = await P.ev("localStorage.getItem('forestSchoolExpress.dialogueCollection.v1')")
+    expect(tag, heard0 == heard1, '限定会話の再生で取得履歴は変えない', [heard0, heard1])
+    await P.runtime(f'{tag}-0107')
+    await P.close()
+    # 3) ?date= なし・GSS に届かない（日付不明）：端末の時計で判定
+    P, pg = await page('')
+    for iso, exp in (('2026-12-31T23:59:59+09:00', [False, False]), ('2027-01-02T00:00:00+09:00', [True, True])):
+        await P.ev("(t) => { DHT.portal.now = () => new Date(t); }", iso)
+        await P.ev("(() => { DHT.portal.close(); DHT.portal.open({}); })()")  # 日付が不明 = 乗車前なので、総合メニューを直接開く
+        await pg.wait_for_timeout(400)
+        await P.ev("DHT.portal.select('collection')")
+        await pg.wait_for_timeout(400)
+        c = await P.ev("[...document.querySelectorAll('.coll__spevent')].map((e) => e.classList.contains('is-open'))")
+        expect(tag, c == exp, f'日付が不明（?date= なし・GSS 取得失敗）のときだけ端末の時計：{iso}', c)
+    await P.runtime(f'{tag}-nodate')
     await P.close()
 
 async def ranking(browser):
