@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- 【GLBProps】確認用（production ではない）：media/models/props の GLB を上・横・斜めから描く（軸：赤 +X・緑 +Y・青 +Z。格子 1 マス = 5 cm）
+     http://127.0.0.1:8002/tests/qa_glb_preview.html?m=banana -->
+<html lang="ja"><head><meta charset="utf-8" /><base href="../" />
+<script type="importmap">{ "imports": { "three": "./js/vendor/three.module.js", "three/addons/": "./js/vendor/addons/" } }</script>
+<style>html,body{margin:0;background:#20242a}canvas{display:block}</style></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const m = new URLSearchParams(location.search).get('m') ?? 'banana';
+const W = 1200, H = 400;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setScissorTest(true); r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.2));
+const d = new THREE.DirectionalLight(0xffffff, 1.5); d.position.set(1, 2, 1.5); scene.add(d);
+scene.add(new THREE.AxesHelper(0.12));
+const grid = new THREE.GridHelper(0.4, 8, 0x888888, 0x555555); scene.add(grid);
+const g = await new GLTFLoader().loadAsync(`media/models/props/${m}.glb`);
+scene.add(g.scene);
+const views = [[0, 0.5, 0.0001, 'top'], [0, 0.05, 0.5, 'front(+Z)'], [0.45, 0.3, 0.45, 'persp']];
+views.forEach(([x, y, z], i) => {
+  const c = new THREE.PerspectiveCamera(30, W / 3 / H, 0.01, 10); c.position.set(x, y, z); c.lookAt(0.02, 0.02, 0);
+  r.setViewport(i * W / 3, 0, W / 3, H); r.setScissor(i * W / 3, 0, W / 3, H); r.render(scene, c);
+});
+document.body.dataset.ready = '1';
+</script></body></html>

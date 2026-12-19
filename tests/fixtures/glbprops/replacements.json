@@ -1,0 +1,42 @@
+[
+{
+"file": "js/interior/mealvisual.js",
+"now": "import { LOCATION_ZONES } from './residentplacement.js';\nimport { BANANA_BUNCH } from './personalitems.js'; // 【GLBProps】私物と同じバナナ 3 本の房\n",
+"base": "import { LOCATION_ZONES } from './residentplacement.js';\n"
+},
+{
+"file": "js/interior/mealvisual.js",
+"now": "\n/**\n * 【GLBProps】GLB の料理（2026-12-19）：View Room の C のバナナ（列車・船）。小皿（base）の上に GLB のバナナ 3 本の房。\n *   GLB を読めるまでは MEAL_SHAPES の手作りの形のまま。読めたら皿だけのジオメトリに替えて房を載せる（二重に出さない）。\n *   読めなければ手作りの形のまま。出る・消える時刻と条件（mealprops.js）は変えない。\n */\nexport const MEAL_GLB = Object.freeze({\n  banana: Object.freeze({ base: Object.freeze([plate(0.075)]), model: 'banana', scale: 0.85, yaw: 0, y: 0.014, pieces: BANANA_BUNCH }),\n});\n\n/** 【FullVoiceV5】煙の湧き出す高さ（料理の面から）。既定は SMOKE_STYLE.base（器の縁）。背の高いグラスは中身の上面から */",
+"base": "\n/** 【FullVoiceV5】煙の湧き出す高さ（料理の面から）。既定は SMOKE_STYLE.base（器の縁）。背の高いグラスは中身の上面から */"
+},
+{
+"file": "js/interior/mealvisual.js",
+"now": "  if (!parts) throw new Error(`unknown meal type ${type}`);\n  return buildPartsGeometry(THREE, parts, `meal:${type}`);\n}\n\n/** 【GLBProps】部品の一覧 → 1 つの BufferGeometry（buildMealGeometry の中身。GLB の料理の皿にも使う） */\nexport function buildPartsGeometry(THREE, parts, name) {\n  const pos = [];",
+"base": "  if (!parts) throw new Error(`unknown meal type ${type}`);\n  const pos = [];"
+},
+{
+"file": "js/interior/mealvisual.js",
+"now": "  out.computeBoundingSphere();\n  out.name = name;\n  return out;",
+"base": "  out.computeBoundingSphere();\n  out.name = `meal:${type}`;\n  return out;"
+},
+{
+"file": "js/interior/mealvisual.js",
+"now": "}\n/** 【GLBProps】GLB の料理の皿だけのジオメトリ（列車・船で共有） */\nfunction mealBaseGeometry(THREE, type) {\n  let c = geometryCache.get(THREE);\n  if (!c) geometryCache.set(THREE, (c = {}));\n  return (c[`${type}:base`] ??= buildPartsGeometry(THREE, MEAL_GLB[type].base, `meal:${type}:base`));\n}\n",
+"base": "}\n"
+},
+{
+"file": "js/interior/mealvisual.js",
+"now": "      s.meshes[type] = mesh;\n      if (MEAL_GLB[type]) this._upgradeGlb(mesh, type); // 【GLBProps】\n    }",
+"base": "      s.meshes[type] = mesh;\n    }"
+},
+{
+"file": "js/interior/mealvisual.js",
+"now": "    }\n  }\n\n  /** 【GLBProps】GLB を読めたら皿だけ + GLB の房に替える（読めなければ手作りの形のまま） */\n  async _upgradeGlb(mesh, type) {\n    const g = MEAL_GLB[type];\n    mesh.userData.model = 'loading';\n    try {\n      const { loadPropModel, arrangeProp } = await import('./propmodels.js');\n      const model = await loadPropModel(g.model);\n      if (!model) throw new Error('no model');\n      mesh.geometry = mealBaseGeometry(this.THREE, type);\n      const bunch = arrangeProp(model, g);\n      bunch.position.y = g.y;\n      mesh.add(bunch);\n      mesh.userData.model = 'glb';\n    } catch (e) {\n      mesh.userData.model = 'fallback';\n    }\n    if (this.I) this.I._needsRender = true;\n  }",
+"base": "    }\n  }"
+},
+{
+"file": "js/interior/mealvisual.js",
+"now": "      position: { x: s.def.x, y: s.def.y, z: s.def.z },\n      model: s.meshes[s.type]?.userData.model ?? 'procedural', // 【GLBProps】'glb' | 'loading' | 'fallback' | 'procedural'\n    }));",
+"base": "      position: { x: s.def.x, y: s.def.y, z: s.def.z },\n    }));"
+}
+]

@@ -17,6 +17,7 @@
 import { MEAL_TYPES, MEAL_SMOKE, listMealSlots, assignMeals } from '../mealprops.js';
 import { getJourneyResidentMode, journeyResidentModeVersion } from '../journeyresidents.js';
 import { LOCATION_ZONES } from './residentplacement.js';
+import { BANANA_BUNCH } from './personalitems.js'; // 【GLBProps】私物と同じバナナ 3 本の房
 
 /**
  * 煙の見た目（【Phase 4F-7.1】Smoke Polish：遠くからでも分かる太い「もくもくした煙柱」）
@@ -129,6 +130,15 @@ export const MEAL_SHAPES = Object.freeze({
   ],
 });
 
+/**
+ * 【GLBProps】GLB の料理（2026-12-19）：View Room の C のバナナ（列車・船）。小皿（base）の上に GLB のバナナ 3 本の房。
+ *   GLB を読めるまでは MEAL_SHAPES の手作りの形のまま。読めたら皿だけのジオメトリに替えて房を載せる（二重に出さない）。
+ *   読めなければ手作りの形のまま。出る・消える時刻と条件（mealprops.js）は変えない。
+ */
+export const MEAL_GLB = Object.freeze({
+  banana: Object.freeze({ base: Object.freeze([plate(0.075)]), model: 'banana', scale: 0.85, yaw: 0, y: 0.014, pieces: BANANA_BUNCH }),
+});
+
 /** 【FullVoiceV5】煙の湧き出す高さ（料理の面から）。既定は SMOKE_STYLE.base（器の縁）。背の高いグラスは中身の上面から */
 export const MEAL_SMOKE_BASE = Object.freeze({ mystery_purple_curry: 0.035, mystery_green_smoothie: 0.14 });
 
@@ -139,6 +149,11 @@ export const MEAL_SMOKE_BASE = Object.freeze({ mystery_purple_curry: 0.035, myst
 export function buildMealGeometry(THREE, type) {
   const parts = MEAL_SHAPES[type];
   if (!parts) throw new Error(`unknown meal type ${type}`);
+  return buildPartsGeometry(THREE, parts, `meal:${type}`);
+}
+
+/** 【GLBProps】部品の一覧 → 1 つの BufferGeometry（buildMealGeometry の中身。GLB の料理の皿にも使う） */
+export function buildPartsGeometry(THREE, parts, name) {
   const pos = [];
   const nor = [];
   const col = [];
@@ -174,7 +189,7 @@ export function buildMealGeometry(THREE, type) {
   out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   out.computeBoundingSphere();
-  out.name = `meal:${type}`;
+  out.name = name;
   return out;
 }
 
@@ -378,6 +393,12 @@ function mealGeometry(THREE, type) {
   if (!c) geometryCache.set(THREE, (c = {}));
   return (c[type] ??= buildMealGeometry(THREE, type));
 }
+/** 【GLBProps】GLB の料理の皿だけのジオメトリ（列車・船で共有） */
+function mealBaseGeometry(THREE, type) {
+  let c = geometryCache.get(THREE);
+  if (!c) geometryCache.set(THREE, (c = {}));
+  return (c[`${type}:base`] ??= buildPartsGeometry(THREE, MEAL_GLB[type].base, `meal:${type}:base`));
+}
 
 export class MealPropLayer {
   /**
@@ -443,6 +464,7 @@ export class MealPropLayer {
       mesh.updateMatrix();
       s.group.add(mesh);
       s.meshes[type] = mesh;
+      if (MEAL_GLB[type]) this._upgradeGlb(mesh, type); // 【GLBProps】
     }
     mesh.visible = true;
     const color = MEAL_SMOKE[type];
@@ -453,6 +475,25 @@ export class MealPropLayer {
       if (!p.group.parent) s.group.add(p.group);
       p.group.visible = true;
     }
+  }
+
+  /** 【GLBProps】GLB を読めたら皿だけ + GLB の房に替える（読めなければ手作りの形のまま） */
+  async _upgradeGlb(mesh, type) {
+    const g = MEAL_GLB[type];
+    mesh.userData.model = 'loading';
+    try {
+      const { loadPropModel, arrangeProp } = await import('./propmodels.js');
+      const model = await loadPropModel(g.model);
+      if (!model) throw new Error('no model');
+      mesh.geometry = mealBaseGeometry(this.THREE, type);
+      const bunch = arrangeProp(model, g);
+      bunch.position.y = g.y;
+      mesh.add(bunch);
+      mesh.userData.model = 'glb';
+    } catch (e) {
+      mesh.userData.model = 'fallback';
+    }
+    if (this.I) this.I._needsRender = true;
   }
 
   /** 毎フレーム：分・mode が変わったときだけ判定。見えている（区画が描かれている）煙だけ動かす */
@@ -480,6 +521,7 @@ export class MealPropLayer {
       smoke: MEAL_SMOKE[s.type] ?? null,
       sectionVisible: s.group.parent ? !!s.group.parent.visible : null,
       position: { x: s.def.x, y: s.def.y, z: s.def.z },
+      model: s.meshes[s.type]?.userData.model ?? 'procedural', // 【GLBProps】'glb' | 'loading' | 'fallback' | 'procedural'
     }));
   }
 

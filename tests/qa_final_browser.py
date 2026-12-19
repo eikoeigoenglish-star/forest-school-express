@@ -23,6 +23,17 @@ def expect(tag, cond, msg, data=None):
         log('  ok  ', tag, msg)
     save()
 
+
+async def at(P, hhmm, wait=1200):
+    """【GLBProps】schedule clock を hhmm（"HHMM"）へ。DHT.debug.setTime は "HHMM" だけを受け付ける
+    （旧：P.at('10:00') … 'HH:MM' は不正な値として黙って無視され、時刻が変わっていなかった）。変わったことを確かめる"""
+    ok = await P.ev(f"DHT.debug.setTime('{hhmm}')")
+    await P.pg.wait_for_timeout(wait)
+    m = await P.ev("DHT.interior?.placer?.minute ?? null")
+    want = int(hhmm[:2]) * 60 + int(hhmm[2:])
+    if ok is not True or m != want:
+        expect(f'time-{VP}', False, f'schedule clock を {hhmm} にできない', {'ok': ok, 'placerMinute': m})
+
 PSNAP = "DHT.interior.personal.snapshot()"
 SHIP_KM = 1500
 
@@ -70,7 +81,7 @@ async def items(browser):
         P = Page(browser, tag)
         pg = await board_at(P, kind, '2027-01-02', debug=True)
         await P.wait_models(['rin', 'monkey', 'squirrel', 'duck', 'dog', 'cat', 'pony', 'tiger', 'rabbit'])
-        await P.at('10:00', 1500)
+        await at(P, '1000', 1500)
         s = await P.ev(PSNAP)
         expect(tag, s['visible'] and s['count'] == 9 and s['builds'] == 1 and all(i['visible'] for i in s['items']), '2027-01-02：9 か所を表示', [s['count'], s['builds'], s['meshes']])
         expect(tag, s['meshes'] <= 30, f'軽量：私物 9 か所の Mesh は {s["meshes"]} 個（GLB・大きな画像なし）', s['meshes'])
@@ -100,15 +111,16 @@ async def items(browser):
         over = await P.ev("""async () => { const I = DHT.interior; const pm = await import(new URL('js/interior/personalitems.js', location.href).href);
             const rp = await import(new URL('js/interior/residentplacement.js', location.href).href); const BR = rp.BODY_RADIUS;
             const zones = { Room1: 'room1', Room2: 'room2', Room3: 'room3', Room4: 'room4' }; const bad = []; let min = Infinity; let moved = 0; const first = JSON.stringify(I.personal.snapshot().items.map((i) => i.world));
-            for (let t = 0; t < 1440; t += 15) { DHT.debug.setTime(`${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`); I.update(0.016);
+            let applied = 0; // 【GLBProps】時刻が本当に変わった回数（旧：'HH:MM' を渡していて 1 回も変わっていなかった）
+            for (let t = 0; t < 1440; t += 15) { DHT.debug.setTime(`${String(Math.floor(t / 60)).padStart(2, '0')}${String(t % 60).padStart(2, '0')}`); I.update(0.016); if (I.placer?.minute === t) applied++;
               const snap = I.residentPlacementSnapshot();
               for (const it of pm.PERSONAL_ITEMS[I.kind]) { const r = pm.ITEM_RADIUS[it.kind]; if (r == null) continue;
                 for (const p of snap) { if (p.unplaced || !p.pos || p.roomId !== zones[it.room]) continue; const d = Math.hypot(p.pos[0] - it.x, p.pos[2] - it.z) - (BR[p.id] ?? 0.2) - r;
                   if (Math.abs((p.pos[1] ?? 0) - it.y) > 0.6) continue; min = Math.min(min, d); if (d < 0) bad.push({ t, id: it.id, who: p.id, d: +d.toFixed(3) }); } }
               if (JSON.stringify(I.personal.snapshot().items.map((i) => i.world)) !== first) moved++; }
-            return { bad: bad.slice(0, 12), n: bad.length, min: +min.toFixed(3), moved, builds: I.personal.builds }; }""")
-        expect(tag, over['n'] == 0 and over['moved'] == 0 and over['builds'] == 1, f'全時間帯（96 回）：住人と重ならない（最小のすき間 {over["min"]} m）・私物は動かない', over)
-        await P.at('10:00', 1200)
+            return { bad: bad.slice(0, 12), n: bad.length, min: +min.toFixed(3), moved, builds: I.personal.builds, applied }; }""")
+        expect(tag, over['applied'] == 96 and over['n'] == 0 and over['moved'] == 0 and over['builds'] == 1, f'全時間帯（96 回・時刻が変わったことも確認）：住人と重ならない（最小のすき間 {over["min"]} m）・私物は動かない', over)
+        await at(P, '1000', 1200)
         # 5) 近くから見る（昼）
         await P.ev("DHT.interior.player.group.visible = false")  # スクリーンショットだけ葉っぱ（プレイヤー）を隠す
         for it in s['items']:
@@ -120,7 +132,7 @@ async def items(browser):
             await P.ev("(() => { const d = document.getElementById('schedule-debug'); if (d) d.style.visibility = 'hidden'; })()")
             await pg.screenshot(path=f'{OUT}/{tag}_{it["id"].replace(":", "_")}_day.png')
         # 夜（照明の変化に合わせて暗くなる）：Room の 1 枚ずつ
-        await P.at('22:30', 1500)
+        await at(P, '2230', 1500)
         for it in [i for i in s['items'] if i['id'] in (f'{kind}:monkey', f'{kind}:tiger', f'{kind}:dog')]:
             (x, z), pitch = VIEWS[it['id']]
             await P.ev(f"DHT.interior.jumpTo('{it['room'].lower()}')")
@@ -320,11 +332,148 @@ async def ranking(browser):
     await P.runtime(tag)
     await P.close()
 
+# 【GLBProps】GLB の小物（バナナ・ドングリ・サウナハット・ニンジン）と View Room のバナナ。tag=before で変更前の版も同じ視点で撮る
+GLB_IDS = ('monkey', 'squirrel', 'cat', 'rabbit')
+VIEWROOM = {'train': {'slot': (-10.64, 0.49, 1.62), 'from': (-11.6, 0.75), 'pitch': -30}, 'ship': {'slot': (-8.24, 0.49, 1.87), 'from': (-8.24, 0.8), 'pitch': -30}}
+# 私物を近くから：私物から部屋の中央の方へ d m 離れて私物を向く（葉っぱは隠す）
+VIEW_NEAR = """async (a) => { const I = DHT.interior; const it = I.personal.snapshot().items.find((x) => x.id === a.id); const [x, , z] = it.world;
+  const L = await import(new URL('js/interior/layout.js', location.href).href); const S = await import(new URL('js/interior/shiplayout.js', location.href).href);
+  const zone = it.room.toLowerCase(); let c;
+  if (I.kind === 'train') c = { x: L.COMPARTMENTS.find((r) => r.id === zone).cx, z: 1.5 }; else c = S.cabinXZ(S.CABINS.find((r) => r.id === zone), 2.7, 1.7);
+  const dx = c.x - x, dz = c.z - z, n = Math.hypot(dx, dz) || 1; const px = x + dx / n * a.d, pz = z + dz / n * a.d;
+  I.teleport(px, pz, Math.atan2(-(x - px), -(z - pz))); I.viewPitch = a.pitch * Math.PI / 180; I.update(0); }"""
+HIDE_DEBUG = "(() => { const d = document.getElementById('schedule-debug'); if (d) d.style.visibility = 'hidden'; })()"
+async def glb(browser):
+    label = OPT.get('tag', 'after')
+    for kind in OPT.get('kinds', 'train,ship').split(','):
+        tag = f'glb-{kind}-{VP}-{label}'
+        log('==', tag)
+        P = Page(browser, tag)
+        pg = await board_at(P, kind, '2027-01-02', debug=True)
+        await P.wait_models(['monkey', 'squirrel', 'cat', 'rabbit'])
+        await at(P, '1000', 1500)
+        st = await P.ev("(async () => { const L = DHT.interior.personal; return L.ready ? await L.ready() : null; })()")
+        s = await P.ev(PSNAP)
+        if label == 'after':
+            m = {i['id'].split(':')[1]: i.get('model') for i in s['items']}
+            expect(tag, all(m[x] == 'glb' for x in GLB_IDS) and all(m[x] == 'procedural' for x in m if x not in GLB_IDS), 'バナナ・ドングリ・サウナハット・ニンジンは GLB（ほかの私物は従来どおり）', m)
+            info = await P.ev("""(async () => { const I = DHT.interior; const pm = await import(new URL('js/interior/propmodels.js', location.href).href); const geo = new Set(), mat = new Set(); let n = 0, tris = 0;
+                for (const b of I.personal.built) b.root.traverse((o) => { if (o.isMesh && o.userData.sharedProp) { n++; geo.add(o.geometry.uuid); mat.add(o.material.uuid); tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+                const texMax = []; for (const b of I.personal.built) b.root.traverse((o) => { if (o.isMesh && o.userData.sharedProp) for (const k of ['map', 'normalMap', 'roughnessMap']) { const im = o.material[k]?.image; if (im) texMax.push(Math.max(im.width, im.height)); } });
+                return { meshes: n, geometries: geo.size, materials: mat.size, tris, texMax: Math.max(...texMax), status: pm.propModelStatus() }; })()""")
+            expect(tag, info['meshes'] == 8 and info['geometries'] == 4 and info['materials'] == 4 and info['texMax'] <= 512, 'GLB の Mesh 8 個（バナナ 3・ニンジン 3・ドングリ 1・ハット 1）がジオメトリ・マテリアルを共有。テクスチャは 512 px 以下', info)
+            rc = await P.ev("(() => { let bad = 0; for (const b of DHT.interior.personal.built) b.root.traverse((o) => { if (o.isMesh && o.raycast.toString().length > 20) bad++; }); return bad; })()")
+            expect(tag, rc == 0, 'GLB の小物も raycast なし（話しかけを妨げない）', rc)
+        await P.ev("DHT.interior.player.group.visible = false")
+        for it in [i for i in s['items'] if i['id'].split(':')[1] in GLB_IDS]:
+            await P.ev(f"DHT.interior.jumpTo('{it['room'].lower()}')")
+            await pg.wait_for_timeout(300)
+            await P.ev(HIDE_DEBUG)
+            await P.ev(VIEW_NEAR, {'id': it['id'], 'd': 0.75, 'pitch': -38})
+            await pg.wait_for_timeout(1200)
+            await pg.screenshot(path=f'{OUT}/{tag}_{it["id"].replace(":", "_")}_close.png')
+            # 通常のカメラ距離：部屋に入った位置（ワープの位置）から私物の方を向いた視点（葉っぱも表示）
+            await P.ev("DHT.interior.player.group.visible = true")
+            await P.ev(f"DHT.interior.jumpTo('{it['room'].lower()}')")
+            await pg.wait_for_timeout(300)
+            await P.ev("""(id) => { const I = DHT.interior; const it = I.personal.snapshot().items.find((x) => x.id === id); const [x, , z] = it.world; const p = I.player.group.position;
+                I.teleport(p.x, p.z, Math.atan2(-(x - p.x), -(z - p.z))); I.update(0); }""", it['id'])
+            await pg.wait_for_timeout(1200)
+            await P.ev(HIDE_DEBUG)
+            await pg.screenshot(path=f'{OUT}/{tag}_{it["id"].replace(":", "_")}_normal.png')
+            await P.ev("DHT.interior.player.group.visible = false")
+        # 夜
+        await at(P, '2230', 1500)
+        for it in [i for i in s['items'] if i['id'].split(':')[1] in GLB_IDS]:  # 夜：持ち主が部屋にいる時間（重なりの目視）
+            await P.ev(f"DHT.interior.jumpTo('{it['room'].lower()}')")
+            await P.ev(HIDE_DEBUG)
+            await P.ev(VIEW_NEAR, {'id': it['id'], 'd': 0.75, 'pitch': -38})
+            await pg.wait_for_timeout(1300)
+            await pg.screenshot(path=f'{OUT}/{tag}_{it["id"].replace(":", "_")}_night.png')
+        # View Room の C のバナナ（18:15。夕食のバナナ）と 19:00（消える）
+        v = VIEWROOM[kind]
+        await at(P, '1815', 1500)
+        await P.ev("DHT.interior.jumpTo('viewroom')")
+        await pg.wait_for_timeout(600)
+        meal = None
+        for _ in range(40):
+            meal = await P.ev("(DHT.interior.meals?.snapshot?.() ?? []).filter((m) => m.type === 'banana')")
+            if not meal or meal[0].get('model', 'procedural') != 'loading':
+                break
+            await pg.wait_for_timeout(250)
+        await P.ev(HIDE_DEBUG)
+        await P.ev("DHT.interior.player.group.visible = false")
+        await P.ev("(a) => { const I = DHT.interior; I.teleport(a.from[0], a.from[1], Math.atan2(-(a.slot[0] - a.from[0]), -(a.slot[2] - a.from[1]))); I.viewPitch = a.pitch * Math.PI / 180; I.update(0); }", v)
+        await pg.wait_for_timeout(1300)
+        await pg.screenshot(path=f'{OUT}/{tag}_viewroom_banana_1815.png')
+        if label == 'after':
+            vb = await P.ev("""(() => { let n = 0, glb = 0; for (const s of DHT.interior.meals.slots.values()) if (s.meshes.banana) s.meshes.banana.traverse((o) => { if (o.isMesh) { n++; if (o.userData.sharedProp) glb++; } }); return { n, glb }; })()""")
+            expect(tag, len(meal) == 1 and meal[0]['model'] == 'glb' and meal[0]['residentId'] == 'monkey' and vb == {'n': 4, 'glb': 3}, 'View Room 18:15：C のバナナは小皿 + GLB のバナナ 3 本の房（二重表示なし）', [meal, vb])
+        await at(P, '1905', 1200)
+        meal2 = await P.ev("(DHT.interior.meals?.snapshot?.() ?? []).filter((m) => m.type === 'banana')")
+        if label == 'after':
+            expect(tag, meal2 == [], '19:05：食事の時間が終わるとバナナは消える（出る・消える条件は従来どおり）', meal2)
+        # 乗り直し：GLB を読み直さない・二重に作らない
+        if label == 'after':
+            await P.ev("DHT.interior.player.group.visible = true")
+            await P.ev("DHT.boarding.leave()")
+            await pg.wait_for_timeout(1500)
+            await P.board(kind)
+            await P.ev("(async () => { await DHT.interior.personal.ready(); })()")
+            s3 = await P.ev("(() => { const I = DHT.interior; let n = 0, shared = 0; I.scene.traverse((o) => { if (/^personal:/.test(o.name)) n++; if (o.isMesh && o.userData.sharedProp && o.visible) shared++; }); return { n, shared, builds: I.personal.builds }; })()")
+            req = await P.ev("performance.getEntriesByType('resource').filter((e) => /media\\/models\\/props\\//.test(e.name)).map((e) => e.name.split('/').pop())")
+            expect(tag, s3['n'] == 9 and len(req) == len(set(req)) == 4, '乗り直しても私物は 9 個・GLB は 1 回ずつしか読まない', [s3, req])
+        await P.runtime(tag)
+        await P.close()
+
+async def glbfail(browser):
+    """【GLBProps】GLB を読めないとき（通信の失敗）：手作りの形に戻り、アプリは止まらない・二重表示なし"""
+    global route_news
+    orig = route_news
+    blocked = []
+    async def route_fail(ctx, news='ok'):
+        await orig(ctx, news)
+        async def abort(r):
+            blocked.append(r.request.url.rsplit('/', 1)[-1])
+            await r.abort('failed')
+        await ctx.route('**/media/models/props/*.glb', abort)
+    route_news = route_fail
+    for kind in OPT.get('kinds', 'train,ship').split(','):
+        tag = f'glbfail-{kind}-{VP}'
+        log('==', tag)
+        blocked.clear()
+        P = Page(browser, tag)
+        pg = await board_at(P, kind, '2027-01-02', debug=True)
+        await P.wait_models(['monkey', 'squirrel', 'cat', 'rabbit'])
+        await at(P, '1000', 1500)
+        await P.ev("(async () => { const L = DHT.interior.personal; return L.ready ? await L.ready() : null; })()")
+        s = await P.ev(PSNAP)
+        m = {i['id'].split(':')[1]: i.get('model') for i in s['items']}
+        cnt = await P.ev("(() => { const o = {}; for (const b of DHT.interior.personal.built) { let n = 0, sh = 0; b.root.traverse((x) => { if (x.isMesh) { n++; if (x.userData.sharedProp) sh++; } }); o[b.item.id.split(':')[1]] = [n, sh]; } return o; })()")
+        expect(tag, all(m[x] == 'fallback' for x in GLB_IDS) and all(cnt[x][0] > 0 and cnt[x][1] == 0 for x in GLB_IDS) and len(s['items']) == 9, 'GLB を読めない：4 種は手作りの形で表示（GLB の Mesh なし・二重表示なし）・私物は 9 個', {'model': m, 'meshes': cnt, 'blocked': sorted(set(blocked))})
+        await at(P, '1815', 1500)
+        await P.ev("DHT.interior.jumpTo('viewroom')")
+        await pg.wait_for_timeout(600)
+        for _ in range(40):
+            meal = await P.ev("""(() => { const b = (DHT.interior.meals?.snapshot?.() ?? []).find((m) => m.type === 'banana'); let n = 0, sh = 0; for (const s of DHT.interior.meals.slots.values()) if (s.meshes.banana) s.meshes.banana.traverse((o) => { if (o.isMesh) { n++; if (o.userData.sharedProp) sh++; } }); return { b, n, sh }; })()""")
+            if meal['b'] and meal['b'].get('model') != 'loading':
+                break
+            await pg.wait_for_timeout(250)
+        expect(tag, meal['b'] and meal['b'].get('model') == 'fallback' and meal['n'] == 1 and meal['sh'] == 0, 'GLB を読めない：View Room のバナナは従来の形（18:15・1 つだけ）', meal)
+        await P.ev(HIDE_DEBUG)
+        await P.ev("DHT.interior.player.group.visible = false")
+        await P.ev("(a) => { const I = DHT.interior; I.teleport(a.from[0], a.from[1], Math.atan2(-(a.slot[0] - a.from[0]), -(a.slot[2] - a.from[1]))); I.viewPitch = a.pitch * Math.PI / 180; I.update(0); }", VIEWROOM[kind])
+        await pg.wait_for_timeout(1300)
+        await pg.screenshot(path=f'{OUT}/{tag}_viewroom_banana_fallback.png')
+        await P.runtime(tag)
+        await P.close()
+    route_news = orig
+
 async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=CHROME, args=ARGS)
         try:
-            await {'items': items, 'game': game, 'special': special, 'ranking': ranking}[ONLY](browser)
+            await {'items': items, 'game': game, 'special': special, 'ranking': ranking, 'glb': glb, 'glbfail': glbfail}[ONLY](browser)
         except Exception as e:
             import traceback
             expect(f'{ONLY}-{VP}', False, f'exception {e!r}', traceback.format_exc()[-1500:])
