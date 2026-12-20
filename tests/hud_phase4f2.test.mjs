@@ -1,5 +1,5 @@
 // 【Phase 4F-2】HUD / Branding Unification の静的 DOM / CSS テスト（repo のルートから：node --test tests/hud_phase4f2.test.mjs）
-// 実ブラウザの computed style・overflow・Ship の表示は tests/qa_phase4f2_browser.py。
+// 実ブラウザの computed style・overflow・Ship の表示は tests/qa/qa_phase4f2_browser.py。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';

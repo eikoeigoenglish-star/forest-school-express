@@ -3,6 +3,7 @@
   使い方：python3 tools/build_demure_art.py
   設定は js/games/demurebreaker/config.js の ENEMIES[].art.crop（画像ごとの切り出し矩形）と ART_BG（背景色）だけ（node で読む）。
   処理：元の PNG（media/games/demure-breaker/original/<id>.png。変更しない）→ crop で切り出し
+  【Slim】元の PNG は 2026-12-20 の減量で同梱をやめた。作り直すときは退避 ZIP の original/ をこの場所に戻してから実行する
         → 画像の縁につながる白い背景（明るく彩度の低い画素）を ART_BG の 1 色にそろえる（マスクの白など人物の中の白は縁とつながらないので残す）
         → 長辺 720 px に縮小（縦横比そのまま）→ WebP（品質 86）で img/<id>.webp
   人物のデザイン・縦横比は変えない（拡大縮小と切り出し・背景色の統一だけ）。

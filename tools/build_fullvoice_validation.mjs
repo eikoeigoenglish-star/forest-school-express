@@ -70,7 +70,7 @@ const out = {
     duplicates: Object.keys(manifest).length - new Set(Object.keys(manifest)).size,
     scenes,
     catalogErrors: cat.errors,
-    mp3OnDisk: readdirSync(root + 'audio/voice').filter((f) => f.endsWith('.mp3')).length,
+    mp3OnDisk: readdirSync(root + 'audio/voice', { recursive: true }).filter((f) => String(f).endsWith('.mp3')).length, // 【Slim】人物ごとのフォルダ
     pass: Object.keys(manifest).length === 99 && files.every((f) => f.exists && f.sha256Match) && cat.errors.length === 0,
   },
   resolution: { talkStates: talk, sleepingStates: sleep, unresolved, voicesReachable: used.size, voicesUnreachable: Object.keys(manifest).filter((k) => !used.has(k)), pass: unresolved.length === 0 && used.size === 99 },

@@ -34,7 +34,7 @@ const seat = (id, t, v) => {
 /* ---------------------------------------------------------------------- */
 test('M 05:30–06:00：受領した再収録をバイト列のまま使う（sha256 一致・再エンコードなし）。字幕・時刻・場所・会話 ID は前のまま・旧音声は残す', () => {
   const e = manifest.M_0530_u341;
-  assert.equal(e.file, 'voice/v5/M/M_0530_u341.mp3');
+  assert.equal(e.file, 'voice/M/M_0530_u341.mp3'); // 【Slim】音声は人物ごとのフォルダ audio/voice/<人物>/、台帳は data/voice/ へ（2026-12-20）（旧：'voice/v5/M/M_0530_u341.mp3'）
   assert.equal(sha('audio/' + e.file), '137008c81badebd6f828aaf17eb038b00638c789f8026c098d607f9391fede41');
   assert.equal(e.sha256, '137008c81badebd6f828aaf17eb038b00638c789f8026c098d607f9391fede41');
   assert.equal(e.audio_source, 'rerecord_uatfix4');

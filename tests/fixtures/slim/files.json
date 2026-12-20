@@ -1,0 +1,77 @@
+{
+ "changed": [
+  "audio/voice_manifest.json",
+  "data/dialogue/special_dialogues.json"
+ ],
+ "new": [],
+ "removed": [
+  {
+   "path": "models/characters/monkey_before.glb",
+   "bytes": 3568260,
+   "sha256": "699ff5188bad154923c769678f149769925663f22746d84803874872e6fbd5d0",
+   "md5": "f6f78abaef8540b4bdabf19d2901bc8d"
+  },
+  {
+   "path": "models/characters/monkey_bofore.glb",
+   "bytes": 3568260,
+   "sha256": "699ff5188bad154923c769678f149769925663f22746d84803874872e6fbd5d0",
+   "md5": "f6f78abaef8540b4bdabf19d2901bc8d"
+  },
+  {
+   "path": "models/characters/squirrel_before.glb",
+   "bytes": 8506464,
+   "sha256": "183124380b989c4309b24176cd6b761faeeff642106211b6563c5a521a589d54",
+   "md5": "4aef79fadd5101d26e169c976d773b2c"
+  },
+  {
+   "path": "media/games/demure-breaker/original/shukker-1.png",
+   "bytes": 1088546,
+   "sha256": "c776aed37bf37b46b46341dba0ec9f6d8a7cd3495709aafec7c30f2b5150d54f",
+   "md5": "c56ae3b8f531e754c1ecba8b57b436c5",
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "path": "media/games/demure-breaker/original/shukker-2.png",
+   "bytes": 996690,
+   "sha256": "ae190806aa16b614484aaf4b03864f9e0daf5764e314cd6bbc70d2aa858c62eb",
+   "md5": "cda3f2918b2e9b2f541b02636682d7f5",
+   "size": [
+    1659,
+    948
+   ]
+  },
+  {
+   "path": "media/games/demure-breaker/original/shukker-3.png",
+   "bytes": 1195885,
+   "sha256": "6ef195d065986f0edbe595fb1483c97051b6e44e1957f7a46ae51add2aa0c28c",
+   "md5": "08f94b993378c5711acd7d7d7da63afe",
+   "size": [
+    2048,
+    1171
+   ]
+  },
+  {
+   "path": "media/games/demure-breaker/original/elite-shukker.png",
+   "bytes": 1427244,
+   "sha256": "914c909f37cdefbed6b8b3a0c624fe458ccc2d8265032875bc2bca6bfa05a57c",
+   "md5": "8fa6a85edc9806e0a4dda141b1d80b4a",
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "path": "media/games/demure-breaker/original/kaijin-demure.png",
+   "bytes": 1790640,
+   "sha256": "1284e66af050e41b1d8bac0b980501a79153060c06cd9e021decf9f6b0c5575f",
+   "md5": "9865d8682a626a0a3cad08ab19f3ca0c",
+   "size": [
+    1024,
+    1536
+   ]
+  }
+ ]
+}

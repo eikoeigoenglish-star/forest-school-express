@@ -449,9 +449,9 @@ test('Phase 6：C 20:30「緑色」→「青色」だけ。会話 ID・時刻・
   assert.deepEqual(reg.usages, [{ vehicle: 'train', start: 1230, end: 1260, location: 'Room2' }, { vehicle: 'ship', start: 1230, end: 1260, location: 'Room2' }]);
   const M = json('audio/voice_manifest.json');
   assert.deepEqual([M.C_2030_u079.display_dialogue, M.C_2030_u079.audio_source, M.C_2030_u079.sha256], [NEW, 'rerecord_final', '6723d28f7dd3810b495610424ed5470c04de1caff35e4510eb5de2fa9cb20346']);
-  assert.equal(sha('audio/voice/v5/C/C_2030_u079.mp3'), '6723d28f7dd3810b495610424ed5470c04de1caff35e4510eb5de2fa9cb20346', '受領した MP3 のまま（再生成・再エンコードなし）');
+  assert.equal(sha('audio/voice/C/C_2030_u079.mp3') /* 【Slim】旧：audio/voice/v5/C/ */, '6723d28f7dd3810b495610424ed5470c04de1caff35e4510eb5de2fa9cb20346', '受領した MP3 のまま（再生成・再エンコードなし）');
   assert.deepEqual([M.C_2030_r079.usages, M.C_2030_r079.superseded_by, M.C_2030_r079.display_dialogue], [[], 'C_2030_u079', OLD]);
-  assert.equal(sha('audio/voice/v5/C/C_2030_r079.mp3'), '4c34a77b78ac7ee39a96de755fe5f6250a0bd317ad591d4881fdd946debd672d', '旧音声ファイルは残す');
+  assert.equal(sha('audio/voice/C/C_2030_r079.mp3') /* 【Slim】旧：audio/voice/v5/C/ */, '4c34a77b78ac7ee39a96de755fe5f6250a0bd317ad591d4881fdd946debd672d', '旧音声ファイルは残す');
   for (const v of ['train', 'ship']) {
     const tsv = read(`data/residents/dht_express_resident_schedule_${v}_v5.tsv`);
     assert.ok(tsv.includes(`Cさん\t20:30<=t<21:00\tRoom2\t${NEW}`), v);

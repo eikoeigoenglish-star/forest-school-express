@@ -122,7 +122,8 @@ export const PERSONAL_ITEMS = Object.freeze({
     // Cさん（Room 2・先頭側のベンチの廊下側）：本人から見て左隣（窓側）
     { id: 'train:monkey', room: 'Room2', kind: 'banana', place: 'sofa', ...nextTo('train', 'monkey', 'left', 0.32) },
     // Sさん（Room 2・先頭側のベンチの窓側）：本人から見て右隣（廊下側）
-    { id: 'train:squirrel', room: 'Room2', kind: 'acorns', place: 'sofa', ...nextTo('train', 'squirrel', 'right', 0.3) },
+    // 【GLBProps】ドングリの GLB（セット）を大きくしたので、座面の前寄りへ 0.12 m・右へ 0.31 m（旧：右 0.3 m）
+    { id: 'train:squirrel', room: 'Room2', kind: 'acorns', place: 'sofa', ...nextTo('train', 'squirrel', 'right', 0.31, 0.12) },
     // Hさん（Room 2・後方側の窓側）：窓際のテーブルの H 側（ランタン z 0.28 の手前）
     { id: 'train:duck', owner: 'duck', room: 'Room2', kind: 'textbook', title: '詳説日本史', place: 'table', x: cx('room2') + 0.3, y: TABLE.top, z: 0.62, yaw: Math.PI / 2 },
     // Yさん（Room 2・後方側の廊下側）：Y の側（後方側 +X）の壁。額の絵（z 0.85〜1.6）と壁のランプ（z 2.48）の間
@@ -163,9 +164,47 @@ export const ITEM_OWNERS = Object.freeze(['rin', 'monkey', 'squirrel', 'duck', '
 export const ownerOf = (item) => item.owner ?? item.id.split(':')[1];
 
 /** 私物の床の上の半径（QA の重なりの判定用。壁のものは床から離れているので null） */
-export const ITEM_RADIUS = Object.freeze({ books: 0.13, banana: 0.11, acorns: 0.08, textbook: 0.12, saunaHat: 0.1, carrot: 0.1, kakizome: null, lei: null });
+// 【GLBProps】GLB の大きさに合わせた（旧：banana 0.11・acorns 0.08。バナナの房は持ち主の前後方向に寝かせるので横幅は小さい）
+export const ITEM_RADIUS = Object.freeze({ books: 0.13, banana: 0.1, acorns: 0.14, textbook: 0.12, saunaHat: 0.1, carrot: 0.11, kakizome: null, lei: null });
 /** 形の倍率（住人の大きさ 0.46〜0.58 m に対して見分けられる大きさ。バナナ約 20 cm・ドングリ約 5 cm・ニンジン約 17 cm） */
-export const ITEM_SCALE = Object.freeze({ banana: 1.3, acorns: 1.6, carrot: 1.15 });
+export const ITEM_SCALE = Object.freeze({ banana: 1.3, acorns: 1.6, carrot: 1.15 }); // 手作りの形（GLB を読めなかったとき）の倍率
+
+/* ---------------------------------------------------------------------- */
+/* 【GLBProps】GLB の小物（2026-12-19 受領）：バナナ・ドングリ・サウナハット・ニンジン                        */
+/* ---------------------------------------------------------------------- */
+// バナナの軸（GLB の座標。+X の端・少し上・奥）。3 本はここを中心に扇形に開く（房）
+export const BANANA_STEM = Object.freeze([0.083, 0.03, -0.027]);
+/** pivot を中心に Y 回りに ry 回したモデルの位置（Mesh の position）。dy・dz は追加のずれ */
+function about(pivot, ry, dy = 0, dz = 0) {
+  const [x, , z] = pivot;
+  const c = Math.cos(ry);
+  const s = Math.sin(ry);
+  return [x - (x * c + z * s), dy, z - (-x * s + z * c) + dz];
+}
+/** バナナ 3 本の房（軸をそろえて少しずつ開き、真ん中の 1 本を少し上に重ねる）。View Room の食事も同じ並べ方 */
+export const BANANA_BUNCH = Object.freeze([
+  Object.freeze({ p: about(BANANA_STEM, -0.3, 0, -0.012), r: [0, -0.3, 0.02] }),
+  Object.freeze({ p: about(BANANA_STEM, 0, 0.02, 0), r: [-0.18, 0, 0] }),
+  Object.freeze({ p: about(BANANA_STEM, 0.3, 0, 0.012), r: [0, 0.3, -0.02] }),
+]);
+/** ニンジン 3 本（2 本を少し開いて並べ、1 本をその上に重ねる。根は前・葉は後ろ） */
+export const CARROT_BUNDLE = Object.freeze([
+  Object.freeze({ p: [0, 0, -0.04], r: [0, 0.1, 0] }),
+  Object.freeze({ p: [0.012, 0, 0.038], r: [0, -0.14, 0] }),
+  Object.freeze({ p: [-0.01, 0.026, 0], r: [0.1, 0.03, 0] }),
+]);
+/**
+ * kind → { model（propmodels.js の PROP_MODELS の key）, scale, yaw（GLB → 私物の向き）, pieces }
+ *   GLB は +X が長さの向き（バナナの軸・ニンジンの葉が +X）。yaw π/2 で持ち主の前後方向（座面の奥行き）に寝かせる
+ *   scale：通常のカメラ距離で見分けられる大きさ（住人 0.46〜0.58 m）。バナナ 1 本 17.6 cm・ニンジン 18 cm・ドングリのセット約 18 cm・ハットのつば 20 cm
+ */
+export const GLB_ITEMS = Object.freeze({
+  banana: Object.freeze({ model: 'banana', scale: 1.0, yaw: Math.PI / 2, pieces: BANANA_BUNCH }),
+  // ドングリ：通常のカメラ距離で殻斗（帽子）まで見えるよう 1.9 倍（実 1 個 約 5 cm・セット全体 約 25 cm。住人 S は 0.46 m）
+  acorns: Object.freeze({ model: 'acorn', scale: 1.9, yaw: 0, pieces: [Object.freeze({})] }),
+  saunaHat: Object.freeze({ model: 'saunaHat', scale: 0.66, yaw: 0, pieces: [Object.freeze({})] }),
+  carrot: Object.freeze({ model: 'carrot', scale: 1.0, yaw: -Math.PI / 2, pieces: CARROT_BUNDLE }), // 根（オレンジ）を手前・葉を背もたれ側へ（葉が根を隠さない）
+});
 
 /* ---------------------------------------------------------------------- */
 /* 3D（THREE を受け取る）                                                   */
@@ -406,12 +445,52 @@ export class PersonalItemsLayer {
   _build() {
     const THREE = this.THREE;
     this.built = this.items.map((item) => {
-      const { root, tex } = buildItem(THREE, item);
       const parent = this.I.sections?.[ZONE[item.room]] ?? this.I.scene;
+      const glb = GLB_ITEMS[item.kind];
+      if (!glb) {
+        const { root, tex } = buildItem(THREE, item);
+        parent?.add(root);
+        return { item, root, tex, parent, model: 'procedural' };
+      }
+      // 【GLBProps】GLB の小物：読み込みが終わるまでは何も出さず、読めたら GLB・読めなかったら手作りの形（二重に出さない）
+      const root = new THREE.Group();
+      root.name = `personal:${item.id}`;
+      root.position.set(item.x, item.y, item.z);
+      root.rotation.y = item.yaw ?? 0;
+      root.userData.decorative = true;
+      root.userData.item = item.id;
       parent?.add(root);
-      return { item, root, tex, parent };
+      const b = { item, root, tex: [], parent, model: 'loading' };
+      this._loadGlb(b, glb);
+      return b;
     });
     this.builds++;
+  }
+
+  async _loadGlb(b, glb) {
+    let model = null;
+    try {
+      const { loadPropModel, arrangeProp } = await import('./propmodels.js');
+      model = await loadPropModel(glb.model);
+      if (model && this.built?.includes(b)) b.root.add(arrangeProp(model, glb));
+    } catch (e) {
+      console.warn('[personal] GLB の小物を出せませんでした', e);
+      model = null;
+    }
+    if (!this.built?.includes(b)) return; // 片付けた後
+    if (!model) {
+      const fb = buildItem(this.THREE, { ...b.item, x: 0, y: 0, z: 0, yaw: 0 });
+      b.root.add(fb.root);
+      b.tex.push(...fb.tex);
+      b.model = 'fallback';
+    } else b.model = 'glb';
+    if (this.I) this.I._needsRender = true;
+  }
+
+  /** QA・テスト用：GLB の読み込みが終わるまで待つ */
+  async ready() {
+    for (let i = 0; i < 400 && this.built?.some((b) => b.model === 'loading'); i++) await new Promise((r) => setTimeout(r, 50));
+    return (this.built ?? []).map((b) => [b.item.id, b.model]);
   }
 
   sync() {
@@ -439,7 +518,7 @@ export class PersonalItemsLayer {
       meshes: this.built ? this.built.reduce((s, b) => { b.root.traverse((o) => { if (o.isMesh) s++; }); return s; }, 0) : 0,
       items: (this.built ?? []).map((b) => {
         b.root.getWorldPosition(v);
-        return { id: b.item.id, kind: b.item.kind, room: b.item.room, owner: ownerOf(b.item), side: b.item.side ?? null, visible: b.root.visible && !!b.root.parent, parentVisible: b.parent?.visible ?? null, world: [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)] };
+        return { id: b.item.id, kind: b.item.kind, room: b.item.room, owner: ownerOf(b.item), side: b.item.side ?? null, model: b.model, visible: b.root.visible && !!b.root.parent, parentVisible: b.parent?.visible ?? null, world: [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)] };
       }),
     };
   }
@@ -448,7 +527,7 @@ export class PersonalItemsLayer {
     for (const b of this.built ?? []) {
       b.root.parent?.remove(b.root);
       b.root.traverse((o) => {
-        if (!o.isMesh) return;
+        if (!o.isMesh || o.userData.sharedProp) return; // 【GLBProps】共有の GLB は捨てない（列車・船・食事で使う）
         o.geometry.dispose();
         for (const m of [].concat(o.material)) m.dispose();
       });

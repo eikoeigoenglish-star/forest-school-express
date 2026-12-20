@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """【UATFix】Full Voice v5 本番 UAT 後の修正（2026-12-15 受領「Full Voice v5 本番UAT後の修正」）。
-  受領した master CSV（data/voice_v5/fse_fish_audio_master.csv）は無改変のまま、この表で差分だけを当てる。
+  受領した master CSV（data/voice/fse_fish_audio_master.csv）は無改変のまま、この表で差分だけを当てる。
   tools/build_v5_schedule.py（スケジュール）と tools/build_v5_voice.py（音声の対応付け）の両方が読む。
 
   MODIFY  … master の行（番号）の 開始・終了・場所・表示セリフ・備考・音声 を変える（車両は master のまま列車・船の両方）
@@ -8,7 +8,7 @@
   ADD     … master に無い区間（行番号 401〜。列車・船の両方）
             voiceRow：同じ master 行の音声をそのまま使う（新しい音声なし）
   REST    … セリフの無い休憩（昼寝）。自分の部屋で sleeping（Dynamic Lock は全分の正式ルールで決まる）
-  音声 'voice'：再収録 MP3 の新しい voiceId（audio/voice/v5/<人物>/<voiceId>.mp3。命名は v5 と同じ <人物>_<HHMM>_ + u<行番号>）
+  音声 'voice'：再収録 MP3 の新しい voiceId（audio/voice/<人物>/<voiceId>.mp3。命名は v5 と同じ <人物>_<HHMM>_ + u<行番号>）
           None … 音声なし（受領ファイルに無い。表示のみ）
 """
 

@@ -54,7 +54,7 @@ test('E：テキストを即全文表示し、同時にその住人の今の voi
   assert.equal(I.bubble.text, rin.schedule.dialogue);
   assert.equal(P(sys).current.voiceId, '01_rin_normal_04');
   assert.equal(P(sys).current.status, 'playing');
-  assert.equal(backend.last.url, 'http://x/audio/voice/01_rin_normal_04.mp3');
+  assert.equal(backend.last.url, 'http://x/audio/voice/Rin/01_rin_normal_04.mp3'); // 【Slim】音声は人物ごとのフォルダ audio/voice/<人物>/、台帳は data/voice/ へ（2026-12-20）（旧：'http://x/audio/voice/01_rin_normal_04.mp3'）
   // 時間が進む・住人が動く・部屋に入る、だけでは鳴らない
   for (let i = 0; i < 5; i++) I.update();
   assert.equal(backend.played.length, 1);

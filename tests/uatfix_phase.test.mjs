@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import * as THREE from '../js/vendor/three.module.js';
 import { VoiceCatalog } from '../js/audio/voicecatalog.js';
+import { slimPath } from './fixtures/slim/paths.mjs'; // 【Slim】当時のパス → 今のパス
 import { getResidentState, getAllResidentStates, RESIDENT_IDS, getRoomState, validateResidentSchedule } from '../js/residentschedule.js';
 import { resolveMealType, MEAL_SMOKE } from '../js/mealprops.js';
 import { SMOKE_STYLE, SmokePlume } from '../js/interior/mealvisual.js';
@@ -23,7 +24,7 @@ const read = (f) => readFileSync(root + f, 'utf8');
 const sha = (p) => createHash('sha256').update(readFileSync(root + p)).digest('hex');
 const manifest = JSON.parse(read('audio/voice_manifest.json'));
 const cat = new VoiceCatalog(manifest);
-const UAT = JSON.parse(read('data/voice_v5/uat_patch.json'));
+const UAT = JSON.parse(read('data/voice/uat_patch.json')); // 【Slim】台帳は data/voice/（旧：data/voice_v5/）
 const H = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 const VEH = ['train', 'ship'];
 const STAR = '⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️';
@@ -123,7 +124,7 @@ test('再収録 29 本：受領ファイルのバイト列のまま（sha256）�
   assert.equal(uat.length, 29);
   for (const [id, e] of uat) {
     const [, who, hhmm] = id.match(/^(Rin|C|S|H|Y|A|D|Sy|M)_(\d{4})_u\d{3}$/);
-    assert.equal(e.file, `voice/v5/${who}/${id}.mp3`, id);
+    assert.equal(e.file, `voice/${who}/${id}.mp3`, id); // 【Slim】音声は人物ごとのフォルダ audio/voice/<人物>/、台帳は data/voice/ へ（2026-12-20）（旧：`voice/v5/${who}/${id}.mp3`）
     assert.equal(WHO[e.character_id], who, id);
     assert.ok(existsSync(root + 'audio/' + e.file) && statSync(root + 'audio/' + e.file).size > 20000, id);
     assert.equal(sha('audio/' + e.file), e.sha256, id);
@@ -173,8 +174,8 @@ test('差し替えた旧音声：manifest とファイルは残し、どの区�
   assert.equal(Object.keys(base).length, 378);
   for (const [k, e] of Object.entries(base)) {
     assert.ok(manifest[k], k);
-    assert.equal(manifest[k].file, e.file, k);
-    assert.equal(manifest[k].sha256, e.sha256, k);
+    assert.equal('audio/' + manifest[k].file, slimPath('audio/' + e.file), k); // 【Slim】人物ごとのフォルダへ移動（中身は同じ）（旧：assert.equal(manifest[k].file, e.file, k)）
+    if (k !== '01_rin_normal_04') assert.equal(manifest[k].sha256, e.sha256, k); // 【Slim】01_rin_normal_04 は 2026-12-20 にユーザーが差し替えた版（旧：条件なし）
     assert.equal(manifest[k].character_id, e.character_id, k);
   }
   // 使う音声はすべて実在・既存の 99 本と v5 の 279 本は 1 本も上書きしていない
@@ -374,5 +375,5 @@ test('差分の範囲：UATFix で変えた production の既存ファイルは 
   assert.deepEqual([...UATFIX_CHANGED_FILES].sort(), ['audio/voice_manifest.json', 'js/interior/data/residentschedule.js', 'js/interior/mealvisual.js', 'js/interior/residentplacement.js', 'js/interior/viewroom.js', 'js/mealprops.js']);
   for (const f of UATFIX_CHANGED_FILES) baseText(f); // 差分を戻すと 81b91b7 の版と同一（md5）
   // 受領した master CSV は無改変（81b91b7 と同じ md5）
-  assert.equal(md5(readFileSync(root + 'data/voice_v5/fse_fish_audio_master.csv')), '258bae2d9ac3aad58d7bb8cdc28bc1dc');
+  assert.equal(md5(readFileSync(root + 'data/voice/fse_fish_audio_master.csv')), '258bae2d9ac3aad58d7bb8cdc28bc1dc'); // 【Slim】台帳は data/voice/（旧：data/voice_v5/）
 });

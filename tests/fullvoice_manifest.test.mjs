@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { VoiceCatalog, VOICE_MANIFEST_URL } from '../js/audio/voicecatalog.js';
+import { VOICE_PERSON_DIR } from './fixtures/slim/paths.mjs'; // 【Slim】character_id → 人物フォルダ
 import { getResidentState, RESIDENT_IDS, RESIDENT_INFO, VEHICLE_TYPES } from '../js/residentschedule.js';
 import { prelaunchResidentState, PRELAUNCH_ROOMS } from '../js/journeystate.js';
 import { newYearResidentState } from '../js/calendarmode.js';
@@ -31,14 +32,15 @@ test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル
   for (const [id, e] of Object.entries(manifest)) {
     if (!LEGACY.includes(id)) {
       // 【FullVoiceV5】新規 279 本
-      assert.match(e.file, new RegExp(`^voice/v5/(Rin|C|S|H|Y|A|D|Sy|M)/${id}\\.mp3$`), id);
+      assert.match(e.file, new RegExp(`^voice/(Rin|C|S|H|Y|A|D|Sy|M)/${id}\\.mp3$`), id); // 【Slim】人物ごとのフォルダ（旧：^voice/v5/(…)/）
+      assert.equal(e.file.split('/')[1], VOICE_PERSON_DIR[e.character_id], id); // 【Slim】人物とフォルダが一致
       const p = root + 'audio/' + e.file;
       assert.ok(existsSync(p) && statSync(p).size > 1000, id);
       assert.equal(createHash('sha256').update(readFileSync(p)).digest('hex'), e.sha256, id);
       v5files.add(e.file);
       continue;
     }
-    assert.equal(e.file, `voice/${id}.mp3`, id);
+    assert.equal(e.file, `voice/${VOICE_PERSON_DIR[e.character_id]}/${id}.mp3`, id); // 【Slim】人物ごとのフォルダへ移動（ファイル名は同じ）（旧：`voice/${id}.mp3`）
     const p = root + 'audio/' + e.file;
     assert.ok(existsSync(p), `missing ${p}`);
     assert.ok(statSync(p).size > 1000, id);
@@ -46,15 +48,19 @@ test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル
     files.add(e.file);
   }
   // audio/voice にある MP3 は manifest のものだけ（余分も欠けもない）
-  const onDisk = readdirSync(root + 'audio/voice').filter((f) => f.endsWith('.mp3')).map((f) => `voice/${f}`).sort();
+  // 【Slim】audio/voice/<人物>/ に最初の 99 本と v5 以降が同居（旧：audio/voice 直下 = 99 本・audio/voice/v5 = v5 以降）。ディスクの MP3 = manifest の全ファイル（余分も欠けもない）・フォルダの外に MP3 なし
+  const allDisk = readdirSync(root + 'audio/voice', { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => f.endsWith('.mp3')).map((f) => `voice/${f}`).sort();
+  assert.ok(allDisk.every((f) => /^voice\/(Rin|C|S|H|Y|A|D|Sy|M)\/[^/]+\.mp3$/.test(f)));
+  assert.deepEqual(allDisk, [...files, ...v5files].sort());
+  const onDisk = allDisk.filter((f) => /^\d\d_/.test(f.split('/').pop()));
   assert.deepEqual(onDisk, [...files].sort());
   assert.equal(files.size, 99); // 【FullVoiceV5】既存 99 本はそのまま
-  const v5Disk = readdirSync(root + 'audio/voice/v5', { recursive: true }).filter((f) => String(f).endsWith('.mp3')).map((f) => `voice/v5/${String(f).replace(/\\/g, '/')}`).sort();
+  const v5Disk = allDisk.filter((f) => !/^\d\d_/.test(f.split('/').pop())); // 【Slim】（旧：readdirSync(root + 'audio/voice/v5', …)）
   assert.deepEqual(v5Disk, [...v5files].sort());
   assert.equal(v5files.size, 279 + 29 + 2 + 3 + 4 + 1 + 1 + 1); // 【Final:voice】+ C_2030_u079（旧：279 + 29 + 2 + 3 + 4 + 1 + 1）。【DemureBreaker】+ Rin_2100_u038（旧：279 + 29 + 2 + 3 + 4 + 1）。【UATFix4】+ M_0530_u341（旧：279 + 29 + 2 + 3 + 4）。 【Collection】+ 4 本（旧：279 + 29 + 2 + 3）。 【UATFix】再収録 29 本（voice/v5/<人物>/<人物>_<HHMM>_u<行>.mp3）を追加（旧：279）。【UATFix2】+ 2 本（旧：279 + 29）。【UATFix3】+ 3 本（旧：279 + 29 + 2）
   // URL は manifest の場所から解決（index.html からの相対）
   assert.equal(VOICE_MANIFEST_URL, './audio/voice_manifest.json');
-  assert.equal(cat.urlFor('01_rin_normal_01'), 'http://x/audio/voice/01_rin_normal_01.mp3');
+  assert.equal(cat.urlFor('01_rin_normal_01'), 'http://x/audio/voice/Rin/01_rin_normal_01.mp3'); // 【Slim】（旧：'http://x/audio/voice/01_rin_normal_01.mp3'）
 });
 
 test('場面の内訳：通常 81・出発前（prelaunch）9・元日（newyear）9。9 人それぞれに prelaunch と newyear が 1 本ずつ', () => {

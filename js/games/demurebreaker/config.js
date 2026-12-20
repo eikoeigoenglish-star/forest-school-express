@@ -24,7 +24,7 @@ export const TIERS = Object.freeze(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'EXTREME
 
 /**
  * 【DemureBreaker:art】敵の絵の見せ方（画像ごとに個別に調整）。表示だけの設定で、ゲームの進行には使わない
- *   crop  … 元の素材（media/games/demure-breaker/original/<id>.png）から切り出す矩形 [x0, y0, x1, y1]（px）。
+ *   crop  … 元の素材（original/<id>.png）から切り出す矩形 [x0, y0, x1, y1]（px）。【Slim】元の素材はアプリが読まないので同梱をやめた（2026-12-20。原本は退避 ZIP）
  *            tools/build_demure_art.py がこの値で Web 表示用の WebP（img/<id>.webp）を作る（白い余白の削除）
  *   zoom  … カードの絵の枠（正方形）の中での表示倍率（1 = 枠に収まる最大。1 より大きいと focus を基準に拡大し、はみ出た分は枠で切れる）
  *   focus … 拡大の基準点と、収めるときの寄せ位置 [x%, y%]（[50, 0] = 上端の中央に合わせる＝頭を残し、足元の側が切れる）

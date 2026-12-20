@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * tools/build_portal_validation.mjs — 【Portal】Snapshot の再生ボタン・SE・ホログラムの車内エンタメポータルの validation JSON（production は変えない）
- *   node tools/build_portal_validation.mjs [--qa <portal_qa_results.json>] [--tests <node --test の出力>] > validation_portal.json
+ *   node tools/build_portal_validation.mjs [--qa <portal_qa_results.json>] [--tests <node --test の出力>] > docs/validation_portal.json
  */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';

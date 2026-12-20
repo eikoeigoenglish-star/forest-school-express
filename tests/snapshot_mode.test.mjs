@@ -1,5 +1,5 @@
 // 【Snapshot Mode】Journey Progress の 3 つ目の表示状態（repo のルートから：node --test tests/snapshot_mode.test.mjs）
-// 実ブラウザでの半画面レイアウト・車両の画面位置・Train / Ship・mobile は tests/qa_snapshot_browser.py。
+// 実ブラウザでの半画面レイアウト・車両の画面位置・Train / Ship・mobile は tests/qa/qa_snapshot_browser.py。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';

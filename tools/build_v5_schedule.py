@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """【FullVoiceV5】v5（40 コマ）住人スケジュール TSV（列車・船）を、受領した正データから作る。
   入力（受領ファイルを無改変で保存）
-    data/voice_v5/fse_fish_audio_master.csv   … 全 378 行（開始・終了・場所・車両・セリフ）= スケジュールの正
-    data/voice_v5/manual_recording_manifest.csv … 手動収録 31 本の更新済みセリフ（セリフはこちらを優先）
+    data/voice/fse_fish_audio_master.csv   … 全 378 行（開始・終了・場所・車両・セリフ）= スケジュールの正
+    data/voice/manual_recording_manifest.csv … 手動収録 31 本の更新済みセリフ（セリフはこちらを優先）
   出力
     data/residents/dht_express_resident_schedule_{train,ship}_v5.tsv（既存 TSV と同じ 6 列。tools/build_resident_schedule.mjs が読む）
-    data/voice_v5/schedule_rows.json … TSV の各行 → マスターの行番号（音声の対応付けに使う）
+    data/voice/schedule_rows.json … TSV の各行 → マスターの行番号（音声の対応付けに使う）
 
   規則（master の終了時刻をそのまま使う。次の行の開始から終了を推測しない）
     1. 車両：vehicle 列が train / ship / train/ship。場所 "A (train) / B (ship)"・"A / B (ship)" は車両ごとに分ける
@@ -21,10 +21,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v5_uat_patch as UAT  # 【UATFix】
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-MASTER = os.path.join(ROOT, 'data/voice_v5/fse_fish_audio_master.csv')
-MANUAL = os.path.join(ROOT, 'data/voice_v5/manual_recording_manifest.csv')
+MASTER = os.path.join(ROOT, 'data/voice/fse_fish_audio_master.csv')
+MANUAL = os.path.join(ROOT, 'data/voice/manual_recording_manifest.csv')
 OUT = {v: os.path.join(ROOT, f'data/residents/dht_express_resident_schedule_{v}_v5.tsv') for v in ('train', 'ship')}
-OUT_ROWS = os.path.join(ROOT, 'data/voice_v5/schedule_rows.json')
+OUT_ROWS = os.path.join(ROOT, 'data/voice/schedule_rows.json')
 
 NAMES = {'rin': 'リンさん', 'monkey': 'Cさん', 'squirrel': 'Sさん', 'duck': 'Hさん', 'dog': 'Yさん', 'cat': 'Aさん', 'pony': 'Dさん', 'tiger': 'Syさん', 'rabbit': 'Mさん'}
 ORDER = list(NAMES)
@@ -193,7 +193,7 @@ def main():
     # 【UATFix】テスト・監査用に、当てた修正の一覧を JSON でも残す（正は tools/v5_uat_patch.py）
     json.dump({'modify': {str(k): v for k, v in UAT.MODIFY.items()}, 'remove': {str(k): v for k, v in UAT.REMOVE.items()}, 'add': UAT.ADD, 'rest': UAT.REST,
                'rerecordFiles': UAT.RERECORD_FILES, 'rerecord2Files': UAT.RERECORD2_FILES, 'rerecord3Files': UAT.RERECORD3_FILES, 'rerecord4Files': UAT.RERECORD4_FILES},  # 【UATFix3】rerecord3Files【Collection】rerecord4Files  # 【UATFix2】rerecord2Files
-              open(os.path.join(ROOT, 'data/voice_v5/uat_patch.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+              open(os.path.join(ROOT, 'data/voice/uat_patch.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':

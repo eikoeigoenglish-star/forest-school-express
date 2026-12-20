@@ -455,4 +455,4 @@ test('無変更：schedule data・resolver・placement・Room Lock・movement・
   assert.equal(h.digest('hex'), GLB_MD5);
 });
 // 【Phase B】polished 版の monkey.glb・squirrel.glb（正式採用）を含む現行の models/ 全 GLB（14 ファイル。数は増えていない）の値。旧 c3fb08b6…
-const GLB_MD5 = 'daa6d5ba26e639b17597c81e9509be8a';
+const GLB_MD5 = '626facbcdad725462c5e48322f422a7f'; // 【Slim】旧版の GLB 3 つ（*_before.glb・monkey_bofore.glb）を削除した 11 ファイルの値。347662e から同じ 3 つを除いて計算した値と一致（旧：daa6d5ba26e639b17597c81e9509be8a）

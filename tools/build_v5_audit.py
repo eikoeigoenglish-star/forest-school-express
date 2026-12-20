@@ -4,10 +4,10 @@
 """
 import csv, json, os, hashlib, re, unicodedata
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-M = list(csv.DictReader(open(os.path.join(ROOT, 'data/voice_v5/fse_fish_audio_master.csv'), encoding='utf-8-sig')))
-A = {int(r['row_id']): r for r in csv.DictReader(open(os.path.join(ROOT, 'data/voice_v5/recording_audit.csv'), encoding='utf-8-sig'))}
-MAN = {int(r['row_id']): r for r in csv.DictReader(open(os.path.join(ROOT, 'data/voice_v5/manual_recording_manifest.csv'), encoding='utf-8-sig'))}
-ROWS = json.load(open(os.path.join(ROOT, 'data/voice_v5/schedule_rows.json'), encoding='utf-8'))
+M = list(csv.DictReader(open(os.path.join(ROOT, 'data/voice/fse_fish_audio_master.csv'), encoding='utf-8-sig')))
+A = {int(r['row_id']): r for r in csv.DictReader(open(os.path.join(ROOT, 'data/voice/recording_audit.csv'), encoding='utf-8-sig'))}
+MAN = {int(r['row_id']): r for r in csv.DictReader(open(os.path.join(ROOT, 'data/voice/manual_recording_manifest.csv'), encoding='utf-8-sig'))}
+ROWS = json.load(open(os.path.join(ROOT, 'data/voice/schedule_rows.json'), encoding='utf-8'))
 man = json.load(open(os.path.join(ROOT, 'audio/voice_manifest.json'), encoding='utf-8'))
 by_row = {v['master_row']: k for k, v in man.items() if v.get('master_row')}
 special = {('PRELAUNCH' if 'PRELAUNCH' in r['source_ref'] else 'NEW_YEAR', r['character_id']): i + 1 for i, r in enumerate(M) if not r['scene_type'].startswith('通常')}

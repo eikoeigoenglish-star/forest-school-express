@@ -39,7 +39,7 @@ test('10:15–10:30 Room1：3 人の字幕は確定文言・音声は受領し�
   for (const [id, [text, vid, h]] of Object.entries(LINES)) {
     const e = manifest[vid];
     assert.equal(e.character_id, id);
-    assert.equal(e.file, `voice/v5/${vid.split('_')[0]}/${vid}.mp3`);
+    assert.equal(e.file, `voice/${vid.split('_')[0]}/${vid}.mp3`); // 【Slim】音声は人物ごとのフォルダ audio/voice/<人物>/、台帳は data/voice/ へ（2026-12-20）（旧：`voice/v5/${vid.split('_')[0]}/${vid}.mp3`）
     assert.ok(existsSync(root + 'audio/' + e.file));
     assert.equal(sha('audio/' + e.file), h, vid);
     assert.equal(e.sha256, h);

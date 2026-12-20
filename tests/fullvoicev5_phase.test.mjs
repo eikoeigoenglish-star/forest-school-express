@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import * as THREE from '../js/vendor/three.module.js';
 import { VoiceCatalog } from '../js/audio/voicecatalog.js';
+import { VOICE_PERSON_DIR } from './fixtures/slim/paths.mjs'; // 【Slim】character_id → 人物フォルダ
 import { getResidentState, getAllResidentStates, RESIDENT_IDS, getRoomState } from '../js/residentschedule.js';
 import { resolveMealType, MEAL_SMOKE } from '../js/mealprops.js';
 import { buildMealGeometry, SMOKE_STYLE, MEAL_SMOKE_BASE, MealPropLayer } from '../js/interior/mealvisual.js';
@@ -39,10 +40,10 @@ function parseCsv(text) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows;
 }
-const MASTER = csv('data/voice_v5/fse_fish_audio_master.csv').map((r, i) => ({ ...r, row: i + 1 }));
-const AUDIT = Object.fromEntries(csv('data/voice_v5/recording_audit.csv').map((r) => [+r.row_id, r]));
-const MANUAL = Object.fromEntries(csv('data/voice_v5/manual_recording_manifest.csv').map((r) => [+r.row_id, r]));
-const ROWS = JSON.parse(read('data/voice_v5/schedule_rows.json'));
+const MASTER = csv('data/voice/fse_fish_audio_master.csv').map((r, i) => ({ ...r, row: i + 1 })); // 【Slim】台帳は data/voice/（旧：data/voice_v5/）
+const AUDIT = Object.fromEntries(csv('data/voice/recording_audit.csv').map((r) => [+r.row_id, r])); // 【Slim】台帳は data/voice/（旧：data/voice_v5/）
+const MANUAL = Object.fromEntries(csv('data/voice/manual_recording_manifest.csv').map((r) => [+r.row_id, r])); // 【Slim】台帳は data/voice/（旧：data/voice_v5/）
+const ROWS = JSON.parse(read('data/voice/schedule_rows.json')); // 【Slim】台帳は data/voice/（旧：data/voice_v5/）
 const manifest = JSON.parse(read('audio/voice_manifest.json'));
 const cat = new VoiceCatalog(manifest);
 const mins = (t) => { const [h, m] = t.split(':'); return +h * 60 + +m; };
@@ -54,7 +55,7 @@ const RERECORD = {
 };
 /** 判断が要った行（tools/build_v5_schedule.py ADJUSTMENTS と同じ。REPORT §判断） */
 // 【UATFix】本番 UAT 後の修正（data/voice_v5/uat_patch.json = tools/v5_uat_patch.py）。修正した行・削除した行の確認は tests/uatfix_phase.test.mjs
-const UAT = JSON.parse(read('data/voice_v5/uat_patch.json'));
+const UAT = JSON.parse(read('data/voice/uat_patch.json')); // 【Slim】台帳は data/voice/（旧：data/voice_v5/）
 const UAT_ROWS = new Set([...Object.keys(UAT.modify), ...Object.keys(UAT.remove)].map(Number));
 const ADJ = { '56/train': { end: 630 }, '56/ship': { end: 630 }, '57/ship': { start: 660, end: 690 }, '318/train': { end: 945 }, '318/ship': { end: 945 }, '110/ship': { end: 990 }, '215/ship': { end: 390 }, '349/ship': { end: 630 } };
 
@@ -95,15 +96,15 @@ test('音声監査：新規 279 本はすべて manifest にあり、ファイ�
     assert.ok(statSync(root + 'audio/' + e.file).size > 5000, id);
   }
   assert.equal(ids.size, 279);
-  // ファイル名の重複なし（audio/voice/v5 の 279 本）
-  const files = readdirSync(root + 'audio/voice/v5', { recursive: true }).map(String).filter((f) => f.endsWith('.mp3')).map((f) => f.split(/[\\/]/).pop()).filter((f) => !/_u\d+\.mp3$/.test(f)); // 【UATFix】UAT の再収録 29 本（<人物>_<HHMM>_u<行>）は除く
+  // ファイル名の重複なし（v5 の 279 本）。【Slim】audio/voice/<人物>/ に最初の 99 本と同居するので、最初の 99 本（<番号>_…）を除く（旧：readdirSync(root + 'audio/voice/v5', …)）
+  const files = readdirSync(root + 'audio/voice', { recursive: true }).map(String).filter((f) => f.endsWith('.mp3')).map((f) => f.split(/[\\/]/).pop()).filter((f) => !/^\d\d_/.test(f)).filter((f) => !/_u\d+\.mp3$/.test(f)); // 【UATFix】UAT の再収録 29 本（<人物>_<HHMM>_u<行>）は除く
   assert.equal(files.length, 279);
   assert.equal(new Set(files).size, 279);
   // 既存 99 本：ファイル名・sha256 は Full Voice の時のまま（上書きしていない）
   const legacy = Object.entries(manifest).filter(([k]) => /^\d\d_/.test(k));
   assert.equal(legacy.length, 99);
   for (const [k, e] of legacy) {
-    assert.equal(e.file, `voice/${k}.mp3`);
+    assert.equal(e.file, `voice/${VOICE_PERSON_DIR[e.character_id]}/${k}.mp3`); // 【Slim】人物ごとのフォルダへ移動（ファイル名は同じ）（旧：`voice/${k}.mp3`）
     assert.equal(sha('audio/' + e.file), e.sha256, k);
   }
 });

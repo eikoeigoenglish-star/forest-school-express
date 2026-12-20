@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""【FullVoiceV5】新規音声 279 本を audio/voice/v5/<人物>/ へ置き、audio/voice_manifest.json を v5 スケジュールに合わせて作り直す。
+"""【FullVoiceV5】新規音声 279 本を audio/voice/<人物>/ へ置き、audio/voice_manifest.json を v5 スケジュールに合わせて作り直す。
   採用の優先順位（同じ指定ファイル名が複数ある場合）：
     1. 個別に添付された再収録 MP3（C_1400_r065・M_1430_r359・M_2130_r374）
     2. 手動収録 ZIP（fse_manual_voice_complete.zip）の MP3 31 本
     3. 自動収録統合 ZIP（fse_voice_integrated.zip）audio/ の採用対象 245 本（review/ の不採用 3 本は使わない）
-    4. 既存アプリの収録済み MP3（audio/voice/*.mp3 の 99 本。ファイルは変更・移動しない）
+    4. 既存アプリの収録済み MP3（99 本。【Slim】2026-12-20 に audio/voice/<人物>/ へ移動。manifest の file をそのまま使う）
   MP3 はバイト列のままコピーする（再エンコード・音量変更・無音追加なし）。sha256 を manifest に記録する。
-  usages（列車・船の区間）は data/voice_v5/schedule_rows.json（tools/build_v5_schedule.py の出力：TSV の行 → master 行）から作る。
+  usages（列車・船の区間）は data/voice/schedule_rows.json（tools/build_v5_schedule.py の出力：TSV の行 → master 行）から作る。
   使い方：python3 tools/build_v5_voice.py --integrated <dir> --manual <dir> --rerecord <C_1400_r065.mp3> <M_1430_r359.mp3> <M_2130_r374.mp3>
-          （入力を渡さずに実行すると、すでに置いた audio/voice/v5 を使って manifest だけ作り直す）
+          （入力を渡さずに実行すると、すでに置いた audio/voice/<人物>/ を使って manifest だけ作り直す）
 """
 import argparse, csv, hashlib, json, os, shutil, difflib, unicodedata, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v5_uat_patch as UAT  # 【UATFix】本番 UAT 後の再収録 28 本と時間割の修正
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-MASTER = os.path.join(ROOT, 'data/voice_v5/fse_fish_audio_master.csv')
-AUDIT = os.path.join(ROOT, 'data/voice_v5/recording_audit.csv')
-MANUAL = os.path.join(ROOT, 'data/voice_v5/manual_recording_manifest.csv')
-ROWS = os.path.join(ROOT, 'data/voice_v5/schedule_rows.json')
+MASTER = os.path.join(ROOT, 'data/voice/fse_fish_audio_master.csv')
+AUDIT = os.path.join(ROOT, 'data/voice/recording_audit.csv')
+MANUAL = os.path.join(ROOT, 'data/voice/manual_recording_manifest.csv')
+ROWS = os.path.join(ROOT, 'data/voice/schedule_rows.json')
 MANIFEST = os.path.join(ROOT, 'audio/voice_manifest.json')
-V5DIR = os.path.join(ROOT, 'audio/voice/v5')
-OUT_MAP = os.path.join(ROOT, 'data/voice_v5/voice_mapping.csv')
+V5DIR = os.path.join(ROOT, 'audio/voice')  # 【Slim】2026-12-20 から人物ごとのフォルダ audio/voice/<人物>/（旧：audio/voice/v5）
+OUT_MAP = os.path.join(ROOT, 'data/voice/voice_mapping.csv')
 NAMES = {'rin': 'リンさん', 'monkey': 'Cさん', 'squirrel': 'Sさん', 'duck': 'Hさん', 'dog': 'Yさん', 'cat': 'Aさん', 'pony': 'Dさん', 'tiger': 'Syさん', 'rabbit': 'Mさん'}
 
 
@@ -110,7 +110,7 @@ def main():
             row_voice[i] = k
             p = os.path.join(V5DIR, who, fn)
             man[k] = {
-                'file': f'voice/v5/{who}/{fn}',
+                'file': f'voice/{who}/{fn}',
                 'character_id': r['character_id'],
                 'character_name': NAMES[r['character_id']],
                 'scene_type': 'normal',
@@ -133,7 +133,7 @@ def main():
                 vid = m['voice']
                 who = vid.split('_')[0]
                 p = os.path.join(V5DIR, who, vid + '.mp3')
-                man[vid] = {'file': f'voice/v5/{who}/{vid}.mp3', 'character_id': master[i - 1]['character_id'], 'character_name': NAMES[master[i - 1]['character_id']],
+                man[vid] = {'file': f'voice/{who}/{vid}.mp3', 'character_id': master[i - 1]['character_id'], 'character_name': NAMES[master[i - 1]['character_id']],
                             'scene_type': 'normal', 'display_dialogue': texts[i], 'audio_source': m.get('voiceSource', 'rerecord_uat'), 'master_row': i, 'sha256': sha(p), 'usages': []}
                 row_voice[i] = vid
                 report.append({'row': i, 'voiceId': vid, 'source': man[vid]['audio_source'], 'file': man[vid]['file'], 'score': ''})
@@ -147,7 +147,7 @@ def main():
             vid = ad['voice']
             who = vid.split('_')[0]
             p = os.path.join(V5DIR, who, vid + '.mp3')
-            man[vid] = {'file': f'voice/v5/{who}/{vid}.mp3', 'character_id': ad['id'], 'character_name': NAMES[ad['id']], 'scene_type': 'normal',
+            man[vid] = {'file': f'voice/{who}/{vid}.mp3', 'character_id': ad['id'], 'character_name': NAMES[ad['id']], 'scene_type': 'normal',
                         'display_dialogue': texts[ad['row']], 'audio_source': ad.get('voiceSource', 'rerecord_uat'), 'master_row': ad['row'], 'sha256': sha(p), 'usages': []}
             row_voice[ad['row']] = vid
             report.append({'row': ad['row'], 'voiceId': vid, 'source': man[vid]['audio_source'], 'file': man[vid]['file'], 'score': ''})

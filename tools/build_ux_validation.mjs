@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * tools/build_ux_validation.mjs — 【UX】UX 5 点の validation JSON（production は変えない）
- *   node tools/build_ux_validation.mjs [--qa <ux_qa_results.json>] [--tests <node --test の出力>] > validation_ux.json
+ *   node tools/build_ux_validation.mjs [--qa <ux_qa_results.json>] [--tests <node --test の出力>] > docs/validation_ux.json
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

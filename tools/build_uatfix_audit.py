@@ -8,7 +8,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v5_uat_patch as UAT
 man = json.load(open(os.path.join(ROOT, 'audio/voice_manifest.json'), encoding='utf-8'))
-rows = json.load(open(os.path.join(ROOT, 'data/voice_v5/schedule_rows.json'), encoding='utf-8'))
+rows = json.load(open(os.path.join(ROOT, 'data/voice/schedule_rows.json'), encoding='utf-8'))
 tsv = {}
 for v in ('train', 'ship'):
     L = open(os.path.join(ROOT, f'data/residents/dht_express_resident_schedule_{v}_v5.tsv'), encoding='utf-8').read().split('\n')

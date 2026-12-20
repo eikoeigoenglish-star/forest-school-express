@@ -17,6 +17,7 @@ import { GAMES, gameList, PORTAL_MENU } from '../js/portal/portalconfig.js';
 import { DB_RULES, TIERS, ENEMIES, DIFFICULTY, SPAWN, FEEDBACK_MS, DB_AUDIO, enemyByTier } from '../js/games/demurebreaker/config.js';
 import { DemureBreakerGame, validateQuestions, dealTiers, shuffle } from '../js/games/demurebreaker/engine.js';
 import { revertFinal } from './fixtures/final/revert.mjs'; // 【Final】
+import { SLIM_REMOVED_FILES } from './fixtures/slim/revert.mjs'; // 【Slim】減量で同梱をやめた元画像（当時の sha256・寸法を記録）
 import { RecordStore, RECORDS_STORAGE_KEY } from '../js/games/demurebreaker/records.js';
 import { FakeStorage } from './fixtures/voice/fakes.mjs';
 
@@ -201,7 +202,7 @@ test('Phase 3：通信は最初の 1 回と 10 分ごと（ページが表示中
 test('Phase 4：リンさん 21:00–22:00「今日のことを一行だけ残して…」の音声を再収録に差し替え（バイト列のまま）。字幕・時刻・場所・会話 ID は同じ・旧音声は残す', () => {
   const m = json('audio/voice_manifest.json');
   const e = m.Rin_2100_u038;
-  assert.equal(e.file, 'voice/v5/Rin/Rin_2100_u038.mp3');
+  assert.equal(e.file, 'voice/Rin/Rin_2100_u038.mp3'); // 【Slim】音声は人物ごとのフォルダ audio/voice/<人物>/、台帳は data/voice/ へ（2026-12-20）（旧：'voice/v5/Rin/Rin_2100_u038.mp3'）
   assert.equal(sha('audio/' + e.file), 'f7cf1d11875deddd046df9bb4fa12e5222a46f6959234ee420d10c4893293587');
   assert.equal(e.display_dialogue, '今日のことを一行だけ残して、明日の予定を確認します。一行にできないほど色々ありましたが。。。');
   assert.equal(e.audio_source, 'rerecord_demure');
@@ -622,16 +623,25 @@ test('Phase 6：音（BGM・SE・電子音）。車内の BGM と重ねない（
     'audio/se-wrong.mp3': '39b945203e9dde32a49ba3deb69913aff3c2703c148205e1b665b2ded982b461',
     'audio/se-defeat-shukker.mp3': '08346d543d05489dd7cd1eee974c8761cfbfd2d8451f6961e3ed317fc0be288e',
     'audio/se-defeat-elite.mp3': '8988139a525f00cb63f418f06bb436d93172653548e37a6d1ebdebdfac65ebff',
-    'audio/se-defeat-demure.mp3': '2c6e099abb64eb2b8d658baa58f95c468435203ebe728a724c0e575c1243fc37',
+    'audio/se-defeat-demure.mp3': 'bfeef4db98c9c3c12600a6e989d97be6e96f6da35883b202fafe0e8ce595769f', // 【Slim】ユーザーが差し替えた版（2026-12-20。怪人を倒した音を大きく）（旧：2c6e099abb64eb2b8d658baa58f95c468435203ebe728a724c0e575c1243fc37）
     'audio/se-gameover.wav': '57362e9978aab5f00d2d1da9e6e2a95a261ef1f7ac03d25e9b34706d22681277',
     'audio/se-timeup.wav': '8da83b49ceb580493ba7c7081ec3d176fe069d4505474b604f6fb08b339bd32a',
+  };
+  for (const [f, h] of Object.entries(H)) assert.equal(sha('media/games/demure-breaker/' + f), h, f);
+  // 【Slim】元画像（original/*.png。WebP を作る元素材で、アプリは読まない）は 2026-12-20 の減量で同梱をやめた（原本は退避 ZIP）。
+  //   削除時の sha256 が添付のままだったこと・もう置いていないことを確かめる（旧：上の H に original/*.png の 5 本があり、ファイルの sha256 を確かめていた）
+  const ORIGINAL = {
     'original/shukker-1.png': 'c776aed37bf37b46b46341dba0ec9f6d8a7cd3495709aafec7c30f2b5150d54f',
     'original/shukker-2.png': 'ae190806aa16b614484aaf4b03864f9e0daf5764e314cd6bbc70d2aa858c62eb',
     'original/shukker-3.png': '6ef195d065986f0edbe595fb1483c97051b6e44e1957f7a46ae51add2aa0c28c',
     'original/elite-shukker.png': '914c909f37cdefbed6b8b3a0c624fe458ccc2d8265032875bc2bca6bfa05a57c',
     'original/kaijin-demure.png': '1284e66af050e41b1d8bac0b980501a79153060c06cd9e021decf9f6b0c5575f',
   };
-  for (const [f, h] of Object.entries(H)) assert.equal(sha('media/games/demure-breaker/' + f), h, f);
+  const removed = Object.fromEntries(SLIM_REMOVED_FILES.map((e) => [e.path, e.sha256]));
+  for (const [f, h] of Object.entries(ORIGINAL)) {
+    assert.equal(removed['media/games/demure-breaker/' + f], h, f);
+    assert.ok(!existsSync(root + 'media/games/demure-breaker/' + f), f);
+  }
   for (const p of [DB_AUDIO.bgm, ...Object.values(DB_AUDIO.se), ...ENEMIES.map((e) => e.image)]) assert.ok(existsSync(root + p), p);
 });
 
@@ -704,7 +714,8 @@ test('Phase 3：公開 JSON の取得は fetch → 通信そのものの失敗�
 test('敵の絵：画像ごとの切り出し（crop）・表示倍率（zoom）・基準点（focus）を config.js で個別に設定。強い敵ほど大きく、縦横比はそのまま', async () => {
   const { ENEMIES: E, ART_BG } = await import('../js/games/demurebreaker/config.js');
   assert.deepEqual(ART_BG, [254, 254, 254]);
-  const pngSize = (f) => { const b = readFileSync(root + f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  // 【Slim】元画像は同梱をやめたので、寸法は削除時の記録から（旧：PNG のヘッダーを読む pngSize）
+  const pngSize = (f) => SLIM_REMOVED_FILES.find((e) => e.path === f).size;
   const webpSize = (f) => { const b = readFileSync(root + f); assert.equal(b.toString('ascii', 12, 16), 'VP8 ', f); return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; };
   for (const e of E) {
     const [w, h] = pngSize(`media/games/demure-breaker/original/${e.id}.png`);

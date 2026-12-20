@@ -32,7 +32,7 @@ const walkersAt = (v, m) => {
 };
 
 /**
- * 歩いているときの体の大きさ（実ブラウザ：tests/qa_phase4c_browser.py part 1 の sim、列車 11 + 船 10 の probe の最大を 1 cm 切り上げ）[m]
+ * 歩いているときの体の大きさ（実ブラウザ：tests/qa/qa_phase4c_browser.py part 1 の sim、列車 11 + 船 10 の probe の最大を 1 cm 切り上げ）[m]
  *   R … walk 中の Box3 の、group の位置からいちばん遠い角までの距離（曲がり角・折り返しで向きを変える間も含む）
  *   HX / HZ … Box3 の group からの半幅（x / z、全姿勢の最大）。along / across … まっすぐ歩くときの進行方向 / 横方向の半幅
  */

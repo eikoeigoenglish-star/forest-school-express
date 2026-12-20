@@ -9,7 +9,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { SLIM_REMOVED_FILES } from './fixtures/slim/revert.mjs'; // 【Slim】減量で同梱をやめたファイル（当時の md5 を記録）
 import { createHash } from 'node:crypto';
 import { revertUX, readRevertedUX, UX_NEW_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の行（【UX】印・begin〜end・UX_REPLACEMENTS）を先に戻してから従来どおり md5 を確かめる（期待値は変更なし）
 import { revertPhaseC } from './fixtures/phaseC/revert.mjs'; // 【Phase C】Phase C の行（季節テーマ・装飾の組み込み）を戻してから確かめる
@@ -148,10 +149,14 @@ function walkGrid(blocks, area, start) {
 test('asset：monkey.glb・squirrel.glb は正式採用の polished 版（旧版は *_before.glb として同梱のまま）。GLB は増えていない', () => {
   assert.equal(md5f('models/characters/monkey.glb'), '718031283449d9dee651d31ee87f0b99');
   assert.equal(md5f('models/characters/squirrel.glb'), '2dc05c3246a0c98c9479aca62f5dae9a');
-  assert.equal(md5f('models/characters/monkey_before.glb'), 'f6f78abaef8540b4bdabf19d2901bc8d');
-  assert.equal(md5f('models/characters/squirrel_before.glb'), '4aef79fadd5101d26e169c976d773b2c');
+  // 【Slim】旧版（*_before.glb・綴り違いの重複 monkey_bofore.glb）はアプリから読まれないので 2026-12-20 の減量で同梱をやめた（原本は退避 ZIP）。
+  //   削除時の md5 が当時の旧版と同じこと・もう置いていないことを確かめる（旧：md5f('models/characters/monkey_before.glb') === 'f6f78aba…'・md5f('models/characters/squirrel_before.glb') === '4aef79fa…'）
+  const removed = Object.fromEntries(SLIM_REMOVED_FILES.map((e) => [e.path, e.md5]));
+  assert.equal(removed['models/characters/monkey_before.glb'], 'f6f78abaef8540b4bdabf19d2901bc8d');
+  assert.equal(removed['models/characters/squirrel_before.glb'], '4aef79fadd5101d26e169c976d773b2c');
+  for (const f of ['models/characters/monkey_before.glb', 'models/characters/monkey_bofore.glb', 'models/characters/squirrel_before.glb']) assert.ok(!existsSync(root + f), f);
   const glb = (d) => readdirSync(root + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? glb(`${d}/${e.name}`) : e.name.endsWith('.glb') ? [`${d}/${e.name}`] : []));
-  assert.equal(glb('models').length, 14, '季節装飾の GLB は足していない');
+  assert.equal(glb('models').length, 14 - 3, '季節装飾の GLB は足していない'); // 【Slim】旧版の GLB 3 つ（monkey_before・monkey_bofore・squirrel_before）を削除（旧：14）
 });
 
 /* ---------------------------------------------------------------------- */

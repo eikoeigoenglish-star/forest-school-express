@@ -128,7 +128,7 @@ const RERECORD = {
 test('再収録 4 本（Rin 07:00・D 14:30・M 13:30・S 20:00）：受領ファイルのバイト列のまま・字幕・人物・時間帯・場所は前のまま（列車・船）・会話 ID は変わらない・旧音声は残す', () => {
   for (const [vid, [id, s0, e0, text, h, old]] of Object.entries(RERECORD)) {
     const e = manifest[vid];
-    assert.equal(e.file, `voice/v5/${vid.split('_')[0]}/${vid}.mp3`);
+    assert.equal(e.file, `voice/${vid.split('_')[0]}/${vid}.mp3`); // 【Slim】音声は人物ごとのフォルダ audio/voice/<人物>/、台帳は data/voice/ へ（2026-12-20）（旧：`voice/v5/${vid.split('_')[0]}/${vid}.mp3`）
     assert.equal(sha('audio/' + e.file), h, vid);
     assert.equal(e.sha256, h);
     assert.equal(e.audio_source, 'rerecord_collection');

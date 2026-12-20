@@ -5,14 +5,17 @@
 //   既存テストの md5 の確認は revertRoom1（その中で最初に revertFullVoiceV5）を通してから従来どおり行う（期待値は変えていない）。
 import { readFileSync, readdirSync } from 'node:fs';
 import { revertUATFix } from '../uatfix/revert.mjs'; // 【UATFix】先に UAT 後の修正を戻す
+import { slimPath, V5_VOICE_FILES } from '../slim/paths.mjs'; // 【Slim】置き場所の読み替え
 const here = new URL('.', import.meta.url);
 const root = new URL('../../../', import.meta.url);
 export const FULLVOICEV5_FILES = JSON.parse(readFileSync(new URL('files.json', here), 'utf8'));
-export const FULLVOICEV5_CHANGED_FILES = FULLVOICEV5_FILES.changed;
+export const FULLVOICEV5_CHANGED_FILES = FULLVOICEV5_FILES.changed.map(slimPath); // 【Slim】今のパスへ
 /** 新規ファイル：files.json の new + newDirs（新規音声 279 本・受領した台帳など）の中のすべてのファイル */
 export const FULLVOICEV5_NEW_FILES = [
-  ...FULLVOICEV5_FILES.new,
-  ...FULLVOICEV5_FILES.newDirs.flatMap((d) => readdirSync(new URL(d + '/', root), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${(e.parentPath ?? e.path).slice(new URL(root).pathname.length)}/${e.name}`.replace(/\/+/g, '/'))),
+  ...FULLVOICEV5_FILES.new.map(slimPath), // 【Slim】
+  // 【Slim】audio/voice/v5 は人物ごとのフォルダ audio/voice/<人物>/ へまとめた（最初の 99 本と同じフォルダ）ので、manifest の最初の 99 本以外 = V5_VOICE_FILES。
+  //   data/voice_v5 は data/voice へ（slimPath で読み替え）
+  ...FULLVOICEV5_FILES.newDirs.flatMap((d) => (d === 'audio/voice/v5' ? V5_VOICE_FILES : readdirSync(new URL(slimPath(d) + '/', root), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${(e.parentPath ?? e.path).slice(new URL(root).pathname.length)}/${e.name}`.replace(/\/+/g, '/')))),
 ];
 export const FULLVOICEV5_REPLACEMENTS = JSON.parse(readFileSync(new URL('replacements.json', here), 'utf8'));
 export function revertFullVoiceV5(s) {

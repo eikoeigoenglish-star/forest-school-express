@@ -56,7 +56,7 @@ test('音声 2 本：受領ファイルのバイト列のまま・命名は前�
   for (const [id, h] of Object.entries(RECEIVED)) {
     const e = manifest[id];
     const who = id.split('_')[0];
-    assert.equal(e.file, `voice/v5/${who}/${id}.mp3`);
+    assert.equal(e.file, `voice/${who}/${id}.mp3`); // 【Slim】音声は人物ごとのフォルダ audio/voice/<人物>/、台帳は data/voice/ へ（2026-12-20）（旧：`voice/v5/${who}/${id}.mp3`）
     assert.ok(existsSync(root + 'audio/' + e.file));
     assert.equal(sha('audio/' + e.file), h, id);
     assert.equal(e.sha256, h, id);
@@ -92,7 +92,7 @@ test('リンさん 07:00：字幕は「さて、AIエージェントに今日は
     assert.deepEqual([s.location, s.startMinutes, s.endMinutes], ['Room1', 420, 450]);
     assert.equal(cat.resolve(s, v), 'Rin_0700_u008'); // 【Collection】字幕どおりの読みで再収録（旧：既存音声 '01_rin_normal_03'。ファイルは残す）
   }
-  assert.equal(sha('audio/voice/01_rin_normal_03.mp3'), manifest['01_rin_normal_03'].sha256);
+  assert.equal(sha('audio/voice/Rin/01_rin_normal_03.mp3'), manifest['01_rin_normal_03'].sha256); // 【Slim】音声は人物ごとのフォルダ audio/voice/<人物>/、台帳は data/voice/ へ（2026-12-20）（旧：'audio/voice/01_rin_normal_03.mp3'）
 });
 
 test('S 14:00：再収録の音声（列車・船）。字幕はフランス語表記（marche / marché）のまま。旧音声は残して使わない', () => {
