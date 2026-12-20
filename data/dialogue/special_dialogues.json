@@ -7,7 +7,7 @@
    "eventId": "prelaunch-2026",
    "name": "出発前（乗車開始〜大晦日）",
    "nameEn": "BEFORE DEPARTURE",
-   "startDate": "2026-12-26",
+   "startDate": "2026-12-24",
    "endDate": "2026-12-31",
    "publishAt": "2027-01-01T00:00:00+09:00",
    "scene": "prelaunch",
@@ -172,6 +172,264 @@
      "voiceId": "09_rabbit_newyear",
      "audio": "audio/voice/M/09_rabbit_newyear.mp3",
      "sha256": "7700c58804a059cbb55e429f835a4d35a4a85e565f92a156a6ac82b26f2881c0"
+    }
+   ]
+  },
+  {
+   "eventId": "christmas-2026",
+   "name": "クリスマス",
+   "nameEn": "CHRISTMAS",
+   "startDate": "2026-12-25",
+   "endDate": "2026-12-25",
+   "publishAt": "2026-12-26T00:00:00+09:00",
+   "scene": "christmas",
+   "vehicles": [
+    "train"
+   ],
+   "dialogues": [
+    {
+     "id": "fse.special.christmas2026.rin",
+     "character": "rin",
+     "text": "メリークリスマス！ あら、二人でケーキを作ってくれたんですか？ ……ちょ、ちょっと待ってください。なんでケーキから赤い煙が出ているんですか！？",
+     "voiceId": "Rin_xmas2026",
+     "audio": "audio/voice/Rin/Rin_xmas2026.mp3",
+     "sha256": "3577d027273b7f358c87615c6139ed35cb91bd8267db45731e2f51e089d60551"
+    },
+    {
+     "id": "fse.special.christmas2026.monkey",
+     "character": "monkey",
+     "text": "⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生、メリークリスマス！ Sさんと一緒にケーキを作ったよ！ 赤い煙もクリスマスカラーだよ！",
+     "voiceId": "C_xmas2026",
+     "audio": "audio/voice/C/C_xmas2026.mp3",
+     "sha256": "a52b7e5afb99be7114d333bc4c148e25f56a6a1b8da28229c268ba70f2d16fcf"
+    },
+    {
+     "id": "fse.special.christmas2026.squirrel",
+     "character": "squirrel",
+     "text": "リン師匠、私たちからのクリスマスプレゼントです。愛情をたっぷり込めましたので、お残しはダメでちゅよ〜。",
+     "voiceId": "S_xmas2026",
+     "audio": "audio/voice/S/S_xmas2026.mp3",
+     "sha256": "4fa46cc32e35affc74e90985ba1b3f6d805f049a8fa94a60dd540c6a8f317149"
+    },
+    {
+     "id": "fse.special.christmas2026.duck",
+     "character": "duck",
+     "text": "クリスマスケーキから赤い煙が出るとは、なかなか歴史に残りそうなクリスマスですね。リン先生、愛されていますね。",
+     "voiceId": "H_xmas2026",
+     "audio": "audio/voice/H/H_xmas2026.mp3",
+     "sha256": "16c0b43ba5374b36f94c69e35b8bcb9bdd542a9ea64a061b9e92323cceba4f98"
+    },
+    {
+     "id": "fse.special.christmas2026.dog",
+     "character": "dog",
+     "text": "CパイセンとSパイセン、嬉しそうですね。あんなに愛情のこもったケーキをもらえるリン師匠が羨ましいです。",
+     "voiceId": "Y_xmas2026",
+     "audio": "audio/voice/Y/Y_xmas2026.mp3",
+     "sha256": "90d54385429187afc7119f7238f502dc033bcf8f7fbb2bdd314a2ac1e179062c"
+    },
+    {
+     "id": "fse.special.christmas2026.cat",
+     "character": "cat",
+     "text": "あら、素敵なクリスマスケーキね。私ならケーキを食べた後にサウナに入りたいところだけど、リン師匠はまず無事に完食できるかしらね。",
+     "voiceId": "A_xmas2026",
+     "audio": "audio/voice/A/A_xmas2026.mp3",
+     "sha256": "7930e3081742e82fda79680c406129dd4ac78e13a501b1ea8d38ffbbd710d9b2"
+    },
+    {
+     "id": "fse.special.christmas2026.pony",
+     "character": "pony",
+     "text": "あんなに愛情を込めてケーキを作ってもらえるなんて、リンさんは幸せですね。何を入れたのかは聞かないことにします。",
+     "voiceId": "D_xmas2026",
+     "audio": "audio/voice/D/D_xmas2026.mp3",
+     "sha256": "dfe04b016a14ce4235cd4ec8c32d9f5808af41236a1047ff9936be937164ced6"
+    },
+    {
+     "id": "fse.special.christmas2026.tiger",
+     "character": "tiger",
+     "text": "ハワイで過ごすクリスマスもいいですけど、こうしてみんなで過ごすクリスマスもいいですね。リンさんのケーキ、すごい色ですね。",
+     "voiceId": "Sy_xmas2026",
+     "audio": "audio/voice/Sy/Sy_xmas2026.mp3",
+     "sha256": "e3226b3425102f26d0b3a772f368ab1774290c16aa4d8b0bca0212fbaf66e7c7"
+    },
+    {
+     "id": "fse.special.christmas2026.rabbit",
+     "character": "rabbit",
+     "text": "CさんとSさん、本当にリンさんのことが大好きなんですね。愛されているリンさん。",
+     "voiceId": "M_xmas2026",
+     "audio": "audio/voice/M/M_xmas2026.mp3",
+     "sha256": "71ffa7243d24667ad35277d5744ead4bd16446fecff8d689cbc846571983ca04"
+    }
+   ]
+  },
+  {
+   "eventId": "omisoka-2026",
+   "name": "大晦日",
+   "nameEn": "NEW YEAR'S EVE",
+   "startDate": "2026-12-31",
+   "endDate": "2026-12-31",
+   "publishAt": "2027-01-01T00:00:00+09:00",
+   "scene": "omisoka",
+   "vehicles": [
+    "train"
+   ],
+   "dialogues": [
+    {
+     "id": "fse.special.omisoka2026.rin",
+     "character": "rin",
+     "text": "今年もお世話になりました。年越しそばまで用意してくれたんですね。ありがとうございます。……あの、緑色の煙は今年のうちに見納めにできませんか？",
+     "voiceId": "Rin_omisoka2026",
+     "audio": "audio/voice/Rin/Rin_omisoka2026.mp3",
+     "sha256": "a3a8abc1924f04db3205f752411a14eb0bc621a0f028bb900e002e79a5375389"
+    },
+    {
+     "id": "fse.special.omisoka2026.monkey",
+     "character": "monkey",
+     "text": "年越しそば、おいしいね！ 来年は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生と一緒に岡山に行きたいな！",
+     "voiceId": "C_omisoka2026",
+     "audio": "audio/voice/C/C_omisoka2026.mp3",
+     "sha256": "bb0f8754e172c3ca8081b2d22f119cf6a9874b7c707eca03e2b18a4df9ca1b24"
+    },
+    {
+     "id": "fse.special.omisoka2026.squirrel",
+     "character": "squirrel",
+     "text": "年越しそば、おいしいですね。食べ終わったら今年最後のお散歩です。今年の歩数をもう少し伸ばしておきたいんですよ。",
+     "voiceId": "S_omisoka2026",
+     "audio": "audio/voice/S/S_omisoka2026.mp3",
+     "sha256": "93cebd3ddcfedcd01d73767b4d3b9330883841c5b1b75ae1e0947ed8b120e321"
+    },
+    {
+     "id": "fse.special.omisoka2026.duck",
+     "character": "duck",
+     "text": "リン先生、Aさんと一緒に年越しそばを作りました。今年一年の感謝を込めた一杯です。緑の煙は気にしないでくださいね。",
+     "voiceId": "H_omisoka2026",
+     "audio": "audio/voice/H/H_omisoka2026.mp3",
+     "sha256": "b5b06b631f7d32e53283dfba3bb88e12316d9b7ab00d028468a09e30928a7381"
+    },
+    {
+     "id": "fse.special.omisoka2026.dog",
+     "character": "dog",
+     "text": "みんなでいただく年越しそばはおいしいですね。明日の書き初めに備えて、半紙と墨も用意しておきましょう。",
+     "voiceId": "Y_omisoka2026",
+     "audio": "audio/voice/Y/Y_omisoka2026.mp3",
+     "sha256": "fb87529e09dd17c1e28becb3553e02edff6637b9519112446f5ea13f3c65c47a"
+    },
+    {
+     "id": "fse.special.omisoka2026.cat",
+     "character": "cat",
+     "text": "リン師匠、特製の年越しそばよ。ドーミーインの夜鳴きそばに負けないくらい、愛情を込めておいたわ。もちろん緑の煙はサービスよ。",
+     "voiceId": "A_omisoka2026",
+     "audio": "audio/voice/A/A_omisoka2026.mp3",
+     "sha256": "509b5ea703c121c271cfd4c6407c80c3d175150de95639db8224ca632e5ec91c"
+    },
+    {
+     "id": "fse.special.omisoka2026.pony",
+     "character": "pony",
+     "text": "年越しそば、おいしいですね。今年受けた資格試験のことを思い出します。来年の受験計画もそろそろ立てないと。",
+     "voiceId": "D_omisoka2026",
+     "audio": "audio/voice/D/D_omisoka2026.mp3",
+     "sha256": "6765759212b18bc3db31b5397f9be1c644705afbbe053bd413bb4aa2e63bf638"
+    },
+    {
+     "id": "fse.special.omisoka2026.tiger",
+     "character": "tiger",
+     "text": "沖縄では沖縄そばで年を越す方もいますね。今度は僕がソーキそばを作って、皆さんに振る舞いたいです。",
+     "voiceId": "Sy_omisoka2026",
+     "audio": "audio/voice/Sy/Sy_omisoka2026.mp3",
+     "sha256": "263220f513fc2e53a3536afd7a911f82abac9b7b259899a5ac9520afdb308be1"
+    },
+    {
+     "id": "fse.special.omisoka2026.rabbit",
+     "character": "rabbit",
+     "text": "温かい年越しそば、おいしいですね。ニンジンの天ぷらもあったら最高です。今年もたくさんお城を巡れてよかったな。",
+     "voiceId": "M_omisoka2026",
+     "audio": "audio/voice/M/M_omisoka2026.mp3",
+     "sha256": "e934fdc8419d8c39451c2119eca3aab41a8ad7d9b714c104d4b6159749c6a5cf"
+    }
+   ]
+  },
+  {
+   "eventId": "joya-2026",
+   "name": "除夜の鐘",
+   "nameEn": "JOYA NO KANE",
+   "startDate": "2026-12-31",
+   "endDate": "2026-12-31",
+   "publishAt": "2027-01-01T00:00:00+09:00",
+   "scene": "joya",
+   "vehicles": [
+    "train"
+   ],
+   "dialogues": [
+    {
+     "id": "fse.special.joya2026.rin",
+     "character": "rin",
+     "text": "もうすぐ新年ですね。今年一年、皆さんと過ごせて楽しかったです。……えっ？ 除夜の鐘で私のお淑やかさも消すんですか！？ 煩悩と一緒にしないでください！",
+     "voiceId": "Rin_joya2026",
+     "audio": "audio/voice/Rin/Rin_joya2026.mp3",
+     "sha256": "23cedae102815a4ccc387c5b097f29c060af1a51ff34e51d8db3421b4569e335"
+    },
+    {
+     "id": "fse.special.joya2026.monkey",
+     "character": "monkey",
+     "text": "除夜の鐘って百八回鳴らすんだよね？ ⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のお淑やかさを消すには、もうちょっと鳴らした方がいいんじゃないかな？",
+     "voiceId": "C_joya2026",
+     "audio": "audio/voice/C/C_joya2026.mp3",
+     "sha256": "bc2732722b34aea076674cf676a206faa9887ec42ac486615e6d872facfd8281"
+    },
+    {
+     "id": "fse.special.joya2026.squirrel",
+     "character": "squirrel",
+     "text": "除夜の鐘で百八の煩悩を打ち消すそうですね。ついでにリン師匠のお淑やかさも打ち消して、清々しい新年を迎えたいですね。",
+     "voiceId": "S_joya2026",
+     "audio": "audio/voice/S/S_joya2026.mp3",
+     "sha256": "0d16e34ced62960930d73abe25e36449aee724017182ab682559bb39dade5fdd"
+    },
+    {
+     "id": "fse.special.joya2026.duck",
+     "character": "duck",
+     "text": "今年最後のお願いですね。除夜の鐘とともにリン先生のお淑やかさが滅却されますように。来年の歴史に期待しています。",
+     "voiceId": "H_joya2026",
+     "audio": "audio/voice/H/H_joya2026.mp3",
+     "sha256": "4615ba6d2932d85ea8292265d27dd4cae79cd40060842dd22a25c4d7700a2eb0"
+    },
+    {
+     "id": "fse.special.joya2026.dog",
+     "character": "dog",
+     "text": "SパイセンとHさんのお話を聞いて、明日の書き初めに何を書くか決まりました。リン師匠、楽しみにしていてくださいね。",
+     "voiceId": "Y_joya2026",
+     "audio": "audio/voice/Y/Y_joya2026.mp3",
+     "sha256": "4e5cc63fd11ab04a5a6e8add5bb8b00c62a7ed202e91cc088f2cb87c2c5b28e4"
+    },
+    {
+     "id": "fse.special.joya2026.cat",
+     "character": "cat",
+     "text": "大晦日の夜更かしなら得意よ。サウナで煩悩を洗い流す年越しもいいわね。リン師匠のお淑やかさは鐘の方にお任せするわ。",
+     "voiceId": "A_joya2026",
+     "audio": "audio/voice/A/A_joya2026.mp3",
+     "sha256": "2848242aa2e9e7dadb1cd9e59bcec4835b2831c3fd14d950bb9fdf3c546ecf6a"
+    },
+    {
+     "id": "fse.special.joya2026.pony",
+     "character": "pony",
+     "text": "今年の勉強はこれでおしまいです。来年も皆さんと切磋琢磨できたら嬉しいですね。リンさんには淑女検定も受けていただきたいですけど。",
+     "voiceId": "D_joya2026",
+     "audio": "audio/voice/D/D_joya2026.mp3",
+     "sha256": "2d6607a2e1dcaaf96f9853a8816671bba2bea5883d016e3cdec6151290ce3649"
+    },
+    {
+     "id": "fse.special.joya2026.tiger",
+     "character": "tiger",
+     "text": "日本が新年を迎えても、ハワイではまだ大晦日なんですよね。年越しの瞬間を二度楽しめるのは、なんだか得した気分です。",
+     "voiceId": "Sy_joya2026",
+     "audio": "audio/voice/Sy/Sy_joya2026.mp3",
+     "sha256": "c2c8d9cde5efcddbf42c0f323790e7f3cb1e65ffdb888b23b47b07f5e9b42354"
+    },
+    {
+     "id": "fse.special.joya2026.rabbit",
+     "character": "rabbit",
+     "text": "夜更かしはちょっと苦手ですけど、今日は皆さんと年を越したいですね。来年もたくさんお城を巡れますように。",
+     "voiceId": "M_joya2026",
+     "audio": "audio/voice/M/M_joya2026.mp3",
+     "sha256": "1e3649f21f5cb080af27304b60221013c0c8365ca138a95e7816b5be1ad41a6f"
     }
    ]
   }

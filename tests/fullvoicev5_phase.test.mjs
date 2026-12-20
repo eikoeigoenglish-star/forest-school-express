@@ -97,7 +97,7 @@ test('音声監査：新規 279 本はすべて manifest にあり、ファイ�
   }
   assert.equal(ids.size, 279);
   // ファイル名の重複なし（v5 の 279 本）。【Slim】audio/voice/<人物>/ に最初の 99 本と同居するので、最初の 99 本（<番号>_…）を除く（旧：readdirSync(root + 'audio/voice/v5', …)）
-  const files = readdirSync(root + 'audio/voice', { recursive: true }).map(String).filter((f) => f.endsWith('.mp3')).map((f) => f.split(/[\\/]/).pop()).filter((f) => !/^\d\d_/.test(f)).filter((f) => !/_u\d+\.mp3$/.test(f)); // 【UATFix】UAT の再収録 29 本（<人物>_<HHMM>_u<行>）は除く
+  const files = readdirSync(root + 'audio/voice', { recursive: true }).map(String).filter((f) => f.endsWith('.mp3')).map((f) => f.split(/[\\/]/).pop()).filter((f) => !/^\d\d_/.test(f)).filter((f) => !/_u\d+\.mp3$/.test(f)).filter((f) => !/_(xmas|omisoka|joya)2026\.mp3$/.test(f)); // 【UATFix】UAT の再収録 29 本（<人物>_<HHMM>_u<行>）は除く。【YearEnd】年末の限定会話 27 本（<人物>_<場面>2026）も除く
   assert.equal(files.length, 279);
   assert.equal(new Set(files).size, 279);
   // 既存 99 本：ファイル名・sha256 は Full Voice の時のまま（上書きしていない）

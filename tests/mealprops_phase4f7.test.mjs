@@ -39,8 +39,8 @@ const ENTRIES = (v) => RESIDENT_SCHEDULES[v].entries;
 /* ---------------------------------------------------------------------- */
 // 【FullVoiceV5】紫の煙のカレーライス・緑の煙のスムージーを追加して 8 種類（煙は mystery の 4 つ）。旧：6 種類・煙 2 つ
 test('meal type：8 種類（breakfast / lunch / dinner / banana / mystery_red / mystery_green / mystery_purple_curry / mystery_green_smoothie）。煙は mystery の 4 つだけ', () => {
-  assert.deepEqual([...MEAL_TYPES], ['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green', 'mystery_purple_curry', 'mystery_green_smoothie']);
-  assert.deepEqual({ ...MEAL_SMOKE }, { mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'blue' }); // 【UATFix】スムージーの煙は青（旧：'green'）
+  assert.deepEqual([...MEAL_TYPES], ['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green', 'mystery_purple_curry', 'mystery_green_smoothie', 'xmas_cake', 'toshikoshi_soba_green', 'toshikoshi_soba']); // 【YearEnd】+ クリスマスケーキ・年越しそば 2 種（旧：8 種類）
+  assert.deepEqual({ ...MEAL_SMOKE }, { mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'blue', xmas_cake: 'red', toshikoshi_soba_green: 'green', toshikoshi_soba: 'steam' }); // 【UATFix】スムージーの煙は青（旧：'green'）。【YearEnd】+ ケーキ 赤・リンさんのそば 緑・ほかの人のそば 湯気
   assert.deepEqual([...MEAL_LOCATIONS], ['Dining & Lounge', 'View Room', 'Aft Observation Deck']);
   for (const t of MEAL_TYPES) assert.ok(MEAL_SHAPES[t], t);
   // 規則は 1 つの表（type は MEAL_TYPES か timeBand）
@@ -265,7 +265,7 @@ test('3D：料理は 1 皿 1 Mesh（結合 geometry・頂点カラー・既存 m
     g.computeBoundingBox();
     const b = g.boundingBox;
     // 【FullVoiceV5】スムージーは飲み物の容器（グラス 15 cm・ストロー）なので高さの上限だけ 0.28（料理は従来どおり 0.09）
-    assert.ok(b.min.y >= -0.005 && b.max.y < (t === 'mystery_green_smoothie' ? 0.28 : 0.09), `${t} 高さ ${b.max.y}`);
+    assert.ok(b.min.y >= -0.005 && b.max.y < (t === 'mystery_green_smoothie' ? 0.28 : t === 'xmas_cake' ? 0.12 : 0.09), `${t} 高さ ${b.max.y}`); // 【YearEnd】ホールケーキ（高さ 7 cm + いちご）は 0.12
     assert.ok(b.max.x - b.min.x < 0.3 && b.max.z - b.min.z < 0.3, `${t} 大きさ`);
     assert.ok(g.attributes.position.count / 3 < 2500, `${t} 三角形 ${g.attributes.position.count / 3}`);
   }
@@ -327,7 +327,7 @@ test('3D：MealPropLayer は slot ごとの Group を区画（section）の子�
     I.placer.sync(false, 750);
     L.update(0);
     assert.equal(L.snapshot().length, 0, '元日');
-    useDate('2026-12-31', 0);
+    useDate('2026-12-30', 0); // 【YearEnd】12/31 の 12:30 は大晦日の年越しそば（yearend_phase で確認）なので、イベントの無い 12/30 で（旧：'2026-12-31'）
     I.placer.sync(false, 750);
     L.update(0);
     assert.equal(L.snapshot().length, 0, 'PRELAUNCH_READY');

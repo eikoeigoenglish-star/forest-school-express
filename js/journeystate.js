@@ -5,15 +5,17 @@
  * 「状態」と「状態から導いた値」（effective distance・乗り物の利用可否・resident mode）だけを使い、
  * 日付・距離の条件を個別に書かない。
  *
- *   PRELAUNCH_EMPTY   t < 2026-12-26                    列車 0 km・住人なし・Ship なし
- *   PRELAUNCH_READY   2026-12-26 <= t < 2027-01-01     列車 0 km・9 人が自分の部屋で出発待ち（awake・固定セリフ）・Ship なし
+ *   PRELAUNCH_EMPTY   t < 2026-12-24                    列車 0 km・住人なし・Ship なし
+ *   PRELAUNCH_READY   2026-12-24 <= t < 2027-01-01     列車 0 km・9 人が自分の部屋で出発待ち（awake・固定セリフ）・Ship なし
+ *                     （12/25 と 12/31 12:00〜は年末の限定イベント：calendarmode.js）
+ *   【YearEnd】2026-12-20 のご指示で乗車開始（キャラクター登場）を 12/24 に前倒し（旧：12/26）
  *   TRAIN_JOURNEY     t >= 2027-01-01 かつ d <= 1357    Phase 4E の列車（schedule・歩行・睡眠・Lock・景色）
  *   SHIP_JOURNEY      1358 <= d <= 2092（概念上 1357 < d <= 2092）  住人は船。列車は無人・景色は 1357 km で静止
  *   JOURNEY_COMPLETE  d >= 2093（概念上 d > 2092）     住人は船（schedule 継続）。船の景色は 2093 km で静止
  *   【Omiya】大宮起点（鹿児島中央 1357.2・那覇 2092.2 km）。旧：東京起点の 1325 / 1326 / 2061 / 2062
  *
  * 優先順位：日付 → 距離（2026 年中に GSS へ正の距離が入っていても列車を進めない）。
- *   if (t < 2026-12-26) EMPTY else if (t < 2027-01-01) READY else if (d <= 1357) TRAIN else if (d <= 2092) SHIP else COMPLETE
+ *   if (t < 2026-12-24) EMPTY else if (t < 2027-01-01) READY else if (d <= 1357) TRAIN else if (d <= 2092) SHIP else COMPLETE
  *   距離が小数でも同じ式（1357 < d < 1358 は SHIP、2092 < d < 2093 は COMPLETE）。
  *
  * 日付：GSS の `today`（無ければ同じ GSS レスポンスの `date`）。'YYYY-MM-DD' の文字列比較で判定（Date / タイムゾーンを使わない）。
@@ -34,7 +36,7 @@ const S = JOURNEY_STATES;
 
 /** 正式な境界（日付は 'YYYY-MM-DD'、距離は累積 km） */
 export const JOURNEY_BOUNDARIES = Object.freeze({
-  boardingDate: '2026-12-26', // PRELAUNCH_READY の開始（乗車開始）
+  boardingDate: '2026-12-24', // PRELAUNCH_READY の開始（乗車開始・キャラクター登場）。【YearEnd】旧：'2026-12-26'
   departureDate: '2027-01-01', // 通常 journey の開始（列車旅の開始）
   trainEndKm: 1357, // 列車旅 END（d <= 1357 は TRAIN_JOURNEY）【Omiya】旧 1325
   shipStartKm: 1358, // 船旅 START【Omiya】旧 1326

@@ -89,8 +89,8 @@ test('Journey State と分離：TRAIN_JOURNEY（d <= 1357）だけ有効。2027-
       assert.equal(getJourneyAllResidentStates(60, 'train').length, 0, 'Train は無人のまま');
       for (const id of RESIDENT_IDS) assert.equal(getJourneyResidentState(id, 60, 'ship'), getResidentState(id, 60, 'ship'), 'Ship は通常 schedule');
     }
-    // PRELAUNCH は calendar の影響を受けない
-    for (const d of ['2026-12-25', '2026-12-26', '2026-12-31']) {
+    // PRELAUNCH は calendar の影響を受けない（【YearEnd】年末イベントの日 12/25・12/31 を除く。旧：['2026-12-25', '2026-12-26', '2026-12-31']。12/25・12/31 は yearend_phase で確認）
+    for (const d of ['2026-12-23', '2026-12-24', '2026-12-26', '2026-12-30']) {
       const { j, cal } = useDate(d, 0);
       assert.equal(cal.newYearDaySpecial, false);
       assert.deepEqual({ ...cal.residentMode }, { ...j.residentMode });
@@ -241,7 +241,8 @@ test('dialogue：CSV で確定した元日専用セリフ 9 人分。通常 TSV�
       assert.deepEqual([...seen], [NEW_YEAR_DIALOGUE[id]], id);
     }
     useDate('2026-12-31', 0);
-    for (const id of RESIDENT_IDS) assert.equal(getJourneyResidentState(id, 720, 'train').dialogue, PRELAUNCH_DIALOGUE[id], `12-31 ${id}`);
+    for (const id of RESIDENT_IDS) assert.equal(getJourneyResidentState(id, 719, 'train').dialogue, PRELAUNCH_DIALOGUE[id], `12-31 ${id}`); // 【YearEnd】12/31 は 12:00 から大晦日の限定セリフなので、その直前の 11:59 で（旧：720 分）
+    for (const id of RESIDENT_IDS) for (const m of [720, 1260, 1439]) assert.ok(!lines.includes(getJourneyResidentState(id, m, 'train').dialogue), `12-31 ${id} ${m}：元日のセリフは返らない`); // 【YearEnd】
     useDate('2027-01-02', 0);
     for (let m = 0; m < 1440; m += 11) {
       for (const id of RESIDENT_IDS) assert.ok(!lines.includes(getJourneyResidentState(id, m, 'train').dialogue), `01-02 ${id} ${m}`);
@@ -257,9 +258,9 @@ test('dialogue：CSV で確定した元日専用セリフ 9 人分。通常 TSV�
 
 test('PRELAUNCH_READY（12-26〜12-31）は無変更：同じ部屋・awake だが PRELAUNCH のセリフ・mode prelaunch', () => {
   try {
-    for (const d of ['2026-12-26', '2026-12-31']) {
+    for (const d of ['2026-12-24', '2026-12-26', '2026-12-30', '2026-12-31']) { // 【YearEnd】+ 12/24（乗車開始）・12/30（旧：['2026-12-26', '2026-12-31']）
       useDate(d, 0);
-      assert.equal(getJourneyResidentMode('train'), 'prelaunch');
+      assert.equal(getJourneyResidentMode('train'), d === '2026-12-31' ? 'yearend' : 'prelaunch'); // 【YearEnd】12/31 は mode 'yearend'（12:00 までは出発前の state のまま：下の 300 分で確認）（旧：'prelaunch'）
       for (const id of RESIDENT_IDS) {
         const s = getJourneyResidentState(id, 300, 'train');
         assert.equal(s.dialogue, PRELAUNCH_DIALOGUE[id]);

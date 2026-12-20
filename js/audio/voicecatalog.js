@@ -8,15 +8,19 @@
  *                location）が一致する voiceId（列車と船で同じ音声を共用するものは usages が 2 つ以上）
  *   prelaunch … PRELAUNCH_READY の固定 state（journeyOverride）→ 住人ごとの prelaunch 音声
  *   newyear   … 元日（calendarOverride NEW_YEAR_DAY）の固定 state → 住人ごとの newyear 音声
+ *   christmas / omisoka / joya … 【YearEnd】年末の限定イベント（calendarOverride CHRISTMAS / OMISOKA / JOYA）→ 住人ごとの音声
  * sleeping（dialogue = null）は音声なし（null）。
  * three.js にも DOM にも依存しない（Node の単体テストから読める）。
  */
 import { JOURNEY_STATES } from '../journeystate.js';
 import { CALENDAR_MODES } from '../calendarmode.js';
 
+/** 【YearEnd】calendarOverride → 音声の場面 */
+const YEAR_END_SCENE = Object.freeze({ [CALENDAR_MODES.CHRISTMAS]: 'christmas', [CALENDAR_MODES.OMISOKA]: 'omisoka', [CALENDAR_MODES.JOYA]: 'joya' });
+
 /** manifest の場所（index.html からの相対パス）。音声ファイルの URL は manifest の file をこの場所から解決する */
 export const VOICE_MANIFEST_URL = './audio/voice_manifest.json';
-export const VOICE_SCENES = Object.freeze(['normal', 'prelaunch', 'newyear']);
+export const VOICE_SCENES = Object.freeze(['normal', 'prelaunch', 'newyear', 'christmas', 'omisoka', 'joya']); // 【YearEnd】+ christmas・omisoka・joya
 
 const usageKey = (vehicle, charId, start, end, location) => `${vehicle}|${charId}|${start}|${end}|${location}`;
 
@@ -81,6 +85,8 @@ export class VoiceCatalog {
     if (!state) return null;
     if (state.journeyOverride === JOURNEY_STATES.PRELAUNCH_READY) return 'prelaunch';
     if (state.calendarOverride === CALENDAR_MODES.NEW_YEAR_DAY) return 'newyear';
+    const ye = YEAR_END_SCENE[state.calendarOverride]; // 【YearEnd】
+    if (ye) return ye;
     return 'normal';
   }
 

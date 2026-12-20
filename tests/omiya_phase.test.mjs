@@ -99,7 +99,7 @@ test('10 km 光ノード：大宮起点の 0, 10, … 1350（136 個）・航路
 });
 
 test('旅程状態（journey state）：列車 d <= 1357、船 1358〜2092、完了 2093〜。DOHENTAI の集計値（距離そのもの）は変えない', () => {
-  assert.deepEqual(JOURNEY_BOUNDARIES, { boardingDate: '2026-12-26', departureDate: '2027-01-01', trainEndKm: 1357, shipStartKm: 1358, shipLastKm: 2092, shipEndKm: 2093 });
+  assert.deepEqual(JOURNEY_BOUNDARIES, { boardingDate: '2026-12-24', departureDate: '2027-01-01', trainEndKm: 1357, shipStartKm: 1358, shipLastKm: 2092, shipEndKm: 2093 }); // 【YearEnd】乗車開始 12/24（旧：boardingDate: '2026-12-26'）
   const at = (d) => deriveJourney({ date: '2027-01-02', distance: d }).state;
   assert.deepEqual([0, 31, 1357, 1357.2, 1358, 2092, 2093].map(at), [S.TRAIN_JOURNEY, S.TRAIN_JOURNEY, S.TRAIN_JOURNEY, S.SHIP_JOURNEY, S.SHIP_JOURNEY, S.SHIP_JOURNEY, S.JOURNEY_COMPLETE]);
   // 距離の数え方（GSS の km → そのまま累積 km）は変えていない：progress.js は【Omiya】の注記 1 行だけ

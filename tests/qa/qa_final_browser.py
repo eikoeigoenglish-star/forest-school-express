@@ -258,7 +258,8 @@ async def special(browser):
         await P.ev("document.querySelector('[data-coll=\"special\"]')?.scrollIntoView({ block: 'center' })")
         await pg.wait_for_timeout(300)
         await shot(P, f'{tag}_{name}')
-        return await P.ev("(() => ({ total: document.querySelector('[data-coll=\"total\"]').textContent.replace(/\\s+/g, ' '), events: [...document.querySelectorAll('.coll__spevent')].map((e) => ({ id: e.dataset.event, open: e.classList.contains('is-open'), text: e.innerText.replace(/\\s+/g, ' ') })), html: document.querySelector('[data-coll=\"special\"]').innerHTML }))()")
+        return await P.ev("(() => ({ total: document.querySelector('[data-coll=\"total\"]').textContent.replace(/\\s+/g, ' '), events: [...document.querySelectorAll('.coll__spevent')].filter((e) => ['prelaunch-2026', 'newyear-2027'].includes(e.dataset.event)).map((e) => ({ id: e.dataset.event, open: e.classList.contains('is-open'), text: e.innerText.replace(/\\s+/g, ' ') })), html: document.querySelector('[data-coll=\"special\"]').innerHTML }))()")
+    # 【YearEnd】.coll__spevent は既存の 2 件（出発前・元日）だけを見る（年末の 3 件は qa_yearend_browser.py）
     # 1) ?date=2027-01-01（端末の時計を 2027-06-01 にしても）：出発前だけ公開・元日は公開前
     P, pg = await page('?date=2027-01-01&km=200&prev=200')
     await P.ev("DHT.portal.now = () => new Date('2027-06-01T12:00:00+09:00')")
@@ -272,7 +273,7 @@ async def special(browser):
     await portal_open(P)
     await P.ev("DHT.portal.select('collection')")
     await pg.wait_for_timeout(400)
-    c = await P.ev("[...document.querySelectorAll('.coll__spevent')].map((e) => e.classList.contains('is-open'))")
+    c = await P.ev("[...document.querySelectorAll('.coll__spevent')].filter((e) => ['prelaunch-2026', 'newyear-2027'].includes(e.dataset.event)).map((e) => e.classList.contains('is-open'))")
     expect(tag, c == [True, False], 'TIME SETTINGS を 23:50 にしても判定は変わらない', c)
     await P.runtime(f'{tag}-0101')
     await P.close()
@@ -307,7 +308,7 @@ async def special(browser):
         await pg.wait_for_timeout(400)
         await P.ev("DHT.portal.select('collection')")
         await pg.wait_for_timeout(400)
-        c = await P.ev("[...document.querySelectorAll('.coll__spevent')].map((e) => e.classList.contains('is-open'))")
+        c = await P.ev("[...document.querySelectorAll('.coll__spevent')].filter((e) => ['prelaunch-2026', 'newyear-2027'].includes(e.dataset.event)).map((e) => e.classList.contains('is-open'))")
         expect(tag, c == exp, f'日付が不明（?date= なし・GSS 取得失敗）のときだけ端末の時計：{iso}', c)
     await P.runtime(f'{tag}-nodate')
     await P.close()

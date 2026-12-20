@@ -6,6 +6,7 @@
 //   - 歩行：入口から延長区画・空き床・食卓・ラウンジの奥まで歩ける（空き床を将来ふさいでも主な動線は残る）
 // lounge.js は three.js を import するので、このファイルの中だけ 'three' を js/vendor の three.js へ解決する（node --test はファイルごとに別プロセス）
 import test from 'node:test';
+import { revertYearEnd } from './fixtures/yearend/revert.mjs'; // 【YearEnd】
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -258,8 +259,9 @@ test('季節装飾用の空き床（右舷 x 11.6〜15.4・z 0.3〜1.5・高さ 
   assert.ok(SEASONAL.x1 - SEASONAL.x0 >= 3.6 && SEASONAL.z1 - SEASONAL.z0 >= 1.2, '中型〜やや大型の縦長のもの（ツリー・笹・門松）が置ける広さ');
   // 将来の季節装飾の名前・slot・anchor は Phase A では作っていない
   //   【Phase B】スロットの定義は js/interior/seasonalslots.js に、debug の箱だけ train.js にある（装飾・logic は無い）。train.js は Phase B の差分を戻して確かめる
+  //   【YearEnd】2026-12-20 の年末の限定イベント（クリスマスの席・ケーキ。calendarOverride）は季節装飾ではないので、その差分を戻してから確かめる（旧：read(f)）
   for (const f of ['js/interior/lounge.js', 'js/interior/layout.js', 'js/interior/residentplacement.js', 'js/mealprops.js']) {
-    assert.doesNotMatch(read(f), /seasonalDecoration|decorationAnchor|seasonal(Slot|Logic)|kadomatsu|christmas/i, f);
+    assert.doesNotMatch(revertYearEnd(read(f)), /seasonalDecoration|decorationAnchor|seasonal(Slot|Logic)|kadomatsu|christmas/i, f);
   }
   assert.doesNotMatch(revertTrainJs(revertPhaseC(read('js/interior/train.js'))), /seasonalDecoration|decorationAnchor|seasonal(Slot|Logic)|kadomatsu|christmas/i, 'train.js');
   assert.doesNotMatch(revertPhaseC(read('js/interior/train.js')), /kadomatsu|christmas|decorationAnchor/i, 'train.js（Phase B）'); // 【Phase C】装飾の組み込みは js/interior/seasonaldecor.js

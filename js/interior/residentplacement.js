@@ -26,6 +26,7 @@
 import { getScheduleTime, formatMinutes, MINUTES_PER_DAY } from '../scheduleclock.js';
 import { getAllResidentStates, getResidentState, getVehicleLocations, RESIDENT_IDS, RESIDENT_INFO } from '../residentschedule.js';
 import { LOUNGE_BAY } from './layout.js'; // 【Phase A】列車 Dining & Lounge の延長（three.js に依存しない定数だけ）
+import { CALENDAR_MODES as CM } from '../calendarmode.js'; // 【YearEnd】年末の限定イベントの名前（calendarOverride）
 
 const BEAM = 8.14; // shiplayout.js の BEAM（船の右舷の外壁の内面〜左舷の外壁の内面）
 
@@ -320,6 +321,55 @@ export function eventPlacement(vehicle, residentId, location, state) {
   return null;
 }
 
+/**
+ * 【YearEnd】年末の限定イベントの席（calendarmode.js の calendarOverride → 公共エリアの住人の席）。2026-12-20 のご指示の配置案
+ *   どれも既存の家具・既存の席（同じ座標）を使う。新しい点はリンさんの「3 人掛けソファーの真ん中」だけ（除夜の鐘）
+ *   クリスマス（12/25）：Dining & Lounge … リンさん・C・S・Y はいつもの会話の席（丸テーブル／船はコーヒーテーブル）。ケーキはリンさんの前
+ *                        View Room       … A はソファーの左端・M は右端（19:00 の M の席）・D はソファーの左側の床（16:00 の D の席）
+ *   大晦日（12:00〜21:00）：Dining & Lounge … リンさん・H（18:30 の向かいの席）・A・Sy が年越しそばのテーブルを囲む（15:00 / 20:30 のイベントの席）
+ *                        View Room       … C は左端（10:30 の C の席）・S は真ん中・M は右端
+ *   除夜の鐘（21:00〜24:00）：View Room … 3 人掛けソファーに、座った人から見て左から S・リンさん・H（左 = +Z 側。UATFix4 の左右と同じ）
+ *                        Dining & Lounge … C・A・Sy・Y はいつもの席
+ *   公共エリアに居ない人（Room）は各自の部屋の既存の席（'home'）
+ */
+const CAL = (o) => Object.freeze(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Object.freeze(v)])));
+export const CALENDAR_PLACEMENTS = Object.freeze({
+  train: Object.freeze({
+    [CM.CHRISTMAS]: CAL({
+      'Dining & Lounge': { rin: TRAIN_PUBLIC['Dining & Lounge'].rin, monkey: TRAIN_PUBLIC['Dining & Lounge'].monkey, squirrel: TRAIN_PUBLIC['Dining & Lounge'].squirrel, dog: TRAIN_PUBLIC['Dining & Lounge'].dog },
+      'View Room': { cat: P(-10.64, ARM, 2.6, HALF, 'sofa-3'), rabbit: P(-10.64, ARM, 1.3, HALF, 'sofa-1'), pony: P(-11.375, 0, 3.64, 0.25, 'floor-sofa-left', { footprint: true }) },
+    }),
+    [CM.OMISOKA]: CAL({
+      'Dining & Lounge': { rin: TRAIN_PUBLIC['Dining & Lounge'].rin, duck: P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3'), cat: P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable'), tiger: toward(19.1 + LOUNGE_BAY, 0, 2.75, T_TABLE, 'floor-aisle-near') },
+      'View Room': { monkey: P(-10.64, ARM, 2.6, HALF, 'sofa-3'), squirrel: P(-10.64, ARM, 1.95, HALF, 'sofa-2'), rabbit: P(-10.64, ARM, 1.3, HALF, 'sofa-1') },
+    }),
+    [CM.JOYA]: CAL({
+      'View Room': { squirrel: P(-10.64, ARM, 2.6, HALF, 'sofa-3'), rin: P(-10.62, RIN_Y, 1.95, HALF, 'sofa-2-rin'), duck: P(-10.64, ARM, 1.3, HALF, 'sofa-1') },
+      'Dining & Lounge': { monkey: TRAIN_PUBLIC['Dining & Lounge'].monkey, cat: TRAIN_PUBLIC['Dining & Lounge'].cat, tiger: TRAIN_PUBLIC['Dining & Lounge'].tiger, dog: TRAIN_PUBLIC['Dining & Lounge'].dog },
+    }),
+  }),
+  ship: Object.freeze({
+    [CM.CHRISTMAS]: CAL({
+      'Dining & Lounge': { rin: SHIP_PUBLIC['Dining & Lounge'].rin, monkey: SHIP_PUBLIC['Dining & Lounge'].monkey, squirrel: SHIP_PUBLIC['Dining & Lounge'].squirrel, dog: SHIP_PUBLIC['Dining & Lounge'].dog },
+      'View Room': { cat: P(-8.24, ARM, 2.8, HALF, 'sofa-s3'), rabbit: P(-8.24, ARM, 1.6, HALF, 'sofa-s1'), pony: P(-8.3, 0, 4.07, HALF, 'floor-sofa-left', { footprint: true }) },
+    }),
+    [CM.OMISOKA]: CAL({
+      'Dining & Lounge': { rin: SHIP_PUBLIC['Dining & Lounge'].rin, duck: SHIP_PUBLIC['Dining & Lounge'].duck, cat: P(13.21, ARM, 6.8, HALF, 'sofa-2'), tiger: P(13.21, ARM, 5.9, HALF, 'sofa-1') },
+      'View Room': { monkey: P(-8.24, ARM, 2.8, HALF, 'sofa-s3'), squirrel: P(-8.24, ARM, 2.2, HALF, 'sofa-s2'), rabbit: P(-8.24, ARM, 1.6, HALF, 'sofa-s1') },
+    }),
+    [CM.JOYA]: CAL({
+      'View Room': { squirrel: P(-8.24, ARM, 2.8, HALF, 'sofa-s3'), rin: P(-8.22, RIN_Y, 2.2, HALF, 'sofa-s2-rin'), duck: P(-8.24, ARM, 1.6, HALF, 'sofa-s1') },
+      'Dining & Lounge': { monkey: SHIP_PUBLIC['Dining & Lounge'].monkey, cat: SHIP_PUBLIC['Dining & Lounge'].cat, tiger: SHIP_PUBLIC['Dining & Lounge'].tiger, dog: SHIP_PUBLIC['Dining & Lounge'].dog },
+    }),
+  }),
+});
+
+/** 【YearEnd】年末の限定イベントの席（state.calendarOverride。無ければ null） */
+export function calendarPlacement(vehicle, residentId, location, state) {
+  if (!state?.calendarOverride || state.sleeping) return null;
+  return CALENDAR_PLACEMENTS[vehicle]?.[state.calendarOverride]?.[location]?.[residentId] ?? null;
+}
+
 /** vehicle → location → residentId → placement（Room は 'home'） */
 export const RESIDENT_PLACEMENTS = Object.freeze({
   train: Object.freeze({
@@ -357,6 +407,8 @@ export function resolvePlacement(vehicle, residentId, location, state = null) {
     if (HOME_ROOMS[vehicle][residentId] !== location) return { ok: false, error: 'not-home-room' };
     return { ok: true, zone, home: true, key: placementKey(vehicle, location, residentId, 'home') };
   }
+  const cal = calendarPlacement(vehicle, residentId, location, state); // 【YearEnd】年末の限定イベントの席（いちばん先に見る）
+  if (cal) return { ok: true, zone, home: false, event: true, calendar: true, placement: cal, key: placementKey(vehicle, location, residentId, cal.slot) };
   const ev = eventPlacement(vehicle, residentId, location, state); // 【FullVoiceV5】イベントの間だけの置き場所
   if (ev) return { ok: true, zone, home: false, event: true, placement: ev, key: placementKey(vehicle, location, residentId, ev.slot) };
   const placement = entry[residentId];

@@ -1,5 +1,7 @@
 # DHT EXPRESS — 広域3Dステージ（プロトタイプ）
 
+> **年末の限定イベント（2026-12-20）**：12/24 から列車に 9 人が登場（出発前のセリフ）。12/25 クリスマス・12/31 12:00〜21:00 大晦日・21:00〜24:00 除夜の鐘は限定会話・配置・料理（ケーキ・年越しそば）と音声 27 本。翌日 00:00（JST）以降は SPECIAL DIALOGUES で再生できる（詳細は [docs/reports/REPORT_PHASE_YEAREND.md](docs/reports/REPORT_PHASE_YEAREND.md)）。
+
 > **リファクタ・減量（2026-12-20）**：音声は人物ごとのフォルダ `audio/voice/<人物>/`（Rin・C・S・H・Y・A・D・Sy・M）に統一（どの音声がどのファイルかは `audio/voice_manifest.json` の `file`）。音声の台帳は `data/voice/`（旧 `data/voice_v5/`）。各フェーズの報告書は `docs/reports/`、変更ファイル一覧は `docs/changed_files/`、検証 JSON は `docs/`。使っていない旧版のキャラ GLB 3 つ・DEMURE BREAKER の元画像 5 つは同梱をやめた（詳細は [docs/reports/REPORT_PHASE_SLIM.md](docs/reports/REPORT_PHASE_SLIM.md)）。
 
 > **【Omiya】大宮始発（最新）**：FOREST SCHOOL EXPRESS は**大宮駅 0 km**から出発します（東北新幹線 大宮 → 上野 → 東京 31.3 km。東京駅で東海道新幹線へ直通する設定）。東京以西の駅・区間・航路は変更していませんが、すべての累積 km は +31.3 km になりました（鹿児島中央 = 鹿児島新港 1357.2 km、那覇 2092.2 km。旅程状態は列車 d ≤ 1357、船 1358〜2092、完了 2093〜）。このファイルの以下の節は東京起点の時期に書いたもので、数値（1325.9 / 2060.9 など）は当時のままです。最新の値は [REPORT_PHASE_OMIYA_CITY.md](docs/reports/REPORT_PHASE_OMIYA_CITY.md) を参照してください。

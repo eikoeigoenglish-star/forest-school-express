@@ -63,7 +63,8 @@ async def main():
           for (let i = 0; i < all.length; i += 8) await Promise.all(all.slice(i, i + 8).map(one)); // 8 本ずつ並列
           return out;
         }""")
-        expect(tag, r['n'] == 419 and r['ok'] == 419 and not r['bad'], f"全音声 {r['ok']}/{r['n']}：アプリが作る URL で取得（200）・sha256 一致・デコード可（最短 {r['minSec']:.2f} 秒）", r)
+        # 【YearEnd】+ 年末の限定会話 27 本（旧：419）
+        expect(tag, r['n'] == 419 + 27 and r['ok'] == r['n'] and not r['bad'], f"全音声 {r['ok']}/{r['n']}：アプリが作る URL で取得（200）・sha256 一致・デコード可（最短 {r['minSec']:.2f} 秒）", r)
         expect(tag, sorted(r['dirs']) == sorted(['Rin', 'C', 'S', 'H', 'Y', 'A', 'D', 'Sy', 'M']), '音声の URL は人物ごとのフォルダ 9 つだけ', r['dirs'])
         await pg.screenshot(path=f'{OUT}/{tag}_map.png')
         expect(tag, not errors and not rejections and not bad, 'runtime error・unhandled rejection・同一オリジンの 404 = 0', {'errors': errors, 'rejections': rejections, 'bad': bad[:20]})

@@ -21,7 +21,7 @@ import { HOME_ROOMS, BODY_RADIUS } from '../js/interior/residentplacement.js';
 import { CAB, CABINS, cabinXZ } from '../js/interior/shiplayout.js';
 import { COMPARTMENTS, BENCH, TABLE } from '../js/interior/layout.js';
 import { normalizeDohentai, yearTotalOf } from '../js/interior/data/dohentai.js';
-import { NEW_YEAR_DIALOGUE } from '../js/calendarmode.js';
+import { NEW_YEAR_DIALOGUE, YEAR_END_DIALOGUE } from '../js/calendarmode.js'; // 【YearEnd】+ YEAR_END_DIALOGUE
 import { PRELAUNCH_DIALOGUE } from '../js/journeystate.js';
 
 const root = new URL('../', import.meta.url);
@@ -243,14 +243,18 @@ const at = (s) => Date.parse(s);
 test('Phase 4：台帳 = 既存の限定会話すべて（出発前 9・元日 9）。字幕はゲーム内の表示と同じ・音声は manifest と一致（ファイル・sha256）', () => {
   assert.deepEqual(L.errors, []);
   assert.deepEqual(L.events.map((e) => [e.eventId, e.startDate, e.endDate, e.publishAt, e.dialogues.length]), [
-    ['prelaunch-2026', '2026-12-26', '2026-12-31', '2027-01-01T00:00:00+09:00', 9],
+    // 【YearEnd】12/24 から乗車開始・年末の 3 イベントを追加（旧：prelaunch-2026 '2026-12-26'〜・newyear-2027 の 2 件）。並びは公開日時 → 開始日 → 台帳の順
+    ['christmas-2026', '2026-12-25', '2026-12-25', '2026-12-26T00:00:00+09:00', 9],
+    ['prelaunch-2026', '2026-12-24', '2026-12-31', '2027-01-01T00:00:00+09:00', 9],
+    ['omisoka-2026', '2026-12-31', '2026-12-31', '2027-01-01T00:00:00+09:00', 9],
+    ['joya-2026', '2026-12-31', '2026-12-31', '2027-01-01T00:00:00+09:00', 9],
     ['newyear-2027', '2027-01-01', '2027-01-01', '2027-01-02T00:00:00+09:00', 9],
   ]);
   const M = json('audio/voice_manifest.json');
   const specials = Object.entries(M).filter(([, e]) => e.scene_type !== 'normal').map(([id]) => id).sort();
   assert.deepEqual(L.events.flatMap((e) => e.dialogues.map((d) => d.voiceId)).sort(), specials, 'manifest の限定会話の音声をすべて載せる（新規創作なし）');
   for (const e of L.events) {
-    const src = e.scene === 'newyear' ? NEW_YEAR_DIALOGUE : PRELAUNCH_DIALOGUE;
+    const src = e.scene === 'newyear' ? NEW_YEAR_DIALOGUE : e.scene === 'prelaunch' ? PRELAUNCH_DIALOGUE : YEAR_END_DIALOGUE[e.scene]; // 【YearEnd】（旧：newyear / それ以外 = PRELAUNCH）
     for (const d of e.dialogues) {
       assert.equal(d.text, src[d.character], `${d.id}：字幕 = ゲーム内のセリフ`);
       assert.equal(d.text.trim(), M[d.voiceId].display_dialogue.trim(), `${d.id}：字幕と音声（manifest の表示セリフ）が一致`);
@@ -259,22 +263,23 @@ test('Phase 4：台帳 = 既存の限定会話すべて（出発前 9・元日 9
       assert.equal(d.audio, `audio/${M[d.voiceId].file}`);
     }
   }
-  assert.equal(new Set(L.events.flatMap((e) => e.dialogues.map((d) => d.id))).size, 18);
+  assert.equal(new Set(L.events.flatMap((e) => e.dialogues.map((d) => d.id))).size, 18 + 27); // 【YearEnd】+ 年末の 27 件（旧：18）
 });
 
 test('Phase 4：公開は翌日 00:00 JST（端末のタイムゾーンに関係なく）。公開前は字幕・音声・キャラクターを出さない', () => {
   const ny = L.event('newyear-2027');
+  const OLD2 = (v) => v.filter((e) => ['prelaunch-2026', 'newyear-2027'].includes(e.eventId)); // 【YearEnd】既存の 2 件（年末の 3 件は yearend_phase で確認）
   assert.equal(isPublished(ny, at('2027-01-01T23:59:59.999+09:00')), false);
   assert.equal(isPublished(ny, at('2027-01-02T00:00:00+09:00')), true);
   assert.equal(isPublished(ny, at('2027-01-01T15:00:00Z')), true, 'UTC 15:00 = JST 翌日 0:00');
   assert.equal(formatPublishJst(ny), '2027/01/02 00:00');
   const before = L.publicView(at('2026-12-31T12:00:00+09:00'));
-  assert.deepEqual(before.map((e) => e.published), [false, false]);
+  assert.deepEqual(OLD2(before).map((e) => e.published), [false, false]); // 【YearEnd】（旧：before.map）
   const s = JSON.stringify(before);
-  for (const e of L.events) for (const d of e.dialogues) assert.ok(!s.includes(d.text) && !s.includes(d.voiceId) && !s.includes(d.id), d.id);
+  for (const e of L.events.filter((x) => x.eventId !== 'christmas-2026')) for (const d of e.dialogues) assert.ok(!s.includes(d.text) && !s.includes(d.voiceId) && !s.includes(d.id), d.id); // 【YearEnd】12/31 にはクリスマス（12/26 公開）だけ公開済み（旧：L.events すべて）
   assert.equal(L.dialoguesFor('newyear-2027', at('2027-01-01T12:00:00+09:00')), null);
   const after = L.publicView(at('2027-01-02T00:00:00+09:00'));
-  assert.deepEqual(after.map((e) => e.published), [true, true]);
+  assert.deepEqual(OLD2(after).map((e) => e.published), [true, true]); // 【YearEnd】（旧：after.map）
   assert.equal(L.dialoguesFor('newyear-2027', at('2027-01-02T00:00:01+09:00')).length, 9);
   // 当日の取得の有無・TIME SETTINGS は判定に使わない
   assert.doesNotMatch(read('js/collection/specialdialogues.js'), /timecontrol|scheduleclock|heard|localStorage/);
@@ -283,21 +288,22 @@ test('Phase 4：公開は翌日 00:00 JST（端末のタイムゾーンに関係
 // 【Final:specialDate】2026-12-19 02:05 のご指示：公開判定の日付は URL パラメータ（?date=）＞ GSS の today（将来の限定セリフの検証のため）
 test('Phase 4：公開判定の「今日」は ?date= ＞ GSS today（JST の暦日）。日付が無いときだけ端末の時計。日付があれば端末の時計は見ない', () => {
   const ny = L.event('newyear-2027');
+  const OLD2 = (v) => v.filter((e) => ['prelaunch-2026', 'newyear-2027'].includes(e.eventId)); // 【YearEnd】既存の 2 件（年末の 3 件は yearend_phase で確認）
   const pre = L.event('prelaunch-2026');
   assert.deepEqual([publishDateJst(pre), publishDateJst(ny)], ['2027-01-01', '2027-01-02']);
   const late = at('2027-06-01T00:00:00+09:00'); // 端末の時計が先へ進んでいても
   const early = at('2026-12-19T02:05:00+09:00'); // 端末の時計が前でも
   for (const nowMs of [late, early]) {
-    assert.deepEqual(L.publicView({ date: '2026-12-31', nowMs }).map((e) => e.published), [false, false], '12-31');
-    assert.deepEqual(L.publicView({ date: '2027-01-01', nowMs }).map((e) => e.published), [true, false], '01-01：出発前だけ');
-    assert.deepEqual(L.publicView({ date: '2027-01-02', nowMs }).map((e) => e.published), [true, true], '01-02');
-    assert.deepEqual(L.publicView({ date: '2027-01-07', nowMs }).map((e) => e.published), [true, true], '01-07（UAT の ?date=2027-01-07）');
+    assert.deepEqual(OLD2(L.publicView({ date: '2026-12-31', nowMs })).map((e) => e.published) /* 【YearEnd】既存の 2 件 */, [false, false], '12-31');
+    assert.deepEqual(OLD2(L.publicView({ date: '2027-01-01', nowMs })).map((e) => e.published) /* 【YearEnd】既存の 2 件 */, [true, false], '01-01：出発前だけ');
+    assert.deepEqual(OLD2(L.publicView({ date: '2027-01-02', nowMs })).map((e) => e.published) /* 【YearEnd】既存の 2 件 */, [true, true], '01-02');
+    assert.deepEqual(OLD2(L.publicView({ date: '2027-01-07', nowMs })).map((e) => e.published) /* 【YearEnd】既存の 2 件 */, [true, true], '01-07（UAT の ?date=2027-01-07）');
   }
   assert.equal(L.dialoguesFor('newyear-2027', { date: '2027-01-01', nowMs: late }), null);
   assert.equal(L.dialoguesFor('newyear-2027', { date: '2027-01-07', nowMs: early }).length, 9);
   // 日付が不明（null・不正）のときだけ端末の時計
-  assert.deepEqual(L.publicView({ date: null, nowMs: early }).map((e) => e.published), [false, false]);
-  assert.deepEqual(L.publicView({ date: 'x', nowMs: late }).map((e) => e.published), [true, true]);
+  assert.deepEqual(OLD2(L.publicView({ date: null, nowMs: early })).map((e) => e.published) /* 【YearEnd】既存の 2 件 */, [false, false]);
+  assert.deepEqual(OLD2(L.publicView({ date: 'x', nowMs: late })).map((e) => e.published) /* 【YearEnd】既存の 2 件 */, [true, true]);
   // main.js が Journey State の date（?date= ＞ GSS today）を渡す。TIME SETTINGS（車内の時刻）は使わない
   assert.equal(setSpecialDialoguesDate('2027-01-07'), true);
   assert.equal(specialDialoguesDate(), '2027-01-07');

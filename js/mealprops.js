@@ -22,13 +22,14 @@
  * 将来の拡張（ドングリ・ニンジン・個別メニュー）は MEAL_RULES に 1 行足し、mealvisual.js に形を 1 つ足すだけ。
  */
 import { resolvePlacement } from './interior/residentplacement.js';
+import { CALENDAR_MODES as CM } from './calendarmode.js'; // 【YearEnd】年末の限定イベントの名前（calendarOverride）
 import { LOUNGE_BAY } from './interior/layout.js'; // 【Phase A】列車 Dining & Lounge の延長（家具・席と同じだけ slot も平行移動）
 
 /** meal type（mealvisual.js の形と 1 対 1） */
-export const MEAL_TYPES = Object.freeze(['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green', 'mystery_purple_curry', 'mystery_green_smoothie']); // 【FullVoiceV5】紫の煙のカレーライス・緑の煙のスムージー
+export const MEAL_TYPES = Object.freeze(['breakfast', 'lunch', 'dinner', 'banana', 'mystery_red', 'mystery_green', 'mystery_purple_curry', 'mystery_green_smoothie', 'xmas_cake', 'toshikoshi_soba_green', 'toshikoshi_soba']); // 【FullVoiceV5】紫の煙のカレーライス・緑の煙のスムージー。【YearEnd】赤い煙のクリスマスケーキ・緑の煙の年越しそば・湯気の年越しそば
 
 /** 煙の色（料理の子として出す演出）。煙の無い meal type は無い（null） */
-export const MEAL_SMOKE = Object.freeze({ mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'blue' }); // 【FullVoiceV5】紫。【UATFix】20:30 のスムージーの煙は青（旧：'green'。グラス・中身・meal type 名は変えない）
+export const MEAL_SMOKE = Object.freeze({ mystery_red: 'red', mystery_green: 'green', mystery_purple_curry: 'purple', mystery_green_smoothie: 'blue', xmas_cake: 'red', toshikoshi_soba_green: 'green', toshikoshi_soba: 'steam' }); // 【YearEnd】ケーキ = 赤・リンさんのそば = 緑・ほかの人のそば = 普通の湯気 // 【FullVoiceV5】紫。【UATFix】20:30 のスムージーの煙は青（旧：'green'。グラス・中身・meal type 名は変えない）
 
 /** meal prop を出してよい場所（schedule location） */
 export const MEAL_LOCATIONS = Object.freeze(['Dining & Lounge', 'View Room', 'Aft Observation Deck']);
@@ -66,12 +67,29 @@ export const MEAL_RULES = Object.freeze([
 ]);
 
 /**
+ * 【YearEnd】年末の限定イベントの料理（calendarOverride → 住人 → meal type）。公共エリアの席（residentplacement.js CALENDAR_PLACEMENTS）の前に出す
+ *   クリスマス：リンさんの前に赤い煙のクリスマスケーキ（C・S からのプレゼント）
+ *   大晦日   ：リンさんの前に緑の煙の年越しそば（H・A からのプレゼント）。一緒にテーブルを囲む H・A のそばは普通の湯気
+ *            （Sy の席は丸テーブルの横の通路の床で、料理を置ける面が無いので出さない。船も同じ顔ぶれにそろえる）
+ *   除夜の鐘・元日：料理なし
+ */
+export const CALENDAR_MEALS = Object.freeze({
+  [CM.CHRISTMAS]: Object.freeze({ rin: 'xmas_cake' }),
+  [CM.OMISOKA]: Object.freeze({ rin: 'toshikoshi_soba_green', duck: 'toshikoshi_soba', cat: 'toshikoshi_soba' }),
+});
+
+/**
  * meal type resolver。食事を出さないときは null。
  * @param {object|null} state resident state（resolver / journey override の state と同じ形）
  * @param {{ mode?: string }} [ctx] mode = その乗り物の resident mode（省略 = 'schedule'）
  */
 export function resolveMealType(state, { mode = 'schedule' } = {}) {
-  if (!state || mode !== 'schedule') return null;
+  if (!state) return null;
+  if (state.calendarOverride) { // 【YearEnd】年末の限定イベント：その場面の料理の表（CALENDAR_MEALS）だけ。元日は料理なし（表に無い）
+    if (!MEAL_LOCATIONS.includes(state.location) || state.sleeping) return null;
+    return CALENDAR_MEALS[state.calendarOverride]?.[state.residentId] ?? null;
+  }
+  if (mode !== 'schedule') return null;
   if (!MEAL_LOCATIONS.includes(state.location)) return null;
   if (state.sleeping) return null;
   const note = state.note ?? '';
@@ -151,8 +169,8 @@ export function listMealSlots(vehicle) {
  * 住人のいまの placement slot → meal slot。無ければ null（私室 'home'・slot 未定義）
  * @returns {{ key, vehicle, location, slot, x, y, z, yaw } | null}
  */
-export function resolveMealSlot(vehicle, residentId, location) {
-  const r = resolvePlacement(vehicle, residentId, location);
+export function resolveMealSlot(vehicle, residentId, location, state = null) {
+  const r = resolvePlacement(vehicle, residentId, location, state?.calendarOverride ? state : null); // 【YearEnd】イベントの席の料理（通常の行は従来どおり state なし）
   if (!r.ok || r.home) return null;
   const p = MEAL_SLOTS[vehicle]?.[location]?.[r.placement.slot];
   return p ? { key: mealSlotKey(vehicle, location, r.placement.slot), vehicle, location, slot: r.placement.slot, ...p } : null;
@@ -169,7 +187,7 @@ export function assignMeals(vehicle, states, mode = 'schedule') {
   for (const s of states ?? []) {
     const type = resolveMealType(s, { mode });
     if (!type) continue;
-    const slot = resolveMealSlot(vehicle, s.residentId, s.location);
+    const slot = resolveMealSlot(vehicle, s.residentId, s.location, s); // 【YearEnd】
     if (!slot) {
       missingSlot.push(`${vehicle} ${s.residentId} ${s.location}`);
       continue;

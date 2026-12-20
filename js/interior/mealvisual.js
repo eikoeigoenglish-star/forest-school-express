@@ -41,8 +41,11 @@ export const SMOKE_STYLE = Object.freeze({
     green: Object.freeze(['#62dc2a', '#a6f04a']), // [芯, 縁]：緑〜黄緑（緑の内装に埋もれない明度・彩度）
     purple: Object.freeze(['#9b3cf0', '#c47cff']), // 【FullVoiceV5】[芯, 縁]：紫（色相 約 275°。赤 約 8°・緑 約 100° と色相で分かれる）
     blue: Object.freeze(['#1f7cf2', '#4fb4ff']), // 【UATFix】[芯, 縁]：青（sRGB の色相 約 213°〜205°。紫 約 272°・緑 約 101° と色相で分かれる）。20:30 のスムージー
+    steam: Object.freeze(['#e8ebe8', '#ffffff']), // 【YearEnd】普通の湯気（白。STEAM_STYLE で細く・低く・薄く）
   }),
 });
+/** 【YearEnd】普通の湯気（年越しそば）：怪しい煙より細く・低く・薄い。色は白 */
+export const STEAM_STYLE = Object.freeze({ ...SMOKE_STYLE, puffs: 18, period: 2.8, rise: 0.36, size0: 0.06, size1: 0.2, spread: 0.1, sway: 0.03, bend: 0.03, opacity: 0.3 });
 
 /* ---------------------------------------------------------------------- */
 /* 料理の形（meal type → 部品の一覧）。y = 0 が置く面、原点が皿の中心          */
@@ -56,6 +59,22 @@ const bowl = (color) => [
 ];
 const dome = (r, color, pos, scale = [1, 1, 1]) => ['dome', [r], color, pos, scale];
 const ball = (r, color, pos, scale = [1, 1, 1]) => ['ball', [r], color, pos, scale];
+const SOBA = Object.freeze([
+  ['cyl', [0.042, 0.04, 0.012, 20], '#2a1512', [0, 0.006, 0]], // 高台
+  ['cyl', [0.085, 0.045, 0.06, 24], '#2a1512', [0, 0.04, 0]], // どんぶり（黒い漆）
+  ['cyl', [0.0805, 0.0805, 0.004, 24], '#a3241c', [0, 0.066, 0]], // 内側の朱（縁の帯）
+  ['cyl', [0.078, 0.078, 0.004, 24], '#6b4021', [0, 0.0665, 0]], // つゆ
+  dome(0.058, '#8f7d5f', [0.004, 0.066, 0], [1, 0.22, 1]), // そば
+  ['box', [0.085, 0.02, 0.026], '#d8973a', [-0.012, 0.079, -0.012], [1, 1, 1], 0.6], // えび天
+  ball(0.009, '#d4452b', [0.026, 0.08, -0.044], [1, 0.8, 1.4]), // えびのしっぽ
+  ['cyl', [0.016, 0.016, 0.007, 14], '#f6f0ea', [0.03, 0.075, 0.022]], // かまぼこ
+  ['cyl', [0.0165, 0.0165, 0.003, 14], '#ee8fa4', [0.03, 0.0795, 0.022]],
+  ball(0.006, '#79c24a', [-0.022, 0.076, 0.03]), // ねぎ
+  ball(0.006, '#8fd25a', [-0.008, 0.076, 0.04]),
+  ball(0.005, '#79c24a', [-0.034, 0.075, 0.018]),
+  ['box', [0.21, 0.006, 0.007], '#c98a4a', [0, 0.003, 0.108], [1, 1, 1], 0.05], // 箸（器の手前）
+  ['box', [0.21, 0.006, 0.007], '#c98a4a', [0, 0.003, 0.118], [1, 1, 1], 0.08],
+]);
 export const MEAL_SHAPES = Object.freeze({
   // 小皿＋飲み物
   breakfast: [
@@ -118,6 +137,20 @@ export const MEAL_SHAPES = Object.freeze({
     ['box', [0.11, 0.004, 0.012], '#c9ccd0', [0.0, 0.028, 0.072], [1, 1, 1], 0.15], // スプーンの柄
     ['dome', [0.016], '#c9ccd0', [-0.06, 0.022, 0.064], [1.3, 0.35, 1]], // スプーンの先
   ],
+  // 【YearEnd】赤い煙のクリスマスケーキ（ホール・直径 14 cm）：皿・生クリーム・スポンジとジャムの層・クリームの縁飾り・いちご・チョコのプレート
+  xmas_cake: [
+    plate(0.11),
+    ['cyl', [0.07, 0.07, 0.07, 22], '#fbf4e8', [0, 0.049, 0]], // 生クリームで覆ったスポンジ
+    ['cyl', [0.0705, 0.0705, 0.01, 22], '#e9c983', [0, 0.04, 0]], // 断面のスポンジの色（側面の帯）
+    ['cyl', [0.0707, 0.0707, 0.005, 22], '#c22b36', [0, 0.056, 0]], // ジャムの層
+    ...Array.from({ length: 8 }, (_, i) => dome(0.012, '#ffffff', [Math.cos(i * 0.785) * 0.058, 0.084, Math.sin(i * 0.785) * 0.058], [1, 0.9, 1])), // クリームの縁飾り（半球）
+    ...Array.from({ length: 4 }, (_, i) => ball(0.011, '#d6232f', [Math.cos(i * 1.5708 + 0.4) * 0.033, 0.092, Math.sin(i * 1.5708 + 0.4) * 0.033], [1, 1.25, 1])), // いちご
+    ball(0.012, '#d6232f', [0, 0.093, 0], [1, 1.25, 1]),
+    ['box', [0.034, 0.004, 0.02], '#5a3220', [0.0, 0.0865, 0.044], [1, 1, 1], 0.2], // チョコのプレート
+  ],
+  // 【YearEnd】年越しそば：漆のどんぶり（外 黒・内 朱）・つゆ・そば・えび天・かまぼこ・ねぎ・箸
+  toshikoshi_soba: SOBA,
+  toshikoshi_soba_green: SOBA, // リンさんの前（緑の煙）。器と中身は同じ
   // 【FullVoiceV5】緑の煙のスムージー：コースター・背の高いグラス・緑の中身・ストロー・ミントの葉
   mystery_green_smoothie: [
     ['cyl', [0.05, 0.05, 0.006, 20], '#8a5a34', [0, 0.003, 0]], // コースター（木）
@@ -140,7 +173,7 @@ export const MEAL_GLB = Object.freeze({
 });
 
 /** 【FullVoiceV5】煙の湧き出す高さ（料理の面から）。既定は SMOKE_STYLE.base（器の縁）。背の高いグラスは中身の上面から */
-export const MEAL_SMOKE_BASE = Object.freeze({ mystery_purple_curry: 0.035, mystery_green_smoothie: 0.14 });
+export const MEAL_SMOKE_BASE = Object.freeze({ mystery_purple_curry: 0.035, mystery_green_smoothie: 0.14, xmas_cake: 0.095, toshikoshi_soba_green: 0.07, toshikoshi_soba: 0.07 }); // 【YearEnd】ケーキの上面・どんぶりのつゆの面
 
 /**
  * meal type → 1 つの BufferGeometry（position・normal・color。非 index）。部品を 1 つに結合する（1 皿 1 draw call）
@@ -290,7 +323,7 @@ export class SmokePlume {
     this.group.name = `meal-smoke:${color}`;
     this.group.userData.decorative = true;
     const n = style.puffs;
-    const rnd = seeded({ red: 7, green: 11, purple: 13, blue: 11 }[color] ?? 11); // 【FullVoiceV5】紫は 13（旧：color === 'red' ? 7 : 11）。【UATFix】青は緑と同じ 11（スムージーの煙の動きは変えない）
+    const rnd = seeded({ red: 7, green: 11, purple: 13, blue: 11, steam: 17 }[color] ?? 11); // 【YearEnd】湯気は 17 // 【FullVoiceV5】紫は 13（旧：color === 'red' ? 7 : 11）。【UATFix】青は緑と同じ 11（スムージーの煙の動きは変えない）
     // puff ごとの個性（位相・速度・大きさ・濃さ・漂う向き・揺れ・回転）
     this.seeds = Array.from({ length: n }, (_, i) => ({
       phase: (i + rnd() * 0.8) / n,
@@ -471,7 +504,8 @@ export class MealPropLayer {
     if (color) {
       // 【FullVoiceV5】煙は料理ごと（スムージーはグラスの上から湧く）。旧：s.smoke[color]（同じ色の料理が 1 種類だったので色で共有）
       const base = MEAL_SMOKE_BASE[type];
-      const p = (s.smoke[type] ??= new SmokePlume(THREE, color, base === undefined ? SMOKE_STYLE : { ...SMOKE_STYLE, base }));
+      const style = color === 'steam' ? STEAM_STYLE : SMOKE_STYLE; // 【YearEnd】湯気は細く・低く・薄く
+      const p = (s.smoke[type] ??= new SmokePlume(THREE, color, base === undefined ? style : { ...style, base }));
       if (!p.group.parent) s.group.add(p.group);
       p.group.visible = true;
     }

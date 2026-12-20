@@ -32,7 +32,8 @@ const reset = () => setJourneyResidentMode(null);
 /* ---------------------------------------------------------------------- */
 test('journey state：仕様の境界（日付・距離）', () => {
   const cases = [
-    ['2026-12-25', 0, S.PRELAUNCH_EMPTY],
+    ['2026-12-23', 0, S.PRELAUNCH_EMPTY], // 【YearEnd】乗車開始を 12/24 に前倒ししたので、出発前・空（PRELAUNCH_EMPTY）の例は 12/23（旧：2026-12-25）
+    ['2026-12-24', 0, S.PRELAUNCH_READY], // 【YearEnd】乗車開始（キャラクター登場）の初日
     ['2026-12-26', 0, S.PRELAUNCH_READY],
     ['2026-12-31', 0, S.PRELAUNCH_READY],
     ['2027-01-01', 0, S.TRAIN_JOURNEY],
@@ -47,13 +48,14 @@ test('journey state：仕様の境界（日付・距離）', () => {
 });
 
 test('journey state：日付の transition（2026-12-25 → 26、2026-12-31 → 2027-01-01）と、日付判定が距離より優先', () => {
-  assert.equal(getJourneyState({ date: '2026-12-25', distance: 0 }), S.PRELAUNCH_EMPTY);
+  assert.equal(getJourneyState({ date: '2026-12-23', distance: 0 }), S.PRELAUNCH_EMPTY); // 【YearEnd】乗車開始を 12/24 に前倒ししたので、出発前・空（PRELAUNCH_EMPTY）の例は 12/23（旧：2026-12-25）
+  assert.equal(getJourneyState({ date: '2026-12-24', distance: 0 }), S.PRELAUNCH_READY); // 【YearEnd】12/23 23:59 → 12/24 00:00 で乗車開始
   assert.equal(getJourneyState({ date: '2026-12-26', distance: 0 }), S.PRELAUNCH_READY);
   assert.equal(getJourneyState({ date: '2026-12-31', distance: 0 }), S.PRELAUNCH_READY);
   assert.equal(getJourneyState({ date: '2027-01-01', distance: 0 }), S.TRAIN_JOURNEY);
   // 2026 年中に GSS へ正の距離が入っていても列車を進めない
   for (const km of [1, 100, 1357, 1358, 2093, 9999]) { // 【Omiya】大宮起点で +31.3 km（旧：for (const km of [1, 100, 1325, 1326, 2062, 9999]) {）
-    assert.equal(getJourneyState({ date: '2026-12-25', distance: km }), S.PRELAUNCH_EMPTY, `25 ${km}`);
+    assert.equal(getJourneyState({ date: '2026-12-23', distance: km }), S.PRELAUNCH_EMPTY, `23 ${km}`); // 【YearEnd】乗車開始を 12/24 に前倒ししたので、出発前・空（PRELAUNCH_EMPTY）の例は 12/23（旧：2026-12-25）
     assert.equal(getJourneyState({ date: '2026-12-31', distance: km }), S.PRELAUNCH_READY, `31 ${km}`);
     const j = J('2026-12-31', km);
     assert.equal(j.effectiveDistance, 0);
@@ -74,7 +76,7 @@ test('journey state：距離の transition（1356→1357→1358→1359、2091→
   assert.equal(at(2092.5), S.JOURNEY_COMPLETE); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(at(2061.5), S.JOURNEY_COMPLETE);）
   // 文字列の距離（GSS）も数値として
   assert.equal(at('1358'), S.SHIP_JOURNEY); // 【Omiya】大宮起点で +31.3 km（旧：assert.equal(at('1326'), S.SHIP_JOURNEY);）
-  assert.deepEqual(JOURNEY_BOUNDARIES, { boardingDate: '2026-12-26', departureDate: '2027-01-01', trainEndKm: 1357, shipStartKm: 1358, shipLastKm: 2092, shipEndKm: 2093 }); // 【Omiya】大宮起点で +31.3 km（旧：assert.deepEqual(JOURNEY_BOUNDARIES, { boardingDate: '2026-12-26', departureDate: '2027-01-01', trainEndKm: 1325, shipStartKm: 1326, shipLastKm: 2061, shipEndKm）
+  assert.deepEqual(JOURNEY_BOUNDARIES, { boardingDate: '2026-12-24', departureDate: '2027-01-01', trainEndKm: 1357, shipStartKm: 1358, shipLastKm: 2092, shipEndKm: 2093 }); // 【YearEnd】乗車開始 12/24（旧：boardingDate: '2026-12-26'） // 【Omiya】大宮起点で +31.3 km（旧：assert.deepEqual(JOURNEY_BOUNDARIES, { boardingDate: '2026-12-26', departureDate: '2027-01-01', trainEndKm: 1325, shipStartKm: 1326, shipLastKm: 2061, shipEndKm）
 });
 
 test('安全側の fallback：日付が不明・不正なら PRELAUNCH_EMPTY、距離が不明・負なら 0 km（旅を進めない）', () => {
@@ -125,7 +127,7 @@ test('?date= override：YYYY-MM-DD の実在する日付だけ有効。不正・
 /* 3. 状態から導く値（effective distance・availability・scenery）              */
 /* ---------------------------------------------------------------------- */
 test('PRELAUNCH_EMPTY：effective 0 km・Train 表示・Ship 不可・住人 0（train / ship とも absent）・景色静止', () => {
-  const j = J('2026-12-25', 300);
+  const j = J('2026-12-23', 300); // 【YearEnd】乗車開始を 12/24 に前倒ししたので、出発前・空（PRELAUNCH_EMPTY）の例は 12/23（旧：2026-12-25）
   assert.equal(j.state, S.PRELAUNCH_EMPTY);
   assert.equal(j.effectiveDistance, 0);
   assert.equal(j.effectiveTrainDistance, 0);
@@ -294,7 +296,7 @@ test('PRELAUNCH_READY（1440 分すべて）：Train に 9 人・自分の部屋
 });
 
 test('PRELAUNCH_EMPTY / SHIP_JOURNEY / JOURNEY_COMPLETE の Train は 0 人・部屋は空室（Lock しない）', () => {
-  for (const j of [J('2026-12-25', 0), J('2027-01-01', 1358), J('2027-01-01', 2093)]) { // 【Omiya】大宮起点で +31.3 km（旧：for (const j of [J('2026-12-25', 0), J('2027-01-01', 1326), J('2027-01-01', 2062)]) {）
+  for (const j of [J('2026-12-23', 0), J('2027-01-01', 1358), J('2027-01-01', 2093)]) { // 【Omiya】大宮起点で +31.3 km（旧：for (const j of [J('2026-12-25', 0), J('2027-01-01', 1326), J('2027-01-01', 2062)]) {） // 【YearEnd】乗車開始を 12/24 に前倒ししたので、出発前・空（PRELAUNCH_EMPTY）の例は 12/23（旧：2026-12-25）
     useMode(j);
     try {
       for (const m of [0, 60, 300, 750, 1320, 1439]) {
@@ -328,7 +330,7 @@ test('SHIP_JOURNEY / JOURNEY_COMPLETE の Ship は通常 schedule（resolver と
 });
 
 test('resident duplicate 0：全状態 × 1440 分で、住人がいる乗り物は高々 1 つ', () => {
-  const dates = [['2026-12-25', 0], ['2026-12-26', 0], ['2026-12-31', 0], ['2027-01-01', 0], ['2027-01-01', 1357], ['2027-01-01', 1358], ['2027-01-01', 2092], ['2027-01-01', 2093], ['2027-01-01', 2094]]; // 【Omiya】大宮起点で +31.3 km（旧：const dates = [['2026-12-25', 0], ['2026-12-26', 0], ['2026-12-31', 0], ['2027-01-01', 0], ['2027-01-01', 1325], ['2027-01-01', 1326], ['2027-01-01', 2061], ['2）
+  const dates = [['2026-12-23', 0], ['2026-12-26', 0], ['2026-12-31', 0], ['2027-01-01', 0], ['2027-01-01', 1357], ['2027-01-01', 1358], ['2027-01-01', 2092], ['2027-01-01', 2093], ['2027-01-01', 2094]]; // 【Omiya】大宮起点で +31.3 km（旧：const dates = [['2026-12-25', 0], ['2026-12-26', 0], ['2026-12-31', 0], ['2027-01-01', 0], ['2027-01-01', 1325], ['2027-01-01', 1326], ['2027-01-01', 2061], ['2） // 【YearEnd】乗車開始を 12/24 に前倒ししたので、出発前・空（PRELAUNCH_EMPTY）の例は 12/23（旧：2026-12-25）
   for (const [d, k] of dates) {
     const j = J(d, k);
     useMode(j);

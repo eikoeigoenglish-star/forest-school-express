@@ -116,13 +116,13 @@ test('Journey State × Sleep Polish：PRELAUNCH_READY は誰も目を閉じな�
     new JourneyResidentPlacer(I).sync(true, m);
     for (const id of RESIDENT_IDS) assert.equal(I.characters[id].zzzShown, getResidentState(id, m, 'ship')?.sleeping === true, `SHIP ${id}`);
     // 通常（sleeping 中）→ PRELAUNCH_EMPTY（2026-12-25）：住人は置かれない → Zzz が空中に残らない
-    assert.equal(useJourney('2026-12-25', 0).state, S.PRELAUNCH_EMPTY);
+    assert.equal(useJourney('2026-12-23', 0).state, S.PRELAUNCH_EMPTY); // 【YearEnd】乗車開始を 12/24 に前倒ししたので、出発前・空（PRELAUNCH_EMPTY）の例は 12/23（旧：2026-12-25）
     I = fakeInterior('train');
     useJourney('2027-01-01', 15);
     const P = new JourneyResidentPlacer(I);
     P.sync(true, m);
     assert.ok(Object.values(I.characters).some((c) => c.zzzShown));
-    useJourney('2026-12-25', 0);
+    useJourney('2026-12-23', 0); // 【YearEnd】乗車開始を 12/24 に前倒ししたので、出発前・空（PRELAUNCH_EMPTY）の例は 12/23（旧：2026-12-25）
     P.sync(true, m);
     for (const id of RESIDENT_IDS) assert.equal(I.characters[id].zzzShown, false, `EMPTY ${id} Zzz`);
   } finally {

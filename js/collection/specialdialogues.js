@@ -85,7 +85,8 @@ export class SpecialDialogueLedger {
       });
       this.events.push(Object.freeze({ ...e, dialogues: Object.freeze(dialogues.map((d) => Object.freeze({ ...d }))) }));
     }
-    this.events.sort((a, b) => publishTime(a) - publishTime(b) || a.eventId.localeCompare(b.eventId));
+    // 【YearEnd】同じ公開日時（大晦日・除夜の鐘・出発前）は開始日順、同じ日は台帳の順（時刻順に並べてある）。旧：公開日時 → eventId の文字順
+    this.events.sort((a, b) => publishTime(a) - publishTime(b) || String(a.startDate ?? '').localeCompare(String(b.startDate ?? '')));
   }
 
   get size() {

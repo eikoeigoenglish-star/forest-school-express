@@ -11,6 +11,8 @@
  *                      Corridor へ出ないので walk しない（patrol は movement zone の location でだけ始まる）
  *   mode 'newyear'   … 【Phase 4F-6】元日（calendarmode.js）。'prelaunch' と同じ経路（固定の部屋・awake・Lock なし・walk なし）で、
  *                      セリフだけ元日専用。この file のコードは mode 名に依存しない（schedule 以外は同じ処理）
+ *   mode 'christmas' / 'yearend' … 【YearEnd】年末の限定イベント。公共エリアの席（residentplacement.js CALENDAR_PLACEMENTS）は state で決まり、
+ *                      12/31 は同じ mode のまま分で場面が変わるので、場所だけでなく置き場所の鍵（key）・state が変わっても置き直す
  *
  * mode が変わったら（乗車・DHT.debug.setJourney）その分の判定を強制的にやり直す（同じ分でも置き直す）。
  * three.js にも DOM にも依存しない（Node の単体テストから読める）。
@@ -49,11 +51,11 @@ export class JourneyResidentPlacer extends ResidentPlacer {
         this.current[id] = { location: null, zone: null, key: null, state: null, absent: true };
         continue;
       }
-      if (!force && prev && !prev.absent && prev.location === state.location) {
+      const r = resolvePlacement(this.vehicle, id, state.location, state); // 【YearEnd】イベントの席は state で決まる（旧：state を渡さない）
+      if (!force && prev && !prev.absent && prev.location === state.location && (!r.ok || prev.key === r.key)) { // 【YearEnd】席が変われば置き直す
         prev.state = state;
         continue;
       }
-      const r = resolvePlacement(this.vehicle, id, state.location);
       if (!r.ok) {
         this._fail(id, minute, `${r.error}: ${state.location} (journey ${mode})`);
         I._placeResident(c, null, null, null);

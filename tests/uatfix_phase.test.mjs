@@ -332,12 +332,12 @@ test('煙の色：12:00 赤・15:00 紫・18:00 緑・20:30 青（見た目の�
   const hue = (hex) => { const h = {}; new THREE.Color(hex).getHSL(h, THREE.SRGBColorSpace); return h.h * 360; }; // 見た目の色相（sRGB の 16 進表記どおり）
   const dist = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
   const HU = Object.fromEntries(Object.entries(SMOKE_STYLE.colors).map(([k, [c]]) => [k, hue(c)]));
-  assert.deepEqual(Object.keys(SMOKE_STYLE.colors), ['red', 'green', 'purple', 'blue']);
+  assert.deepEqual(Object.keys(SMOKE_STYLE.colors), ['red', 'green', 'purple', 'blue', 'steam']); // 【YearEnd】+ 年越しそばの白い湯気（旧：['red', 'green', 'purple', 'blue']）
   assert.deepEqual([...SMOKE_STYLE.colors.red], ['#f03a22', '#ff6a3d']);
   assert.deepEqual([...SMOKE_STYLE.colors.green], ['#62dc2a', '#a6f04a']);
   assert.deepEqual([...SMOKE_STYLE.colors.purple], ['#9b3cf0', '#c47cff']);
   for (const k of ['red', 'green', 'purple']) assert.ok(dist(HU.blue, HU[k]) > 50, `${k} ${JSON.stringify(HU)}`);
-  for (const [k] of Object.entries(SMOKE_STYLE.colors)) assert.ok(dist(hue(SMOKE_STYLE.colors[k][1]), HU.blue) > 50 || k === 'blue', k);
+  for (const [k] of Object.entries(SMOKE_STYLE.colors)) assert.ok(dist(hue(SMOKE_STYLE.colors[k][1]), HU.blue) > 50 || k === 'blue' || k === 'steam', k); // 【YearEnd】湯気は白（色相なし）なので対象外（旧：k === 'blue' のみ）
   const rinSmoke = (m, v) => MEAL_SMOKE[resolveMealType(getResidentState('rin', m, v))] ?? null;
   for (const v of VEH) {
     assert.equal(rinSmoke(720, v), 'red');
