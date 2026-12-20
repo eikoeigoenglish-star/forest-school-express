@@ -15,14 +15,17 @@ import { SLIM_REMOVED_FILES, SLIM_CHANGED_FILES, revertSlim } from './fixtures/s
 const root = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
 const sha = (f) => createHash('sha256').update(readFileSync(new URL(f, root))).digest('hex');
-const walk = (d) => readdirSync(new URL(d + '/', root), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
+// OS が作るファイル（macOS の .DS_Store・Windows の Thumbs.db など。.gitignore 済みでリポジトリには入らない）は見ない
+const OS_JUNK = /^(\.DS_Store|Thumbs\.db|desktop\.ini|\._.*)$/;
+const ls = (d, o) => readdirSync(new URL(d, root), o).filter((e) => !OS_JUNK.test(typeof e === 'string' ? e : e.name));
+const walk = (d) => ls(d + '/', { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
 const manifest = JSON.parse(read('audio/voice_manifest.json'));
 
 test('音声：419 本すべて audio/voice/<人物>/<名前>.mp3（人物 = character_id のフォルダ）・中身は manifest の sha256 のまま・フォルダの外に MP3 なし', () => {
   assert.equal(Object.keys(manifest).length, 419);
   const onDisk = walk('audio/voice').sort();
   assert.ok(onDisk.every((f) => /^audio\/voice\/(Rin|C|S|H|Y|A|D|Sy|M)\/[^/]+\.mp3$/.test(f)), 'audio/voice の中は人物フォルダの MP3 だけ');
-  assert.deepEqual(readdirSync(new URL('audio/voice/', root)).sort(), Object.values(VOICE_PERSON_DIR).sort());
+  assert.deepEqual(ls('audio/voice/').sort(), Object.values(VOICE_PERSON_DIR).sort());
   const files = [];
   for (const [id, e] of Object.entries(manifest)) {
     assert.equal(e.file, `voice/${VOICE_PERSON_DIR[e.character_id]}/${e.file.split('/').pop()}`, id);
@@ -87,21 +90,21 @@ test('削除：アプリが読まないファイルだけ（旧版のキャラ G
   }
   // 敵の絵（WebP）とキャラ GLB の本体は残っている
   for (const f of ['monkey.glb', 'squirrel.glb']) assert.ok(statSync(new URL(`models/characters/${f}`, root)).size > 1e6, f);
-  assert.equal(readdirSync(new URL('media/games/demure-breaker/img/', root)).filter((f) => f.endsWith('.webp')).length, 5);
+  assert.equal(ls('media/games/demure-breaker/img/').filter((f) => f.endsWith('.webp')).length, 5);
 });
 
 test('ルート：アプリの入口・設定・README だけ。書類は docs/（reports・changed_files・validation）、ブラウザ QA は tests/qa/', () => {
-  const top = readdirSync(root, { withFileTypes: true }).filter((e) => e.name !== '.git' && e.name !== 'node_modules');
+  const top = ls('./', { withFileTypes: true }).filter((e) => e.name !== '.git' && e.name !== 'node_modules');
   assert.deepEqual(top.filter((e) => e.isFile()).map((e) => e.name).sort(), ['.gitignore', 'README.md', 'index.html', 'package.json'].filter((n) => existsSync(new URL(n, root))).sort());
   assert.deepEqual(top.filter((e) => e.isDirectory()).map((e) => e.name).sort(), ['audio', 'css', 'data', 'docs', 'js', 'media', 'models', 'tests', 'tools']);
-  const reports = readdirSync(new URL('docs/reports/', root));
+  const reports = ls('docs/reports/');
   assert.ok(reports.includes('REPORT_PHASE_FULLVOICE_V5.md') && reports.includes('REPORT_GLBPROPS.md') && reports.includes('REPORT.md'));
-  assert.ok(readdirSync(new URL('docs/changed_files/', root)).length >= 33);
+  assert.ok(ls('docs/changed_files/').length >= 33);
   for (const f of ['validation_fullvoice.json', 'validation_portal.json', 'validation_ux.json']) assert.ok(existsSync(new URL('docs/' + f, root)), f);
   // tests/ の直下は node --test のテストと fixtures・qa だけ
-  const t = readdirSync(new URL('tests/', root));
+  const t = ls('tests/');
   assert.deepEqual(t.filter((f) => !f.endsWith('.test.mjs')).sort(), ['fixtures', 'qa']);
-  assert.ok(readdirSync(new URL('tests/qa/', root)).filter((f) => f.startsWith('qa_')).length >= 45);
+  assert.ok(ls('tests/qa/').filter((f) => f.startsWith('qa_')).length >= 45);
   // README のリンク先（docs/reports/…）が存在する（減量前から無かった 2 つを除く）
   const links = [...read('README.md').matchAll(/\]\((docs\/reports\/[^)#]+)\)/g)].map((m) => m[1]);
   assert.ok(links.length >= 20);
