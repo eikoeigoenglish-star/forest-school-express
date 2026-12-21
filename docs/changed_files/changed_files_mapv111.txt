@@ -1,8 +1,0 @@
-# MapV11.1（MAP の星空の視認性強化・竹生島）— baseline: MapV11（npm test 425）
-M js/environment.js（星空のパラメータ：1800 個・STAR_MAX 0.95・明るさ 0.62〜0.92 ＋ 明るい星 6%・2.0〜2.8px・芯のある点）
-M js/landmarks-japan.js（小島のモデル：p.color / p.cliff / p.hallScale / p.toriiZ・社殿の高さを top に。既定値は従来どおり）
-M data/map-points-v11.json（ランドマークに竹生島を 1 件追加）
-A tests/mapv111_phase.test.mjs・tests/qa_mapv111_browser.py・tests/fixtures/mapv111/{revert.mjs, replacements.json, files.json}・tools/build_mapv111_revert.py
-M tests/fixtures/mapv11/revert.mjs・tests/mapv11_phase.test.mjs（【MapV11.1】の仕様変更の行だけ。md5 の期待値は不変）
-A REPORT_PHASE_MAPV111.md・changed_files_mapv111.txt
-M README.md（v11.1 の 1 段落）

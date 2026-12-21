@@ -5,6 +5,7 @@ Usage: python3 -I tests/qa/qa_yearend_browser.py <url> <out_dir> only=boundary|t
   talk     … クリスマス・大晦日・除夜の鐘で 9 人全員に話しかけ、字幕と音声（voiceId・再生）が一致すること
   shots    … 代表スクリーンショット（ケーキと赤い煙・年越しそばと緑の煙・湯気・除夜の鐘のソファー・View Room）
   ship     … 出発前（12/24・12/25・12/31）は船に乗れない（Ship ボタンなし・住人 0）。既存の進行仕様のまま
+  reach    … 区画の入口から歩いて（家具・住人の当たり判定を通らずに）全員に話しかけられること（2026-12-21：リンさんに話しかけられなくならないか）
   special  … DIALOGUE COLLECTION の SPECIAL DIALOGUES（12/25 公開前・12/26 クリスマス公開・12/31 / 1/1 大晦日と除夜の鐘）・再生
 """
 import sys, os, json, time, asyncio
@@ -308,11 +309,75 @@ async def special(browser):
         await P.runtime(f'{tag}-{date}')
         await P.close()
 
+
+# 歩いて話しかけられるか：区画の入口（jumpTo の位置）から、プレイヤーの円（半径 0.15）が家具・住人の当たり判定に重ならない格子（5 cm）を
+#   幅優先でたどり、たどり着ける位置のうち「話しかける相手」（_nearestTarget）がその住人になる位置の数・相手の話しかける位置との最短距離を数える
+REACH = """() => {
+  const I = DHT.interior;
+  const p = I.player.pos;
+  const save = { x: p.x, z: p.z, h: I.player.heading };
+  const zone = I.zoneAt(p.x, p.z).id;
+  const R = 0.15, STEP = 0.05;
+  const cols = I.colliders.filter((c) => c.enabled && c.block);
+  const free = (x, z) => cols.every((c) => { const cx = Math.max(c.min.x, Math.min(x, c.max.x)); const cz = Math.max(c.min.z, Math.min(z, c.max.z)); return (x - cx) ** 2 + (z - cz) ** 2 >= R * R; });
+  const key = (i, k) => i + ',' + k;
+  const seen = new Set([key(0, 0)]);
+  const q = [[0, 0]];
+  const per = {};
+  let cells = 0;
+  while (q.length && cells < 60000) {
+    const [i, k] = q.shift();
+    const x = save.x + i * STEP, z = save.z + k * STEP;
+    cells++;
+    p.x = x; p.z = z;
+    const t = I._nearestTarget();
+    if (t && t.kind === 'char') {
+      const a = t.anchor;
+      const d = Math.hypot(a.x - x, a.z - z);
+      const e = (per[t.id] ??= { cells: 0, minD: 9 });
+      e.cells++; e.minD = Math.min(e.minD, d);
+    }
+    for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const ni = i + di, nk = k + dk;
+      if (seen.has(key(ni, nk))) continue;
+      const nx = save.x + ni * STEP, nz = save.z + nk * STEP;
+      if (I.zoneAt(nx, nz).id !== zone || !free(nx, nz)) continue;
+      seen.add(key(ni, nk));
+      q.push([ni, nk]);
+    }
+  }
+  p.x = save.x; p.z = save.z; I.player.heading = save.h; I.update(0);
+  const here = Object.values(I.characters).filter((c) => c.group.visible && I.zoneAt(c.seat.x, c.seat.z).id === zone).map((c) => c.id);
+  return { zone, cells, here, per };
+}"""
+
+async def reach(browser):
+    for scene, (date, hhmm) in TALK_PLAN.items():
+        tag = f'reach-{scene}-{VP}'
+        log('==', tag)
+        P = Page(browser, tag)
+        pg = await P.open(f'?date={date}&debug=1')
+        await P.board('train')
+        await set_time(P, hhmm)
+        await P.wait_models(list(DIR), timeout=120000)
+        for zone in ('lounge', 'viewroom'):
+            await P.ev(f"DHT.interior.jumpTo('{zone}')")
+            await pg.wait_for_timeout(900)
+            r = await P.ev(REACH)
+            R['data'][f'{tag}:{zone}'] = r
+            for cid in r['here']:
+                e = r['per'].get(cid)
+                # 座っている人の話しかける位置は家具の手前で、立てる所から 0.4〜0.55 m（既存の席も同じ）。相手になる位置が 30 箇所（5 cm 格子 = 約 0.08 m²）以上あること
+                expect(tag, e and e['cells'] >= 30, f'{zone} {cid}：入口から歩いて話しかけられる（相手になる位置 {e and e["cells"]} 箇所・話しかける位置から最短 {e and round(e["minD"], 2)} m）', e)
+            expect(tag, set(r['per']) <= set(r['here']), f'{zone}：ほかの区画の住人が相手にならない', [r['here'], list(r['per'])])
+        await P.runtime(tag)
+        await P.close()
+
 async def main():
     from playwright.async_api import async_playwright
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=CHROME, args=ARGS)
-        fn = {'boundary': boundary, 'talk': talk, 'shots': shots, 'ship': ship, 'special': special}[ONLY]
+        fn = {'boundary': boundary, 'talk': talk, 'shots': shots, 'ship': ship, 'special': special, 'reach': reach}[ONLY]
         try:
             await fn(browser)
         except Exception as e:

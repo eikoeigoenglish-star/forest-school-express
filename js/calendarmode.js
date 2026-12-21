@@ -171,14 +171,15 @@ export function yearEndSceneFor(mode, minutes) {
 }
 
 /**
- * 部屋割り（scene → vehicle → 住人 → location）。2026-12-20 のご指示の配置案のまま。
+ * 部屋割り（scene → vehicle → 住人 → location）。2026-12-20 のご指示の配置案（12/25 の A だけ 2026-12-21 のご指示で Dining & Lounge へ）。
  *   Room は各自の部屋（列車 HOME_ROOMS・船 HOME_ROOMS と同じ部屋だけ）。公共エリアの席は residentplacement.js の CALENDAR_PLACEMENTS
  */
 const R = (o) => Object.freeze(o);
 export const YEAR_END_ROOMS = Object.freeze({
   christmas: R({
-    train: R({ rin: 'Dining & Lounge', monkey: 'Dining & Lounge', squirrel: 'Dining & Lounge', dog: 'Dining & Lounge', cat: 'View Room', pony: 'View Room', rabbit: 'View Room', duck: 'Room2', tiger: 'Room3' }),
-    ship: R({ rin: 'Dining & Lounge', monkey: 'Dining & Lounge', squirrel: 'Dining & Lounge', dog: 'Dining & Lounge', cat: 'View Room', pony: 'View Room', rabbit: 'View Room', duck: 'Room4', tiger: 'Room4' }),
+    // 【YearEnd】2026-12-21 のご指示：A はケーキのそば（Dining & Lounge）へ（旧：cat: 'View Room'）
+    train: R({ rin: 'Dining & Lounge', monkey: 'Dining & Lounge', squirrel: 'Dining & Lounge', dog: 'Dining & Lounge', cat: 'Dining & Lounge', pony: 'View Room', rabbit: 'View Room', duck: 'Room2', tiger: 'Room3' }),
+    ship: R({ rin: 'Dining & Lounge', monkey: 'Dining & Lounge', squirrel: 'Dining & Lounge', dog: 'Dining & Lounge', cat: 'Dining & Lounge', pony: 'View Room', rabbit: 'View Room', duck: 'Room4', tiger: 'Room4' }),
   }),
   omisoka: R({
     train: R({ rin: 'Dining & Lounge', duck: 'Dining & Lounge', cat: 'Dining & Lounge', tiger: 'Dining & Lounge', monkey: 'View Room', squirrel: 'View Room', rabbit: 'View Room', dog: 'Room2', pony: 'Room3' }),

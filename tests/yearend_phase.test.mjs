@@ -87,8 +87,9 @@ const LINES = {
 // ご指示の配置案（列車・船）
 const PLAN = {
   christmas: {
-    train: { 'Dining & Lounge': ['rin', 'monkey', 'squirrel', 'dog'], 'View Room': ['cat', 'pony', 'rabbit'], Room2: ['duck'], Room3: ['tiger'] },
-    ship: { 'Dining & Lounge': ['rin', 'monkey', 'squirrel', 'dog'], 'View Room': ['cat', 'pony', 'rabbit'], Room4: ['duck', 'tiger'] },
+    // 2026-12-21 のご指示：A は View Room からケーキのそば（Dining & Lounge）へ
+    train: { 'Dining & Lounge': ['rin', 'monkey', 'squirrel', 'dog', 'cat'], 'View Room': ['pony', 'rabbit'], Room2: ['duck'], Room3: ['tiger'] },
+    ship: { 'Dining & Lounge': ['rin', 'monkey', 'squirrel', 'dog', 'cat'], 'View Room': ['pony', 'rabbit'], Room4: ['duck', 'tiger'] },
   },
   omisoka: {
     train: { 'Dining & Lounge': ['rin', 'duck', 'cat', 'tiger'], 'View Room': ['monkey', 'squirrel', 'rabbit'], Room2: ['dog'], Room3: ['pony'] },
@@ -219,6 +220,18 @@ test('席：全員の置き場所が引ける。同じ場所の人どうし重�
       }
     }
   }
+  // クリスマスの A：列車は S の右隣の床（大晦日の Sy と同じ席・丸テーブルの方を向く）、船はリンさんの隣のアームチェア
+  assert.deepEqual({ ...CALENDAR_PLACEMENTS.train[CM.CHRISTMAS]['Dining & Lounge'].cat }, { ...CALENDAR_PLACEMENTS.train[CM.OMISOKA]['Dining & Lounge'].tiger });
+  {
+    // S の右（S は丸テーブルの方 = +X を向く → 右 = +Z）・少し後ろ。リンさんの話しかける位置（席の 0.4 m 前）からは 1 m 以上離す
+    const a = CALENDAR_PLACEMENTS.train[CM.CHRISTMAS]['Dining & Lounge'].cat;
+    const sq = CALENDAR_PLACEMENTS.train[CM.CHRISTMAS]['Dining & Lounge'].squirrel;
+    const rin = CALENDAR_PLACEMENTS.train[CM.CHRISTMAS]['Dining & Lounge'].rin;
+    assert.equal(a.slot, 'floor-roundtable-side');
+    assert.ok(a.z > sq.z && a.x < sq.x, 'S の右後ろ');
+    assert.ok(Math.hypot(a.x - rin.x, a.z - (rin.z - 0.4)) > 1.4);
+  }
+  assert.equal(CALENDAR_PLACEMENTS.ship[CM.CHRISTMAS]['Dining & Lounge'].cat.slot, 'armchair-2');
   // 除夜の鐘：展望窓（-X）を向いて座る → 左 = +Z。z の大きい順に S・リンさん・H
   for (const v of ['train', 'ship']) {
     const t = CALENDAR_PLACEMENTS[v][CM.JOYA]['View Room'];

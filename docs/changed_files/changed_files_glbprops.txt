@@ -1,6 +1,0 @@
-js/interior/mealvisual.js
-js/interior/personalitems.js
-tests/fixtures/final/revert.mjs
-tests/fixtures/ux/revert.mjs
-tests/fullvoice_scope.test.mjs
-tests/qa_final_browser.py

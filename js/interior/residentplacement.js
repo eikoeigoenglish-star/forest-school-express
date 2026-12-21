@@ -325,22 +325,30 @@ export function eventPlacement(vehicle, residentId, location, state) {
  * 【YearEnd】年末の限定イベントの席（calendarmode.js の calendarOverride → 公共エリアの住人の席）。2026-12-20 のご指示の配置案
  *   どれも既存の家具・既存の席（同じ座標）を使う。新しい点はリンさんの「3 人掛けソファーの真ん中」だけ（除夜の鐘）
  *   クリスマス（12/25）：Dining & Lounge … リンさん・C・S・Y はいつもの会話の席（丸テーブル／船はコーヒーテーブル）。ケーキはリンさんの前
- *                        View Room       … A はソファーの左端・M は右端（19:00 の M の席）・D はソファーの左側の床（16:00 の D の席）
- *   大晦日（12:00〜21:00）：Dining & Lounge … リンさん・H（18:30 の向かいの席）・A・Sy が年越しそばのテーブルを囲む（15:00 / 20:30 のイベントの席）
+ *                                          A は S の右隣の床（大晦日の Sy と同じ席 ROUNDTABLE_SIDE。ケーキの近く）。船はリンさんの隣のアームチェア
+ *                                          （2026-12-21 のご指示：A のセリフはリンさんのケーキに触れているので、View Room からケーキのそばへ）
+ *                        View Room       … M はソファーの右端（19:00 の M の席）・D はソファーの左側の床（16:00 の D の席）
+ *   大晦日（12:00〜21:00）：Dining & Lounge … リンさん・H（18:30 の向かいの席）・A（15:00 のイベントの席）・Sy（ROUNDTABLE_SIDE）が年越しそばのテーブルを囲む
  *                        View Room       … C は左端（10:30 の C の席）・S は真ん中・M は右端
  *   除夜の鐘（21:00〜24:00）：View Room … 3 人掛けソファーに、座った人から見て左から S・リンさん・H（左 = +Z 側。UATFix4 の左右と同じ）
  *                        Dining & Lounge … C・A・Sy・Y はいつもの席
  *   公共エリアに居ない人（Room）は各自の部屋の既存の席（'home'）
  */
+/**
+ * 【YearEnd】2026-12-21：丸テーブルの床の席（S の右後ろ）。大晦日の Sy の席（floor-aisle-near：19.1 + BAY, 2.75）では
+ *   リンさんの「話しかける位置」へ近づける場所が 3 割ほどに減る（歩いて届く位置を 5 cm 格子で数えた：67 → 19）ため、
+ *   通路側へ 25 cm・窓側へ 20 cm ずらす（67 → 62）。S との間は 34 cm あく。丸テーブル（ケーキ・そば）の方を向く
+ */
+const ROUNDTABLE_SIDE = toward(18.85 + LOUNGE_BAY, 0, 2.55, T_TABLE, 'floor-roundtable-side');
 const CAL = (o) => Object.freeze(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Object.freeze(v)])));
 export const CALENDAR_PLACEMENTS = Object.freeze({
   train: Object.freeze({
     [CM.CHRISTMAS]: CAL({
-      'Dining & Lounge': { rin: TRAIN_PUBLIC['Dining & Lounge'].rin, monkey: TRAIN_PUBLIC['Dining & Lounge'].monkey, squirrel: TRAIN_PUBLIC['Dining & Lounge'].squirrel, dog: TRAIN_PUBLIC['Dining & Lounge'].dog },
-      'View Room': { cat: P(-10.64, ARM, 2.6, HALF, 'sofa-3'), rabbit: P(-10.64, ARM, 1.3, HALF, 'sofa-1'), pony: P(-11.375, 0, 3.64, 0.25, 'floor-sofa-left', { footprint: true }) },
+      'Dining & Lounge': { rin: TRAIN_PUBLIC['Dining & Lounge'].rin, monkey: TRAIN_PUBLIC['Dining & Lounge'].monkey, squirrel: TRAIN_PUBLIC['Dining & Lounge'].squirrel, dog: TRAIN_PUBLIC['Dining & Lounge'].dog, cat: ROUNDTABLE_SIDE },
+      'View Room': { rabbit: P(-10.64, ARM, 1.3, HALF, 'sofa-1'), pony: P(-11.375, 0, 3.64, 0.25, 'floor-sofa-left', { footprint: true }) },
     }),
     [CM.OMISOKA]: CAL({
-      'Dining & Lounge': { rin: TRAIN_PUBLIC['Dining & Lounge'].rin, duck: P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3'), cat: P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable'), tiger: toward(19.1 + LOUNGE_BAY, 0, 2.75, T_TABLE, 'floor-aisle-near') },
+      'Dining & Lounge': { rin: TRAIN_PUBLIC['Dining & Lounge'].rin, duck: P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3'), cat: P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable'), tiger: ROUNDTABLE_SIDE }, // 【YearEnd】Sy もリンさんに話しかけやすい席へ（2026-12-21。旧：floor-aisle-near）
       'View Room': { monkey: P(-10.64, ARM, 2.6, HALF, 'sofa-3'), squirrel: P(-10.64, ARM, 1.95, HALF, 'sofa-2'), rabbit: P(-10.64, ARM, 1.3, HALF, 'sofa-1') },
     }),
     [CM.JOYA]: CAL({
@@ -350,8 +358,8 @@ export const CALENDAR_PLACEMENTS = Object.freeze({
   }),
   ship: Object.freeze({
     [CM.CHRISTMAS]: CAL({
-      'Dining & Lounge': { rin: SHIP_PUBLIC['Dining & Lounge'].rin, monkey: SHIP_PUBLIC['Dining & Lounge'].monkey, squirrel: SHIP_PUBLIC['Dining & Lounge'].squirrel, dog: SHIP_PUBLIC['Dining & Lounge'].dog },
-      'View Room': { cat: P(-8.24, ARM, 2.8, HALF, 'sofa-s3'), rabbit: P(-8.24, ARM, 1.6, HALF, 'sofa-s1'), pony: P(-8.3, 0, 4.07, HALF, 'floor-sofa-left', { footprint: true }) },
+      'Dining & Lounge': { rin: SHIP_PUBLIC['Dining & Lounge'].rin, monkey: SHIP_PUBLIC['Dining & Lounge'].monkey, squirrel: SHIP_PUBLIC['Dining & Lounge'].squirrel, dog: SHIP_PUBLIC['Dining & Lounge'].dog, cat: SHIP_PUBLIC['Dining & Lounge'].duck },
+      'View Room': { rabbit: P(-8.24, ARM, 1.6, HALF, 'sofa-s1'), pony: P(-8.3, 0, 4.07, HALF, 'floor-sofa-left', { footprint: true }) },
     }),
     [CM.OMISOKA]: CAL({
       'Dining & Lounge': { rin: SHIP_PUBLIC['Dining & Lounge'].rin, duck: SHIP_PUBLIC['Dining & Lounge'].duck, cat: P(13.21, ARM, 6.8, HALF, 'sofa-2'), tiger: P(13.21, ARM, 5.9, HALF, 'sofa-1') },
