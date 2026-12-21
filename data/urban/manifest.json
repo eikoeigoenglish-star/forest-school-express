@@ -1,0 +1,79 @@
+{
+ "_comment": "【City】4 大都市圏の都市景観（鉄道・主要駅・地区名・道路・公園・建物の地区）。tools/urban/build_urban.py が生成。js/urban.js が読む。",
+ "version": 1,
+ "metros": [
+  {
+   "id": "tokyo",
+   "name": "東京",
+   "center": [
+    35.6812,
+    139.7671
+   ],
+   "bbox": [
+    35.57,
+    139.57,
+    35.96,
+    139.88
+   ],
+   "file": "data/urban/tokyo.json",
+   "bytes": 282460
+  },
+  {
+   "id": "osaka",
+   "name": "大阪",
+   "center": [
+    34.6937,
+    135.5023
+   ],
+   "bbox": [
+    34.615,
+    135.435,
+    34.765,
+    135.575
+   ],
+   "file": "data/urban/osaka.json",
+   "bytes": 67487
+  },
+  {
+   "id": "nagoya",
+   "name": "名古屋",
+   "center": [
+    35.1709,
+    136.8815
+   ],
+   "bbox": [
+    35.105,
+    136.845,
+    35.215,
+    136.975
+   ],
+   "file": "data/urban/nagoya.json",
+   "bytes": 32547
+  },
+  {
+   "id": "fukuoka",
+   "name": "福岡",
+   "center": [
+    33.5903,
+    130.4017
+   ],
+   "bbox": [
+    33.545,
+    130.315,
+    33.64,
+    130.47
+   ],
+   "file": "data/urban/fukuoka.json",
+   "bytes": 38848
+  }
+ ],
+ "sources": {
+  "rail": "国土数値情報「鉄道データ（N02, 令和6年 / 2024）」国土交通省（https://nlftp.mlit.go.jp/ksj/）を加工して作成（https://github.com/antfu/mlit-json の JSON 化データを使用）。国土数値情報利用約款（CC BY 4.0 互換）",
+  "stations": "同上（駅の位置）",
+  "roads": "© OpenStreetMap contributors（Open Database License 1.0, https://www.openstreetmap.org/copyright）。瀬尾亨 osm-road-extractor-simplifier / road-viewer-finder の軽量化データ（https://github.com/toruseo/road-viewer-finder）を範囲で切り出し・間引き",
+  "parks": "手作業の概形（実在の公園の位置・外形・面積を参考に作成。測量値ではない）。本リポジトリで作成（CC0 相当）",
+  "districts": "地区の代表点・建物の地区（zones）：実在の地区の位置を参考に手で入力（本リポジトリで作成、CC0 相当）。建物は実行時の手続き型生成（固定シード）"
+ },
+ "license": "鉄道・駅：出典「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。道路：© OpenStreetMap contributors（ODbL 1.0。このデータは ODbL のもとで提供）。それ以外：CC0 相当",
+ "generatedBy": "tools/urban/build_urban.py"
+}

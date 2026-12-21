@@ -1,0 +1,16 @@
+{
+ "_comment": "v11（【MapV11】）：MAP に見える地点の追加。停車駅・Journey Progress・ルートには入れない（表示のみ）。cities は data/cities.json の v5 / v10 と同じ形（rank=town・rKm で市街地の代表半径・added='v11'）で、都市メッシュ・市街地の色・都市ラベルになる。landmarks は data/landmarks*.json と同じ形で、猿島（無人島）は 1 km 格子の地形に無い小島なので、既存の coastRock / island（青島と同じ小島のモデル）を社殿なしで置き、ランドマークのラベルを付ける。v11.1：竹生島（琵琶湖北部。地形では湖面＝水面 Y 0 の範囲で島が無いため、同じ小島のモデルを社殿・鳥居ありで置く）。",
+ "coordinates": "lat/lon は市役所・中心駅付近の概略位置（本リポジトリで作成）。猿島は島の中心（横須賀・三笠桟橋の沖 約 1.7 km）。pop は 2020 年国勢調査ベースの概数（表示規模にのみ使用）。",
+ "cities": [
+  { "id": "tateyama", "name": "館山", "pref": "千葉県", "type": "city", "rank": "town", "lat": 34.996, "lon": 139.87, "pop": 44000, "rKm": 1.5, "added": "v11" },
+  { "id": "kamogawa", "name": "鴨川", "pref": "千葉県", "type": "city", "rank": "town", "lat": 35.112, "lon": 140.099, "pop": 32000, "rKm": 1.3, "added": "v11" },
+  { "id": "mobara", "name": "茂原", "pref": "千葉県", "type": "city", "rank": "town", "lat": 35.428, "lon": 140.288, "pop": 88000, "rKm": 2.0, "added": "v11" },
+  { "id": "choshi", "name": "銚子", "pref": "千葉県", "type": "city", "rank": "town", "lat": 35.733, "lon": 140.827, "pop": 58000, "rKm": 1.7, "added": "v11" },
+  { "id": "miura", "name": "三浦", "pref": "神奈川県", "type": "city", "rank": "town", "lat": 35.144, "lon": 139.621, "pop": 42000, "rKm": 1.3, "added": "v11" },
+  { "id": "omihachiman", "name": "近江八幡", "pref": "滋賀県", "type": "city", "rank": "town", "lat": 35.128, "lon": 136.098, "pop": 81000, "rKm": 1.9, "added": "v11" }
+ ],
+ "landmarks": [
+  { "id": "sarushima", "name": "猿島", "kind": "coastRock", "lat": 35.2966, "lon": 139.7105, "region": "横須賀", "pref": "神奈川", "tier": 2, "group": "kanto-v11", "showKm": 85, "fullKm": 22, "labelKm": 55, "nearKm": 50, "imp": 0.6, "size": "M", "p": { "type": "island", "shrine": false, "rx": 0.1, "rz": 0.22, "rise": 0.03, "trees": 26, "seed": 11 } },
+  { "id": "chikubushima", "name": "竹生島", "kind": "coastRock", "lat": 35.4214, "lon": 136.1444, "region": "長浜", "pref": "滋賀", "tier": 2, "group": "kinki-v11", "showKm": 85, "fullKm": 22, "labelKm": 55, "nearKm": 50, "imp": 0.6, "size": "M", "p": { "type": "island", "rx": 0.18, "rz": 0.24, "rise": 0.045, "color": "#3e6a36", "cliff": "#6f6a5c", "trees": 64, "hallScale": 0.005, "toriiZ": 0.255, "seed": 23 } }
+ ]
+}

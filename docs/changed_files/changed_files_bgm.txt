@@ -1,0 +1,28 @@
+# BGM（MAP = 日本各地の旅・Train / Ship = ラウンジの午後）— baseline: フルボイス + 追加修正（npm test 348）
+# production
+A audio/bgm/map.mp3（日本各地の旅・添付 MP3 のバイト列そのまま・3,295,238 bytes）
+A audio/bgm/interior.mp3（ラウンジの午後・添付 MP3 のバイト列そのまま・4,530,461 bytes）
+M js/audio/bgm.js
+M js/audio/webaudiobackend.js
+M js/audio/audiosystem.js
+M js/main.js（【Voice】block の中：bgmBackend / bgmTracks を渡す + import 1 行）
+# tests
+A tests/bgm_phase.test.mjs
+A tests/qa_bgm_browser.py
+M tests/qa_fullvoice_regression.py（再確認用の only= オプションだけ）
+# tools
+M tools/build_fullvoice_validation.mjs
+# docs
+M README.md
+A REPORT_PHASE_BGM.md
+A changed_files_bgm.txt
+M validation_fullvoice.json
+# MP3 差し替え（WAV → MP3）
+D audio/bgm/map.wav・audio/bgm/interior.wav（削除）
+A audio/bgm/map.mp3・audio/bgm/interior.mp3
+M js/audio/bgm.js（BGM_SOURCES の拡張子 + コメント）
+M js/audio/webaudiobackend.js・js/main.js（コメントだけ）
+M tests/bgm_phase.test.mjs（ファイル名・sha256・byte size・WAV が残っていない確認）
+M tests/qa_bgm_browser.py（MP3・206 Range・ループ境界の録音・smartphone lite）
+M tools/build_fullvoice_validation.mjs（再生方式の説明）
+M README.md・REPORT_PHASE_BGM.md（§13）・changed_files_bgm.txt・validation_fullvoice.json

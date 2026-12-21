@@ -1,0 +1,39 @@
+{
+ "changed": [
+  "index.html",
+  "css/portal.css",
+  "css/style.css",
+  "js/collection/dialoguecollection.js",
+  "js/interior/data/signage.js",
+  "js/interior/hologram.js",
+  "js/interior/specialevents.js",
+  "js/interior/train.js",
+  "js/portal/portal.js",
+  "js/portal/portalconfig.js",
+  "js/progress.js",
+  "audio/voice_manifest.json",
+  "data/dialogue/dialogue_registry.json",
+  "data/voice_v5/uat_patch.json",
+  "data/voice_v5/voice_mapping.csv",
+  "js/interior/data/residentschedule.js",
+  "data/residents/dht_express_resident_schedule_train_v5.tsv",
+  "data/voice_v5/schedule_rows.json",
+  "js/main.js"
+ ],
+ "new": [
+  "css/demurebreaker.css",
+  "js/interior/data/news.js",
+  "js/interior/data/rankingyears.js",
+  "js/games/demurebreaker/config.js",
+  "js/games/demurebreaker/engine.js",
+  "js/games/demurebreaker/records.js",
+  "js/games/demurebreaker/gameaudio.js",
+  "js/games/demurebreaker/ui.js",
+  "data/games/demure-breaker/stages.json",
+  "data/games/demure-breaker/questions/japan-geography.json"
+ ],
+ "newDirs": [
+  "js/games",
+  "data/games"
+ ]
+}

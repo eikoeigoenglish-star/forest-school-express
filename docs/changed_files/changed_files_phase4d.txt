@@ -1,0 +1,18 @@
+# Phase 4D: Stabilization / Cleanup（Phase 4C を正式 baseline として凍結。runtime behavior の変更なし）
+M tests/qa_phase4a_browser.py              (part 2: 古い期待値 3 件を Phase 4C の正式仕様へ。歩き続ける walker を relocation に数えない / D の 08:30 の zone を resolver から)
+M tests/residentmovement.test.mjs          (GLB のパスをテストファイル基準に：process.cwd() 非依存)
+M tests/residentmovement_phase4c.test.mjs  (GLB・fixture のパスをテストファイル基準に。fixture は tests/fixtures/ から)
+M README.md                                (先頭に正式仕様・テスト・QA archive への案内 2 行)
+A docs/PHASE4C_BASELINE.md
+A docs/phase4c/route_assignment.json       (qa/phase4c/ からコピー)
+A docs/phase4c/walker_tuning.json          (同上)
+A docs/phase4c/phase4c_validation.json     (同上)
+A docs/phase4c/performance_baseline.json
+A docs/phase4d_validation.json
+A tests/fixtures/schedule_revision/lock_intervals_after_revision.csv  (qa/schedule_revision/ からコピー)
+A tests/fixtures/schedule_revision/movement_occupancy_by_minute.csv   (同上)
+A package.json                             (scripts のみ・依存 0・"type": "module")
+A REPORT_PHASE4D_STABILIZATION.md
+A changed_files_phase4d.txt
+R qa/  -> phase4d-qa-artifacts.zip         (baseline から分離。同じ相対パスで archive に保存。Phase 4D の出力 qa/phase4d/ を追加)
+# production（index.html・css/・js/・models/・data/・tools/）の変更：0

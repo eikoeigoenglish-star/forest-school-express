@@ -1,0 +1,377 @@
+/* ==========================================================================
+ * css/portal.css — 【Portal】ホログラムの車内エンタメポータル（総合メニュー・一覧・動画 / ラジオのプレイヤー）
+ *   見た目はホログラムの DOHENTAI Ranking（.holo-panel：青緑の光・真鍮の縁）にそろえ、ホテルのテレビメニューのような大きなタイル。
+ *   z-index：車内 HUD（10）・歯車（25）・画面遷移のフェード（30）より上、音声設定モーダル（40）より下（35）。
+ *   PC：2 × 2 のタイル。縦長・幅の狭い画面：縦 1 列のリスト（1 項目 64px 以上でタップしやすく）。
+ * ========================================================================== */
+.portal {
+  --pt-ink: #dffaf3;
+  --pt-teal: #a6f3e2;
+  --pt-soft: #9fd8e8;
+  --pt-gold: #f3d58c;
+  --pt-line: rgba(166, 243, 226, 0.42);
+  --pt-bg: linear-gradient(180deg, rgba(14, 40, 36, 0.95), rgba(9, 24, 23, 0.97));
+  --pt-glow: 0 0 0 4px rgba(201, 163, 90, 0.3), 0 0 44px rgba(120, 230, 210, 0.22), 0 18px 44px rgba(0, 0, 0, 0.5);
+  position: fixed; inset: 0; z-index: 35; display: grid; place-items: center;
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: radial-gradient(120% 90% at 50% 40%, rgba(8, 30, 30, 0.55), rgba(3, 10, 12, 0.78));
+  color: var(--pt-ink); font-family: var(--font); opacity: 0; transition: opacity 0.18s ease-out;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.portal[hidden] { display: none; }
+.portal.is-on { opacity: 1; }
+.portal *, .portal *::before, .portal *::after { box-sizing: border-box; }
+.portal svg { display: block; }
+
+/* 共通のボタン（戻る・×） */
+.portal__btn {
+  appearance: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none;
+  min-width: 44px; height: 44px; padding: 0 12px; border-radius: 999px; font: 700 13px/1 var(--font); letter-spacing: 0.04em;
+  color: var(--pt-teal); background: rgba(166, 243, 226, 0.06); border: 1px solid var(--pt-line); transition: background 0.15s, color 0.15s;
+}
+.portal__btn svg { width: 20px; height: 20px; }
+.portal__btn:hover { background: rgba(166, 243, 226, 0.18); color: #fff; }
+.portal__btn:focus-visible, .portal__tile:focus-visible, .portal__card:focus-visible, .pmodal__tool:focus-visible, .radio__play:focus-visible, .radio__skip:focus-visible, .radio__mute:focus-visible { outline: 2px solid var(--pt-gold); outline-offset: 2px; }
+.portal__close { padding: 0; width: 44px; }
+.portal__back[hidden] { display: none; }
+
+/* 総合メニュー・一覧のカード */
+.portal__frame {
+  position: relative; width: min(900px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 22px; background: var(--pt-bg); border: 1px solid rgba(166, 243, 226, 0.55); box-shadow: var(--pt-glow);
+  animation: portal-in 0.26s ease-out;
+}
+.portal__frame[hidden] { display: none; }
+.portal__frame::before { /* 走査線（ホログラム） */
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0.35;
+  background: repeating-linear-gradient(180deg, rgba(166, 243, 226, 0.05) 0 1px, transparent 1px 4px);
+}
+@keyframes portal-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+.portal__bar { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid rgba(166, 243, 226, 0.2); }
+.portal__heading { flex: 1; min-width: 0; }
+.portal__brand { margin: 0; display: flex; align-items: center; gap: 8px; font: 700 10px/1.2 var(--mono); letter-spacing: 0.2em; color: var(--pt-gold); white-space: nowrap; overflow: hidden; }
+.portal__brand i { width: 4px; height: 4px; border-radius: 50%; background: var(--pt-gold); opacity: 0.7; flex: none; }
+.portal__title { margin: 4px 0 0; font: 700 24px/1.2 var(--fs-serif, var(--font)); color: var(--pt-teal); letter-spacing: 0.04em; text-shadow: 0 0 18px rgba(120, 230, 210, 0.35); }
+.portal__body { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 18px; overscroll-behavior: contain; }
+.portal__foot { position: relative; margin: 0; padding: 0 18px 14px; font: 500 11px/1.4 var(--font); color: rgba(159, 216, 232, 0.75); text-align: center; }
+
+/* 総合メニュー：テレビメニューのような大きなタイル（PC 2 × 2） */
+.portal__menu { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.portal__tile {
+  appearance: none; cursor: pointer; width: 100%; min-height: 150px; position: relative; display: grid; text-align: left;
+  grid-template: "no icon" auto "text text" 1fr / auto 1fr; gap: 10px 12px; padding: 16px 18px 16px; border-radius: 16px; color: var(--pt-ink);
+  background: linear-gradient(160deg, rgba(166, 243, 226, 0.12), rgba(166, 243, 226, 0.03)); border: 1px solid rgba(166, 243, 226, 0.3);
+  transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.portal__tile:hover, .portal__tile:focus-visible { background: linear-gradient(160deg, rgba(166, 243, 226, 0.24), rgba(243, 213, 140, 0.08)); border-color: var(--pt-gold); box-shadow: 0 0 24px rgba(120, 230, 210, 0.22); transform: translateY(-1px); }
+.portal__tile:active { transform: translateY(1px); }
+.portal__tileno { grid-area: no; font: 700 12px/1 var(--mono); letter-spacing: 0.12em; color: var(--pt-gold); padding-top: 4px; }
+.portal__tileicon { grid-area: icon; justify-self: end; width: 44px; height: 44px; padding: 9px; border-radius: 12px; color: var(--pt-teal); background: rgba(166, 243, 226, 0.1); border: 1px solid rgba(166, 243, 226, 0.25); }
+.portal__tileicon svg { width: 100%; height: 100%; }
+.portal__tiletext { grid-area: text; align-self: end; display: grid; gap: 4px; min-width: 0; }
+.portal__tiletext b { font: 800 21px/1.25 var(--font); letter-spacing: 0.03em; color: #fff; }
+.portal__tiletext small { font: 700 10px/1.2 var(--mono); letter-spacing: 0.18em; color: var(--pt-soft); }
+.portal__tiletext em { font: 500 12.5px/1.45 var(--font); font-style: normal; color: rgba(223, 250, 243, 0.78); }
+.portal__tilego { position: absolute; right: 16px; bottom: 12px; font: 400 26px/1 var(--font); color: var(--pt-gold); opacity: 0.7; }
+.portal__tile[data-icon="game"] em { color: var(--pt-gold); letter-spacing: 0.12em; font-weight: 700; }
+
+/* 一覧（旅人ラジオ・ゲーム） */
+.portal__lead { margin: 0 0 12px; font: 500 12.5px/1.5 var(--font); color: var(--pt-soft); }
+.portal__cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.portal__card {
+  appearance: none; cursor: pointer; width: 100%; display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 14px; padding: 12px 14px; text-align: left;
+  border-radius: 14px; color: var(--pt-ink); background: rgba(166, 243, 226, 0.07); border: 1px solid rgba(166, 243, 226, 0.3); transition: background 0.15s, border-color 0.15s;
+}
+.portal__card:hover:not([disabled]), .portal__card:focus-visible { background: rgba(166, 243, 226, 0.17); border-color: var(--pt-gold); }
+.portal__card[disabled] { cursor: default; opacity: 0.62; }
+.portal__cardart { width: 72px; height: 72px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; color: var(--pt-teal); background: radial-gradient(circle at 30% 25%, rgba(243, 213, 140, 0.35), transparent 60%), linear-gradient(150deg, #1d5a50, #0d2a2b); border: 1px solid rgba(166, 243, 226, 0.35); }
+.portal__cardart img { width: 100%; height: 100%; object-fit: cover; }
+.portal__cardart > svg { width: 40px; height: 40px; }
+.portal__cardtext { display: grid; gap: 3px; min-width: 0; }
+.portal__cardtext small { font: 700 11px/1.2 var(--mono); letter-spacing: 0.14em; color: var(--pt-gold); }
+.portal__cardtext b { font: 800 17px/1.3 var(--font); color: #fff; }
+.portal__cardtext em { font: 700 14px/1.3 var(--font); font-style: normal; color: var(--pt-teal); }
+.portal__cardtext i { font: 500 12px/1.45 var(--font); font-style: normal; color: rgba(223, 250, 243, 0.75); }
+.portal__status { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; padding: 6px 10px; border-radius: 999px; font: 700 11px/1 var(--font); letter-spacing: 0.08em; color: var(--pt-soft); border: 1px dashed rgba(159, 216, 232, 0.5); }
+.portal__status.is-on { color: #10201c; background: var(--pt-teal); border: 0; }
+.portal__status svg { width: 13px; height: 13px; }
+.radio__badge { display: inline-flex; align-items: baseline; gap: 1px; font: 800 26px/1 var(--hud-num-font, var(--font)); color: #fff; text-shadow: 0 0 12px rgba(120, 230, 210, 0.6); }
+.radio__badge small { font: 700 11px/1 var(--font); color: var(--pt-gold); }
+.portal__soon { display: grid; justify-items: center; gap: 8px; padding: 36px 12px 28px; text-align: center; }
+.portal__sooncon { width: 64px; height: 64px; padding: 12px; border-radius: 18px; color: var(--pt-teal); border: 1px dashed var(--pt-line); }
+.portal__sooncon svg { width: 100%; height: 100%; }
+.portal__soon b { font: 800 22px/1.2 var(--mono); letter-spacing: 0.24em; color: var(--pt-gold); }
+.portal__soon p { margin: 0; font: 500 13px/1.5 var(--font); color: var(--pt-soft); }
+.portal__empty { margin: 14px 0 0; text-align: center; font: 700 13px/1 var(--mono); letter-spacing: 0.2em; color: var(--pt-gold); }
+
+/* DOHENTAI RANKING：既存の .holo-panel をそのまま中央へ（見た目は変えない）。上に戻る・× */
+.portal__rank { position: absolute; inset: 0; }
+.portal__rank[hidden] { display: none; }
+.portal[data-view="ranking"] { background: rgba(3, 10, 12, 0.8); } /* 車内の HUD が上のボタンと重なって見えないよう、背景を少し濃く */
+.portal__rankslot { position: absolute; inset: 0; }
+.portal__rankbar { position: absolute; z-index: 1; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(460px, calc(100vw - 32px)); display: flex; justify-content: space-between; pointer-events: none; } /* ランキングのパネルと同じ幅で上に */
+.portal__rankbar > * { pointer-events: auto; background: rgba(9, 24, 23, 0.9); }
+
+/* プレイヤー（動画・ラジオ）：総合メニュー / 番組一覧の上のモーダル */
+.pmodal { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: inherit; background: rgba(2, 8, 10, 0.62); }
+.pmodal[hidden] { display: none; }
+.pmodal__card { width: min(960px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; border-radius: 20px; background: linear-gradient(180deg, #0e2a26, #09191a); /* 下の一覧が透けない */ border: 1px solid rgba(166, 243, 226, 0.55); box-shadow: var(--pt-glow); animation: portal-in 0.24s ease-out; }
+.pmodal--video .pmodal__card { width: min(960px, 100%, calc((100dvh - 190px) * 16 / 9 + 32px)); }
+.pmodal__head { display: flex; align-items: center; gap: 12px; }
+.pmodal__titles { flex: 1; min-width: 0; text-align: center; }
+.pmodal__brand { margin: 0; font: 700 10px/1.2 var(--mono); letter-spacing: 0.22em; color: var(--pt-gold); }
+.pmodal__title { margin: 3px 0 0; display: flex; align-items: baseline; justify-content: center; gap: 10px; font: 800 18px/1.2 var(--mono); letter-spacing: 0.16em; color: var(--pt-teal); }
+.pmodal__dur { font: 700 13px/1 var(--mono); letter-spacing: 0.06em; color: var(--pt-soft); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--pt-line); }
+.pmodal__screen { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid rgba(166, 243, 226, 0.35); }
+.pmodal__video { width: 100%; height: 100%; display: block; background: #000; object-fit: contain; }
+.pmodal__bigplay {
+  appearance: none; cursor: pointer; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 84px; height: 84px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; color: #10201c; background: rgba(166, 243, 226, 0.92); border: 0; box-shadow: 0 0 0 6px rgba(166, 243, 226, 0.25), 0 0 30px rgba(120, 230, 210, 0.55);
+}
+.pmodal__bigplay svg { width: 38px; height: 38px; margin-left: 4px; }
+.pmodal__bigplay:hover { background: var(--pt-gold); }
+.pmodal__bigplay:focus-visible { outline: 2px solid var(--pt-gold); outline-offset: 4px; }
+.pmodal__bigplay[hidden] { display: none; }
+.pmodal__screen:fullscreen { border: 0; border-radius: 0; aspect-ratio: auto; }
+.pmodal__tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.pmodal__state { flex: 1; min-width: 12em; font: 500 12px/1.4 var(--font); color: var(--pt-soft); }
+.pmodal__tool {
+  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  font: 700 13px/1 var(--font); color: var(--pt-teal); background: rgba(166, 243, 226, 0.08); border: 1px solid var(--pt-line);
+}
+.pmodal__tool[hidden] { display: none; }
+.pmodal__tool:hover { background: rgba(166, 243, 226, 0.2); color: #fff; }
+.pmodal__tool svg { width: 18px; height: 18px; }
+.pmodal--video.is-ended .pmodal__tool[data-act="video-replay"] { color: #10201c; background: var(--pt-gold); border-color: var(--pt-gold); }
+
+/* 旅人ラジオのプレイヤー（音楽プレイヤー風） */
+.pmodal__card.radio { width: min(520px, 100%); gap: 14px; }
+.radio__top { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
+.radio__art { position: relative; width: 132px; aspect-ratio: 1; border-radius: 16px; overflow: hidden; display: grid; place-items: center; color: var(--pt-teal);
+  background: radial-gradient(circle at 28% 22%, rgba(243, 213, 140, 0.45), transparent 55%), linear-gradient(150deg, #22685c, #0b2526); border: 1px solid rgba(166, 243, 226, 0.45); box-shadow: inset 0 0 30px rgba(120, 230, 210, 0.15); }
+.radio__art img { width: 100%; height: 100%; object-fit: cover; }
+.radio__art .radio__badge { font-size: 40px; }
+.radio__onair { position: absolute; top: 10px; left: 10px; padding: 3px 7px; border-radius: 6px; font: 800 9px/1 var(--mono); letter-spacing: 0.16em; color: #3a0d06; background: #ff9b8a; opacity: 0.55; }
+.pmodal--radio.is-playing .radio__onair { opacity: 1; box-shadow: 0 0 12px rgba(255, 155, 138, 0.7); }
+.radio__wave { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 22px; opacity: 0.5; }
+.radio__wave svg { width: 100%; height: 100%; }
+.pmodal--radio.is-playing .radio__wave { opacity: 0.95; animation: radio-wave 1.2s ease-in-out infinite alternate; }
+@keyframes radio-wave { from { transform: scaleY(0.7); } to { transform: scaleY(1.1); } }
+@media (prefers-reduced-motion: reduce) { .pmodal--radio.is-playing .radio__wave { animation: none; } .portal__frame, .pmodal__card { animation: none; } }
+.radio__info { min-width: 0; display: grid; gap: 4px; }
+.radio__no { margin: 0; font: 700 11px/1.2 var(--mono); letter-spacing: 0.16em; color: var(--pt-gold); }
+.radio__title { margin: 0; font: 800 20px/1.3 var(--font); color: #fff; }
+.radio__sub { margin: 0; font: 700 16px/1.3 var(--font); color: var(--pt-teal); }
+.radio__desc { margin: 4px 0 0; font: 500 12.5px/1.5 var(--font); color: rgba(223, 250, 243, 0.8); }
+.radio__desc[hidden] { display: none; }
+.radio__seekwrap { display: grid; gap: 6px; }
+.radio__seek, .radio__volume {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; touch-action: none;
+}
+.radio__seek::-webkit-slider-runnable-track, .radio__volume::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--pt-teal) var(--fill, 0%), rgba(166, 243, 226, 0.2) var(--fill, 0%)); }
+.radio__seek::-moz-range-track, .radio__volume::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--pt-teal) var(--fill, 0%), rgba(166, 243, 226, 0.2) var(--fill, 0%)); }
+.radio__seek::-webkit-slider-thumb, .radio__volume::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: #fff; border: 3px solid var(--pt-teal); box-shadow: 0 0 10px rgba(120, 230, 210, 0.6); }
+.radio__seek::-moz-range-thumb, .radio__volume::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--pt-teal); }
+.radio__seek:focus-visible, .radio__volume:focus-visible { outline: 2px solid var(--pt-gold); outline-offset: 2px; border-radius: 6px; }
+.radio__times { display: flex; justify-content: space-between; font: 700 12px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--pt-soft); }
+.radio__ctrls { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.radio__skip, .radio__play, .radio__mute { appearance: none; cursor: pointer; display: grid; place-items: center; padding: 0; border-radius: 50%; color: var(--pt-teal); background: transparent; border: 1px solid var(--pt-line); }
+.radio__skip { width: 52px; height: 52px; }
+.radio__skip svg { width: 28px; height: 28px; }
+.radio__play { width: 72px; height: 72px; color: #10201c; background: var(--pt-teal); border: 0; box-shadow: 0 0 24px rgba(120, 230, 210, 0.45); }
+.radio__play svg { width: 32px; height: 32px; }
+.radio__play.is-playing { background: var(--pt-gold); }
+.radio__skip:hover, .radio__mute:hover { background: rgba(166, 243, 226, 0.15); color: #fff; }
+.radio__vol { display: grid; grid-template-columns: 44px 1fr 3.4em; align-items: center; gap: 10px; }
+.radio__mute { width: 44px; height: 44px; }
+.radio__mute svg { width: 22px; height: 22px; }
+.radio__mute[aria-pressed="true"] { color: #ff9b8a; border-color: rgba(255, 155, 138, 0.6); }
+.radio__volpct { font: 700 12px/1 var(--mono); color: var(--pt-soft); text-align: right; }
+.radio__end { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; text-align: center; background: rgba(243, 213, 140, 0.08); border: 1px solid rgba(243, 213, 140, 0.4); }
+.radio__end[hidden] { display: none; }
+.radio__end p { margin: 0; font: 700 13px/1.3 var(--font); color: var(--pt-gold); }
+.radio__end div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* 縦長・幅の狭い画面（スマートフォン）：縦 1 列。1 項目 64px 以上 */
+@media (max-width: 640px), (orientation: portrait) and (max-width: 820px) {
+  .portal { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .portal__bar { padding: 12px 12px 10px; gap: 8px; }
+  .portal__title { font-size: 20px; }
+  .portal__brand i, .portal__brand [data-portal="en"] { display: none; }
+  .portal__body { padding: 12px; }
+  .portal__menu { grid-template-columns: 1fr; gap: 10px; }
+  .portal__tile { min-height: 78px; grid-template: "no icon text" auto / auto auto 1fr; align-items: center; padding: 12px 34px 12px 14px; }
+  .portal__tileicon { justify-self: start; width: 46px; height: 46px; }
+  .portal__tiletext { align-self: center; gap: 2px; }
+  .portal__tiletext b { font-size: 17px; }
+  .portal__tiletext em { font-size: 11.5px; }
+  .portal__tilego { top: 50%; bottom: auto; transform: translateY(-50%); right: 12px; }
+  .portal__card { grid-template-columns: 60px 1fr; gap: 12px; }
+  .portal__cardart { width: 60px; height: 60px; }
+  .portal__status { grid-column: 1 / -1; justify-self: start; }
+  .pmodal__card { padding: 12px; gap: 10px; }
+  .pmodal__title { font-size: 14px; gap: 6px; letter-spacing: 0.1em; }
+  .radio__top { grid-template-columns: 96px 1fr; gap: 12px; }
+  .radio__art { width: 96px; }
+  .radio__art .radio__badge { font-size: 30px; }
+  .radio__title { font-size: 17px; }
+  .radio__ctrls { gap: 18px; }
+}
+/* 横向きの低い画面（スマートフォンの横持ち）：タイル 4 つを 1 列に並べず 2 × 2・高さを詰める */
+@media (orientation: landscape) and (max-height: 540px) {
+  .portal__menu { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .portal__tile { min-height: 68px; grid-template: "no icon text" auto / auto auto 1fr; align-items: center; padding: 10px 30px 10px 12px; }
+  .portal__tileicon { justify-self: start; width: 40px; height: 40px; padding: 8px; }
+  .portal__tiletext { align-self: center; }
+  .portal__tiletext b { font-size: 15px; }
+  .portal__tiletext em { display: none; }
+  .portal__tilego { top: 50%; bottom: auto; transform: translateY(-50%); }
+  .portal__foot { display: none; }
+  .portal__bar { padding: 10px 14px 8px; }
+  .portal__title { font-size: 18px; }
+  .pmodal__card.radio { width: min(640px, 100%); }
+  .pmodal--video .pmodal__card { width: min(100%, calc((100dvh - 150px) * 16 / 9 + 32px)); }
+}
+
+/* ==========================================================================
+ * 【Collection】DIALOGUE COLLECTION・TIME SETTINGS（ポータルの一覧と同じ青緑と真鍮の配色・角丸・余白）
+ * ========================================================================== */
+.coll { display: grid; gap: 14px; }
+.coll__total, .coll__head { padding: 14px 16px; border-radius: 16px; background: linear-gradient(160deg, rgba(166, 243, 226, 0.12), rgba(166, 243, 226, 0.03)); border: 1px solid rgba(166, 243, 226, 0.3); }
+.coll__cap { margin: 0 0 4px; font: 700 11px/1.2 var(--mono); letter-spacing: 0.16em; color: var(--pt-gold); }
+.coll__nums { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.coll__nums b { font: 800 34px/1 var(--hud-num-font, var(--font)); color: #fff; text-shadow: 0 0 14px rgba(120, 230, 210, 0.45); }
+.coll__nums span { font: 700 17px/1 var(--hud-num-font, var(--font)); color: var(--pt-soft); }
+.coll__nums em { margin-left: auto; font: 800 22px/1 var(--hud-num-font, var(--font)); font-style: normal; color: var(--pt-gold); }
+.coll__bar { display: block; height: 8px; margin-top: 10px; border-radius: 999px; overflow: hidden; background: rgba(166, 243, 226, 0.12); border: 1px solid rgba(166, 243, 226, 0.25); }
+.coll__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--pt-teal), var(--pt-gold)); box-shadow: 0 0 10px rgba(120, 230, 210, 0.5); }
+.coll__lead { margin: 10px 0 0; font: 500 12.5px/1.5 var(--font); color: var(--pt-soft); }
+.coll__chars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.coll__char {
+  appearance: none; cursor: pointer; width: 100%; display: grid; grid-template: "face name rate" auto "face num num" auto "bar bar bar" auto / auto 1fr auto; align-items: center; gap: 4px 10px;
+  padding: 12px 14px; text-align: left; border-radius: 14px; color: var(--pt-ink); background: rgba(166, 243, 226, 0.07); border: 1px solid rgba(166, 243, 226, 0.3); transition: background 0.15s, border-color 0.15s;
+}
+.coll__char:hover, .coll__char:focus-visible { background: rgba(166, 243, 226, 0.17); border-color: var(--pt-gold); }
+.coll__char:focus-visible, .dlg__play:focus-visible, .tset__apply:focus-visible, .tset__reset:focus-visible, .tset select:focus-visible { outline: 2px solid var(--pt-gold); outline-offset: 2px; }
+.coll__char .coll__bar { grid-area: bar; margin-top: 6px; }
+.coll__face { grid-area: face; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 400 24px/1 var(--font); background: radial-gradient(circle at 30% 25%, rgba(243, 213, 140, 0.35), transparent 60%), linear-gradient(150deg, #1d5a50, #0d2a2b); border: 1px solid rgba(166, 243, 226, 0.45); }
+.coll__face.is-rin { font: 800 20px/1 var(--fs-serif, var(--font)); color: var(--pt-gold); }
+.coll__cname { grid-area: name; font: 800 16px/1.2 var(--font); color: #fff; }
+.coll__cnum { grid-area: num; font: 700 13px/1.2 var(--hud-num-font, var(--font)); color: var(--pt-soft); }
+.coll__cnum b { font-size: 16px; color: #fff; }
+.coll__crate { grid-area: rate; font: 800 14px/1 var(--hud-num-font, var(--font)); color: var(--pt-gold); }
+.coll__head { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+.coll__head .coll__face { grid-area: auto; width: 54px; height: 54px; font-size: 30px; }
+.coll__msg { margin: 0; min-height: 1em; font: 600 12.5px/1.4 var(--font); color: var(--pt-gold); }
+.coll__msg:empty { display: none; }
+.coll__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+/* 【Final:special】SPECIAL DIALOGUES（限定会話）。公開前は鍵と公開日時だけ */
+.coll__special { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(232, 196, 106, 0.08); border: 1px solid rgba(232, 196, 106, 0.4); }
+.coll__sptitle { margin: 0; display: flex; align-items: baseline; gap: 8px; font: 800 14px/1.2 var(--mono); letter-spacing: 0.12em; color: var(--pt-gold); }
+.coll__sptitle small { font: 700 11px/1 var(--font); letter-spacing: 0; color: var(--pt-soft); }
+.coll__splead { margin: 6px 0 10px; font: 500 12px/1.5 var(--font); color: rgba(220, 240, 245, 0.85); }
+.coll__spevents { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 8px; }
+.coll__spevent { box-sizing: border-box; width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 12px; font: 600 13px/1.3 var(--font); color: #fff; text-align: left; }
+button.coll__spevent { appearance: none; cursor: pointer; background: rgba(232, 196, 106, 0.16); border: 1px solid var(--pt-gold); }
+button.coll__spevent:hover, button.coll__spevent:focus-visible { background: rgba(232, 196, 106, 0.3); outline: 2px solid var(--pt-gold); outline-offset: 2px; }
+.coll__spevent.is-locked { background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(166, 243, 226, 0.35); color: rgba(220, 240, 245, 0.75); }
+.coll__spname { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.coll__spname small { font: 700 10px/1 var(--mono); letter-spacing: 0.08em; color: var(--pt-soft); }
+.coll__spname svg { width: 16px; height: 16px; flex: none; }
+.coll__spmeta { display: grid; justify-items: end; gap: 3px; font: 700 12px/1 var(--hud-num-font, var(--mono)); }
+.coll__spmeta em { font: 600 11px/1 var(--font); font-style: normal; color: var(--pt-gold); white-space: nowrap; }
+.coll__spevent.is-locked .coll__spmeta em { color: var(--pt-soft); }
+.dlg.is-special .dlg__time { align-items: center; }
+.dlg__who { font: 700 13px/1 var(--font); color: #fff; }
+.dlg.is-special .coll__face { width: 26px; height: 26px; font-size: 15px; }
+.dlg { padding: 10px 14px; border-radius: 12px; background: rgba(166, 243, 226, 0.07); border: 1px solid rgba(166, 243, 226, 0.28); }
+.dlg.is-locked { background: rgba(166, 243, 226, 0.03); border-style: dashed; }
+.dlg__time { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: 700 13px/1.3 var(--hud-num-font, var(--mono)); color: var(--pt-teal); }
+.dlg__time small { margin-left: 5px; font: 600 11px/1 var(--font); color: var(--pt-soft); }
+.dlg__no { font: 700 11px/1 var(--mono); letter-spacing: 0.1em; color: var(--pt-gold); }
+.dlg__text { margin: 6px 0 0; font: 500 14px/1.6 var(--font); color: #fff; user-select: text; }
+.dlg.is-locked .dlg__text { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: rgba(159, 216, 232, 0.8); }
+.dlg.is-locked .dlg__text svg { width: 16px; height: 16px; flex: none; }
+.dlg__foot { margin: 8px 0 0; display: flex; align-items: center; gap: 10px; }
+.dlg__foot small { margin-left: auto; font: 600 11px/1 var(--mono); color: rgba(159, 216, 232, 0.75); }
+.dlg__play { appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; font: 700 13px/1 var(--font); color: #10201c; background: var(--pt-teal); border: 0; }
+.dlg__play svg { width: 16px; height: 16px; }
+.dlg__play:hover { background: var(--pt-gold); }
+.dlg__play.is-playing { background: var(--pt-gold); }
+
+.tset { display: grid; gap: 14px; }
+.tset__clocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tset__clock { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: rgba(166, 243, 226, 0.07); border: 1px solid rgba(166, 243, 226, 0.3); }
+.tset__clock small { font: 700 11px/1.2 var(--font); letter-spacing: 0.06em; color: var(--pt-soft); }
+.tset__clock b { font: 800 34px/1 var(--hud-num-font, var(--mono)); color: #fff; letter-spacing: 0.04em; }
+.tset__clock.is-set { border-color: var(--pt-gold); box-shadow: 0 0 18px rgba(243, 213, 140, 0.18); }
+.tset__badge { justify-self: start; padding: 4px 9px; border-radius: 999px; font: 700 11px/1 var(--font); color: var(--pt-soft); border: 1px dashed rgba(159, 216, 232, 0.5); }
+.tset__clock.is-set .tset__badge { color: #10201c; background: var(--pt-gold); border: 0; }
+.tset__pick { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+.tset__field { display: grid; gap: 4px; justify-items: center; font: 700 12px/1 var(--font); color: var(--pt-soft); }
+.tset select { appearance: none; -webkit-appearance: none; cursor: pointer; min-width: 96px; min-height: 56px; padding: 0 18px; text-align: center; text-align-last: center; border-radius: 14px; font: 800 30px/1 var(--hud-num-font, var(--mono)); color: #fff; background: rgba(9, 24, 23, 0.9); border: 1px solid var(--pt-gold); }
+.tset select option { font-size: 18px; color: #10201c; background: #e9f7f2; }
+.tset__colon { font: 800 30px/56px var(--mono); color: var(--pt-gold); }
+.tset__steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.tset__steps .pmodal__tool { padding: 0 12px; }
+.tset__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.tset__apply, .tset__reset { appearance: none; cursor: pointer; min-height: 48px; padding: 0 22px; border-radius: 999px; font: 800 15px/1 var(--font); }
+.tset__apply { color: #10201c; background: var(--pt-teal); border: 0; box-shadow: 0 0 18px rgba(120, 230, 210, 0.35); }
+.tset__apply:hover { background: var(--pt-gold); }
+.tset__reset { color: var(--pt-teal); background: rgba(166, 243, 226, 0.06); border: 1px solid var(--pt-line); }
+.tset__reset:hover { background: rgba(166, 243, 226, 0.18); color: #fff; }
+.tset__msg { margin: 0; text-align: center; font: 600 13px/1.4 var(--font); color: var(--pt-gold); }
+.tset__msg:empty { display: none; }
+.tset__note { margin: 0; font: 500 12px/1.6 var(--font); color: rgba(159, 216, 232, 0.85); }
+@media (max-width: 640px), (orientation: portrait) and (max-width: 820px) {
+  .coll__chars { grid-template-columns: 1fr; gap: 8px; }
+  .coll__char { padding: 10px 12px; }
+  .coll__nums b { font-size: 28px; }
+  .dlg__text { font-size: 13.5px; }
+  .tset__clock b { font-size: 26px; }
+  .tset select { min-width: 84px; font-size: 26px; }
+  .tset__apply, .tset__reset { flex: 1 1 100%; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .coll__chars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .coll__char { grid-template: "face name rate" auto "face num num" auto / auto 1fr auto; padding: 8px 10px; }
+  .coll__char .coll__bar { display: none; }
+}
+
+/* 【Collection】車内 HUD：TIME SETTINGS で時刻を設定している間だけの小さな表示 */
+.room-hud__timeset { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 3px 8px; border-radius: 999px; font: 700 11px/1 var(--font); letter-spacing: 0.04em; color: #3b2a08; background: #f3d58c; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+.room-hud__timeset[hidden] { display: none; }
+.room-hud__timeset b { font: 800 12px/1 var(--hud-num-font, var(--mono)); }
+
+/* ==========================================================================
+ * 【DemureBreaker】DIALOGUE COLLECTION の取得履歴リセット・確認ダイアログ（ポータル共通）
+ * ========================================================================== */
+.coll__reset { display: grid; justify-items: center; gap: 6px; padding: 8px 4px 2px; text-align: center; }
+.coll__reset small { font: 500 11.5px/1.5 var(--font); color: var(--pt-soft); max-width: 520px; }
+.coll__reset .coll__msg { margin: 0; min-height: 1em; font: 700 12.5px/1.4 var(--font); color: var(--pt-gold); }
+.coll__resetbtn {
+  appearance: none; cursor: pointer; min-height: 44px; padding: 0 18px; border-radius: 999px; font: 700 13px/1 var(--font); letter-spacing: 0.04em;
+  color: #ffd2c8; background: rgba(220, 80, 60, 0.12); border: 1px solid rgba(255, 140, 120, 0.55); transition: background 0.15s;
+}
+.coll__resetbtn:hover { background: rgba(220, 80, 60, 0.26); }
+.coll__resetbtn:focus-visible, .pconfirm__card button:focus-visible { outline: 2px solid var(--pt-gold); outline-offset: 2px; }
+.pconfirm { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: rgba(2, 8, 10, 0.72); }
+.pconfirm[hidden] { display: none; }
+.pconfirm__card {
+  width: min(460px, 100%); max-height: 100%; overflow: auto; padding: 20px 20px 16px; border-radius: 18px; background: var(--pt-bg);
+  border: 1px solid rgba(255, 140, 120, 0.6); box-shadow: var(--pt-glow); user-select: text;
+}
+.pconfirm__title { margin: 0 0 10px; font: 800 17px/1.4 var(--font); color: #fff; }
+.pconfirm__body p { margin: 0 0 8px; font: 500 13px/1.6 var(--font); color: var(--pt-ink); }
+.pconfirm__body b { color: #fff; }
+.pconfirm__warn { color: #ffb4a6 !important; font-weight: 800 !important; }
+.pconfirm__note { color: var(--pt-soft) !important; font-size: 12px !important; }
+.pconfirm__acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.pconfirm__acts button { appearance: none; cursor: pointer; min-height: 44px; min-width: 120px; padding: 0 16px; border-radius: 999px; font: 700 14px/1 var(--font); }
+.pconfirm__cancel { color: var(--pt-teal); background: rgba(166, 243, 226, 0.08); border: 1px solid var(--pt-line); }
+.pconfirm__ok { color: #10201d; background: var(--pt-teal); border: 1px solid var(--pt-teal); }
+.pconfirm__ok.is-danger { color: #fff; background: #c8442f; border-color: #ff8f7a; }
+/* 【DemureBreaker】ゲーム一覧：遊べるゲームのカード・読み込みの失敗 */
+.portal__card.is-game { cursor: pointer; border-color: rgba(243, 213, 140, 0.6); }
+.portal__card.is-game .portal__cardart img { object-fit: contain; background: radial-gradient(circle at 50% 40%, #3a1f4d, #120a18); }
+.portal__msg { margin: 10px 0 0; min-height: 1em; font: 600 12.5px/1.4 var(--font); color: #ffb4a6; text-align: center; }

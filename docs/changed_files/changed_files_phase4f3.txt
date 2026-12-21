@@ -1,0 +1,21 @@
+Phase 4F-3 Branding Cleanup & Test Consolidation — changed files (baseline: forest-school-express-phase4f2-hud-unification.zip)
+
+modified
+  js/journey.js            line 497 only: route-start label name 'DHT EXPRESS 0 km' -> 'FOREST SCHOOL EXPRESS 0 km'
+  README.md                one paragraph added at the top (Phase 4F-3 note)
+
+added
+  tests/sleepvisual.test.mjs            Phase 4E ORIGINAL unit tests (16), unchanged (md5 70e4e32fa53610ea0fd0113013cad495),
+                                        taken from dht-express-phase4e-sleep-polish.zip
+  tests/sleepvisual_phase4f3.test.mjs   Sleep Polish supplementary tests (3)
+  tests/branding_phase4f3.test.mjs      branding regression tests (2)
+  tests/qa_phase4f3_browser.py          browser QA script (branding / journey state / sleep / runtime / performance)
+  docs/phase4f3_validation.json
+  REPORT_PHASE4F3_BASELINE_CONSOLIDATION.md
+  changed_files_phase4f3.txt
+
+unchanged (md5 identical to Phase 4F-2)
+  index.html (incl. <title>), css/style.css, package.json
+  js/** except js/journey.js
+  data/** (incl. schedule TSV), models/** (GLB)
+  all historical REPORT_*.md / changed_files_*.txt / docs/*_validation.json

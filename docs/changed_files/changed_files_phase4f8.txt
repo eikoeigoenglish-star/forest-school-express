@@ -1,0 +1,16 @@
+Phase 4F-8 Regional Map Fidelity Patch — changed files (vs Phase 4F-7.1)
+
+added    data/terrain/detail/kawasaki-yokohama-miura.bin
+added    data/terrain/detail/shizuoka.bin
+added    data/terrain/detail/nagoya.bin
+added    data/terrain/detail/southern-okinawa.bin
+modified data/terrain/detail/manifest.json        (4 entries appended; existing 11 entries unchanged)
+modified js/terrain.js                            (detail rect slots 12 -> 16; opt-in colorJitter / clipInsetKm for the 4 new patches)
+added    tools/terrain_detail/build_phase4f8_patches.py
+added    tests/regional_map_phase4f8.test.mjs
+added    tests/qa_phase4f8_browser.py
+modified tests/kyoto_rivers_phase4f4.test.mjs     (freeze exclusions for the new patches and js/terrain.js)
+added    docs/phase4f8_validation.json
+modified README.md                                (Phase 4F-8 note, N03 attribution)
+added    REPORT_PHASE4F8_REGIONAL_MAP_FIDELITY.md
+added    changed_files_phase4f8.txt

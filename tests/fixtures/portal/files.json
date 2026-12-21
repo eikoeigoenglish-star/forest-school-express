@@ -1,0 +1,23 @@
+{
+ "changed": [
+  "index.html",
+  "css/style.css",
+  "js/main.js",
+  "js/interior/train.js",
+  "js/audio/audiosettings.js",
+  "js/audio/audiosystem.js",
+  "js/audio/bgm.js",
+  "js/audio/settingsui.js",
+  "js/audio/webaudiobackend.js"
+ ],
+ "new": [
+  "js/portal/portal.js",
+  "js/portal/portalconfig.js",
+  "js/portal/mediasession.js",
+  "js/audio/se.js",
+  "css/portal.css",
+  "audio/se/hologram-open.wav",
+  "media/promotion/forest-school-express-cm.mp4",
+  "media/radio/episode-001-tsukiji.m4a"
+ ]
+}

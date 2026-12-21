@@ -1,0 +1,23 @@
+Phase 4F-5 Blink Correctness Patch — changed files (baseline: Phase 4F-4 working tree)
+
+added
+  js/interior/blinkcontroller.js         BLINK_PROFILES (cat / dog / rin only), openEyesAtLoad, EyeRestGuard, ProceduralBlink
+  tests/blink_phase4f5.test.mjs          17 tests (real GLB JSON/BIN + real three.js AnimationMixer, deterministic RNG)
+  tests/qa_phase4f5_browser.py           browser QA script
+  docs/phase4f5_validation.json
+  REPORT_PHASE4F5_BLINK_CORRECTNESS.md
+  changed_files_phase4f5.txt
+
+modified
+  js/interior/characters.js              +31 lines: import; A eye-rest correction before the mixer is created;
+                                         ProceduralBlink (Y, Rin) / EyeRestGuard (A) construction; 2 lines in update()
+                                         (after mixer.update, before SleepVisual.afterMixer); read-only QA getter blinkDebug
+  tests/kyoto_rivers_phase4f4.test.mjs   production-code md5 now excludes the 2 blink files (other 80 files still pinned)
+  README.md                              one paragraph (Phase 4F-5 note)
+
+removed
+  (none)
+
+unchanged
+  models/** (all 9 GLB) · js/interior/sleepvisual.js · js/interior/residentmovement.js · schedule / dialogue data
+  js/journeystate.js · data/water.json · index.html · css/style.css · all other 80 JS files

@@ -1,0 +1,371 @@
+{
+ "phase": "A Train Dining & Lounge extension (seasonal decoration space reserve)",
+ "baseline": "forest-school-express-main.zip (Phase 4F-9 Local Fixes)",
+ "baseline_test_count": 228,
+ "baseline_test_pass": 226,
+ "baseline_test_failures": 2,
+ "baseline_failures_note": "既知：models/characters/monkey.glb の差し替えによる md5 不一致 2 件（Phase 4F-9 の REPORT に記載済み。character GLB は scope 外のため不変）",
+ "final_test_count": 241,
+ "final_test_pass": 239,
+ "final_test_failures": 2,
+ "final_failures_note": "baseline と同じ monkey.glb の 2 件のみ（同じ assertion 行・同じ actual / expected）",
+ "new_tests": {
+  "file": "tests/lounge_extension_phaseA.test.mjs",
+  "count": 13
+ },
+ "existing_tests_modified": {
+  "policy": "既存の hash 固定テストの期待値更新のみ（Phase 4F-5〜4F-9 と同じ方式：EXCLUDE への追加・md5 更新＋理由コメント）。assertion の削除・緩和なし",
+  "files": [
+   "tests/journeystate.test.mjs",
+   "tests/newyearday_phase4f6.test.mjs",
+   "tests/mealprops_phase4f7.test.mjs",
+   "tests/residentmovement_phase4c.test.mjs",
+   "tests/smokepolish_phase4f7_1.test.mjs",
+   "tests/kyoto_rivers_phase4f4.test.mjs"
+  ],
+  "guard": "Phase A の差分を戻すと baseline の md5（residentplacement 33572bcb… / mealprops b4f59000… / train 0dbcc58f… / layout 357f7bc2…）に一致することを新規テストで検証。ほかの production 69 ファイルの集約 md5 は baseline と同一（4185b0ad…）"
+ },
+ "lounge_dimensions_before": {
+  "x0": 9.12,
+  "x1": 21.12,
+  "length_m": 12.0,
+  "z0": 0,
+  "z1": 4.3,
+  "wallTop": 2.35,
+  "crown": 2.98
+ },
+ "lounge_dimensions_after": {
+  "x0": 9.12,
+  "x1": 24.72,
+  "length_m": 15.6,
+  "z0": 0,
+  "z1": 4.3,
+  "wallTop": 2.35,
+  "crown": 2.98
+ },
+ "extension": {
+  "direction": "+X（列車の最後部側・長手方向）",
+  "length_m": 3.6,
+  "unit": "右舷の大きな窓のピッチ 1 区画（13.8 → 17.4）",
+  "width_changed": false,
+  "ceiling_changed": false,
+  "shift_line_x": 11.5,
+  "constants": "layout.js LOUNGE_BAY = 3.6 / LOUNGE_SHIFT_X = 11.5"
+ },
+ "seasonal_space": {
+  "side": "starboard",
+  "x": [
+   11.6,
+   15.4
+  ],
+  "z": [
+   0.3,
+   1.5
+  ],
+  "height_clear_m": 2.2,
+  "meshes_inside": 0,
+  "colliders_inside": 0,
+  "objects_added": "NONE（台座・anchor・seasonal logic・GLB なし）",
+  "faces_window": "13.8–16.2（延長区画の右舷の窓）",
+  "main_route_kept_if_blocked": true
+ },
+ "windows_before": {
+  "starboard": [
+   [
+    10.4,
+    12.8
+   ],
+   [
+    13.8,
+    16.2
+   ],
+   [
+    17.4,
+    19.8
+   ]
+  ],
+  "port": [
+   [
+    9.9,
+    11.5
+   ],
+   [
+    17.6,
+    20.0
+   ]
+  ]
+ },
+ "windows_after": {
+  "starboard": [
+   [
+    10.4,
+    12.8
+   ],
+   [
+    13.8,
+    16.2
+   ],
+   [
+    17.4,
+    19.8
+   ],
+   [
+    21.0,
+    23.4
+   ]
+  ],
+  "port": [
+   [
+    9.9,
+    11.5
+   ],
+   [
+    12.6,
+    15.0
+   ],
+   [
+    21.2,
+    23.6
+   ]
+  ],
+  "rear_panorama": "x 21.12 → 24.72（同じ寸法）",
+  "height": [
+   0.85,
+   2.2
+  ]
+ },
+ "furniture_moved_dx_m": 3.6,
+ "furniture_moved": [
+  "dining table（11.9–14.9 → 15.5–18.5）",
+  "dining chair × 6（x 12.35/13.4/14.45 → 15.95/17.0/18.05）",
+  "table setting（runner・lantern・vase・plates・cups）",
+  "service counter（12.3–16.9 → 15.9–20.5）+ 上の小物・壁の棚 2 段",
+  "armchair × 4（17.15/18.75/20.3/20.3 → 20.75/22.35/23.9/23.9）",
+  "round side table × 2（17.95 → 21.55・20.3 → 23.9）+ lantern・vase・cup",
+  "carpet × 2（13.4 → 17.0・19.2 → 22.8）",
+  "pendant lamp × 3（12.65/14.15/18.95 → 16.25/17.75/22.55）",
+  "big plant × 3（11.85 → 15.45・17.0 → 20.6・20.8 → 24.4）",
+  "floor lamp（20.75 → 24.35）",
+  "rear wall + panorama window（21.12 → 24.72）"
+ ],
+ "furniture_not_moved": [
+  "entrance door / front wall",
+  "low sideboard + celestial globe",
+  "tall bookcase",
+  "painting above bookcase",
+  "front wall lamp",
+  "hologram (10.75, 0.6)",
+  "starboard window 10.4–12.8",
+  "port window 9.9–11.5",
+  "SPAWN / jump point lounge (10.75, 2.6)"
+ ],
+ "added_to_new_bay": [
+  "starboard window 13.8–16.2（既存と同じ寸法・枠・カーテン）",
+  "port window 12.6–15.0（既存 2.4 m 窓と同じ）",
+  "starboard banner + sconce at x 16.8（窓の間）",
+  "port sconce at x 15.6（= 12.0 + 3.6、窓とカウンターの間）",
+  "天井のリブ・埋め込み灯・梁・床・側壁・コーニスは x0〜x1 の 1 枚で自動的に延長"
+ ],
+ "colliders_equal_baseline_shifted": true,
+ "furniture_overlaps": [
+  "lounge:counter + lounge:plant（baseline と同じ）"
+ ],
+ "residents": {
+  "train_lounge_placements_shifted": 9,
+  "dx": 3.6,
+  "other_fields_changed": false,
+  "browser_samples": 58,
+  "not_exact_shift": 0,
+  "validator_ok": true
+ },
+ "walking": {
+  "resident_routes_changed": false,
+  "note": "住人の歩行 route は Corridor（x -5.8〜8.0）と船の甲板だけ。lounge 内の route はない",
+  "player_walk_legs": 21,
+  "player_walk_legs_reached": 21,
+  "wall_penetration": 0,
+  "wall_push": [
+   {
+    "minZ": 0.15,
+    "maxZ": 0.9944,
+    "maxX": 13.4,
+    "end": [
+     13.4,
+     0.15
+    ],
+    "label": "starboard-wall-new-bay"
+   },
+   {
+    "minZ": 2.15,
+    "maxZ": 2.15,
+    "maxX": 24.57,
+    "end": [
+     24.57,
+     2.15
+    ],
+    "label": "rear-wall"
+   },
+   {
+    "minZ": 2.6056,
+    "maxZ": 4.15,
+    "maxX": 13.4,
+    "end": [
+     13.4,
+     4.15
+    ],
+    "label": "port-wall-new-bay"
+   },
+   {
+    "minZ": 0.95,
+    "maxZ": 0.95,
+    "maxX": 15.56,
+    "end": [
+     15.56,
+     0.95
+    ],
+    "label": "seasonal-space-to-first-chair"
+   }
+  ]
+ },
+ "meals": {
+  "train_lounge_slots_shifted": 8,
+  "dx": 3.6,
+  "browser_times": [
+   "0730",
+   "1230",
+   "1330",
+   "1830",
+   "1930",
+   "1000"
+  ],
+  "banana": "View Room（不変）",
+  "smoke_ok": true
+ },
+ "camera": {
+  "seasonal-space-corner": {
+   "bad": 0,
+   "minY": 0.5847,
+   "maxOverCeil": -1.7527,
+   "frames": 160,
+   "outside": 0
+  },
+  "new-bay-center": {
+   "bad": 0,
+   "minY": 0.6794,
+   "maxOverCeil": -1.8467,
+   "frames": 160,
+   "outside": 0
+  },
+  "new-bay-port-wall": {
+   "bad": 0,
+   "minY": 0.5826,
+   "maxOverCeil": -1.7919,
+   "frames": 160,
+   "outside": 0
+  },
+  "rear-corner": {
+   "bad": 0,
+   "minY": 0.5832,
+   "maxOverCeil": -1.8118,
+   "frames": 160,
+   "outside": 0
+  },
+  "dining-aisle": {
+   "bad": 0,
+   "minY": 0.591,
+   "maxOverCeil": -2.0671,
+   "frames": 160,
+   "outside": 0
+  },
+  "front-door": {
+   "bad": 0,
+   "minY": 0.5826,
+   "maxOverCeil": -1.9691,
+   "frames": 160,
+   "outside": 0
+  },
+  "nearFar": [
+   0.03,
+   26000
+  ]
+ },
+ "time_modes_checked": [
+  "morning",
+  "day",
+  "evening",
+  "night"
+ ],
+ "runtime": {
+  "console_errors": 0,
+  "page_errors": 0,
+  "missing_resources": 0,
+  "nan": 0,
+  "infinity": 0
+ },
+ "performance": {
+  "renderer": "headless Chrome + SwiftShader（CPU）。frame ms は絶対値に意味がなく、4〜5 フレームの平均なので誤差が大きい",
+  "lounge_section": {
+   "before": {
+    "meshes": 29,
+    "tris": 63286
+   },
+   "after": {
+    "meshes": 29,
+    "tris": 67952
+   }
+  },
+  "overview_front_to_rear": {
+   "before": {
+    "frames": 4,
+    "draws": 137,
+    "tris": 702832,
+    "frameMsMedian": 1387.5,
+    "frameMsP90": 1511.6
+   },
+   "after": {
+    "frames": 4,
+    "draws": 133,
+    "tris": 714588,
+    "frameMsMedian": 1433,
+    "frameMsP90": 1507.5
+   }
+  },
+  "rear_to_front": {
+   "before": {
+    "frames": 5,
+    "draws": 134,
+    "tris": 557562,
+    "frameMsMedian": 1273,
+    "frameMsP90": 1475
+   },
+   "after": {
+    "frames": 5,
+    "draws": 134,
+    "tris": 562230,
+    "frameMsMedian": 1249,
+    "frameMsP90": 1309.7
+   }
+  },
+  "summary": "mesh 数 29 → 29（材質ごとに結合されるので draw call は増えない）・lounge の三角形 63,286 → 67,952（+4,666, +7.4%）。全景の triangles +1.7%・draw calls 137 → 133。目立った増加なし"
+ },
+ "exterior": {
+  "changed": false,
+  "reason": "MAP の車両（vehicles.js / livery.js）は車内の layout.js を参照しない独立の模型。車内は別シーン"
+ },
+ "scope_untouched": [
+  "seasonal decoration",
+  "schedule",
+  "Room Lock",
+  "movement",
+  "sleep",
+  "blink",
+  "dialogue",
+  "Journey State",
+  "calendar / New Year",
+  "ship interior",
+  "MAP / route / scenery / rivers / terrain",
+  "character GLB",
+  "BGM / voice / minigame / album"
+ ],
+ "failures": []
+}

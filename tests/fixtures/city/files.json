@@ -1,0 +1,5 @@
+{
+ "changed": ["index.html", "js/cities.js", "js/config.js", "js/main.js"],
+ "new": ["js/urban.js", "css/urban.css", "data/urban/manifest.json", "data/urban/tokyo.json", "data/urban/osaka.json", "data/urban/nagoya.json", "data/urban/fukuoka.json"],
+ "newDirs": ["data/urban"]
+}

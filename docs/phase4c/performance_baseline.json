@@ -1,0 +1,193 @@
+{
+ "phase": "4C",
+ "source": "qa/phase4c/phase4c_qa_results.json perf（tests/qa_phase4c_browser.py part 5）",
+ "environment": "headless Chrome + SwiftShader（CPU 描画、2 コア）。絶対値は GPU 環境と比べられない。同じ環境での相対比較に使う",
+ "method": "プレイヤーを movement zone（列車 corridor / 船 aft）に置き、1.5 s 待ってから 6 s の requestAnimationFrame 平均。movement update は ResidentMover.update(0.016) を 2,000 回の平均、_tickResidents は 200 回の平均",
+ "command": "python3 tests/qa_phase4c_browser.py <base_url> <out_dir> parts=5 perfTag=<tag>",
+ "baseline": {
+  "train_0530": {
+   "walkers": [
+    "S"
+   ],
+   "fps": 1.66,
+   "drawCalls": 69,
+   "triangles": 337829,
+   "activeMixers": 1,
+   "movementUpdateMsPerFrame": 0.00295,
+   "perActiveWalkerMs": 0.00295,
+   "tickResidentsMs": 0.0225
+  },
+  "train_1030": {
+   "walkers": [
+    "M"
+   ],
+   "fps": 1.62,
+   "drawCalls": 69,
+   "triangles": 334980,
+   "activeMixers": 1,
+   "movementUpdateMsPerFrame": 0.00205,
+   "perActiveWalkerMs": 0.00205,
+   "tickResidentsMs": 0.0125
+  },
+  "train_1130": {
+   "walkers": [
+    "C"
+   ],
+   "fps": 1.7,
+   "drawCalls": 68,
+   "triangles": 323744,
+   "activeMixers": 1,
+   "movementUpdateMsPerFrame": 0.0019,
+   "perActiveWalkerMs": 0.0019,
+   "tickResidentsMs": 0.019
+  },
+  "train_2030": {
+   "walkers": [
+    "H"
+   ],
+   "fps": 1.73,
+   "drawCalls": 68,
+   "triangles": 311689,
+   "activeMixers": 1,
+   "movementUpdateMsPerFrame": 0.0017,
+   "perActiveWalkerMs": 0.0017,
+   "tickResidentsMs": 0.013
+  },
+  "ship_0530": {
+   "walkers": [
+    "M",
+    "A"
+   ],
+   "fps": 3.32,
+   "drawCalls": 51,
+   "triangles": 227361,
+   "activeMixers": 2,
+   "movementUpdateMsPerFrame": 0.00375,
+   "perActiveWalkerMs": 0.00187,
+   "tickResidentsMs": 0.022
+  },
+  "ship_1630": {
+   "walkers": [
+    "M",
+    "S"
+   ],
+   "fps": 3.34,
+   "drawCalls": 32,
+   "triangles": 155302,
+   "activeMixers": 2,
+   "movementUpdateMsPerFrame": 0.0047,
+   "perActiveWalkerMs": 0.00235,
+   "tickResidentsMs": 0.017
+  },
+  "ship_1030": {
+   "walkers": [
+    "C"
+   ],
+   "fps": 3.22,
+   "drawCalls": 33,
+   "triangles": 222148,
+   "activeMixers": 2,
+   "movementUpdateMsPerFrame": 0.002,
+   "perActiveWalkerMs": 0.002,
+   "tickResidentsMs": 0.022
+  },
+  "ship_2030": {
+   "walkers": [
+    "H"
+   ],
+   "fps": 3.47,
+   "drawCalls": 29,
+   "triangles": 61235,
+   "activeMixers": 1,
+   "movementUpdateMsPerFrame": 0.0017,
+   "perActiveWalkerMs": 0.0017,
+   "tickResidentsMs": 0.027
+  }
+ },
+ "phase4bReference": {
+  "train_0530": {
+   "walkers": [
+    "S"
+   ],
+   "fps": 1.66,
+   "drawCalls": 68,
+   "triangles": 336802,
+   "activeMixers": 1,
+   "movementUpdateMsPerFrame": 0.00205,
+   "perActiveWalkerMs": 0.00205,
+   "tickResidentsMs": 0.016
+  },
+  "train_1030": {
+   "walkers": [],
+   "fps": 1.64,
+   "drawCalls": 68,
+   "triangles": 334274,
+   "activeMixers": 1,
+   "movementUpdateMsPerFrame": 0,
+   "perActiveWalkerMs": null,
+   "tickResidentsMs": 0.009
+  },
+  "train_1130": {
+   "walkers": [],
+   "fps": 1.66,
+   "drawCalls": 68,
+   "triangles": 323744,
+   "activeMixers": 1,
+   "movementUpdateMsPerFrame": 0,
+   "perActiveWalkerMs": null,
+   "tickResidentsMs": 0.012
+  },
+  "train_2030": {
+   "walkers": [],
+   "fps": 1.67,
+   "drawCalls": 68,
+   "triangles": 311689,
+   "activeMixers": 1,
+   "movementUpdateMsPerFrame": 0,
+   "perActiveWalkerMs": null,
+   "tickResidentsMs": 0.019
+  },
+  "ship_0530": {
+   "walkers": [],
+   "fps": 3.29,
+   "drawCalls": 51,
+   "triangles": 227361,
+   "activeMixers": 2,
+   "movementUpdateMsPerFrame": 0,
+   "perActiveWalkerMs": null,
+   "tickResidentsMs": 0.0225
+  },
+  "ship_1630": {
+   "walkers": [
+    "S"
+   ],
+   "fps": 3.28,
+   "drawCalls": 32,
+   "triangles": 155302,
+   "activeMixers": 2,
+   "movementUpdateMsPerFrame": 0.00205,
+   "perActiveWalkerMs": 0.00205,
+   "tickResidentsMs": 0.019
+  },
+  "ship_1030": {
+   "walkers": [],
+   "fps": 3.22,
+   "drawCalls": 33,
+   "triangles": 222148,
+   "activeMixers": 2,
+   "movementUpdateMsPerFrame": 0,
+   "perActiveWalkerMs": null,
+   "tickResidentsMs": 0.012
+  },
+  "ship_2030": {
+   "walkers": [],
+   "fps": 3.53,
+   "drawCalls": 29,
+   "triangles": 61235,
+   "activeMixers": 1,
+   "movementUpdateMsPerFrame": 5e-05,
+   "perActiveWalkerMs": null,
+   "tickResidentsMs": 0.011
+  }
+ }
+}

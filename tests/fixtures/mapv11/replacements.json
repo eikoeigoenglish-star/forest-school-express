@@ -1,0 +1,82 @@
+[
+ {
+  "file": "js/main.js",
+  "now": "\nconst env = new Environment(scene, { pixelRatio: renderer.getPixelRatio() }); // 【MapV11】星の大きさを画面の px でそろえる\nconst tod = new TimeOfDay(env); // v8: MORNING / DAY / EVENING / NIGHT（明石市の日出・日没、JST）",
+  "base": "\nconst env = new Environment(scene);\nconst tod = new TimeOfDay(env); // v8: MORNING / DAY / EVENING / NIGHT（明石市の日出・日没、JST）"
+ },
+ {
+  "file": "js/main.js",
+  "now": "async function setupOverlays() {\n  const [st, lm] = await Promise.allSettled([stations.load(ASSETS.stations), landmarks.load(ASSETS.landmarks, ASSETS.landmarksV8, ASSETS.landmarksV10, ASSETS.mapPointsV11)]); // 【MapV11】猿島（data/map-points-v11.json の landmarks）\n  if (st.status === 'rejected') console.warn('stations', st.reason);",
+  "base": "async function setupOverlays() {\n  const [st, lm] = await Promise.allSettled([stations.load(ASSETS.stations), landmarks.load(ASSETS.landmarks, ASSETS.landmarksV8, ASSETS.landmarksV10)]);\n  if (st.status === 'rejected') console.warn('stations', st.reason);"
+ },
+ {
+  "file": "js/main.js",
+  "now": "    await cities\n      .load(ASSETS.cities, ASSETS.mapPointsV11) // 【MapV11】追加の地点（都市 town）\n      .then(() => setUrbanField((x, z) => cities.densityAt(x, z)))",
+  "base": "    await cities\n      .load(ASSETS.cities)\n      .then(() => setUrbanField((x, z) => cities.densityAt(x, z)))"
+ },
+ {
+  "file": "js/config.js",
+  "now": "  landmarksV8: asset('data/landmarks-v8.json'), // v8: 全国ランドマーク・灯台 13 件（モデルは js/landmarks-japan.js。tools/landmarks/build_v8.py が生成）\n  mapPointsV11: asset('data/map-points-v11.json'), // 【MapV11】MAP に見える地点の追加（館山・鴨川・茂原・銚子・三浦・近江八幡＝都市 town、猿島＝ランドマークの小島）。停車駅・ルートには入れない\n  landmarksV10: asset('data/landmarks-v10.json'), // v10: 詳細地形に合わせた橋（大鳴門橋・瀬戸大橋・しまなみ海道 7 橋・関門橋・レインボーブリッジ・ゲートブリッジ）・追加ランドマーク",
+  "base": "  landmarksV8: asset('data/landmarks-v8.json'), // v8: 全国ランドマーク・灯台 13 件（モデルは js/landmarks-japan.js。tools/landmarks/build_v8.py が生成）\n  landmarksV10: asset('data/landmarks-v10.json'), // v10: 詳細地形に合わせた橋（大鳴門橋・瀬戸大橋・しまなみ海道 7 橋・関門橋・レインボーブリッジ・ゲートブリッジ）・追加ランドマーク"
+ },
+ {
+  "file": "js/cities.js",
+  "now": "\n  async load(url, ...extraUrls) { // 【MapV11】extraUrls：data/map-points-v11.json などの追加の都市（同じ形の cities 配列）\n    const json = await (await fetch(url)).json();\n    this.meta = json;\n    const extras = await Promise.all(extraUrls.filter(Boolean).map(async (u) => (await fetch(u)).json())); // 【MapV11】\n    const known = new Set(json.cities.map((c) => c.id)); // 【MapV11】\n    const list = json.cities.concat(...extras.map((ex) => (ex.cities ?? []).filter((c) => !known.has(c.id) && known.add(c.id)))); // 【MapV11】同じ id は重複させない\n    this.cities = list.map((c, i) => { // 【MapV11】json.cities → lis\n      const w = latLonToWorld(c.lat, c.lon);",
+  "base": "\n  async load(url) {\n    const json = await (await fetch(url)).json();\n    this.meta = json;\n    this.cities = json.cities.map((c, i) => {\n      const w = latLonToWorld(c.lat, c.lon);"
+ },
+ {
+  "file": "js/environment.js",
+  "now": " *\n * draw call: 空1 + 海1 + 海底1 + 【MapV11】星空1（夜だけ。昼・朝・夕方は visible = false）\n * 海面は同心円分割の円板（約2千三角形）。カメラ近くの深度精度のため。",
+  "base": " *\n * draw call: 空1 + 海1 + 海底1\n * 海面は同心円分割の円板（約2千三角形）。カメラ近くの深度精度のため。"
+ },
+ {
+  "file": "js/environment.js",
+  "now": "export class Environment {\n  constructor(scene, opts = {}) { // 【MapV11】opts.pixelRatio：星の大きさを画面の px でそろえる\n    this.scene = scene;",
+  "base": "export class Environment {\n  constructor(scene) {\n    this.scene = scene;"
+ },
+ {
+  "file": "js/environment.js",
+  "now": "    this.group.add(this.sky);\n\n    // 【MapV11:begin】---- 夜の星空（MAP）----\n    // 車内・船内の窓の星（interior/scenery.js：画面上 1.6px の白い点・夜の明るさ 0.9）と同じ見え方の、画面上の大きさが一定の点。\n    // 空のドームと同じく常に最遠（xyww）に置き、深度テストで地形・建物・列車 / 船の後ろへ回す（ラベル・HUD は HTML なので常に手前）。\n    // 地平線の近く（都市名のラベルが並ぶ高さ）は薄くし、明るさの上限も抑えて落ち着いた夜空にする。明るさは時間帯（LOOKS.stars）で 4 秒かけて補間。\n    this.stars = makeStarField(opts.pixelRatio ?? 1);\n    this.group.add(this.stars);\n    // 【MapV11:end】\n",
+  "base": "    this.group.add(this.sky);\n"
+ },
+ {
+  "file": "js/environment.js",
+  "now": "    u.uZenith.value.copy(L.zenith);\n    // 【MapV11:begin】星空：夜だけ表示（0 のときは描かない＝昼・朝・夕方の描画コストは増えない）\n    const st = this.stars.material.uniforms;\n    st.uStars.value = Math.max(0, L.stars ?? 0);\n    this.stars.visible = st.uStars.value > 0.01;\n    // 【MapV11:end】\n    this.scene.fog.color.copy(L.fog);",
+  "base": "    u.uZenith.value.copy(L.zenith);\n    this.scene.fog.color.copy(L.fog);"
+ },
+ {
+  "file": "js/environment.js",
+  "now": "    this.sky.position.copy(p);\n    // 【MapV11:begin】星空もカメラに追従（無限遠）。ごく一部の星だけゆっくり瞬く\n    this.stars.position.copy(p);\n    this.stars.material.uniforms.uTime.value += dt;\n    // 【MapV11:end】\n    // 波テクスチャの1周期単位で追従させ、模様が世界に対して動かないようにする",
+  "base": "    this.sky.position.copy(p);\n    // 波テクスチャの1周期単位で追従させ、模様が世界に対して動かないようにする"
+ },
+ {
+  "file": "js/environment.js",
+  "now": "\n/* 【MapV11:begin】---- 夜の星空（MAP）---- */\nexport const STAR_COUNT = 2200; // 上半球に一様。明るい星はごく少数\nexport const STAR_MAX = 0.85; // 一番明るい星の不透明度（車内の窓の星 0.9 より少し控えめ。文字・ルートの邪魔をしない）\n\n/** 星空の点群（1 draw call）。決まった乱数で毎回同じ配置 */\nexport function makeStarField(pixelRatio = 1, count = STAR_COUNT) {\n  let seed = 20261213;\n  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);\n  const pos = new Float32Array(count * 3);\n  const mag = new Float32Array(count);\n  const tone = new Float32Array(count);\n  for (let i = 0; i < count; i++) {\n    const y = 0.02 + 0.98 * rnd(); // 上半球（面積あたり一様）\n    const a = rnd() * Math.PI * 2;\n    const r = Math.sqrt(1 - y * y);\n    pos.set([Math.cos(a) * r * 1000, y * 1000, Math.sin(a) * r * 1000], i * 3);\n    mag[i] = 0.32 + 0.68 * rnd() ** 6; // 大半は暗い星\n    tone[i] = rnd();\n  }\n  const g = new THREE.BufferGeometry();\n  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));\n  g.setAttribute('aMag', new THREE.BufferAttribute(mag, 1));\n  g.setAttribute('aTone', new THREE.BufferAttribute(tone, 1));\n  const m = new THREE.ShaderMaterial({\n    uniforms: { uStars: { value: 0 }, uPx: { value: pixelRatio }, uTime: { value: 0 }, uMax: { value: STAR_MAX } },\n    vertexShader: /* glsl */ `\n      attribute float aMag; attribute float aTone;\n      uniform float uStars; uniform float uPx; uniform float uTime; uniform float uMax;\n      varying float vA; varying float vTone;\n      void main(){\n        vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n        gl_Position = p.xyww;                                   // 常に最遠（空のドームと同じ）\n        float el = normalize(position).y;\n        float tw = 1.0 + 0.16 * sin(uTime * (0.5 + aTone * 1.4) + aTone * 37.0) * step(0.8, aTone);\n        vA = uStars * uMax * aMag * smoothstep(0.015, 0.14, el) * tw; // 地平線のすぐ近く（都市名のラベル・霞の帯）は薄く\n        vTone = aTone;\n        gl_PointSize = uPx * mix(1.5, 2.8, aMag * aMag);        // 画面上 1.5〜2.8px（車内の窓の星 1.6px と同程度。中心だけ明るい丸）\n      }`,\n    fragmentShader: /* glsl */ `\n      varying float vA; varying float vTone;\n      void main(){\n        float r = length(gl_PointCoord - 0.5);\n        float a = vA * smoothstep(0.5, 0.18, r);\n        if (a < 0.004) discard;\n        vec3 c = mix(vec3(0.80, 0.86, 1.0), vec3(1.0, 0.95, 0.86), step(0.7, vTone)); // 青白い星と、少し暖かい星\n        gl_FragColor = vec4(c, a);\n        #include <colorspace_fragment>\n      }`,\n    transparent: true,\n    depthWrite: false,\n    depthTest: true,\n    fog: false,\n  });\n  m.name = 'map-stars';\n  const pts = new THREE.Points(g, m);\n  pts.name = 'map-stars';\n  pts.renderOrder = -9; // 空のドーム（-10）の次・ほかの半透明（海面など）より前\n  pts.frustumCulled = false;\n  pts.visible = false;\n  return pts;\n}\n/* 【MapV11:end】 */\n",
+  "base": ""
+ },
+ {
+  "file": "js/timeofday.js",
+  "now": "    city: 0, coverage: 0, glow: 0, lighthouse: 0, landmark: 0, cityDim: 0, vehicle: 0,\n    stars: 0, // 【MapV11】MAP の星空の明るさ（0〜1）\n    reef0: c('#62e6cc'), reef1: c('#36c4cc'), reef2: c('#2a8fb6'), reefAmt: 0.92,",
+  "base": "    city: 0, coverage: 0, glow: 0, lighthouse: 0, landmark: 0, cityDim: 0, vehicle: 0,\n    reef0: c('#62e6cc'), reef1: c('#36c4cc'), reef2: c('#2a8fb6'), reefAmt: 0.92,"
+ },
+ {
+  "file": "js/timeofday.js",
+  "now": "    city: 0, coverage: 0, glow: 0, lighthouse: 0, landmark: 0, cityDim: 0, vehicle: 0,\n    stars: 0, // 【MapV11】\n    reef0: c('#3fe0a0'), reef1: c('#1fc4b4'), reef2: c('#1a8fae'), reefAmt: 1.0,",
+  "base": "    city: 0, coverage: 0, glow: 0, lighthouse: 0, landmark: 0, cityDim: 0, vehicle: 0,\n    reef0: c('#3fe0a0'), reef1: c('#1fc4b4'), reef2: c('#1a8fae'), reefAmt: 1.0,"
+ },
+ {
+  "file": "js/timeofday.js",
+  "now": "    city: 1.0, coverage: 0.5, glow: 0.75, lighthouse: 1, landmark: 0.35, cityDim: 0.18, vehicle: 0.6,\n    stars: 0, // 【MapV11】夕方の空には出さない（夜へ移る 4 秒の補間で現れる）\n    reef0: c('#58b9a2'), reef1: c('#3a9a9e'), reef2: c('#2a6f8f'), reefAmt: 0.8,",
+  "base": "    city: 1.0, coverage: 0.5, glow: 0.75, lighthouse: 1, landmark: 0.35, cityDim: 0.18, vehicle: 0.6,\n    reef0: c('#58b9a2'), reef1: c('#3a9a9e'), reef2: c('#2a6f8f'), reefAmt: 0.8,"
+ },
+ {
+  "file": "js/timeofday.js",
+  "now": "    city: 1.25, coverage: 1, glow: 1, lighthouse: 1, landmark: 0.6, cityDim: 0.62, vehicle: 1,\n    stars: 1, // 【MapV11】夜：星空（明るさの上限は environment.js の STAR_MAX）\n    reef0: c('#1f6f6a'), reef1: c('#195c62'), reef2: c('#14445a'), reefAmt: 0.75,",
+  "base": "    city: 1.25, coverage: 1, glow: 1, lighthouse: 1, landmark: 0.6, cityDim: 0.62, vehicle: 1,\n    reef0: c('#1f6f6a'), reef1: c('#195c62'), reef2: c('#14445a'), reefAmt: 0.75,"
+ },
+ {
+  "file": "js/landmarks-japan.js",
+  "now": "  if (t === 'island') {\n    // 【MapV11】p.rx / p.rz（島の半径 km。既定は青島の 0.08 / 0.07）・p.shrine === false（社殿・鳥居なし：猿島）・p.trees（木の数）・p.rise（島の高さ km）\n    const rx = p.rx ?? 0.08, rz = p.rz ?? 0.07, top = sea + (p.rise ?? 0.008); // 【MapV11】\n    drape(b, ctx, ellipse(0, 0, rx, rz, 14), C.sand, { h: () => top, step: 0.03 }); // 【MapV11】\n    skirt(b, ctx, ellipse(0, 0, rx, rz, 14), C.sand, () => top, sea - 0.05, 0.03); // 【MapV11】\n    trees(b, { ...ctx, ground: () => top }, ellipse(0, 0, p.rx ? rx * 0.81 : 0.065, p.rz ? rz * 0.79 : 0.055, 10), p.trees ?? 16, 3, { r: 0.012, h: 0.035, colors: ['#2f6b2c', '#3f8a3a'] }); // 【MapV11】\n    if (p.shrine !== false) { // 【MapV11】\n      hall(b, 0, sea + 0.008, -0.02, 12, 8, 5, C.shrineRed, C.roofCopper, 0.004);\n      torii(b, 0, ctx.ground(0, 0.12) - 0.002, 0.12, 0.03, 0.025, C.shrineRed);\n    } // 【MapV11】\n    return { height: 0.05 };",
+  "base": "  if (t === 'island') {\n    drape(b, ctx, ellipse(0, 0, 0.08, 0.07, 14), C.sand, { h: () => sea + 0.008, step: 0.03 });\n    skirt(b, ctx, ellipse(0, 0, 0.08, 0.07, 14), C.sand, () => sea + 0.008, sea - 0.05, 0.03);\n    trees(b, { ...ctx, ground: () => sea + 0.008 }, ellipse(0, 0, 0.065, 0.055, 10), 16, 3, { r: 0.012, h: 0.035, colors: ['#2f6b2c', '#3f8a3a'] });\n    hall(b, 0, sea + 0.008, -0.02, 12, 8, 5, C.shrineRed, C.roofCopper, 0.004);\n    torii(b, 0, ctx.ground(0, 0.12) - 0.002, 0.12, 0.03, 0.025, C.shrineRed);\n    return { height: 0.05 };"
+ }
+]

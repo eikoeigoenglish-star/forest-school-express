@@ -1,0 +1,10 @@
+js/interior/propmodels.js
+media/models/props/acorn.glb
+media/models/props/banana.glb
+media/models/props/carrot.glb
+media/models/props/sauna_hat.glb
+tests/fixtures/glbprops/files.json
+tests/fixtures/glbprops/replacements.json
+tests/fixtures/glbprops/revert.mjs
+tests/glbprops_phase.test.mjs
+tests/qa_glb_preview.html

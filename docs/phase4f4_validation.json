@@ -1,0 +1,406 @@
+{
+ "phase": "4F-4 Kyoto River Fidelity Patch",
+ "baseline": "Phase 4F-3.1 作業ツリー（forest-school-express-phase4f3-1-final-polish）",
+ "baseline_test_count": 131,
+ "target_river_count": 5,
+ "target_rivers": [
+  "鴨川",
+  "桂川",
+  "宇治川",
+  "木津川",
+  "大堰川"
+ ],
+ "added_river_ids": {
+  "river-kamo": "鴨川",
+  "river-ooi-kameoka": "大堰川",
+  "river-katsura": "桂川",
+  "river-uji": "宇治川",
+  "river-kizu": "木津川"
+ },
+ "extra_rivers_added": [],
+ "river_labels_added": [
+  "鴨川",
+  "桂川",
+  "宇治川",
+  "木津川",
+  "大堰川"
+ ],
+ "extra_river_labels_added": [],
+ "geographic_source": "国土数値情報（河川）W05-09_26（京都府）・W05-09_25（滋賀県、宇治川と琵琶湖の接続確認のみ）JGD2000。名称区間：京都府資料（桂川は明治29年に名称統一・上桂川/大堰川/保津川の呼び分け）、日吉ダム 35.14750,135.51694、渡月橋 35.012806,135.677722",
+ "rendered_segments": {
+  "鴨川": {
+   "start": [
+    35.10654,
+    135.72897
+   ],
+   "end": [
+    34.93109,
+    135.73575
+   ],
+   "lengthKm": 23.9,
+   "surfaceM": [
+    228.2,
+    9.5
+   ],
+   "widthKm": [
+    0.165,
+    0.22
+   ]
+  },
+  "大堰川": {
+   "start": [
+    35.14743,
+    135.51734
+   ],
+   "end": [
+    35.01281,
+    135.67829
+   ],
+   "lengthKm": 37.0,
+   "surfaceM": [
+    195.0,
+    38.9
+   ],
+   "widthKm": [
+    0.254,
+    0.3
+   ]
+  },
+  "桂川": {
+   "start": [
+    35.01281,
+    135.67829
+   ],
+   "end": [
+    34.89203,
+    135.68656
+   ],
+   "lengthKm": 18.6,
+   "surfaceM": [
+    38.9,
+    9.0
+   ],
+   "widthKm": [
+    0.3,
+    0.32
+   ]
+  },
+  "宇治川": {
+   "start": [
+    34.88622,
+    135.8593
+   ],
+   "end": [
+    34.88399,
+    135.68087
+   ],
+   "lengthKm": 23.1,
+   "surfaceM": [
+    75.0,
+    9.0
+   ],
+   "widthKm": [
+    0.326,
+    0.34
+   ]
+  },
+  "木津川": {
+   "start": [
+    34.75591,
+    136.0302
+   ],
+   "end": [
+    34.88399,
+    135.68087
+   ],
+   "lengthKm": 49.9,
+   "surfaceM": [
+    98.0,
+    9.0
+   ],
+   "widthKm": [
+    0.265,
+    0.34
+   ]
+  }
+ },
+ "ooi_katsura_split": {
+  "大堰川": "日吉ダム直下 → 渡月橋",
+  "桂川": "渡月橋 → 三川合流",
+  "上桂川（日吉ダムより上流）": "描画しない（scope 外）",
+  "double_label": false
+ },
+ "uji_seta": "宇治川は W05 で RIN=宇治川 の区間だけ（滋賀県境 34.88622,135.8593 → 三川合流）。瀬田川は描かない",
+ "yodo_change": {
+  "pointsBefore": 34,
+  "pointsAfter": 18,
+  "removedUpstreamPoints": 17,
+  "keptPointsUnchanged": true,
+  "newStart": [
+   34.88399,
+   135.68087
+  ],
+  "oldStart": [
+   35.00297,
+   135.88019
+  ],
+  "lengthKmBefore": 58.8,
+  "lengthKmAfter": 35.5
+ },
+ "geometry_valid": true,
+ "terrain_check": [
+  {
+   "id": "river-kamo",
+   "name": "鴨川",
+   "minSurfaceMinusTerrainM": 5.5,
+   "pointsTerrainAboveWater": 0
+  },
+  {
+   "id": "river-ooi-kameoka",
+   "name": "大堰川",
+   "minSurfaceMinusTerrainM": 1.6,
+   "pointsTerrainAboveWater": 0
+  },
+  {
+   "id": "river-katsura",
+   "name": "桂川",
+   "minSurfaceMinusTerrainM": 2.6,
+   "pointsTerrainAboveWater": 0
+  },
+  {
+   "id": "river-uji",
+   "name": "宇治川",
+   "minSurfaceMinusTerrainM": 4.3,
+   "pointsTerrainAboveWater": 0
+  },
+  {
+   "id": "river-kizu",
+   "name": "木津川",
+   "minSurfaceMinusTerrainM": 1.7,
+   "pointsTerrainAboveWater": 0
+  }
+ ],
+ "terrain_chunks_changed": [
+  {
+   "chunk": "h_20_5.bin",
+   "verticesChanged": 100,
+   "md5Before": "b6aab242e8bdfebdf6218c1b2288de51",
+   "md5After": "0e0aa77d8086a631fbd4a99bb3ad1029"
+  },
+  {
+   "chunk": "h_20_6.bin",
+   "verticesChanged": 269,
+   "md5Before": "b54311748d8c6c7f9baa54afdcfe0f8e",
+   "md5After": "d5cd3019bff31288dd82103be3e258ff"
+  },
+  {
+   "chunk": "h_21_6.bin",
+   "verticesChanged": 16,
+   "md5Before": "82be4660fd5602b0a98d741e8d8e51b9",
+   "md5After": "3f0d16356f0105d796a3f139e5a2a93d"
+  }
+ ],
+ "old_yodo_valley_restore": {
+  "vertices": 40,
+  "raisedMaxM": 290,
+  "raisedMeanM": 99.9,
+  "loweredVertices": 6
+ },
+ "label_overlaps_after": 0,
+ "river_label_overlaps_after": 0,
+ "river_labels_seen_per_view": {
+  "wide_day": [],
+  "wide_night": [],
+  "kyoto_day": [
+   "大堰川"
+  ],
+  "kyoto_night": [
+   "大堰川"
+  ],
+  "city_day": [
+   "鴨川",
+   "桂川",
+   "宇治川",
+   "木津川"
+  ],
+  "city_night": [
+   "鴨川",
+   "桂川",
+   "宇治川",
+   "木津川"
+  ],
+  "south_day": [
+   "鴨川",
+   "桂川",
+   "宇治川",
+   "木津川"
+  ],
+  "south_night": [
+   "鴨川",
+   "桂川",
+   "宇治川",
+   "木津川"
+  ],
+  "west_day": [
+   "大堰川",
+   "桂川",
+   "宇治川"
+  ],
+  "west_night": [
+   "大堰川",
+   "桂川",
+   "宇治川"
+  ],
+  "yamashina_day": [
+   "鴨川",
+   "桂川",
+   "宇治川",
+   "木津川"
+  ],
+  "yamashina_night": [
+   "鴨川",
+   "桂川",
+   "宇治川",
+   "木津川"
+  ],
+  "kyoto_morning": [
+   "大堰川"
+  ],
+  "kyoto_evening": [
+   "大堰川"
+  ]
+ },
+ "runtime_errors": 0,
+ "nan_count": 0,
+ "infinity_count": 0,
+ "test_total": 142,
+ "test_existing": 131,
+ "test_new": 11,
+ "test_failures": 0,
+ "performance_delta": {
+  "river_mesh_count": {
+   "before": 1,
+   "after": 1
+  },
+  "river_triangles": {
+   "before": 6230,
+   "after": 6746
+  },
+  "map_kyoto_day": {
+   "before": {
+    "frameMsMedian": 194.147,
+    "drawsRange": [
+     82,
+     82
+    ],
+    "trisRange": [
+     401898,
+     401898
+    ],
+    "staticSnapshot": "82:401898"
+   },
+   "after": {
+    "frameMsMedian": 190.507,
+    "drawsRange": [
+     82,
+     82
+    ],
+    "trisRange": [
+     402184,
+     402184
+    ],
+    "staticSnapshot": "82:402184"
+   },
+   "frameMsDeltaPct": -1.9
+  },
+  "map_tokyo_center_day": {
+   "before": {
+    "frameMsMedian": 242.633,
+    "drawsRange": [
+     79,
+     79
+    ],
+    "trisRange": [
+     452791,
+     452791
+    ],
+    "staticSnapshot": "78:452463"
+   },
+   "after": {
+    "frameMsMedian": 242.863,
+    "drawsRange": [
+     78,
+     78
+    ],
+    "trisRange": [
+     452979,
+     452979
+    ],
+    "staticSnapshot": "77:452775"
+   },
+   "frameMsDeltaPct": 0.1
+  },
+  "water_meshes": {
+   "before": {
+    "riverTris": 6230,
+    "riverCount": 26,
+    "waterMeshes": 2
+   },
+   "after": {
+    "riverTris": 6746,
+    "riverCount": 31,
+    "waterMeshes": 2
+   }
+  }
+ },
+ "tokyo_0km_regression": {
+  "start25": {
+   "dotGap": 10.9,
+   "notchGap": 7.7,
+   "text": "FOREST SCHOOL EXPRESS 0 km / 東京 START",
+   "pass": true
+  },
+  "start14": {
+   "dotGap": 11.7,
+   "notchGap": 3.6,
+   "text": "FOREST SCHOOL EXPRESS 0 km / 東京 START",
+   "pass": true
+  }
+ },
+ "journey_state_regression": {
+  "PRELAUNCH_READY": "PRELAUNCH_READY",
+  "TRAIN_JOURNEY": "TRAIN_JOURNEY",
+  "SHIP_JOURNEY": "SHIP_JOURNEY",
+  "JOURNEY_COMPLETE": "JOURNEY_COMPLETE",
+  "PRELAUNCH_EMPTY": "PRELAUNCH_EMPTY"
+ },
+ "ship_button": {
+  "d1325_hidden": true,
+  "d1326_visible": true
+ },
+ "sleep_visual_regression": {
+  "train_1300_room2_H": {
+   "sleeping": true,
+   "location": "Room2",
+   "roomLocked": false,
+   "on": true,
+   "eyesClosed": true,
+   "eyeMorphs": 2,
+   "zzzFlag": true,
+   "zzzDrawn": true,
+   "residentDrawn": true,
+   "zzzChildOfGroup": true,
+   "zzzDecorative": true
+  },
+  "mismatches": 0
+ },
+ "runtime_smoke": {
+  "map": "PASS",
+  "train": "PASS",
+  "ship": "PASS",
+  "map_after": "PASS"
+ },
+ "browser_title": "FOREST SCHOOL EXPRESS — Stage",
+ "production_code_changed": false,
+ "dht_route_unchanged": true
+}

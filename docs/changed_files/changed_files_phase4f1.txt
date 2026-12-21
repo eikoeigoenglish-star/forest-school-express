@@ -1,0 +1,31 @@
+Phase 4F-1 Journey State Control — changed files (baseline: dht-express-main.zip)
+
+added
+  js/journeystate.js
+  js/journeyresidents.js
+  js/interior/journeyinterior.js
+  tests/journeystate.test.mjs
+  tests/qa_phase4f1_browser.py
+  tools/build_phase4f1_validation.mjs
+  docs/phase4f1_validation.json
+  REPORT_PHASE4F1_JOURNEY_STATE.md
+  changed_files_phase4f1.txt
+
+modified
+  js/main.js
+  js/vehicles.js
+  js/ui.js
+  js/boarding.js
+  js/interior/train.js
+  js/interior/scenery.js
+  js/scheduledebug.js
+  css/style.css
+  README.md
+
+unchanged (md5 verified)
+  data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv
+  data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv
+  js/interior/data/residentschedule.js
+  js/residentschedule.js
+  js/interior/residentplacement.js
+  js/interior/roomaccess.js

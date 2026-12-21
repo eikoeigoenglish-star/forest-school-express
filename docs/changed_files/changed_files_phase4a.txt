@@ -1,0 +1,13 @@
+# Phase 4A: resident schedule location -> actual GLB placement / zone ownership (Phase 3 -> Phase 4A)
+A js/interior/residentplacement.js
+M js/interior/characters.js
+M js/interior/train.js
+M js/interior/ship.js
+M js/main.js
+M js/scheduledebug.js
+M css/style.css
+A tests/residentplacement.test.mjs
+A tests/qa_phase4a_browser.py
+A REPORT_PHASE4A.md
+A changed_files_phase4a.txt
+A qa/phase4a/ (screenshots, browser_qa_results.json, static_qa.json, unit_test_results.txt, phase3_regression/)

@@ -1,0 +1,5 @@
+{
+ "changed": ["js/interior/data/residentschedule.js", "audio/voice_manifest.json", "js/interior/residentplacement.js"],
+ "new": [],
+ "newDirs": []
+}

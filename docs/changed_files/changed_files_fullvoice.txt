@@ -1,0 +1,46 @@
+# Full Voice + Audio Settings UI（フルボイス・音声 / BGM 設定 UI）— baseline: Snapshot Mode（npm test 297）
+# production（既存ファイルの変更は 3 つ。どれも【Voice】の行の追加だけで、既存の行は 1 行も書き換えていない）
+M index.html
+M js/main.js
+M js/interior/train.js
+A css/audio.css
+A js/audio/audiosettings.js
+A js/audio/audiosystem.js
+A js/audio/bgm.js
+A js/audio/settingsui.js
+A js/audio/talkvoice.js
+A js/audio/voicecatalog.js
+A js/audio/voiceplayer.js
+A js/audio/webaudiobackend.js
+A audio/voice_manifest.json
+A audio/voice/*.mp3（99 本。添付の voice ZIP のバイト列そのまま）
+# tests
+A tests/fullvoice_manifest.test.mjs
+A tests/fullvoice_runtime.test.mjs
+A tests/fullvoice_scope.test.mjs
+A tests/fixtures/voice/revert.mjs
+A tests/fixtures/voice/fakes.mjs
+A tests/qa_fullvoice_browser.py
+A tests/qa_fullvoice_regression.py
+M tests/kyoto_rivers_phase4f4.test.mjs      （md5 の前に revertVoice を通す・新規 js/audio/* を除外。期待値は不変）
+M tests/lounge_extension_phaseA.test.mjs    （同上）
+M tests/seasonal_decor_phaseC.test.mjs      （同上）
+M tests/seasonal_slots_phaseB.test.mjs      （同上）
+M tests/seasonal_year_phaseD.test.mjs       （同上）
+M tests/smokepolish_phase4f7_1.test.mjs     （同上）
+M tests/snapshot_mode.test.mjs              （同上）
+# tools
+A tools/build_fullvoice_validation.mjs
+# docs
+M README.md
+A REPORT_PHASE_FULLVOICE.md
+A changed_files_fullvoice.txt
+A validation_fullvoice.json（node tools/build_fullvoice_validation.mjs の出力）
+A docs/voice/README.txt・voice_filename_mapping.csv・voice_schedule_usage.csv・missing_audio.csv（添付の voice ZIP の資料。参照用）
+# 追加修正（案内文・Snapshot Mode 中の歯車）
+M index.html（会話吹き出しの案内文 1 行）
+M css/audio.css（body.is-snapshot .audio-gear の 1 規則）
+M tests/fixtures/voice/revert.mjs（VOICE_REPLACEMENTS：案内文を baseline の文言へ戻す）
+A tests/fullvoice_fixes.test.mjs
+M tests/qa_fullvoice_browser.py（fix part）
+M REPORT_PHASE_FULLVOICE.md・changed_files_fullvoice.txt・validation_fullvoice.json・README.md

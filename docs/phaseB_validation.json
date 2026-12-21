@@ -1,0 +1,335 @@
+{
+ "phase": "B Seasonal Decoration Slots (Train / Ship) — definition only, no decorations",
+ "baseline": "Phase A production ZIP (forest-school-express-phaseA-lounge-extension.zip)",
+ "baseline_as_received": {
+  "tests": 241,
+  "pass": 239,
+  "fail": 2,
+  "failures": "monkey.glb / squirrel.glb md5（polished 版への差し替え。squirrel は monkey の行で止まっていたため未表示）"
+ },
+ "asset_hash_fix": {
+  "files_changed": [
+   "tests/residentmovement_phase4c.test.mjs",
+   "tests/mealprops_phase4f7.test.mjs"
+  ],
+  "monkey.glb": {
+   "old_expected": "f6f78abaef8540b4bdabf19d2901bc8d (= monkey_before.glb)",
+   "new_expected": "718031283449d9dee651d31ee87f0b99"
+  },
+  "squirrel.glb": {
+   "old_expected": "4aef79fadd5101d26e169c976d773b2c (= squirrel_before.glb)",
+   "new_expected": "2dc05c3246a0c98c9479aca62f5dae9a"
+  },
+  "models_aggregate_GLB_MD5": {
+   "old": "c3fb08b6b7b092014640191e5c06e780",
+   "new": "daa6d5ba26e639b17597c81e9509be8a",
+   "glb_count": 14
+  },
+  "assets_modified": false,
+  "assertions_removed_or_relaxed": false
+ },
+ "phaseB_baseline": {
+  "tests": 241,
+  "pass": 241,
+  "fail": 0,
+  "all_green": true
+ },
+ "final": {
+  "tests": 258,
+  "pass": 258,
+  "fail": 0,
+  "new_tests_file": "tests/seasonal_slots_phaseB.test.mjs",
+  "new_tests": 17
+ },
+ "slot_module": "js/interior/seasonalslots.js（three.js・DOM 非依存。SEASONAL_DECORATION_SLOTS / SEASONAL_SLOT_ENVELOPE / getSeasonalDecorationSlot / listSeasonalDecorationSlots / seasonalSlotBox / fitsSeasonalSlot / placeInSeasonalSlot）",
+ "decoration_convention": "装飾のローカル原点 = 足元の中心、正面 = ローカル +Z。object.position = slot.position、object.rotation.y = slot.rotationY。ローカル外接箱が |x|≤width/2・|z|≤depth/2・0≤y≤height なら安全",
+ "envelope": {
+  "width": 1.3,
+  "depth": 1.2,
+  "height": 2.1,
+  "unit": "m",
+  "note": "Train / Ship 共通。1 つの装飾が両方に入る"
+ },
+ "slots": {
+  "train": {
+   "id": "train-lounge",
+   "zone": "lounge",
+   "location": "Dining & Lounge",
+   "side": "starboard",
+   "position": {
+    "x": 13.3,
+    "y": 0,
+    "z": 0.95
+   },
+   "rotationY": 0,
+   "facing": "+Z（部屋の中・通路）",
+   "world_box": {
+    "x": [
+     12.65,
+     13.95
+    ],
+    "y": [
+     0,
+     2.1
+    ],
+    "z": [
+     0.35,
+     1.55
+    ]
+   },
+   "ceiling_clearance_m": ">= 0.25（側壁の上端 2.35・丸い天井）",
+   "derived_from": "右舷の 1 枚目（10.4–12.8）と 2 枚目（13.8–16.2）の窓の間の柱の中心（lounge.js LOUNGE_WINDOWS）・右舷の窓枠 / カーテン z ≤ 0.2 から離す",
+   "window_overlap_m": "窓 1・窓 2 の端 0.15 m ずつ（各窓の 6%）",
+   "distances_m": {
+    "hologram_image_edge": ">= 0.4（当たり判定から 1.48）",
+    "dining_table_and_first_chair": ">= 1.4",
+    "bookcase": "> 3",
+    "main_walking_route": ">= 0.5",
+    "residents_min": 2
+   }
+  },
+  "ship": {
+   "id": "ship-lounge",
+   "zone": "lounge",
+   "location": "Dining & Lounge",
+   "side": "port（船首側）",
+   "position": {
+    "x": 8.75,
+    "y": 0,
+    "z": 7.2
+   },
+   "rotationY": 3.141592653589793,
+   "facing": "-Z（部屋の中・通路）",
+   "world_box": {
+    "x": [
+     8.1,
+     9.4
+    ],
+    "y": [
+     0,
+     2.1
+    ],
+    "z": [
+     6.6,
+     7.8
+    ]
+   },
+   "ceiling_clearance_m": ">= 0.5（天井の梁の下面 2.64）",
+   "derived_from": "サービスカウンターの前面 x 7.38・アームチェアの背 x 10.25・左舷の窓台 z 7.98 / カーテン z 8.0（shipbuild.js buildShipLounge の当たり判定・メッシュ）",
+   "window_overlap_m": "左舷 1 枚目の窓 7.9–9.9 の前に 1.3 m（窓の幅の 65%。両端 0.2 m・0.5 m と上の 0.15 m は見える）。ほかの窓には掛からない",
+   "distances_m": {
+    "counter_front": 0.72,
+    "armchair_back": 0.85,
+    "window_sill": 0.18,
+    "main_walking_route": ">= 2.0",
+    "residents_min": 1.25
+   }
+  }
+ },
+ "no_decorations": {
+  "decoration_glb": 0,
+  "decoration_geometry": 0,
+  "placeholder": 0,
+  "date_logic": false,
+  "seasonal_theme": false,
+  "normal_view_empty": true
+ },
+ "debug_visualization": {
+  "where": "train.js showSeasonalSlots（ShipInterior も継承）",
+  "on_when": [
+   "?debug=1&seasonalSlots=1（乗車時）",
+   "DHT.debug.seasonalSlots(true)（?debug=1 のときだけ存在）"
+  ],
+  "off_by_default": true,
+  "contents": "半透明の箱・水色の枠・床の外形（黄）・正面の矢印・軸",
+  "browser_check": {
+   "train ?(none)": {
+    "box": false,
+    "debugApi": "undefined"
+   },
+   "train ?debug=1": {
+    "box": false,
+    "debugApi": "function"
+   },
+   "train toggle": {
+    "on": true,
+    "afterOn": true,
+    "off": false,
+    "afterOff": false,
+    "leftInScene": 0
+   },
+   "train ?seasonalSlots=1": {
+    "box": false,
+    "debugApi": "undefined"
+   },
+   "train ?debug=1&seasonalSlots=1": {
+    "box": true,
+    "debugApi": "function"
+   },
+   "ship ?(none)": {
+    "box": false,
+    "debugApi": "undefined"
+   },
+   "ship ?debug=1": {
+    "box": false,
+    "debugApi": "function"
+   },
+   "ship toggle": {
+    "on": true,
+    "afterOn": true,
+    "off": false,
+    "afterOff": false,
+    "leftInScene": 0
+   },
+   "ship ?seasonalSlots=1": {
+    "box": false,
+    "debugApi": "undefined"
+   },
+   "ship ?debug=1&seasonalSlots=1": {
+    "box": true,
+    "debugApi": "function"
+   }
+  }
+ },
+ "train_lighting_change": {
+  "changed": true,
+  "what": "延長区画の通路の上（x 13.3・z 2.15）に大テーブルと同じ吊りランプ（lounge.js pendant() の既存部品）を 1 つ追加。列車の PointLight 6 → 7（船は 6 のまま）",
+  "why": "点光源の照度の計算で延長区画の床が食卓まわりの約 6 割（0.42 vs 0.70）。既存の 6 灯のどれを回しても、カウンター上（3.27 → 0.94）・最後部の席（1.32 → 0.55）・ホログラムと本棚（0.82 → 0.15〜0.29）・食卓（約 -25%）のいずれかが暗くなるため 1 灯追加",
+  "screenshot_brightness_slot_area_phaseB_over_phaseA": {
+   "morning": 1.025,
+   "day": 1.039,
+   "evening": 1.064,
+   "night": 1.096
+  },
+  "night_not_brighter_than_day": true
+ },
+ "train_rib_change": {
+  "changed": true,
+  "what": "木のリブ：ピッチ 1.5 m のまま前後の余りを同じに（Phase A：前 0.75 / 後ろ 1.35 → Phase B：両端 1.05、10 本）。天井の埋め込み灯はリブとリブの真ん中（9 つ）。長さ 12.0 m なら v12 と同じ並びになる式"
+ },
+ "walking": {
+  "train_player_legs": "26/26",
+  "train_with_slot_blocked": "26/26",
+  "ship_player_legs": "22/22",
+  "ship_with_slot_blocked": "22/22",
+  "resident_routes": "列車は Corridor・船は Aft Observation Deck だけ（スロットから 3 m / 5 m 以上）"
+ },
+ "residents": {
+  "train_samples": 58,
+  "train_min_distance_m": 2,
+  "ship_samples": 58,
+  "ship_min_distance_m": 1.25
+ },
+ "runtime": {
+  "console_errors": 0,
+  "page_errors": 0,
+  "missing_resources": 0,
+  "nan": 0,
+  "infinity": 0
+ },
+ "performance": {
+  "renderer": "headless Chrome + SwiftShader（CPU 描画）。frame ms は絶対値に意味がなく揺れが大きい",
+  "train_lounge_section": {
+   "phaseA": {
+    "meshes": 29,
+    "tris": 67952
+   },
+   "phaseB": {
+    "meshes": 29,
+    "tris": 68954
+   }
+  },
+  "train_overview": {
+   "phaseA": {
+    "frames": 5,
+    "draws": 132,
+    "tris": 702694,
+    "frameMsMedian": 1192.6,
+    "lamps": 6,
+    "lampsOn": 6
+   },
+   "phaseB": {
+    "frames": 5,
+    "draws": 133,
+    "tris": 709643,
+    "frameMsMedian": 1336.9,
+    "lamps": 7,
+    "lampsOn": 7
+   },
+   "phaseB_debug_box": {
+    "frames": 5,
+    "draws": 138,
+    "tris": 709675,
+    "frameMsMedian": 1327,
+    "lamps": 7,
+    "lampsOn": 7
+   }
+  },
+  "ship_overview": {
+   "phaseA": {
+    "frames": 6,
+    "draws": 105,
+    "tris": 259899,
+    "frameMsMedian": 1038,
+    "lamps": 6,
+    "lampsOn": 6
+   },
+   "phaseB": {
+    "frames": 6,
+    "draws": 105,
+    "tris": 259899,
+    "frameMsMedian": 1039.2,
+    "lamps": 6,
+    "lampsOn": 6
+   },
+   "phaseB_debug_box": {
+    "frames": 6,
+    "draws": 110,
+    "tris": 259931,
+    "frameMsMedian": 1030.6,
+    "lamps": 6,
+    "lampsOn": 6
+   }
+  },
+  "train_frame_ab_10s": {
+   "phaseA_run0": {
+    "frames": 7,
+    "median": 1422.7,
+    "lamps": 6
+   },
+   "phaseA_run1": {
+    "frames": 8,
+    "median": 1289.1,
+    "lamps": 6
+   },
+   "phaseB_run0": {
+    "frames": 7,
+    "median": 1698.9,
+    "lamps": 7
+   },
+   "phaseB_run1": {
+    "frames": 8,
+    "median": 1293.7,
+    "lamps": 7
+   },
+   "phaseB_without7th_run0": {
+    "frames": 8,
+    "median": 1388.1,
+    "lamps": 6
+   },
+   "phaseB_without7th_run1": {
+    "frames": 9,
+    "median": 1225.9,
+    "lamps": 6
+   }
+  },
+  "summary": "列車 Lounge：メッシュ 29 → 29・三角形 67,952 → 68,954（+1,002、吊りランプ 1 つ）・draw calls 132 → 133。frame ms は 10 秒 × 2 回の A/B で Phase A 1,289 / Phase B 1,294 / Phase B から 7 つ目の灯を外して 1,226（2 回目）と、ノイズの範囲。船は draw calls・三角形とも同一。debug の箱は表示時だけ draw calls +5・三角形 +32"
+ },
+ "production_changed_files": [
+  "js/interior/seasonalslots.js (new)",
+  "js/interior/lounge.js",
+  "js/interior/train.js",
+  "js/main.js"
+ ],
+ "failures": []
+}

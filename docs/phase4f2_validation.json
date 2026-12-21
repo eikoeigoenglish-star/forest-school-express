@@ -1,0 +1,655 @@
+{
+ "phase": "4F-2 HUD / Branding Unification",
+ "generated_by": "tools/build_phase4f2_validation.mjs",
+ "dht_brand_text_present": false,
+ "dht_route_label_visible_elsewhere": true,
+ "journey_progress_theme": {
+  "theme": "dark",
+  "background": "rgba(12, 22, 36, 0.95)",
+  "backdrop_filter": "none"
+ },
+ "today_hud_theme": {
+  "theme": "dark",
+  "background": "var(--hud-dark-bg-strong)",
+  "number_text": "15"
+ },
+ "today_number_font": {
+  "css_hook": "\"Senobi Gothic\", \"せのびゴシック\", \"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", var(--font)",
+  "computed": "\"Senobi Gothic\", せのびゴシック, \"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Noto Sans JP\", \"Yu Gothic UI\", Meiryo, system-ui, sans-serif",
+  "senobi_gothic_available": false,
+  "status": "FONT ASSET REQUIRED (fallback in use)"
+ },
+ "today_number_scale": {
+  "expanded": {
+   "before_px": 34,
+   "after_px": 64,
+   "ratio": 1.88,
+   "km_px": 15,
+   "yesterday_px": 20,
+   "label_px": 10
+  },
+  "compact": {
+   "before_px": 21,
+   "after_px": 42,
+   "ratio": 2,
+   "km_px": 13
+  },
+  "method": "font-size / line-height / letter-spacing only (transform: none)"
+ },
+ "ship_hidden_at_1325": true,
+ "ship_visible_at_1326": true,
+ "journey_state_regression": {
+  "spec_urls": {
+   "day": "TRAIN_JOURNEY",
+   "day compact": "TRAIN_JOURNEY",
+   "evening": "TRAIN_JOURNEY",
+   "evening compact": "TRAIN_JOURNEY",
+   "night": "TRAIN_JOURNEY",
+   "night compact": "TRAIN_JOURNEY",
+   "morning": "TRAIN_JOURNEY",
+   "morning compact": "TRAIN_JOURNEY",
+   "boundary_train": "TRAIN_JOURNEY",
+   "boundary_train compact": "TRAIN_JOURNEY",
+   "boundary_ship": "SHIP_JOURNEY",
+   "boundary_ship compact": "SHIP_JOURNEY",
+   "completed": "JOURNEY_COMPLETE",
+   "completed compact": "JOURNEY_COMPLETE"
+  },
+  "prelaunch": {
+   "2026-12-25": {
+    "state": "PRELAUNCH_EMPTY",
+    "today": "0",
+    "shipDisplay": "none",
+    "visibleModes": [
+     "train",
+     "map",
+     "explore"
+    ]
+   },
+   "2026-12-26": {
+    "state": "PRELAUNCH_READY",
+    "today": "0",
+    "shipDisplay": "none",
+    "visibleModes": [
+     "train",
+     "map",
+     "explore"
+    ]
+   }
+  },
+  "phase4f1_browser_qa": {
+   "failures": 0,
+   "runtime_errors": 0,
+   "urls": 9
+  }
+ },
+ "digits": {
+  "digits 1": {
+   "shown": "1",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 26,
+   "panel_width_px": 332,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 15": {
+   "shown": "15",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 66,
+   "panel_width_px": 332,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 99": {
+   "shown": "99",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 80,
+   "panel_width_px": 332,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 100": {
+   "shown": "100",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 110,
+   "panel_width_px": 332,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 999": {
+   "shown": "999",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 120,
+   "panel_width_px": 332,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 1000": {
+   "shown": "1,000",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 171,
+   "panel_width_px": 332,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 1325": {
+   "shown": "1,325",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 163,
+   "panel_width_px": 332,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 1326": {
+   "shown": "1,326",
+   "state": "SHIP_JOURNEY",
+   "number_width_px": 163,
+   "panel_width_px": 332,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 2062": {
+   "shown": "2,062",
+   "state": "JOURNEY_COMPLETE",
+   "number_width_px": 178,
+   "panel_width_px": 332,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 1 compact": {
+   "shown": "1",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 26,
+   "panel_width_px": 143,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 15 compact": {
+   "shown": "15",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 51,
+   "panel_width_px": 169,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 99 compact": {
+   "shown": "99",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 51,
+   "panel_width_px": 169,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 100 compact": {
+   "shown": "100",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 77,
+   "panel_width_px": 194,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 999 compact": {
+   "shown": "999",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 77,
+   "panel_width_px": 194,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 1000 compact": {
+   "shown": "1,000",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 112,
+   "panel_width_px": 230,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 1325 compact": {
+   "shown": "1,325",
+   "state": "TRAIN_JOURNEY",
+   "number_width_px": 112,
+   "panel_width_px": 230,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 1326 compact": {
+   "shown": "1,326",
+   "state": "SHIP_JOURNEY",
+   "number_width_px": 112,
+   "panel_width_px": 230,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  },
+  "digits 2062 compact": {
+   "shown": "2,062",
+   "state": "JOURNEY_COMPLETE",
+   "number_width_px": 112,
+   "panel_width_px": 230,
+   "overflow": false,
+   "inside_panel": true,
+   "overlaps": []
+  }
+ },
+ "responsive": {
+  "1280x760 km15": {
+   "jp": {
+    "x": 455,
+    "y": 140.5,
+    "w": 332,
+    "h": 258.59375,
+    "r": 787,
+    "b": 399.09375
+   },
+   "today": {
+    "x": 676.84375,
+    "y": 187.5,
+    "w": 65.5,
+    "h": 77,
+    "r": 742.34375,
+    "b": 264.5
+   },
+   "todaySize": 64,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "1280x760 km1325": {
+   "jp": {
+    "x": 420.5,
+    "y": 142,
+    "w": 332,
+    "h": 258.59375,
+    "r": 752.5,
+    "b": 400.59375
+   },
+   "today": {
+    "x": 545.03125,
+    "y": 189,
+    "w": 162.8125,
+    "h": 77,
+    "r": 707.84375,
+    "b": 266
+   },
+   "todaySize": 64,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "1280x760 km15 compact": {
+   "jp": {
+    "x": 1099,
+    "y": 12,
+    "w": 168.609375,
+    "h": 55.890625,
+    "r": 1267.609375,
+    "b": 67.890625
+   },
+   "today": {
+    "x": 1143.203125,
+    "y": 19,
+    "w": 51.296875,
+    "h": 39.890625,
+    "r": 1194.5,
+    "b": 58.890625
+   },
+   "todaySize": 42,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "1280x760 km1325 compact": {
+   "jp": {
+    "x": 1038,
+    "y": 12,
+    "w": 229.6875,
+    "h": 55.890625,
+    "r": 1267.6875,
+    "b": 67.890625
+   },
+   "today": {
+    "x": 1082.203125,
+    "y": 19,
+    "w": 112.375,
+    "h": 39.890625,
+    "r": 1194.578125,
+    "b": 58.890625
+   },
+   "todaySize": 42,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "1024x700 km15": {
+   "jp": {
+    "x": 334,
+    "y": 103.5,
+    "w": 332,
+    "h": 258.59375,
+    "r": 666,
+    "b": 362.09375
+   },
+   "today": {
+    "x": 555.84375,
+    "y": 150.5,
+    "w": 65.5,
+    "h": 77,
+    "r": 621.34375,
+    "b": 227.5
+   },
+   "todaySize": 64,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "1024x700 km1325": {
+   "jp": {
+    "x": 315,
+    "y": 104,
+    "w": 332,
+    "h": 258.59375,
+    "r": 647,
+    "b": 362.59375
+   },
+   "today": {
+    "x": 439.53125,
+    "y": 151,
+    "w": 162.8125,
+    "h": 77,
+    "r": 602.34375,
+    "b": 228
+   },
+   "todaySize": 64,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "1024x700 km15 compact": {
+   "jp": {
+    "x": 843,
+    "y": 12,
+    "w": 168.609375,
+    "h": 55.890625,
+    "r": 1011.609375,
+    "b": 67.890625
+   },
+   "today": {
+    "x": 887.203125,
+    "y": 19,
+    "w": 51.296875,
+    "h": 39.890625,
+    "r": 938.5,
+    "b": 58.890625
+   },
+   "todaySize": 42,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "1024x700 km1325 compact": {
+   "jp": {
+    "x": 782,
+    "y": 12,
+    "w": 229.6875,
+    "h": 55.890625,
+    "r": 1011.6875,
+    "b": 67.890625
+   },
+   "today": {
+    "x": 826.203125,
+    "y": 19,
+    "w": 112.375,
+    "h": 39.890625,
+    "r": 938.578125,
+    "b": 58.890625
+   },
+   "todaySize": 42,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "820x1000 km15": {
+   "jp": {
+    "x": 200.5,
+    "y": 288.5,
+    "w": 332,
+    "h": 258.59375,
+    "r": 532.5,
+    "b": 547.09375
+   },
+   "today": {
+    "x": 422.34375,
+    "y": 335.5,
+    "w": 65.5,
+    "h": 77,
+    "r": 487.84375,
+    "b": 412.5
+   },
+   "todaySize": 64,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "820x1000 km1325": {
+   "jp": {
+    "x": 170,
+    "y": 290,
+    "w": 332,
+    "h": 258.59375,
+    "r": 502,
+    "b": 548.59375
+   },
+   "today": {
+    "x": 294.53125,
+    "y": 337,
+    "w": 162.8125,
+    "h": 77,
+    "r": 457.34375,
+    "b": 414
+   },
+   "todaySize": 64,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "820x1000 km15 compact": {
+   "jp": {
+    "x": 639,
+    "y": 12,
+    "w": 168.609375,
+    "h": 55.890625,
+    "r": 807.609375,
+    "b": 67.890625
+   },
+   "today": {
+    "x": 683.203125,
+    "y": 19,
+    "w": 51.296875,
+    "h": 39.890625,
+    "r": 734.5,
+    "b": 58.890625
+   },
+   "todaySize": 42,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "820x1000 km1325 compact": {
+   "jp": {
+    "x": 578,
+    "y": 12,
+    "w": 229.6875,
+    "h": 55.890625,
+    "r": 807.6875,
+    "b": 67.890625
+   },
+   "today": {
+    "x": 622.203125,
+    "y": 19,
+    "w": 112.375,
+    "h": 39.890625,
+    "r": 734.578125,
+    "b": 58.890625
+   },
+   "todaySize": 42,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "700x900 km15": {
+   "jp": {
+    "x": 176.5,
+    "y": 269.5,
+    "w": 276,
+    "h": 215.5,
+    "r": 452.5,
+    "b": 485
+   },
+   "today": {
+    "x": 369.25,
+    "y": 316.5,
+    "w": 49.125,
+    "h": 59,
+    "r": 418.375,
+    "b": 375.5
+   },
+   "todaySize": 48,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "700x900 km1325": {
+   "jp": {
+    "x": 148.5,
+    "y": 279.5,
+    "w": 276,
+    "h": 215.5,
+    "r": 424.5,
+    "b": 495
+   },
+   "today": {
+    "x": 268.265625,
+    "y": 326.5,
+    "w": 122.109375,
+    "h": 59,
+    "r": 390.375,
+    "b": 385.5
+   },
+   "todaySize": 48,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "700x900 km15 compact": {
+   "jp": {
+    "x": 529,
+    "y": 12,
+    "w": 158.828125,
+    "h": 48.296875,
+    "r": 687.828125,
+    "b": 60.296875
+   },
+   "today": {
+    "x": 573.203125,
+    "y": 19,
+    "w": 41.515625,
+    "h": 32.296875,
+    "r": 614.71875,
+    "b": 51.296875
+   },
+   "todaySize": 34,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  },
+  "700x900 km1325 compact": {
+   "jp": {
+    "x": 480,
+    "y": 12,
+    "w": 208.296875,
+    "h": 48.296875,
+    "r": 688.296875,
+    "b": 60.296875
+   },
+   "today": {
+    "x": 524.203125,
+    "y": 19,
+    "w": 90.984375,
+    "h": 32.296875,
+    "r": 615.1875,
+    "b": 51.296875
+   },
+   "todaySize": 34,
+   "overlaps": [],
+   "overlapsFoldsOpen": [],
+   "overflow": false
+  }
+ },
+ "timeModes": [
+  {
+   "timeMode": "morning",
+   "ok": true
+  },
+  {
+   "timeMode": "day",
+   "ok": true
+  },
+  {
+   "timeMode": "evening",
+   "ok": true
+  },
+  {
+   "timeMode": "night",
+   "ok": true
+  }
+ ],
+ "interior": {
+  "train room2": {
+   "theme": "light",
+   "zone": "Room 2",
+   "plate_radius": "16px",
+   "controls_bg": "rgba(12, 22, 36, 0.95)",
+   "controls_radius": "12px",
+   "dht_in_hud": false
+  },
+  "ship aft": {
+   "theme": "light",
+   "zone": "Aft Observation Deck",
+   "plate_radius": "16px",
+   "controls_bg": "rgba(12, 22, 36, 0.95)",
+   "controls_radius": "12px",
+   "dht_in_hud": false
+  },
+  "ship lounge": {
+   "theme": "light",
+   "zone": "Dining & Lounge",
+   "plate_radius": "16px",
+   "controls_bg": "rgba(12, 22, 36, 0.95)",
+   "controls_radius": "12px",
+   "dht_in_hud": false
+  }
+ },
+ "unit_tests": {
+  "pass": 107,
+  "total": 107
+ },
+ "runtime_errors": 0,
+ "qa_failures": 0,
+ "nan_present": false
+}

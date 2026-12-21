@@ -1,0 +1,984 @@
+{
+ "phase": "4C",
+ "result": "PASS",
+ "passed": 50,
+ "total": 50,
+ "conditions": [
+  {
+   "no": 1,
+   "condition": "baseline = dht-express-phase4b-schedule-revised.zip",
+   "pass": true,
+   "evidence": "zip md5 d1497971…"
+  },
+  {
+   "no": 2,
+   "condition": "4 REPORT を読み込む",
+   "pass": true,
+   "evidence": "WALK_TUNING A/Sy/M = REPORT 値、occupancy/pairs = REPORT_SCHEDULE_REVISION §10–12"
+  },
+  {
+   "no": 3,
+   "condition": "schedule を変更しない",
+   "pass": true,
+   "evidence": {
+    "data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv": true,
+    "data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv": true,
+    "js/interior/data/residentschedule.js": true,
+    "js/residentschedule.js": true,
+    "tools/build_resident_schedule.mjs": true
+   }
+  },
+  {
+   "no": 4,
+   "condition": "Lock を変更しない",
+   "pass": true,
+   "evidence": "roomaccess.js md5 同一・Lock 区間 unchanged（新テスト 22）"
+  },
+  {
+   "no": 5,
+   "condition": "Sy Walk 正式統合",
+   "pass": true,
+   "evidence": "models/characters/baby_tiger.glb md5 25ab47d7675dd5a1fd6a3ade5115e68d, runtime patrol"
+  },
+  {
+   "no": 6,
+   "condition": "A Walk 正式統合",
+   "pass": true,
+   "evidence": "models/characters/hachiware_cat.glb md5 c8cdc21faf0c9594c7649f93b1ba0224, runtime patrol"
+  },
+  {
+   "no": 7,
+   "condition": "M Walk 正式統合",
+   "pass": true,
+   "evidence": "models/characters/rabbit.glb md5 399b82b3c4b3ffa8786a90d3ddd64f3d, runtime patrol"
+  },
+  {
+   "no": 8,
+   "condition": "C Walk 有効化",
+   "pass": true,
+   "evidence": "train 11:30 / ship 10:30 patrol"
+  },
+  {
+   "no": 9,
+   "condition": "S Walk 維持",
+   "pass": true,
+   "evidence": "train 05:30/15:30, ship 15:30/16:30"
+  },
+  {
+   "no": 10,
+   "condition": "H Walk 有効化",
+   "pass": true,
+   "evidence": "train/ship 20:30 patrol"
+  },
+  {
+   "no": 11,
+   "condition": "Y Walk 維持",
+   "pass": true,
+   "evidence": "train/ship 08:30"
+  },
+  {
+   "no": 12,
+   "condition": "7 匹すべて歩行",
+   "pass": true,
+   "evidence": [
+    "A",
+    "C",
+    "H",
+    "M",
+    "S",
+    "Sy",
+    "Y"
+   ]
+  },
+  {
+   "no": 13,
+   "condition": "D は非 Walk",
+   "pass": true,
+   "evidence": {
+    "route": null,
+    "walkTuning": null,
+    "trainCorridorMinutes": 0,
+    "shipAftMinutes": 0
+   }
+  },
+  {
+   "no": 14,
+   "condition": "Train Corridor 同時最大 1",
+   "pass": true,
+   "evidence": "probe 11/11 = 1、1440 分 ≤ 1（新テスト 4）"
+  },
+  {
+   "no": 15,
+   "condition": "Train は 1 route",
+   "pass": true,
+   "evidence": "CORRIDOR"
+  },
+  {
+   "no": 16,
+   "condition": "Ship Aft 同時最大 2",
+   "pass": true,
+   "evidence": "1440 分 ≤ 2（新テスト 7）"
+  },
+  {
+   "no": 17,
+   "condition": "Ship は PORT / STARBOARD の 2 route",
+   "pass": true,
+   "evidence": {
+    "A": "PORT",
+    "S": "PORT",
+    "C": "PORT",
+    "Sy": "PORT",
+    "M": "STARBOARD",
+    "Y": "STARBOARD",
+    "H": "STARBOARD"
+   }
+  },
+  {
+   "no": 18,
+   "condition": "Port / Starboard 完全非交差",
+   "pass": true,
+   "evidence": {
+    "minDistance": 2.74,
+    "crossing": 0
+   }
+  },
+  {
+   "no": 19,
+   "condition": "A+M collision = 0",
+   "pass": true,
+   "evidence": {
+    "routes": [
+     "PORT",
+     "STARBOARD"
+    ],
+    "bodyRadius": {
+     "A": 0.396,
+     "M": 0.275
+    },
+    "sumOfRadii": 0.671,
+    "safetyMargin": 0.3,
+    "requiredRouteSeparation": 0.971,
+    "routeSeparation": 2.74,
+    "factor": 2.822,
+    "runtimeMinBodyGap": 2.311,
+    "runtimeMinCenterDist": 2.777,
+    "probes": [
+     "0530",
+     "0630"
+    ]
+   }
+  },
+  {
+   "no": 20,
+   "condition": "S+M collision = 0",
+   "pass": true,
+   "evidence": {
+    "routes": [
+     "PORT",
+     "STARBOARD"
+    ],
+    "bodyRadius": {
+     "S": 0.366,
+     "M": 0.275
+    },
+    "sumOfRadii": 0.641,
+    "safetyMargin": 0.3,
+    "requiredRouteSeparation": 0.941,
+    "routeSeparation": 2.74,
+    "factor": 2.912,
+    "runtimeMinBodyGap": 2.36,
+    "runtimeMinCenterDist": 2.853,
+    "probes": [
+     "1630"
+    ]
+   }
+  },
+  {
+   "no": 21,
+   "condition": "turning point collision = 0",
+   "pass": true,
+   "evidence": {
+    "ship_0530": {
+     "gap": 2.344,
+     "centerDist": 2.785
+    },
+    "ship_0630": {
+     "gap": 2.358,
+     "centerDist": 2.777
+    },
+    "ship_1630": {
+     "gap": 2.36,
+     "centerDist": 2.853
+    }
+   }
+  },
+  {
+   "no": 22,
+   "condition": "C tuning を実測",
+   "pass": true,
+   "evidence": {
+    "timeScale": 1.2,
+    "stance": 0.1686,
+    "speed": 0.202
+   }
+  },
+  {
+   "no": 23,
+   "condition": "H tuning を実測",
+   "pass": true,
+   "evidence": {
+    "timeScale": 1.2,
+    "stance": 0.1008,
+    "speed": 0.121
+   }
+  },
+  {
+   "no": 24,
+   "condition": "S/Y tuning regression なし",
+   "pass": true,
+   "evidence": "Phase 4B と同一"
+  },
+  {
+   "no": 25,
+   "condition": "A/Sy/M 既知 tuning を反映",
+   "pass": true,
+   "evidence": {
+    "A": {
+     "timeScale": 1.2,
+     "stance": 0.131,
+     "speed": 0.157
+    },
+    "Sy": {
+     "timeScale": 1.2,
+     "stance": 0.156,
+     "speed": 0.187
+    },
+    "M": {
+     "timeScale": 1.2,
+     "stance": 0.0863,
+     "speed": 0.104
+    }
+   }
+  },
+  {
+   "no": 26,
+   "condition": "missing movement config = 0",
+   "pass": true,
+   "evidence": "part 0 + 新テスト 3"
+  },
+  {
+   "no": 27,
+   "condition": "wall collision = 0",
+   "pass": true,
+   "evidence": 0
+  },
+  {
+   "no": 28,
+   "condition": "railing collision = 0",
+   "pass": true,
+   "evidence": 0
+  },
+  {
+   "no": 29,
+   "condition": "floor fall = 0",
+   "pass": true,
+   "evidence": 0
+  },
+  {
+   "no": 30,
+   "condition": "route teleport = 0",
+   "pass": true,
+   "evidence": 0
+  },
+  {
+   "no": 31,
+   "condition": "resident overlap = 0",
+   "pass": true,
+   "evidence": 0
+  },
+  {
+   "no": 32,
+   "condition": "animation error = 0",
+   "pass": true,
+   "evidence": "page / console error 0"
+  },
+  {
+   "no": 33,
+   "condition": "NaN = 0",
+   "pass": true,
+   "evidence": 0
+  },
+  {
+   "no": 34,
+   "condition": "schedule transition 正常",
+   "pass": true,
+   "evidence": {
+    "train": [
+     [
+      "0559",
+      "0600",
+      [
+       "A"
+      ]
+     ],
+     [
+      "0659",
+      "0700",
+      [
+       "Y"
+      ]
+     ],
+     [
+      "0959",
+      "1000",
+      [
+       "M"
+      ]
+     ],
+     [
+      "1059",
+      "1100",
+      [
+       "C"
+      ]
+     ],
+     [
+      "1559",
+      "1600",
+      [
+       "M"
+      ]
+     ],
+     [
+      "1659",
+      "1700",
+      [
+       "A"
+      ]
+     ],
+     [
+      "1759",
+      "1800",
+      []
+     ],
+     [
+      "1959",
+      "2000",
+      [
+       "H"
+      ]
+     ],
+     [
+      "2059",
+      "2100",
+      []
+     ],
+     [
+      "2159",
+      "2200",
+      [
+       "Sy"
+      ]
+     ]
+    ],
+    "ship": [
+     [
+      "0559",
+      "0600",
+      [
+       "A",
+       "M"
+      ]
+     ],
+     [
+      "0659",
+      "0700",
+      [
+       "Y"
+      ]
+     ],
+     [
+      "0959",
+      "1000",
+      [
+       "C"
+      ]
+     ],
+     [
+      "1059",
+      "1100",
+      []
+     ],
+     [
+      "1559",
+      "1600",
+      [
+       "M",
+       "S"
+      ]
+     ],
+     [
+      "1659",
+      "1700",
+      [
+       "A"
+      ]
+     ],
+     [
+      "1759",
+      "1800",
+      []
+     ],
+     [
+      "1959",
+      "2000",
+      [
+       "H"
+      ]
+     ],
+     [
+      "2059",
+      "2100",
+      []
+     ],
+     [
+      "2159",
+      "2200",
+      [
+       "Sy"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "no": 35,
+   "condition": "debug.setTime 正常",
+   "pass": true,
+   "evidence": "jumps 22 / mismatches 0"
+  },
+  {
+   "no": 36,
+   "condition": "vehicle switch 正常",
+   "pass": true,
+   "evidence": [
+    [
+     "train",
+     [
+      "rabbit:CORRIDOR"
+     ]
+    ],
+    [
+     "ship",
+     [
+      "rabbit:STARBOARD",
+      "squirrel:PORT"
+     ]
+    ],
+    [
+     "train",
+     [
+      "rabbit:CORRIDOR"
+     ]
+    ],
+    [
+     "ship",
+     [
+      "rabbit:STARBOARD",
+      "squirrel:PORT"
+     ]
+    ]
+   ]
+  },
+  {
+   "no": 37,
+   "condition": "hidden-zone pause / resume 正常",
+   "pass": true,
+   "evidence": {
+    "train": {
+     "walkers": [
+      "squirrel"
+     ],
+     "hidden": true,
+     "updatedWhileCulled": 0,
+     "movementFrozen": true,
+     "animationFrozen": true,
+     "resumed": true
+    },
+    "ship": {
+     "walkers": [
+      "squirrel",
+      "rabbit"
+     ],
+     "hidden": true,
+     "updatedWhileCulled": 0,
+     "movementFrozen": true,
+     "animationFrozen": true,
+     "resumed": true
+    }
+   }
+  },
+  {
+   "no": 38,
+   "condition": "collider 追従正常",
+   "pass": true,
+   "evidence": "anchor = seat = group（全 step）、walker は collider を持たない設計"
+  },
+  {
+   "no": 39,
+   "condition": "dialogue regression なし",
+   "pass": true,
+   "evidence": "14/14 match"
+  },
+  {
+   "no": 40,
+   "condition": "Lock regression = 0",
+   "pass": true,
+   "evidence": "qa_phase3_browser mismatches 0"
+  },
+  {
+   "no": 41,
+   "condition": "Door regression = 0",
+   "pass": true,
+   "evidence": "qa_phase3_browser parts 1,2,4,5"
+  },
+  {
+   "no": 42,
+   "condition": "Warp regression = 0",
+   "pass": true,
+   "evidence": "qa_phase3_browser parts 1,2,4,5"
+  },
+  {
+   "no": 43,
+   "condition": "placement regression = 0",
+   "pass": true,
+   "evidence": {
+    "phase4c": [
+     "ship 0800 moves 3 vs moved ['cat', 'dog', 'rabbit', 'tiger']",
+     "ship 1600 moves 2 vs moved ['duck', 'rabbit', 'squirrel']",
+     "ship pony not on aft: ['lounge', 14.15, 2, True]"
+    ],
+    "baseline_part2": [
+     "ship 0800 moves 3 vs moved ['cat', 'dog', 'rabbit', 'tiger']",
+     "ship 1600 moves 2 vs moved ['duck', 'rabbit', 'squirrel']",
+     "ship pony not on aft: ['lounge', 14.15, 2, True]"
+    ],
+    "newInPhase4C": []
+   }
+  },
+  {
+   "no": 44,
+   "condition": "schedule regression = 0",
+   "pass": true,
+   "evidence": "25,920 resident-minute PASS"
+  },
+  {
+   "no": 45,
+   "condition": "existing tests PASS",
+   "pass": true,
+   "evidence": {
+    "residentschedule": {
+     "tests": 17,
+     "pass": 17,
+     "fail": 0
+    },
+    "residentplacement": {
+     "tests": 10,
+     "pass": 10,
+     "fail": 0
+    },
+    "residentmovement": {
+     "tests": 9,
+     "pass": 9,
+     "fail": 0
+    },
+    "roomaccess": {
+     "tests": 9,
+     "pass": 9,
+     "fail": 0
+    },
+    "scheduleclock": {
+     "tests": 10,
+     "pass": 10,
+     "fail": 0
+    }
+   }
+  },
+  {
+   "no": 46,
+   "condition": "new tests PASS",
+   "pass": true,
+   "evidence": {
+    "node": {
+     "tests": 22,
+     "pass": 22,
+     "fail": 0
+    },
+    "browserMismatches": 0
+   }
+  },
+  {
+   "no": 47,
+   "condition": "重大 performance regression なし",
+   "pass": true,
+   "evidence": "REPORT §36"
+  },
+  {
+   "no": 48,
+   "condition": "入力 8 ファイルを変更しない",
+   "pass": true,
+   "evidence": {
+    "009a13ed-hachiware_cat_walk.glb": "c8cdc21faf0c9594c7649f93b1ba0224",
+    "3d737cea-REPORT_A_WALK_RETARGET.md": "0f46aad4283a1bbd3c1192376593a5e1",
+    "52eb3e72-REPORT_SCHEDULE_REVISION.md": "3d176c661830e085a7cfb061611d76aa",
+    "5e58bb01-REPORT_M_WALK_RETARGET.md": "7499d0cfe2ead24eba6cae15315d8d4f",
+    "87aa5079-baby_tiger_walk.glb": "25ab47d7675dd5a1fd6a3ade5115e68d",
+    "abe6a5ea-rabbit_walk.glb": "399b82b3c4b3ffa8786a90d3ddd64f3d",
+    "dht-express-phase4b-schedule-revised.zip": "d149797143765444f21ab70d37b058cd",
+    "eda87428-REPORT_SY_WALK_RETARGET.md": "c6f7d85e12727f813573a29032fbca37"
+   }
+  },
+  {
+   "no": 49,
+   "condition": "完成 ZIP",
+   "pass": true,
+   "evidence": "dht-express-phase4c-seven-walkers.zip"
+  },
+  {
+   "no": 50,
+   "condition": "REPORT",
+   "pass": true,
+   "evidence": "REPORT_PHASE4C_SEVEN_WALKERS.md"
+  }
+ ],
+ "unchangedFiles": {
+  "data/residents/dht_express_resident_schedule_train_with_dynamic_lock.tsv": true,
+  "data/residents/dht_express_resident_schedule_ship_with_dynamic_lock.tsv": true,
+  "js/interior/data/residentschedule.js": true,
+  "js/residentschedule.js": true,
+  "tools/build_resident_schedule.mjs": true,
+  "js/interior/roomaccess.js": true,
+  "js/interior/residentplacement.js": true,
+  "js/interior/characters.js": true,
+  "models/characters/dog.glb": true,
+  "models/characters/squirrel.glb": true,
+  "models/characters/monkey.glb": true,
+  "models/characters/duck.glb": true,
+  "models/characters/kouma.glb": true,
+  "models/characters/rin.glb": true
+ },
+ "inputs": {
+  "009a13ed-hachiware_cat_walk.glb": "c8cdc21faf0c9594c7649f93b1ba0224",
+  "3d737cea-REPORT_A_WALK_RETARGET.md": "0f46aad4283a1bbd3c1192376593a5e1",
+  "52eb3e72-REPORT_SCHEDULE_REVISION.md": "3d176c661830e085a7cfb061611d76aa",
+  "5e58bb01-REPORT_M_WALK_RETARGET.md": "7499d0cfe2ead24eba6cae15315d8d4f",
+  "87aa5079-baby_tiger_walk.glb": "25ab47d7675dd5a1fd6a3ade5115e68d",
+  "abe6a5ea-rabbit_walk.glb": "399b82b3c4b3ffa8786a90d3ddd64f3d",
+  "dht-express-phase4b-schedule-revised.zip": "d149797143765444f21ab70d37b058cd",
+  "eda87428-REPORT_SY_WALK_RETARGET.md": "c6f7d85e12727f813573a29032fbca37"
+ },
+ "summary": {
+  "walkingResidents": [
+   "A",
+   "C",
+   "H",
+   "M",
+   "S",
+   "Sy",
+   "Y"
+  ],
+  "nonWalking": [
+   "D"
+  ],
+  "trainRoutes": [
+   "CORRIDOR"
+  ],
+  "shipRoutes": [
+   "PORT",
+   "STARBOARD"
+  ],
+  "probes": 21,
+  "simIssues": 0,
+  "browserMismatches": 0,
+  "pageErrors": 0,
+  "pairs": {
+   "A+M": {
+    "routes": [
+     "PORT",
+     "STARBOARD"
+    ],
+    "bodyRadius": {
+     "A": 0.396,
+     "M": 0.275
+    },
+    "sumOfRadii": 0.671,
+    "safetyMargin": 0.3,
+    "requiredRouteSeparation": 0.971,
+    "routeSeparation": 2.74,
+    "factor": 2.822,
+    "runtimeMinBodyGap": 2.311,
+    "runtimeMinCenterDist": 2.777,
+    "probes": [
+     "0530",
+     "0630"
+    ]
+   },
+   "S+M": {
+    "routes": [
+     "PORT",
+     "STARBOARD"
+    ],
+    "bodyRadius": {
+     "S": 0.366,
+     "M": 0.275
+    },
+    "sumOfRadii": 0.641,
+    "safetyMargin": 0.3,
+    "requiredRouteSeparation": 0.941,
+    "routeSeparation": 2.74,
+    "factor": 2.912,
+    "runtimeMinBodyGap": 2.36,
+    "runtimeMinCenterDist": 2.853,
+    "probes": [
+     "1630"
+    ]
+   }
+  },
+  "nodeTests": {
+   "residentschedule": {
+    "tests": 17,
+    "pass": 17,
+    "fail": 0
+   },
+   "residentplacement": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0
+   },
+   "residentmovement": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+   },
+   "roomaccess": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+   },
+   "scheduleclock": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0
+   },
+   "residentmovement_phase4c": {
+    "tests": 22,
+    "pass": 22,
+    "fail": 0
+   }
+  },
+  "perf": {
+   "phase4b_baseline": {
+    "train_0530": {
+     "fps": 1.66,
+     "draws": 68,
+     "tris": 336802,
+     "activeMixers": 1,
+     "walkers": [
+      "squirrel"
+     ],
+     "movementUpdateMsAvgFrame": 0.0182,
+     "movementUpdateMsUnit": 0.00205,
+     "perWalkerMs": 0.00205,
+     "tickResidentsMs": 0.016
+    },
+    "train_1030": {
+     "fps": 1.64,
+     "draws": 68,
+     "tris": 334274,
+     "activeMixers": 1,
+     "walkers": [],
+     "movementUpdateMsAvgFrame": 0,
+     "movementUpdateMsUnit": 0,
+     "perWalkerMs": null,
+     "tickResidentsMs": 0.009
+    },
+    "train_1130": {
+     "fps": 1.66,
+     "draws": 68,
+     "tris": 323744,
+     "activeMixers": 1,
+     "walkers": [],
+     "movementUpdateMsAvgFrame": 0,
+     "movementUpdateMsUnit": 0,
+     "perWalkerMs": null,
+     "tickResidentsMs": 0.012
+    },
+    "train_2030": {
+     "fps": 1.67,
+     "draws": 68,
+     "tris": 311689,
+     "activeMixers": 1,
+     "walkers": [],
+     "movementUpdateMsAvgFrame": 0,
+     "movementUpdateMsUnit": 0,
+     "perWalkerMs": null,
+     "tickResidentsMs": 0.019
+    },
+    "ship_0530": {
+     "fps": 3.29,
+     "draws": 51,
+     "tris": 227361,
+     "activeMixers": 2,
+     "walkers": [],
+     "movementUpdateMsAvgFrame": 0,
+     "movementUpdateMsUnit": 0,
+     "perWalkerMs": null,
+     "tickResidentsMs": 0.0225
+    },
+    "ship_1630": {
+     "fps": 3.28,
+     "draws": 32,
+     "tris": 155302,
+     "activeMixers": 2,
+     "walkers": [
+      "squirrel"
+     ],
+     "movementUpdateMsAvgFrame": 0.035,
+     "movementUpdateMsUnit": 0.00205,
+     "perWalkerMs": 0.00205,
+     "tickResidentsMs": 0.019
+    },
+    "ship_1030": {
+     "fps": 3.22,
+     "draws": 33,
+     "tris": 222148,
+     "activeMixers": 2,
+     "walkers": [],
+     "movementUpdateMsAvgFrame": 0,
+     "movementUpdateMsUnit": 0,
+     "perWalkerMs": null,
+     "tickResidentsMs": 0.012
+    },
+    "ship_2030": {
+     "fps": 3.53,
+     "draws": 29,
+     "tris": 61235,
+     "activeMixers": 1,
+     "walkers": [],
+     "movementUpdateMsAvgFrame": 0,
+     "movementUpdateMsUnit": 5e-05,
+     "perWalkerMs": null,
+     "tickResidentsMs": 0.011
+    }
+   },
+   "phase4c": {
+    "train_0530": {
+     "fps": 1.66,
+     "draws": 69,
+     "tris": 337829,
+     "activeMixers": 1,
+     "walkers": [
+      "squirrel"
+     ],
+     "movementUpdateMsAvgFrame": 0.05,
+     "movementUpdateMsUnit": 0.00295,
+     "perWalkerMs": 0.00295,
+     "tickResidentsMs": 0.0225
+    },
+    "train_1030": {
+     "fps": 1.62,
+     "draws": 69,
+     "tris": 334980,
+     "activeMixers": 1,
+     "walkers": [
+      "rabbit"
+     ],
+     "movementUpdateMsAvgFrame": 0.06,
+     "movementUpdateMsUnit": 0.00205,
+     "perWalkerMs": 0.00205,
+     "tickResidentsMs": 0.0125
+    },
+    "train_1130": {
+     "fps": 1.7,
+     "draws": 68,
+     "tris": 323744,
+     "activeMixers": 1,
+     "walkers": [
+      "monkey"
+     ],
+     "movementUpdateMsAvgFrame": 0,
+     "movementUpdateMsUnit": 0.0019,
+     "perWalkerMs": 0.0019,
+     "tickResidentsMs": 0.019
+    },
+    "train_2030": {
+     "fps": 1.73,
+     "draws": 68,
+     "tris": 311689,
+     "activeMixers": 1,
+     "walkers": [
+      "duck"
+     ],
+     "movementUpdateMsAvgFrame": 0.0273,
+     "movementUpdateMsUnit": 0.0017,
+     "perWalkerMs": 0.0017,
+     "tickResidentsMs": 0.013
+    },
+    "ship_0530": {
+     "fps": 3.32,
+     "draws": 51,
+     "tris": 227361,
+     "activeMixers": 2,
+     "walkers": [
+      "rabbit",
+      "cat"
+     ],
+     "movementUpdateMsAvgFrame": 0.215,
+     "movementUpdateMsUnit": 0.00375,
+     "perWalkerMs": 0.00187,
+     "tickResidentsMs": 0.022
+    },
+    "ship_1630": {
+     "fps": 3.34,
+     "draws": 32,
+     "tris": 155302,
+     "activeMixers": 2,
+     "walkers": [
+      "rabbit",
+      "squirrel"
+     ],
+     "movementUpdateMsAvgFrame": 0.0381,
+     "movementUpdateMsUnit": 0.0047,
+     "perWalkerMs": 0.00235,
+     "tickResidentsMs": 0.017
+    },
+    "ship_1030": {
+     "fps": 3.22,
+     "draws": 33,
+     "tris": 222148,
+     "activeMixers": 2,
+     "walkers": [
+      "monkey"
+     ],
+     "movementUpdateMsAvgFrame": 0.035,
+     "movementUpdateMsUnit": 0.002,
+     "perWalkerMs": 0.002,
+     "tickResidentsMs": 0.022
+    },
+    "ship_2030": {
+     "fps": 3.47,
+     "draws": 29,
+     "tris": 61235,
+     "activeMixers": 1,
+     "walkers": [
+      "duck"
+     ],
+     "movementUpdateMsAvgFrame": 0.0286,
+     "movementUpdateMsUnit": 0.0017,
+     "perWalkerMs": 0.0017,
+     "tickResidentsMs": 0.027
+    }
+   }
+  }
+ }
+}

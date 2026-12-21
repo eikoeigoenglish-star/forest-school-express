@@ -1,0 +1,37 @@
+# UATFix3（10:15–10:30 Room1 のしりとり・Sy の夜の Dining & Lounge）— 基準 e7aeb19（UATFix2）
+## 変更（production）
+audio/voice_manifest.json
+data/residents/dht_express_resident_schedule_train_v5.tsv
+data/residents/dht_express_resident_schedule_ship_v5.tsv
+data/voice_v5/schedule_rows.json
+data/voice_v5/uat_patch.json
+data/voice_v5/voice_mapping.csv
+js/interior/data/residentschedule.js
+js/interior/residentplacement.js
+## 変更（tools・tests）
+tools/v5_uat_patch.py
+tools/build_v5_schedule.py
+tools/build_v5_voice.py
+tools/build_v5_fixtures.mjs
+tests/fixtures/uatfix2/revert.mjs
+tests/fullvoice_manifest.test.mjs
+tests/residentschedule.test.mjs
+tests/residentmovement_phase4c.test.mjs
+tests/uatfix_phase.test.mjs
+tests/uatfix2_phase.test.mjs
+## 新規
+audio/voice/v5/Rin/Rin_1015_u408.mp3
+audio/voice/v5/C/C_1015_u409.mp3
+audio/voice/v5/S/S_1015_u099.mp3
+tools/build_uatfix3_revert.py
+tests/uatfix3_phase.test.mjs
+tests/qa_uatfix3_browser.py
+tests/fixtures/uatfix3/files.json
+tests/fixtures/uatfix3/replacements.json
+tests/fixtures/uatfix3/revert.mjs
+tests/fixtures/uatfix3/lock_intervals_uatfix3.csv
+tests/fixtures/uatfix3/movement_occupancy_uatfix3.csv
+REPORT_PHASE_UATFIX3.md
+changed_files_uatfix3.txt
+## 削除
+（なし。S の旧音声 S_1015_r099 は残して使わない）
