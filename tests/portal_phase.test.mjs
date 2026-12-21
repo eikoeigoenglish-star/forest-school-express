@@ -424,15 +424,16 @@ test('Promotion Video：最後まで再生してもプレイヤーは閉じな�
 /* 16〜24. 旅人ラジオ                                                      */
 /* ---------------------------------------------------------------------- */
 test('旅人ラジオ：config（RADIO_EPISODES）の第1回「築地」が一覧に出る（再生できる）。M4A は添付の「旅人ラジオ第1回.m4a」とバイト単位で同じ', () => {
-  assert.equal(RADIO_EPISODES.length, 1);
+  assert.equal(RADIO_EPISODES.length, 3); // 【Radio3】+ 第2回・第3回（旧：1）
   const ep = RADIO_EPISODES[0];
   assert.deepEqual(Object.keys(ep).sort(), ['audioSrc', 'description', 'enabled', 'episodeNumber', 'id', 'publishedAt', 'subtitle', 'thumbnail', 'title', 'unlockCondition'].sort());
   assert.deepEqual([ep.id, ep.episodeNumber, ep.title, ep.subtitle, ep.audioSrc, ep.enabled], ['episode-001', 1, '旅人ラジオ 第1回', '築地', './media/radio/episode-001-tsukiji.m4a', true]);
   const list = radioList();
-  assert.deepEqual(list.map((e) => [e.label, e.title, e.subtitle, e.state]), [['第1回', '旅人ラジオ 第1回', '築地', 'playable']]);
+  // 【Radio3】2026-12-22：第2回「皇居」・第3回「浅草・スカイツリー」を追加（旧：[['第1回', '旅人ラジオ 第1回', '築地', 'playable']] の 1 件）
+  assert.deepEqual(list.map((e) => [e.label, e.title, e.subtitle, e.state]), [['第1回', '旅人ラジオ 第1回', '築地', 'playable'], ['第2回', '旅人ラジオ 第2回', '皇居', 'playable'], ['第3回', '旅人ラジオ 第3回', '浅草・スカイツリー', 'playable']]);
   const f = 'media/radio/episode-001-tsukiji.m4a';
-  assert.equal(statSync(root + f).size, 11079560);
-  assert.equal(sha256(f), '5e8f9ca71686a8cacd27c2b151b03ec672a7f198ac79613a4a900b8dbc2be1be');
+  assert.equal(statSync(root + f).size, 4847126); // 【Radio3】第1回を再収録版に差し替え（旧：11079560）
+  assert.equal(sha256(f), '7d08a5d1889e5f0bd3ef8af7739b8305d917ec8a8eec6e1f2320285b9c75ae06'); // 【Radio3】（旧：5e8f9ca71686a8cacd27c2b151b03ec672a7f198ac79613a4a900b8dbc2be1be）
   assert.equal(readFileSync(root + f).toString('ascii', 4, 8), 'ftyp');
   assert.doesNotMatch(html, /築地|episode-001/, '番組を HTML に書かない');
 });
@@ -440,7 +441,7 @@ test('旅人ラジオ：config（RADIO_EPISODES）の第1回「築地」が一�
 test('旅人ラジオ：config に 1 件足すだけで番組が増える（第○回の順）。enabled false・音源なし・公開日前・unlockCondition 未達は COMING SOON', () => {
   const now = new Date(2027, 0, 5);
   const add = [
-    ...RADIO_EPISODES,
+    ...RADIO_EPISODES.slice(0, 1), // 【Radio3】本物の第2回・第3回を足したので、架空の回と重ならないよう第1回だけを土台にする（旧：...RADIO_EPISODES）
     { id: 'episode-003', episodeNumber: 3, title: '旅人ラジオ 第3回', subtitle: '京都', description: '', audioSrc: './media/radio/x3.m4a', thumbnail: null, enabled: true, unlockCondition: { type: 'date', from: '2027-02-01' }, publishedAt: null },
     { id: 'episode-002', episodeNumber: 2, title: '旅人ラジオ 第2回', subtitle: '横浜', description: '説明', audioSrc: './media/radio/x2.m4a', thumbnail: './media/radio/x2.jpg', enabled: true, unlockCondition: null, publishedAt: '2027-01-01' },
     { id: 'episode-004', episodeNumber: 4, title: '旅人ラジオ 第4回', subtitle: '未定', description: '', audioSrc: null, thumbnail: null, enabled: true, unlockCondition: null, publishedAt: null },
@@ -629,4 +630,31 @@ test('Scope：変更した既存ファイルは 9 つ（Portal の差分を戻�
   }
   assert.equal(sha256('audio/bgm/map.mp3').slice(0, 8), 'ad7777ef');
   assert.equal(sha256('audio/bgm/interior.mp3').slice(0, 8), '24f0e5fe');
+});
+
+test('【Radio3】旅人ラジオ：第1回〜第3回（2026-12-22）。添付のファイルのまま（sha256・サイズ）・M4A（AAC）・表示名は指定のまま（第2回は「皇居」）・id は重複しない', () => {
+  const W = [
+    ['episode-001', 1, '築地', 'media/radio/episode-001-tsukiji.m4a', 4847126, '7d08a5d1889e5f0bd3ef8af7739b8305d917ec8a8eec6e1f2320285b9c75ae06'],
+    ['episode-002', 2, '皇居', 'media/radio/episode-002-imperial-house.m4a', 5747925, 'ad7d429d24eff44002c9400cfb255e8c62a15d346c002d3575ad9010f46ca695'],
+    ['episode-003', 3, '浅草・スカイツリー', 'media/radio/episode-003-asakusa.m4a', 5458878, 'ce225aa117a1298f3920f16e9fb496037daab32758aa0fac499dfddd8094b989'],
+  ];
+  assert.deepEqual(RADIO_EPISODES.map((e) => [e.id, e.episodeNumber, e.subtitle, e.audioSrc.replace(/^\.\//, '')]), W.map(([id, n, sub, f]) => [id, n, sub, f]));
+  assert.equal(new Set(RADIO_EPISODES.map((e) => e.id)).size, 3);
+  for (const [, n, , f, size, h] of W) {
+    assert.equal(statSync(root + f).size, size, f);
+    assert.equal(sha256(f), h, f);
+    const b = readFileSync(root + f);
+    assert.equal(b.toString('ascii', 4, 12), 'ftypM4A ', f);
+    const ep = RADIO_EPISODES.find((e) => e.episodeNumber === n);
+    assert.equal(ep.title, `旅人ラジオ 第${n}回`);
+    assert.equal(ep.description, '', '説明文は音声を聴いて確かめていないので空のまま');
+    assert.equal(ep.enabled, true);
+    assert.equal(ep.unlockCondition, null);
+  }
+  assert.ok(!RADIO_EPISODES.some((e) => /皇室/.test(JSON.stringify(e))), '「皇室」にしない');
+  // 一覧の順は第1回 → 第3回。メニューの案内は最新の回
+  assert.deepEqual(radioList(RADIO_EPISODES, new Date(2026, 11, 22)).map((e) => e.id), ['episode-001', 'episode-002', 'episode-003']);
+  // 旅人ラジオは再生位置・再生済みを保存しない（開くたびに 0 秒・音量 100% から）。差し替えで古い再生位置が残ることはない
+  assert.match(portalJs, /this\.\$audio\.volume = 1;\n {4}this\.\$audio\.muted = false;\n {4}this\.\$vol\.value = '100';\n {4}this\.\$seek\.value = '0';/);
+  assert.doesNotMatch(read('js/portal/mediasession.js') + portalJs, /localStorage[^\n]*(radio|episode|currentTime)/i);
 });
