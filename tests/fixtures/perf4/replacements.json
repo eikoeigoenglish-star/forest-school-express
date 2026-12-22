@@ -1,0 +1,22 @@
+[
+{
+"file": "js/main.js",
+"now": "const canvas = document.getElementById('scene');\nconst perf = parsePerfParams(location.search); // 【Perf3】付けなければ既定値【Perf4】（aa なし・pr 1.25・idle 3 秒・車内 fps 45。旧：aa あり・pr 1.5・idle 10 秒・fps 60）\n",
+"base": "const canvas = document.getElementById('scene');\nconst perf = parsePerfParams(location.search); // 【Perf3】付けなければ既定値（aa あり・pr 1.5・idle 10 秒・fps 60）\n"
+},
+{
+"file": "js/main.js",
+"now": "  canvas,\n  antialias: perf.aa, // 【Perf3】?aa=0 で切る（旧：true）【Perf4】既定は切る。?aa=1 で入れる\n  powerPreference: 'high-performance',",
+"base": "  canvas,\n  antialias: perf.aa, // 【Perf3】?aa=0 で切る（旧：true）\n  powerPreference: 'high-performance',"
+},
+{
+"file": "js/perfparams.js",
+"now": " *\n *   aa=1 / aa=0 … 縁を滑らかにする処理（antialias）を入れる / 切る（既定：切る）\n *   pr=1.5    … 描画解像度の上限（devicePixelRatio に対する上限。既定：1.25。0.75〜2 の範囲）\n *   idle=10   … 操作がないまま何秒で 30 回 / 秒に落とすか（既定：3 秒。1〜60 の範囲）\n *   fps=60    … 車内（列車・船・Room 1）で 1 秒に描く回数の上限（既定：45。20〜60 の範囲）。MAP は変えない\n *\n * 付けないとき・範囲外・数字でないときは既定値。\n * 【Perf4】2026-12-22：iMac で比べて、⑤（aa=0・pr=1.25・idle=3・fps=45）でファンのうなりが 0 になったので、これを既定にした\n *   （旧の既定：aa あり・pr 1.5・idle 10 秒・fps 60。URL で aa=1&pr=1.5&idle=10&fps=60 とすると旧と同じ）\n */\nexport const PERF_DEFAULTS = Object.freeze({ aa: false, pr: 1.25, idleMs: 3000, roomFps: 45 }); // 【Perf4】旧：{ aa: true, pr: 1.5, idleMs: 10000, roomFps: 60 }\n",
+"base": " *\n *   aa=0      … 縁を滑らかにする処理（antialias）を切る（既定：入れる）\n *   pr=1.25   … 描画解像度の上限（devicePixelRatio に対する上限。既定：1.5。0.75〜2 の範囲）\n *   idle=3    … 操作がないまま何秒で 30 回 / 秒に落とすか（既定：10 秒。1〜60 の範囲）\n *   fps=45    … 車内（列車・船・Room 1）で 1 秒に描く回数の上限（既定：60。20〜60 の範囲）。MAP は変えない\n *\n * 付けないとき・範囲外・数字でないときは既定値（今までと同じ動き）。\n */\nexport const PERF_DEFAULTS = Object.freeze({ aa: true, pr: 1.5, idleMs: 10000, roomFps: 60 });\n"
+},
+{
+"file": "js/perfparams.js",
+"now": "  return {\n    aa: q.get('aa') === '1' ? true : q.get('aa') === '0' ? false : PERF_DEFAULTS.aa, // 【Perf4】旧：q.get('aa') !== '0'\n    pr: pr ?? PERF_DEFAULTS.pr,",
+"base": "  return {\n    aa: q.get('aa') !== '0',\n    pr: pr ?? PERF_DEFAULTS.pr,"
+}
+]

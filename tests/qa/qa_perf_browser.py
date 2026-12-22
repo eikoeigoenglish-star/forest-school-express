@@ -3,9 +3,9 @@ Usage: python3 -I tests/qa/qa_perf_browser.py <url> <out_dir> vp=pc|sp [tag=afte
   共通部分は tests/qa/qa_demure_browser.py の先頭（async def run の前まで）を読み込んで使う。
   ・住人のテクスチャの最大の大きさ（PC 2048 px・SP 1024 px）と、GPU に載るテクスチャの推定量（幅 × 高さ × 4 byte × ミップ 4/3）
   ・描画の回数：操作がないと 30 回 / 秒・操作で 60 回 / 秒（framePacer.target）
-  ・描画解像度の上限（devicePixelRatio 2 の画面で 1.5）
+  ・描画解像度の上限（devicePixelRatio 2 の画面で 1.25。【Perf4】旧 1.5）
   ・【Perf2】車内の素材はすべて通常の深度・MAP の素材は対数の深度のまま
-  ・【Perf3】params=1 で &aa=0&pr=1.25&idle=3&fps=45 を付けて、それぞれ効くこと（付けないときは既定値）
+  ・【Perf4】既定（aa なし・pr 1.25・idle 3 秒・車内 45 回）。params=1 で &aa=1&pr=1.5&idle=10&fps=60（旧の既定）に戻せること
   ・リンさんの近くの見た目（スクリーンショット）・runtime error / 404 = 0
   旧版（変更前）にも同じスクリプトを当てて比べる（tag=before。framePacer がない版では fps の確認を飛ばす）
 """
@@ -15,7 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, 'qa_demure_browser.py'), encoding='utf-8').read()
 exec(compile(_src[:_src.index('async def run(browser, kind):')], 'qa_demure_browser.py', 'exec'))
 TAG = OPT.get('tag', 'after')
-PARAMS = OPT.get('params') == '1'  # 【Perf3】&aa=0&pr=1.25&idle=3&fps=45 を付けて確かめる
+PARAMS = OPT.get('params') == '1'  # 【Perf4】&aa=1&pr=1.5&idle=10&fps=60（旧の既定）を付けて、URL で戻せることを確かめる（旧【Perf3】：&aa=0&pr=1.25&idle=3&fps=45）
+# 【Perf4】既定は⑤（aa なし・pr 1.25・idle 3 秒・車内 45 回）。params=1 は旧の既定
+EXP = dict(aa=True, pr=1.5, idle=10, fps=60) if PARAMS else dict(aa=False, pr=1.25, idle=3, fps=45)
 DATE = OPT.get('date', '2026-12-25')
 PATH = f'{OUT}/perf_qa_results_{TAG}{"_params" if PARAMS else ""}_{VP}.json'
 R = {'checks': [], 'failures': [], 'runtime': {}, 'data': {}, 'meta': {'base': BASE, 'vp': VP, 'tag': TAG, 'date': DATE, 'started': time.strftime('%Y-%m-%dT%H:%M:%S')}}
@@ -52,17 +54,17 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=CHROME, args=ARGS)
         P = Page(browser, 'perf')
-        await P.open(f'?date={DATE}&debug=1' + ('&aa=0&pr=1.25&idle=3&fps=45' if PARAMS else ''))
+        await P.open(f'?date={DATE}&debug=1' + ('&aa=1&pr=1.5&idle=10&fps=60' if PARAMS else ''))
         pr = await P.ev("DHT.renderer.getPixelRatio()")
         R['data']['mapPixelRatio'] = pr
         aa = await P.ev("DHT.renderer.getContext().getContextAttributes().antialias")
         R['data']['antialias'] = aa
         if TAG == 'after':
-            want = 1.25 if PARAMS else 1.5
-            expect('map', abs(pr - want) < 1e-6, f'描画解像度の上限：devicePixelRatio 2 の画面で {want}（既定 1.5・旧 1.75。【Perf3】?pr=1.25）', pr)
-            expect('map', aa is (not PARAMS), f'【Perf3】antialias は {"切る（?aa=0）" if PARAMS else "入れる（既定）"}', aa)
+            want = EXP['pr']
+            expect('map', abs(pr - want) < 1e-6, f'描画解像度の上限：devicePixelRatio 2 の画面で {want}（【Perf4】既定 1.25。旧 1.5・1.75）', pr)
+            expect('map', aa is EXP['aa'], f'【Perf4】antialias は {"入れる（?aa=1）" if PARAMS else "切る（既定）"}', aa)
             mp0 = await P.ev(PACER)
-            expect('pacer', mp0 and mp0['idleMs'] == (3000 if PARAMS else 10000) and mp0['roomFps'] == (45 if PARAMS else 60) and mp0['inRoom'] is False, f'【Perf3】framePacer の設定（idle {3 if PARAMS else 10} 秒・車内 {45 if PARAMS else 60} 回）', mp0)
+            expect('pacer', mp0 and mp0['idleMs'] == EXP['idle'] * 1000 and mp0['roomFps'] == EXP['fps'] and mp0['inRoom'] is False, f'【Perf3】framePacer の設定（idle {EXP["idle"]} 秒・車内 {EXP["fps"]} 回）', mp0)
         await P.board('train')
         await P.at('1200', 2000)
         ids = await P.ev("Object.keys(DHT.interior.characters || {})")
@@ -94,14 +96,14 @@ async def main():
             await P.pg.mouse.move(400, 400) if VP == 'pc' else await P.pg.touchscreen.tap(195, 300)
             await P.pg.wait_for_timeout(300)
             a = await P.ev(PACER)
-            expect('pacer', a and a['target'] == (45 if PARAMS else 60) and a['inRoom'] is True, f'操作の直後は {45 if PARAMS else 60} 回 / 秒（車内）', a)
-            await P.pg.wait_for_timeout(4000 if PARAMS else 11000)
+            expect('pacer', a and a['target'] == EXP['fps'] and a['inRoom'] is True, f'操作の直後は {EXP["fps"]} 回 / 秒（車内）', a)
+            await P.pg.wait_for_timeout(EXP['idle'] * 1000 + 1000)
             b = await P.ev(PACER)
-            expect('pacer', b and b['target'] == 30, f'操作がないまま {3 if PARAMS else 10} 秒たつと 30 回 / 秒', b)
+            expect('pacer', b and b['target'] == 30, f'操作がないまま {EXP["idle"]} 秒たつと 30 回 / 秒', b)
             await P.pg.keyboard.press('KeyW') if VP == 'pc' else await P.pg.touchscreen.tap(195, 300)
             await P.pg.wait_for_timeout(300)
             c = await P.ev(PACER)
-            expect('pacer', c and c['target'] == (45 if PARAMS else 60), f'キー / タップで {45 if PARAMS else 60} 回 / 秒に戻る', c)
+            expect('pacer', c and c['target'] == EXP['fps'], f'キー / タップで {EXP["fps"]} 回 / 秒に戻る', c)
         await P.ev("DHT.boarding.leave()")
         await P.pg.wait_for_timeout(3000)
         back = await P.ev("DHT.renderer.getPixelRatio()")

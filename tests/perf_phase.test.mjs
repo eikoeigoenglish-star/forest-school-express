@@ -116,11 +116,15 @@ test('【Perf2】列車・船（train.js）と Room 1（room1.js）は描く直�
 
 test('【Perf3】URL で負荷を試す：aa=0・pr=・idle=・fps=（付けない・範囲外は既定値＝今までと同じ）', async () => {
   const { parsePerfParams, PERF_DEFAULTS } = await import('../js/perfparams.js');
-  assert.deepEqual(PERF_DEFAULTS, { aa: true, pr: 1.5, idleMs: 10000, roomFps: 60 });
-  assert.deepEqual(parsePerfParams(''), { aa: true, pr: 1.5, idleMs: 10000, roomFps: 60 });
+  // 【Perf4】既定を⑤に（旧：{ aa: true, pr: 1.5, idleMs: 10000, roomFps: 60 }）
+  assert.deepEqual(PERF_DEFAULTS, { aa: false, pr: 1.25, idleMs: 3000, roomFps: 45 });
+  assert.deepEqual(parsePerfParams(''), { aa: false, pr: 1.25, idleMs: 3000, roomFps: 45 });
   assert.deepEqual(parsePerfParams('?date=2026-12-25&aa=0&pr=1.25&idle=3&fps=45'), { aa: false, pr: 1.25, idleMs: 3000, roomFps: 45 });
-  assert.deepEqual(parsePerfParams('?aa=1&pr=9&idle=x&fps=5'), { aa: true, pr: 1.5, idleMs: 10000, roomFps: 60 });
-  assert.deepEqual(parsePerfParams('?pr=0.75&idle=60&fps=20'), { aa: true, pr: 0.75, idleMs: 60000, roomFps: 20 });
+  assert.deepEqual(parsePerfParams('?aa=1&pr=9&idle=x&fps=5'), { aa: true, pr: 1.25, idleMs: 3000, roomFps: 45 }); // 【Perf4】範囲外は新しい既定（旧：pr 1.5・idle 10000・fps 60）
+  assert.deepEqual(parsePerfParams('?pr=0.75&idle=60&fps=20'), { aa: false, pr: 0.75, idleMs: 60000, roomFps: 20 }); // 【Perf4】aa は既定の false（旧：true）
+  // 【Perf4】旧の既定に戻す URL
+  assert.deepEqual(parsePerfParams('?aa=1&pr=1.5&idle=10&fps=60'), { aa: true, pr: 1.5, idleMs: 10000, roomFps: 60 });
+  assert.equal(parsePerfParams('?aa=yes').aa, false, 'aa は 1 / 0 だけ');
   const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
   assert.match(main, /antialias: perf\.aa,/);
   assert.match(main, /const perf = parsePerfParams\(location\.search\);/);

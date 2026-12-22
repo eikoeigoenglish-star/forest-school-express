@@ -91,11 +91,11 @@ import { framePacer } from './framepacer.js'; // 【Perf】描画は最大 60 �
 import { parsePerfParams } from './perfparams.js'; // 【Perf3】?aa=0・?pr=・?idle=・?fps= で負荷を試す
 
 const canvas = document.getElementById('scene');
-const perf = parsePerfParams(location.search); // 【Perf3】付けなければ既定値（aa あり・pr 1.5・idle 10 秒・fps 60）
+const perf = parsePerfParams(location.search); // 【Perf3】付けなければ既定値【Perf4】（aa なし・pr 1.25・idle 3 秒・車内 fps 45。旧：aa あり・pr 1.5・idle 10 秒・fps 60）
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: perf.aa, // 【Perf3】?aa=0 で切る（旧：true）
+  antialias: perf.aa, // 【Perf3】?aa=0 で切る（旧：true）【Perf4】既定は切る。?aa=1 で入れる
   powerPreference: 'high-performance',
   logarithmicDepthBuffer: true, // 地表 10m 〜 地平線 数千km を1つのカメラで扱うため
   stencil: true, // v5: ルートの発光帯を 1 ピクセル 1 回だけ描く（細かい線分の重なりで白飛びしないように）
