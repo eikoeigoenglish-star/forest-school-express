@@ -5,6 +5,7 @@ Usage: python3 -I tests/qa/qa_perf_browser.py <url> <out_dir> vp=pc|sp [tag=afte
   ・描画の回数：操作がないと 30 回 / 秒・操作で 60 回 / 秒（framePacer.target）
   ・描画解像度の上限（devicePixelRatio 2 の画面で 1.5）
   ・【Perf2】車内の素材はすべて通常の深度・MAP の素材は対数の深度のまま
+  ・【Perf3】params=1 で &aa=0&pr=1.25&idle=3&fps=45 を付けて、それぞれ効くこと（付けないときは既定値）
   ・リンさんの近くの見た目（スクリーンショット）・runtime error / 404 = 0
   旧版（変更前）にも同じスクリプトを当てて比べる（tag=before。framePacer がない版では fps の確認を飛ばす）
 """
@@ -14,8 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, 'qa_demure_browser.py'), encoding='utf-8').read()
 exec(compile(_src[:_src.index('async def run(browser, kind):')], 'qa_demure_browser.py', 'exec'))
 TAG = OPT.get('tag', 'after')
+PARAMS = OPT.get('params') == '1'  # 【Perf3】&aa=0&pr=1.25&idle=3&fps=45 を付けて確かめる
 DATE = OPT.get('date', '2026-12-25')
-PATH = f'{OUT}/perf_qa_results_{TAG}_{VP}.json'
+PATH = f'{OUT}/perf_qa_results_{TAG}{"_params" if PARAMS else ""}_{VP}.json'
 R = {'checks': [], 'failures': [], 'runtime': {}, 'data': {}, 'meta': {'base': BASE, 'vp': VP, 'tag': TAG, 'date': DATE, 'started': time.strftime('%Y-%m-%dT%H:%M:%S')}}
 def save(): json.dump(R, open(PATH, 'w'), ensure_ascii=False, indent=1)
 def expect(tag, cond, msg, data=None):
@@ -44,17 +46,23 @@ LINDEPTH = """(() => { const R = DHT.renderer, I = DHT.interior; const bad = [],
 MAPDEPTH = """(() => { const R = DHT.renderer; const seen = new Set(); let n = 0, lin = 0;
   DHT.scene.traverseVisible((o) => { for (const m of [o.material].flat()) { if (!m || seen.has(m)) continue; seen.add(m); const pr = R.properties.get(m).currentProgram; if (!pr) continue; n++; if ((pr.cacheKey || '').includes('fse-linear-depth') || m.userData.linearDepth) lin++; } });
   return { n, lin }; })()"""
-PACER = "import('./js/framepacer.js').then((m) => ({ target: m.framePacer.target, idleMs: m.IDLE_MS })).catch(() => null)"
+PACER = "import('./js/framepacer.js').then((m) => ({ target: m.framePacer.target, idleMs: m.framePacer.idleMs, roomFps: m.framePacer.roomFps, inRoom: m.framePacer.inRoom })).catch(() => null)"
 
 async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=CHROME, args=ARGS)
         P = Page(browser, 'perf')
-        await P.open(f'?date={DATE}&debug=1')
+        await P.open(f'?date={DATE}&debug=1' + ('&aa=0&pr=1.25&idle=3&fps=45' if PARAMS else ''))
         pr = await P.ev("DHT.renderer.getPixelRatio()")
         R['data']['mapPixelRatio'] = pr
+        aa = await P.ev("DHT.renderer.getContext().getContextAttributes().antialias")
+        R['data']['antialias'] = aa
         if TAG == 'after':
-            expect('map', abs(pr - (1.5 if VP == 'pc' else 1.5)) < 1e-6, f'描画解像度の上限：devicePixelRatio 2 の画面で 1.5（旧 1.75）', pr)
+            want = 1.25 if PARAMS else 1.5
+            expect('map', abs(pr - want) < 1e-6, f'描画解像度の上限：devicePixelRatio 2 の画面で {want}（既定 1.5・旧 1.75。【Perf3】?pr=1.25）', pr)
+            expect('map', aa is (not PARAMS), f'【Perf3】antialias は {"切る（?aa=0）" if PARAMS else "入れる（既定）"}', aa)
+            mp0 = await P.ev(PACER)
+            expect('pacer', mp0 and mp0['idleMs'] == (3000 if PARAMS else 10000) and mp0['roomFps'] == (45 if PARAMS else 60) and mp0['inRoom'] is False, f'【Perf3】framePacer の設定（idle {3 if PARAMS else 10} 秒・車内 {45 if PARAMS else 60} 回）', mp0)
         await P.board('train')
         await P.at('1200', 2000)
         ids = await P.ev("Object.keys(DHT.interior.characters || {})")
@@ -86,14 +94,14 @@ async def main():
             await P.pg.mouse.move(400, 400) if VP == 'pc' else await P.pg.touchscreen.tap(195, 300)
             await P.pg.wait_for_timeout(300)
             a = await P.ev(PACER)
-            expect('pacer', a and a['target'] == 60, '操作の直後は 60 回 / 秒', a)
-            await P.pg.wait_for_timeout(11000)
+            expect('pacer', a and a['target'] == (45 if PARAMS else 60) and a['inRoom'] is True, f'操作の直後は {45 if PARAMS else 60} 回 / 秒（車内）', a)
+            await P.pg.wait_for_timeout(4000 if PARAMS else 11000)
             b = await P.ev(PACER)
-            expect('pacer', b and b['target'] == 30, '操作がないまま 10 秒たつと 30 回 / 秒', b)
+            expect('pacer', b and b['target'] == 30, f'操作がないまま {3 if PARAMS else 10} 秒たつと 30 回 / 秒', b)
             await P.pg.keyboard.press('KeyW') if VP == 'pc' else await P.pg.touchscreen.tap(195, 300)
             await P.pg.wait_for_timeout(300)
             c = await P.ev(PACER)
-            expect('pacer', c and c['target'] == 60, 'キー / タップで 60 回 / 秒に戻る', c)
+            expect('pacer', c and c['target'] == (45 if PARAMS else 60), f'キー / タップで {45 if PARAMS else 60} 回 / 秒に戻る', c)
         await P.ev("DHT.boarding.leave()")
         await P.pg.wait_for_timeout(3000)
         back = await P.ev("DHT.renderer.getPixelRatio()")
@@ -103,6 +111,10 @@ async def main():
             mp = await P.ev(MAPDEPTH)
             R['data']['mapDepth'] = mp
             expect('map', mp['n'] > 0 and mp['lin'] == 0, '【Perf2】MAP の素材は対数の深度のまま（車内の印が付いていない）', mp)
+            await P.pg.mouse.move(500, 500) if VP == 'pc' else await P.pg.touchscreen.tap(195, 500)
+            await P.pg.wait_for_timeout(300)
+            m2 = await P.ev(PACER)
+            expect('pacer', m2 and m2['target'] == 60 and m2['inRoom'] is False, '【Perf3】MAP では 60 回 / 秒（?fps= は車内だけ）', m2)
         await P.ev("(() => { const d = document.getElementById('schedule-debug'); if (d) d.style.visibility = 'hidden'; })()")
         await P.pg.screenshot(path=f'{OUT}/perf-{TAG}-{VP}_map.png', timeout=180000)
         await P.runtime('all')

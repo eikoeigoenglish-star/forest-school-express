@@ -88,17 +88,19 @@ import { initDialogueCollection, getDialogueCollection } from './collection/dial
 import { TimeControl } from './timecontrol.js'; // 【Collection】TIME SETTINGS
 import { BGM_SOURCES } from './audio/bgm.js'; // 【Voice】【BGM】BGM の音源（MAP / Train・Ship）
 import { framePacer } from './framepacer.js'; // 【Perf】描画は最大 60 回 / 秒・操作がなければ 30 回 / 秒
+import { parsePerfParams } from './perfparams.js'; // 【Perf3】?aa=0・?pr=・?idle=・?fps= で負荷を試す
 
 const canvas = document.getElementById('scene');
+const perf = parsePerfParams(location.search); // 【Perf3】付けなければ既定値（aa あり・pr 1.5・idle 10 秒・fps 60）
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: true,
+  antialias: perf.aa, // 【Perf3】?aa=0 で切る（旧：true）
   powerPreference: 'high-performance',
   logarithmicDepthBuffer: true, // 地表 10m 〜 地平線 数千km を1つのカメラで扱うため
   stencil: true, // v5: ルートの発光帯を 1 ピクセル 1 回だけ描く（細かい線分の重なりで白飛びしないように）
 });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // 【Perf】描画解像度の上限（旧：1.75。Retina の PC で描く画素数が約 3/4 に）
+renderer.setPixelRatio(Math.min(devicePixelRatio, perf.pr)); // 【Perf】描画解像度の上限（旧：1.75。Retina の PC で描く画素数が約 3/4 に）【Perf3】?pr= で変えられる（既定 1.5）
 renderer.setSize(innerWidth, innerHeight, false);
 
 const scene = new THREE.Scene();
@@ -701,8 +703,9 @@ async function start() {
 
   const timer = new THREE.Timer();
   timer.connect(document);
-  framePacer.connect(window);
+  framePacer.configure(perf).connect(window); // 【Perf3】?idle=・?fps=
   renderer.setAnimationLoop(() => {
+    framePacer.inRoom = boarding.inRoom; // 【Perf3】車内だけ ?fps= の上限
     if (!framePacer.shouldRender()) return; // 【Perf】描かないフレームは時計も進めない（次に描くときにまとめて進む）
     timer.update();
     const rawDt = timer.getDelta();

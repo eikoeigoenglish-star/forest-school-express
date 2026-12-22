@@ -940,12 +940,13 @@ export class TrainInterior {
     const now = performance.now();
     if (now < r.settleUntil) return; // 乗車直後・モデル読み込み直後のひっかかりは数えない
     // 【Perf】操作がなく 30 回 / 秒に抑えているあいだ・切り替え直後の 1.5 秒は、遅い端末と見なさない（解像度を下げない）
-    if (framePacer.target < ACTIVE_FPS || now - framePacer.changedAt < 1500) {
+    if (framePacer.idle || now - framePacer.changedAt < 1500) { // 【Perf3】旧：framePacer.target < ACTIVE_FPS（?fps= で上限を下げても自動解像度は働く）
       r.low = r.high = 0;
       return;
     }
-    r.low = fps < 45 ? r.low + 1 : 0;
-    r.high = fps >= 58 ? r.high + 1 : 0;
+    const tgt = Math.min(ACTIVE_FPS, framePacer.target); // 【Perf3】上限が 60 のときは従来どおり 45 / 58
+    r.low = fps < tgt * 0.75 ? r.low + 1 : 0; // 【Perf3】旧：fps < 45
+    r.high = fps >= tgt - 2 ? r.high + 1 : 0; // 【Perf3】旧：fps >= 58
     if (r.low >= 4 && r.level < RES_LEVELS.length - 1) {
       // 上げた直後にまた落ちた → しばらく上げない（行ったり来たりを防ぐ）
       if (now - r.raisedAt < 12000) r.lockUntil = now + 90000;

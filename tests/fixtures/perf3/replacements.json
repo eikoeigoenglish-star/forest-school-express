@@ -1,0 +1,52 @@
+[
+{
+"file": "js/framepacer.js",
+"now": " * main.js の setAnimationLoop の先頭で shouldRender(now) を呼び、false ならそのフレームは何もしない。\n * 【Perf3】?idle=（30 回に落とすまでの秒数）・?fps=（車内の上限）で試せる（js/perfparams.js）。付けなければ今までと同じ。\n */",
+"base": " * main.js の setAnimationLoop の先頭で shouldRender(now) を呼び、false ならそのフレームは何もしない。\n */"
+},
+{
+"file": "js/framepacer.js",
+"now": "    this.lastRender = -Infinity;\n    this.nextAt = -Infinity; // 【Perf3】次に描く予定の時刻\n    this.target = ACTIVE_FPS;\n    this.changedAt = -Infinity; // target が変わった時刻（車内の自動解像度が、切り替え直後の FPS を数えないように）\n    this.idleMs = IDLE_MS; // 【Perf3】?idle= で変えられる（js/perfparams.js）\n    this.roomFps = ACTIVE_FPS; // 【Perf3】車内での上限（?fps=）。MAP は ACTIVE_FPS のまま\n    this.inRoom = false; // 【Perf3】main.js が毎フレーム入れる（車内か）\n    this.idle = false; // 【Perf3】操作がなく IDLE_FPS に落としているか\n  }\n\n  /** 【Perf3】URL のパラメータ（parsePerfParams の結果）を反映 */\n  configure({ idleMs, roomFps } = {}) {\n    if (Number.isFinite(idleMs)) this.idleMs = idleMs;\n    if (Number.isFinite(roomFps)) this.roomFps = Math.min(ACTIVE_FPS, roomFps);\n    return this;\n  }",
+"base": "    this.lastRender = -Infinity;\n    this.target = ACTIVE_FPS;\n    this.changedAt = -Infinity; // target が変わった時刻（車内の自動解像度が、切り替え直後の FPS を数えないように）\n  }"
+},
+{
+"file": "js/framepacer.js",
+"now": "  shouldRender(t = this._now()) {\n    this.idle = t - this.lastInput >= this.idleMs; // 【Perf3】旧：IDLE_MS 固定\n    const active = this.inRoom ? this.roomFps : ACTIVE_FPS; // 【Perf3】車内は ?fps= の上限\n    const target = this.idle ? Math.min(IDLE_FPS, active) : active;\n    const iv = 1000 / target;\n    if (target !== this.target) {",
+"base": "  shouldRender(t = this._now()) {\n    const target = t - this.lastInput >= IDLE_MS ? IDLE_FPS : ACTIVE_FPS;\n    if (target !== this.target) {"
+},
+{
+"file": "js/framepacer.js",
+"now": "      this.changedAt = t;\n      this.nextAt = t; // 【Perf3】切り替えたらすぐ描く\n    }\n    // 【Perf3】次に描く予定の時刻を積み上げる（旧：前回から 1000 / target - SLACK_MS たったら描く。60Hz の画面で 45 回が 30 回に丸められていた）\n    if (!(t >= (this.nextAt ?? -Infinity) - SLACK_MS)) return false;\n    const base = Number.isFinite(this.nextAt) && this.nextAt >= t - iv ? this.nextAt : t; // 遅れたら（初回・タブを戻したときなど）追いかけずに今から数え直す\n    this.nextAt = base + iv;\n    this.lastRender = t;",
+"base": "      this.changedAt = t;\n    }\n    if (t - this.lastRender < 1000 / target - SLACK_MS) return false;\n    this.lastRender = t;"
+},
+{
+"file": "js/interior/train.js",
+"now": "    // 【Perf】操作がなく 30 回 / 秒に抑えているあいだ・切り替え直後の 1.5 秒は、遅い端末と見なさない（解像度を下げない）\n    if (framePacer.idle || now - framePacer.changedAt < 1500) { // 【Perf3】旧：framePacer.target < ACTIVE_FPS（?fps= で上限を下げても自動解像度は働く）\n      r.low = r.high = 0;",
+"base": "    // 【Perf】操作がなく 30 回 / 秒に抑えているあいだ・切り替え直後の 1.5 秒は、遅い端末と見なさない（解像度を下げない）\n    if (framePacer.target < ACTIVE_FPS || now - framePacer.changedAt < 1500) {\n      r.low = r.high = 0;"
+},
+{
+"file": "js/interior/train.js",
+"now": "    }\n    const tgt = Math.min(ACTIVE_FPS, framePacer.target); // 【Perf3】上限が 60 のときは従来どおり 45 / 58\n    r.low = fps < tgt * 0.75 ? r.low + 1 : 0; // 【Perf3】旧：fps < 45\n    r.high = fps >= tgt - 2 ? r.high + 1 : 0; // 【Perf3】旧：fps >= 58\n    if (r.low >= 4 && r.level < RES_LEVELS.length - 1) {",
+"base": "    }\n    r.low = fps < 45 ? r.low + 1 : 0;\n    r.high = fps >= 58 ? r.high + 1 : 0;\n    if (r.low >= 4 && r.level < RES_LEVELS.length - 1) {"
+},
+{
+"file": "js/main.js",
+"now": "import { framePacer } from './framepacer.js'; // 【Perf】描画は最大 60 回 / 秒・操作がなければ 30 回 / 秒\nimport { parsePerfParams } from './perfparams.js'; // 【Perf3】?aa=0・?pr=・?idle=・?fps= で負荷を試す\n\nconst canvas = document.getElementById('scene');\nconst perf = parsePerfParams(location.search); // 【Perf3】付けなければ既定値（aa あり・pr 1.5・idle 10 秒・fps 60）\n",
+"base": "import { framePacer } from './framepacer.js'; // 【Perf】描画は最大 60 回 / 秒・操作がなければ 30 回 / 秒\n\nconst canvas = document.getElementById('scene');\n"
+},
+{
+"file": "js/main.js",
+"now": "  canvas,\n  antialias: perf.aa, // 【Perf3】?aa=0 で切る（旧：true）\n  powerPreference: 'high-performance',",
+"base": "  canvas,\n  antialias: true,\n  powerPreference: 'high-performance',"
+},
+{
+"file": "js/main.js",
+"now": "});\nrenderer.setPixelRatio(Math.min(devicePixelRatio, perf.pr)); // 【Perf】描画解像度の上限（旧：1.75。Retina の PC で描く画素数が約 3/4 に）【Perf3】?pr= で変えられる（既定 1.5）\nrenderer.setSize(innerWidth, innerHeight, false);",
+"base": "});\nrenderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // 【Perf】描画解像度の上限（旧：1.75。Retina の PC で描く画素数が約 3/4 に）\nrenderer.setSize(innerWidth, innerHeight, false);"
+},
+{
+"file": "js/main.js",
+"now": "  timer.connect(document);\n  framePacer.configure(perf).connect(window); // 【Perf3】?idle=・?fps=\n  renderer.setAnimationLoop(() => {\n    framePacer.inRoom = boarding.inRoom; // 【Perf3】車内だけ ?fps= の上限\n    if (!framePacer.shouldRender()) return; // 【Perf】描かないフレームは時計も進めない（次に描くときにまとめて進む）",
+"base": "  timer.connect(document);\n  framePacer.connect(window);\n  renderer.setAnimationLoop(() => {\n    if (!framePacer.shouldRender()) return; // 【Perf】描かないフレームは時計も進めない（次に描くときにまとめて進む）"
+}
+]

@@ -46,9 +46,9 @@ test('【Perf】操作がないまま 10 秒たつと 30 回 / 秒・操作で�
 
 test('【Perf】main.js：描かないフレームは何もしない（時計も進めない）・解像度の上限 1.5・操作の検知', () => {
   const src = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
-  assert.match(src, /renderer\.setPixelRatio\(Math\.min\(devicePixelRatio, 1\.5\)\)/);
+  assert.match(src, /renderer\.setPixelRatio\(Math\.min\(devicePixelRatio, perf\.pr\)\)/); // 【Perf3】既定 1.5 は perfparams.js（旧：Math.min(devicePixelRatio, 1.5) を直接）
   assert.doesNotMatch(src, /Math\.min\(devicePixelRatio, 1\.75\)/);
-  assert.match(src, /framePacer\.connect\(window\);\n\s*renderer\.setAnimationLoop\(\(\) => \{\n\s*if \(!framePacer\.shouldRender\(\)\) return;[^\n]*\n\s*timer\.update\(\);/);
+  assert.match(src, /framePacer\.configure\(perf\)\.connect\(window\);[^\n]*\n\s*renderer\.setAnimationLoop\(\(\) => \{\n\s*framePacer\.inRoom = boarding\.inRoom;[^\n]*\n\s*if \(!framePacer\.shouldRender\(\)\) return;[^\n]*\n\s*timer\.update\(\);/); // 【Perf3】?idle=・?fps= と車内の印（旧：framePacer.connect(window); の直後に setAnimationLoop）
   const fp = readFileSync(new URL('../js/framepacer.js', import.meta.url), 'utf8');
   for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) assert.ok(fp.includes(`'${ev}'`), ev);
 });
@@ -56,10 +56,14 @@ test('【Perf】main.js：描かないフレームは何もしない（時計も
 test('【Perf】車内の自動解像度：30 回 / 秒に抑えているあいだ・切り替え直後は解像度を下げない', () => {
   const src = readFileSync(new URL('../js/interior/train.js', import.meta.url), 'utf8');
   assert.match(src, /import \{ framePacer, ACTIVE_FPS \} from '\.\.\/framepacer\.js';/);
-  assert.match(src, /if \(framePacer\.target < ACTIVE_FPS \|\| now - framePacer\.changedAt < 1500\) \{\n\s*r\.low = r\.high = 0;\n\s*return;/);
-  // 45 / 58 fps のしきい値そのものは変えていない
-  assert.match(src, /r\.low = fps < 45 \? r\.low \+ 1 : 0;/);
-  assert.match(src, /r\.high = fps >= 58 \? r\.high \+ 1 : 0;/);
+  // 【Perf3】旧：framePacer.target < ACTIVE_FPS（?fps= で上限を下げても、操作しているあいだは自動解像度が働くように idle で判定）
+  assert.match(src, /if \(framePacer\.idle \|\| now - framePacer\.changedAt < 1500\) \{[^\n]*\n\s*r\.low = r\.high = 0;\n\s*return;/);
+  // 【Perf3】しきい値は上限に合わせる（上限 60 のときは従来の 45 / 58 と同じ。旧：fps < 45・fps >= 58 を直接）
+  assert.match(src, /const tgt = Math\.min\(ACTIVE_FPS, framePacer\.target\);/);
+  assert.match(src, /r\.low = fps < tgt \* 0\.75 \? r\.low \+ 1 : 0;/);
+  assert.match(src, /r\.high = fps >= tgt - 2 \? r\.high \+ 1 : 0;/);
+  assert.equal(60 * 0.75, 45);
+  assert.equal(60 - 2, 58);
 });
 
 test('【Perf】住人のテクスチャ：maxTex のない住人（リンさんなど）も PC 2048 px・タッチ端末 1024 px に縮めて読み込む（GLB はそのまま）', () => {
@@ -108,4 +112,40 @@ test('【Perf2】列車・船（train.js）と Room 1（room1.js）は描く直�
   const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
   assert.match(main, /logarithmicDepthBuffer: true/);
   assert.doesNotMatch(main, /linearDepth/);
+});
+
+test('【Perf3】URL で負荷を試す：aa=0・pr=・idle=・fps=（付けない・範囲外は既定値＝今までと同じ）', async () => {
+  const { parsePerfParams, PERF_DEFAULTS } = await import('../js/perfparams.js');
+  assert.deepEqual(PERF_DEFAULTS, { aa: true, pr: 1.5, idleMs: 10000, roomFps: 60 });
+  assert.deepEqual(parsePerfParams(''), { aa: true, pr: 1.5, idleMs: 10000, roomFps: 60 });
+  assert.deepEqual(parsePerfParams('?date=2026-12-25&aa=0&pr=1.25&idle=3&fps=45'), { aa: false, pr: 1.25, idleMs: 3000, roomFps: 45 });
+  assert.deepEqual(parsePerfParams('?aa=1&pr=9&idle=x&fps=5'), { aa: true, pr: 1.5, idleMs: 10000, roomFps: 60 });
+  assert.deepEqual(parsePerfParams('?pr=0.75&idle=60&fps=20'), { aa: true, pr: 0.75, idleMs: 60000, roomFps: 20 });
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /antialias: perf\.aa,/);
+  assert.match(main, /const perf = parsePerfParams\(location\.search\);/);
+});
+
+test('【Perf3】framePacer：idle= の秒数で 30 回に落とす・fps= は車内だけ（MAP は 60 回のまま）', () => {
+  const p = new FramePacer({ now: () => 0 }).configure({ idleMs: 3000, roomFps: 45 });
+  p.poke(0);
+  assert.ok(run(p, 60, 0, 1) >= 59, 'MAP は 60 回');
+  p.inRoom = true;
+  for (const [k, hz] of [60, 120, 144].entries()) {
+    p.poke(1000 + k * 1000);
+    const room = run(p, hz, 1000 + k * 1000, 1);
+    assert.ok(room >= 43 && room <= 47, `車内 ${hz}Hz → ${room}`);
+  }
+  assert.equal(p.target, 45);
+  assert.equal(p.idle, false);
+  const idle = run(p, 60, 3000 + 3000 + 3000, 2); // 最後の操作（3000 ms）から 3 秒たってから
+  assert.ok(idle >= 58 && idle <= 62, `idle ${idle}`);
+  assert.equal(p.target, 30);
+  assert.equal(p.idle, true);
+  // 既定（configure しない）は今までと同じ
+  const q = new FramePacer({ now: () => 0 });
+  q.inRoom = true;
+  q.poke(0);
+  assert.ok(run(q, 60, 0, 1) >= 59);
+  assert.equal(q.idleMs, 10000);
 });
