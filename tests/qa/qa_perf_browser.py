@@ -4,6 +4,7 @@ Usage: python3 -I tests/qa/qa_perf_browser.py <url> <out_dir> vp=pc|sp [tag=afte
   ・住人のテクスチャの最大の大きさ（PC 2048 px・SP 1024 px）と、GPU に載るテクスチャの推定量（幅 × 高さ × 4 byte × ミップ 4/3）
   ・描画の回数：操作がないと 30 回 / 秒・操作で 60 回 / 秒（framePacer.target）
   ・描画解像度の上限（devicePixelRatio 2 の画面で 1.5）
+  ・【Perf2】車内の素材はすべて通常の深度・MAP の素材は対数の深度のまま
   ・リンさんの近くの見た目（スクリーンショット）・runtime error / 404 = 0
   旧版（変更前）にも同じスクリプトを当てて比べる（tag=before。framePacer がない版では fps の確認を飛ばす）
 """
@@ -36,6 +37,13 @@ TEX = """(() => { const I = DHT.interior; const imgs = new Map(); const per = {}
   let bytes = 0; for (const im of imgs.keys()) bytes += im.width * im.height * 4 * 4 / 3;
   const info = DHT.renderer.info;
   return { maxPx: per, images: imgs.size, gpuMB: Math.round(bytes / 1048576), tris: info.render.triangles, calls: info.render.calls, textures: info.memory.textures, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, pr: DHT.renderer.getPixelRatio() }; })()"""
+LINDEPTH = """(() => { const R = DHT.renderer, I = DHT.interior; const bad = [], seen = new Set(); let ok = 0;
+  I.scene.traverseVisible((o) => { for (const m of [o.material].flat()) { if (!m || seen.has(m)) continue; seen.add(m); const pr = R.properties.get(m).currentProgram;
+    if (!pr) continue; if ((pr.cacheKey || '').includes('fse-linear-depth') || m.isRawShaderMaterial) ok++; else bad.push((o.name || '') + ':' + m.type); } });
+  return { ok, nbad: bad.length, bad: bad.slice(0, 10) }; })()"""
+MAPDEPTH = """(() => { const R = DHT.renderer; const seen = new Set(); let n = 0, lin = 0;
+  DHT.scene.traverseVisible((o) => { for (const m of [o.material].flat()) { if (!m || seen.has(m)) continue; seen.add(m); const pr = R.properties.get(m).currentProgram; if (!pr) continue; n++; if ((pr.cacheKey || '').includes('fse-linear-depth') || m.userData.linearDepth) lin++; } });
+  return { n, lin }; })()"""
 PACER = "import('./js/framepacer.js').then((m) => ({ target: m.framePacer.target, idleMs: m.IDLE_MS })).catch(() => null)"
 
 async def main():
@@ -59,6 +67,11 @@ async def main():
             cap = 2048 if VP == 'pc' else 1024
             expect('train', ids and all(v <= cap for v in t['maxPx'].values()), f'住人のテクスチャは最大 {cap} px（リンさんを含む）', t['maxPx'])
             expect('train', 'rin' in t['maxPx'], 'リンさんが車内にいて、モデルを読み込んでいる（12/25）', ids)
+        # 【Perf2】車内の素材はすべて通常の深度（シェーダーの先頭で対数の深度を取り消す）
+        if TAG == 'after':
+            ld = await P.ev(LINDEPTH)
+            R['data']['linearDepth'] = ld
+            expect('train', ld['ok'] > 0 and ld['nbad'] == 0, '【Perf2】車内で描いた素材はすべて通常の深度（program の key に fse-linear-depth）', ld)
         # リンさんの近く（話しかける距離）の見た目
         if 'rin' in ids:
             n = await P.ev(NEAR, 'rin')
@@ -86,6 +99,10 @@ async def main():
         back = await P.ev("DHT.renderer.getPixelRatio()")
         if TAG == 'after':
             expect('map', abs(back - pr) < 1e-6, 'MAP へ戻ると解像度は元の値', back)
+            await P.pg.wait_for_timeout(1500)
+            mp = await P.ev(MAPDEPTH)
+            R['data']['mapDepth'] = mp
+            expect('map', mp['n'] > 0 and mp['lin'] == 0, '【Perf2】MAP の素材は対数の深度のまま（車内の印が付いていない）', mp)
         await P.ev("(() => { const d = document.getElementById('schedule-debug'); if (d) d.style.visibility = 'hidden'; })()")
         await P.pg.screenshot(path=f'{OUT}/perf-{TAG}-{VP}_map.png', timeout=180000)
         await P.runtime('all')

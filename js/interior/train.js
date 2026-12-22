@@ -27,6 +27,7 @@
  */
 import * as THREE from 'three';
 import { framePacer, ACTIVE_FPS } from '../framepacer.js'; // 【Perf】
+import { linearDepthScene } from './lineardepth.js'; // 【Perf2】
 import { pushOutCircle, trs, rodX, rodZ, box, Collider } from './kit.js';
 import * as T from './textures.js';
 import { WindowScenery } from './scenery.js';
@@ -1791,6 +1792,7 @@ export class TrainInterior {
   }
 
   render() {
+    if (!this.off.has('lineardepth')) linearDepthScene(this.scene); // 【Perf2】車内は通常の深度で描く（隠れた車窓を GPU が省けるように）。?off=lineardepth で従来の対数の深度（比較用）
     this.renderer.render(this.scene, this.camera);
     const i = this.renderer.info.render;
     this.stats.draw = i.calls;

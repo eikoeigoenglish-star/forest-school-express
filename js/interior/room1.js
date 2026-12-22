@@ -27,6 +27,7 @@
  *   colliders         XZ の箱（プレイヤーの当たり判定・カメラの遮蔽判定）
  */
 import * as THREE from 'three';
+import { linearDepthScene } from './lineardepth.js'; // 【Perf2】
 import { PartBin, roundedBox, roundedRectShape, box, cylinder, rodX, rodZ, trs, rng, Collider, pushOutCircle } from './kit.js';
 import * as T from './textures.js';
 import { WindowScenery } from './scenery.js';
@@ -1196,6 +1197,7 @@ export class Room1 {
   }
 
   render() {
+    linearDepthScene(this.scene); // 【Perf2】車内は通常の深度で描く（js/interior/lineardepth.js）
     this.renderer.render(this.scene, this.camera);
     const i = this.renderer.info.render;
     this.stats.draw = i.calls;

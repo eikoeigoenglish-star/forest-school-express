@@ -1,0 +1,22 @@
+[
+{
+"file": "js/interior/room1.js",
+"now": "import * as THREE from 'three';\nimport { linearDepthScene } from './lineardepth.js'; // 【Perf2】\nimport { PartBin, roundedBox, roundedRectShape, box, cylinder, rodX, rodZ, trs, rng, Collider, pushOutCircle } from './kit.js';",
+"base": "import * as THREE from 'three';\nimport { PartBin, roundedBox, roundedRectShape, box, cylinder, rodX, rodZ, trs, rng, Collider, pushOutCircle } from './kit.js';"
+},
+{
+"file": "js/interior/room1.js",
+"now": "  render() {\n    linearDepthScene(this.scene); // 【Perf2】車内は通常の深度で描く（js/interior/lineardepth.js）\n    this.renderer.render(this.scene, this.camera);",
+"base": "  render() {\n    this.renderer.render(this.scene, this.camera);"
+},
+{
+"file": "js/interior/train.js",
+"now": "import { framePacer, ACTIVE_FPS } from '../framepacer.js'; // 【Perf】\nimport { linearDepthScene } from './lineardepth.js'; // 【Perf2】\nimport { pushOutCircle, trs, rodX, rodZ, box, Collider } from './kit.js';",
+"base": "import { framePacer, ACTIVE_FPS } from '../framepacer.js'; // 【Perf】\nimport { pushOutCircle, trs, rodX, rodZ, box, Collider } from './kit.js';"
+},
+{
+"file": "js/interior/train.js",
+"now": "  render() {\n    if (!this.off.has('lineardepth')) linearDepthScene(this.scene); // 【Perf2】車内は通常の深度で描く（隠れた車窓を GPU が省けるように）。?off=lineardepth で従来の対数の深度（比較用）\n    this.renderer.render(this.scene, this.camera);",
+"base": "  render() {\n    this.renderer.render(this.scene, this.camera);"
+}
+]

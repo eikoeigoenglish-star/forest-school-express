@@ -68,3 +68,44 @@ test('【Perf】住人のテクスチャ：maxTex のない住人（リンさん
   assert.match(src, /const maxTex = this\.def\.maxTex \?\? CHAR_TEXTURE_MAX;[^\n]*\n\s*await capTextures\(root, isTouchUI\(\) \? Math\.min\(1024, maxTex\) : maxTex\);/);
   assert.doesNotMatch(src, /if \(this\.def\.maxTex\) await capTextures/);
 });
+
+test('【Perf2】車内だけ通常の深度：素材のシェーダーの先頭で USE_LOGARITHMIC_DEPTH_BUFFER を取り消す・program は別のキー・1 回だけ', async () => {
+  const { useLinearDepth, linearDepthScene, LINEAR_DEPTH_KEY } = await import('../js/interior/lineardepth.js');
+  const mk = (extra = {}) => ({ onBeforeCompile() {}, customProgramCacheKey() { return 'base'; }, userData: {}, needsUpdate: false, ...extra });
+  const m = mk();
+  assert.equal(useLinearDepth(m), true);
+  assert.equal(useLinearDepth(m), false, '2 回目は何もしない');
+  assert.equal(m.needsUpdate, true);
+  const sh = { vertexShader: 'void main(){}', fragmentShader: 'void main(){}' };
+  m.onBeforeCompile(sh, null);
+  assert.ok(sh.vertexShader.startsWith('#undef USE_LOGARITHMIC_DEPTH_BUFFER\n'));
+  assert.ok(sh.fragmentShader.startsWith('#undef USE_LOGARITHMIC_DEPTH_BUFFER\n'));
+  assert.equal(m.customProgramCacheKey(), 'base' + LINEAR_DEPTH_KEY);
+  // 既存の onBeforeCompile（地形・夜景など）は先に呼ぶ
+  const calls = [];
+  const m2 = mk({ onBeforeCompile(s) { calls.push('prev'); s.fragmentShader += '//prev'; } });
+  useLinearDepth(m2);
+  const sh2 = { vertexShader: '', fragmentShader: 'x' };
+  m2.onBeforeCompile(sh2, null);
+  assert.deepEqual(calls, ['prev']);
+  assert.ok(sh2.fragmentShader.endsWith('x//prev'));
+  // RawShaderMaterial は触らない
+  const raw = mk({ isRawShaderMaterial: true });
+  assert.equal(useLinearDepth(raw), false);
+  assert.equal(raw.needsUpdate, false);
+  // シーンの走査（配列の素材も）
+  const a = mk(), b = mk(), c = mk();
+  const scene = { traverse(fn) { [{ material: a }, { material: [b, c] }, {}].forEach(fn); } };
+  assert.equal(linearDepthScene(scene), 3);
+  assert.equal(linearDepthScene(scene), 0);
+});
+
+test('【Perf2】列車・船（train.js）と Room 1（room1.js）は描く直前に linearDepthScene。?off=lineardepth で従来の対数の深度（比較用）。MAP（main.js）は対数の深度のまま', () => {
+  const tr = readFileSync(new URL('../js/interior/train.js', import.meta.url), 'utf8');
+  assert.match(tr, /render\(\) \{\n\s*if \(!this\.off\.has\('lineardepth'\)\) linearDepthScene\(this\.scene\);[^\n]*\n\s*this\.renderer\.render\(this\.scene, this\.camera\);/);
+  const r1 = readFileSync(new URL('../js/interior/room1.js', import.meta.url), 'utf8');
+  assert.match(r1, /render\(\) \{\n\s*linearDepthScene\(this\.scene\);[^\n]*\n\s*this\.renderer\.render\(this\.scene, this\.camera\);/);
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /logarithmicDepthBuffer: true/);
+  assert.doesNotMatch(main, /linearDepth/);
+});
