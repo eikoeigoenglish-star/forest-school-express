@@ -1,0 +1,10 @@
+{
+ "changed": [
+  "js/interior/characters.js",
+  "js/interior/train.js",
+  "js/main.js"
+ ],
+ "new": [
+  "js/framepacer.js"
+ ]
+}

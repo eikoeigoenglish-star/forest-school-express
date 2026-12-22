@@ -26,6 +26,7 @@
  *   roomaccess.js   【Phase 3】Room Lock → 扉・現在地メニュー（Warp）・見える区画（getRoomState が唯一の判定元）
  */
 import * as THREE from 'three';
+import { framePacer, ACTIVE_FPS } from '../framepacer.js'; // 【Perf】
 import { pushOutCircle, trs, rodX, rodZ, box, Collider } from './kit.js';
 import * as T from './textures.js';
 import { WindowScenery } from './scenery.js';
@@ -937,6 +938,11 @@ export class TrainInterior {
     if (this.off.has('res') || r.base <= 1) return;
     const now = performance.now();
     if (now < r.settleUntil) return; // 乗車直後・モデル読み込み直後のひっかかりは数えない
+    // 【Perf】操作がなく 30 回 / 秒に抑えているあいだ・切り替え直後の 1.5 秒は、遅い端末と見なさない（解像度を下げない）
+    if (framePacer.target < ACTIVE_FPS || now - framePacer.changedAt < 1500) {
+      r.low = r.high = 0;
+      return;
+    }
     r.low = fps < 45 ? r.low + 1 : 0;
     r.high = fps >= 58 ? r.high + 1 : 0;
     if (r.low >= 4 && r.level < RES_LEVELS.length - 1) {

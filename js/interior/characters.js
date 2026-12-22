@@ -292,7 +292,8 @@ export class RoomCharacter {
     try {
       const gltf = await _loader().loadAsync(url.startsWith('http') || url.startsWith('blob:') ? url : asset(url));
       const root = gltf.scene;
-      if (this.def.maxTex) await capTextures(root, isTouchUI() ? Math.min(1024, this.def.maxTex) : this.def.maxTex);
+      const maxTex = this.def.maxTex ?? CHAR_TEXTURE_MAX; // 【Perf】maxTex のない住人（リンさん 4096 px など）も 2048 px（タッチ端末は 1024 px）に（旧：maxTex のある住人だけ）
+      await capTextures(root, isTouchUI() ? Math.min(1024, maxTex) : maxTex);
       root.traverse((o) => {
         if (o.isMesh) {
           if (this.def.hideMeshes?.some((n) => o.name.startsWith(n) || o.parent?.name?.startsWith(n))) o.visible = false;
@@ -773,6 +774,9 @@ function measureLap(holder, kneeZ) {
  * 【v14】大きすぎるテクスチャ（4096 px）を読み込み時に縮める（GLB のファイルはそのまま）。
  *   住人の画面上の大きさでは 2048 px（タッチ端末は 1024 px）で見た目は変わらず、GPU メモリを 1/4〜1/16 に抑える。
  */
+/** 【Perf】maxTex を指定していない住人のテクスチャの上限（PC）。タッチ端末は 1024 px */
+export const CHAR_TEXTURE_MAX = 2048;
+
 async function capTextures(root, max) {
   const seen = new Set();
   root.traverse((o) => {

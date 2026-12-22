@@ -1,0 +1,37 @@
+[
+{
+"file": "js/interior/characters.js",
+"now": "      const root = gltf.scene;\n      const maxTex = this.def.maxTex ?? CHAR_TEXTURE_MAX; // 【Perf】maxTex のない住人（リンさん 4096 px など）も 2048 px（タッチ端末は 1024 px）に（旧：maxTex のある住人だけ）\n      await capTextures(root, isTouchUI() ? Math.min(1024, maxTex) : maxTex);\n      root.traverse((o) => {",
+"base": "      const root = gltf.scene;\n      if (this.def.maxTex) await capTextures(root, isTouchUI() ? Math.min(1024, this.def.maxTex) : this.def.maxTex);\n      root.traverse((o) => {"
+},
+{
+"file": "js/interior/characters.js",
+"now": " */\n/** 【Perf】maxTex を指定していない住人のテクスチャの上限（PC）。タッチ端末は 1024 px */\nexport const CHAR_TEXTURE_MAX = 2048;\n\nasync function capTextures(root, max) {",
+"base": " */\nasync function capTextures(root, max) {"
+},
+{
+"file": "js/interior/train.js",
+"now": "import * as THREE from 'three';\nimport { framePacer, ACTIVE_FPS } from '../framepacer.js'; // 【Perf】\nimport { pushOutCircle, trs, rodX, rodZ, box, Collider } from './kit.js';",
+"base": "import * as THREE from 'three';\nimport { pushOutCircle, trs, rodX, rodZ, box, Collider } from './kit.js';"
+},
+{
+"file": "js/interior/train.js",
+"now": "    if (now < r.settleUntil) return; // 乗車直後・モデル読み込み直後のひっかかりは数えない\n    // 【Perf】操作がなく 30 回 / 秒に抑えているあいだ・切り替え直後の 1.5 秒は、遅い端末と見なさない（解像度を下げない）\n    if (framePacer.target < ACTIVE_FPS || now - framePacer.changedAt < 1500) {\n      r.low = r.high = 0;\n      return;\n    }\n    r.low = fps < 45 ? r.low + 1 : 0;",
+"base": "    if (now < r.settleUntil) return; // 乗車直後・モデル読み込み直後のひっかかりは数えない\n    r.low = fps < 45 ? r.low + 1 : 0;"
+},
+{
+"file": "js/main.js",
+"now": "import { BGM_SOURCES } from './audio/bgm.js'; // 【Voice】【BGM】BGM の音源（MAP / Train・Ship）\nimport { framePacer } from './framepacer.js'; // 【Perf】描画は最大 60 回 / 秒・操作がなければ 30 回 / 秒\n",
+"base": "import { BGM_SOURCES } from './audio/bgm.js'; // 【Voice】【BGM】BGM の音源（MAP / Train・Ship）\n"
+},
+{
+"file": "js/main.js",
+"now": "});\nrenderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // 【Perf】描画解像度の上限（旧：1.75。Retina の PC で描く画素数が約 3/4 に）\nrenderer.setSize(innerWidth, innerHeight, false);",
+"base": "});\nrenderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));\nrenderer.setSize(innerWidth, innerHeight, false);"
+},
+{
+"file": "js/main.js",
+"now": "  timer.connect(document);\n  framePacer.connect(window);\n  renderer.setAnimationLoop(() => {\n    if (!framePacer.shouldRender()) return; // 【Perf】描かないフレームは時計も進めない（次に描くときにまとめて進む）\n    timer.update();",
+"base": "  timer.connect(document);\n  renderer.setAnimationLoop(() => {\n    timer.update();"
+}
+]

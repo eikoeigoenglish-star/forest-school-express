@@ -87,6 +87,7 @@ import { initPortal } from './portal/portal.js'; // 【Portal】ホログラム�
 import { initDialogueCollection, getDialogueCollection } from './collection/dialoguecollection.js'; // 【Collection】DIALOGUE COLLECTION
 import { TimeControl } from './timecontrol.js'; // 【Collection】TIME SETTINGS
 import { BGM_SOURCES } from './audio/bgm.js'; // 【Voice】【BGM】BGM の音源（MAP / Train・Ship）
+import { framePacer } from './framepacer.js'; // 【Perf】描画は最大 60 回 / 秒・操作がなければ 30 回 / 秒
 
 const canvas = document.getElementById('scene');
 
@@ -97,7 +98,7 @@ const renderer = new THREE.WebGLRenderer({
   logarithmicDepthBuffer: true, // 地表 10m 〜 地平線 数千km を1つのカメラで扱うため
   stencil: true, // v5: ルートの発光帯を 1 ピクセル 1 回だけ描く（細かい線分の重なりで白飛びしないように）
 });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // 【Perf】描画解像度の上限（旧：1.75。Retina の PC で描く画素数が約 3/4 に）
 renderer.setSize(innerWidth, innerHeight, false);
 
 const scene = new THREE.Scene();
@@ -700,7 +701,9 @@ async function start() {
 
   const timer = new THREE.Timer();
   timer.connect(document);
+  framePacer.connect(window);
   renderer.setAnimationLoop(() => {
+    if (!framePacer.shouldRender()) return; // 【Perf】描かないフレームは時計も進めない（次に描くときにまとめて進む）
     timer.update();
     const rawDt = timer.getDelta();
     const dt = Math.min(0.1, rawDt);
