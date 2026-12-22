@@ -1,0 +1,166 @@
+{
+ "regions": [
+  {
+   "id": "setouchi-okayama-kagawa",
+   "regionTag": "Okayama-Kagawa-Setouchi",
+   "window": {
+    "x0": 77.72,
+    "z0": -409.2,
+    "maxX": 172.72,
+    "maxZ": -360.2,
+    "lat": [
+     34.2394,
+     34.68
+    ],
+    "lon": [
+     133.3455,
+     134.3889
+    ],
+    "widthKm": 95.0,
+    "heightKm": 49.0
+   },
+   "stepKm": 0.2,
+   "vertices": 117096,
+   "verticesWithSkirt": 118540,
+   "triangles": 235630,
+   "bytes": 237088,
+   "n03Municipalities": [
+    "33101 岡山市北区",
+    "33102 岡山市中区",
+    "33103 岡山市東区",
+    "33104 岡山市南区",
+    "33202 倉敷市",
+    "33204 玉野市",
+    "33205 笠岡市",
+    "33207 井原市",
+    "33208 総社市",
+    "33211 備前市",
+    "33212 瀬戸内市",
+    "33216 浅口市",
+    "33423 都窪郡早島町",
+    "33445 浅口郡里庄町",
+    "33461 小田郡矢掛町",
+    "34207 福山市",
+    "37201 高松市",
+    "37202 丸亀市",
+    "37203 坂出市",
+    "37204 善通寺市",
+    "37206 さぬき市",
+    "37207 東かがわ市",
+    "37208 三豊市",
+    "37322 小豆郡土庄町",
+    "37324 小豆郡小豆島町",
+    "37341 木田郡三木町",
+    "37364 香川郡直島町",
+    "37386 綾歌郡宇多津町",
+    "37387 綾歌郡綾川町",
+    "37403 仲多度郡琴平町",
+    "37404 仲多度郡多度津町",
+    "37406 仲多度郡まんのう町"
+   ],
+   "n03MunicipalitiesInWindowButNotUsed": [],
+   "n03Rings": 1062,
+   "coastlinePointsN03": 201282,
+   "coastlineGridEdges": 5742,
+   "landRatioNew": 0.529,
+   "landRatioOld1km": 0.544,
+   "landToSeaVertices": 5434,
+   "newInlandWaterVertices": 1,
+   "seaToLandVertices": 3737,
+   "riversTouched": [
+    "river-takahashi",
+    "river-asahi",
+    "river-yoshii"
+   ],
+   "riverCarvedVertices": 543,
+   "droppedOffshoreIslets": 0,
+   "landWaterInvalidOverlap": 0,
+   "landWaterInvalidOverlapDetail": {
+    "n03LandBelowSea": 0,
+    "n03SeaAboveSea": 0
+   },
+   "edgeLiftedVertices": 1444,
+   "terrainCracks": 0,
+   "edgeLipMaxM": 12.65,
+   "boundaryDiscontinuityMaxM": 11.0,
+   "boundaryDiscontinuityMeanM": 1.699,
+   "boundarySamples": 1440,
+   "maxNeighbourStepM": 153.0,
+   "nan": 0,
+   "infinity": 0,
+   "minM": -76,
+   "maxM": 794,
+   "sameGridAsBefore": false,
+   "replaces": [
+    "seto",
+    "setouchi-okayama-kagawa"
+   ]
+  },
+  {
+   "id": "shimanami",
+   "regionTag": "Shimanami",
+   "window": {
+    "x0": 40.35,
+    "z0": -381.45,
+    "maxX": 70.05,
+    "maxZ": -340.2,
+    "lat": [
+     34.0595,
+     34.4305
+    ],
+    "lon": [
+     132.938,
+     133.2638
+    ],
+    "widthKm": 29.7,
+    "heightKm": 41.25
+   },
+   "stepKm": 0.15,
+   "vertices": 54924,
+   "verticesWithSkirt": 55874,
+   "triangles": 110792,
+   "bytes": 111756,
+   "n03Municipalities": [
+    "34203 竹原市",
+    "34204 三原市",
+    "34205 尾道市",
+    "34207 福山市",
+    "34431 豊田郡大崎上島町",
+    "38202 今治市",
+    "38356 越智郡上島町"
+   ],
+   "n03MunicipalitiesInWindowButNotUsed": [],
+   "n03Rings": 468,
+   "coastlinePointsN03": 140996,
+   "coastlineGridEdges": 3686,
+   "landRatioNew": 0.409,
+   "landRatioOld1km": 0.477,
+   "landToSeaVertices": 5589,
+   "newInlandWaterVertices": 69,
+   "seaToLandVertices": 1870,
+   "riversTouched": [],
+   "riverCarvedVertices": 0,
+   "droppedOffshoreIslets": 0,
+   "landWaterInvalidOverlap": 0,
+   "landWaterInvalidOverlapDetail": {
+    "n03LandBelowSea": 0,
+    "n03SeaAboveSea": 0
+   },
+   "edgeLiftedVertices": 950,
+   "terrainCracks": 0,
+   "edgeLipMaxM": 5.8,
+   "boundaryDiscontinuityMaxM": 5.8,
+   "boundaryDiscontinuityMeanM": 1.531,
+   "boundarySamples": 946,
+   "maxNeighbourStepM": 97.0,
+   "nan": 0,
+   "infinity": 0,
+   "minM": -82,
+   "maxM": 432,
+   "sameGridAsBefore": true,
+   "replaces": [
+    "shimanami"
+   ]
+  }
+ ]
+}

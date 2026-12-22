@@ -16,7 +16,10 @@ const LON0 = 132.5, LAT0 = 31.0, KM = (6371.0088 * Math.PI) / 180;
 const toW = (lat, lon) => ({ x: (lon - LON0) * KM * Math.cos((lat * Math.PI) / 180), z: -(lat - LAT0) * KM });
 
 const MAN = json('data/terrain/detail/manifest.json');
-const BASE_IDS = ['tokyo-bay', 'yonago', 'naruto', 'seto', 'shimanami', 'kanmon', 'ogasawara-chichi', 'ogasawara-haha', 'osaka-bay', 'hakata-bay', 'hiroshima-bay'];
+// 【MapSeto】seto（瀬戸大橋周辺）を岡山南部〜香川北部の setouchi-okayama-kagawa に置き換え（同じ 4 番目の位置）。旧値 'seto'。
+//   shimanami・hiroshima-bay も MapSeto で作り直した（それらの検査は tests/mapseto_phase.test.mjs）
+const MAPSETO_IDS = ['setouchi-okayama-kagawa', 'shimanami', 'hiroshima-bay'];
+const BASE_IDS = ['tokyo-bay', 'yonago', 'naruto', 'setouchi-okayama-kagawa', 'shimanami', 'kanmon', 'ogasawara-chichi', 'ogasawara-haha', 'osaka-bay', 'hakata-bay', 'hiroshima-bay'];
 const TARGETS = {
   'kawasaki-yokohama-miura': 'Kawasaki-Yokohama-Miura',
   shizuoka: 'Shizuoka',
@@ -222,9 +225,10 @@ test('terrain.js：変更は切り抜き枠 12 → 16 と、新規パッチ用�
     .replace('list.slice(0, rects.length).forEach((p, i) => setDetailRect(rects[i], p)); // 【Phase 4F-8】clipInsetKm', 'list.slice(0, rects.length).forEach((p, i) => rects[i].set(p.x0, p.z0, p.maxX, p.maxZ));')
     .replace('setDetailRect(rects[i], pt); // 【Phase 4F-8】clipInsetKm', 'rects[i].set(pt.x0, pt.z0, pt.maxX, pt.maxZ);');
   // 既存パッチ（manifest に colorJitter なし）は従来どおり
-  for (const p of MAN.patches.slice(0, 11)) assert.equal(p.colorJitter, undefined, p.id);
+  // 【MapSeto】setouchi-okayama-kagawa / shimanami は Phase 4F-8 と同じ作り方（N03 海岸線・色ムラ補間・切り抜きの内側寄せ）に作り直したので除く（旧：既存 11 パッチすべて undefined）
+  for (const p of MAN.patches.slice(0, 11).filter((q) => !MAPSETO_IDS.includes(q.id))) assert.equal(p.colorJitter, undefined, p.id);
   for (const p of NEW) assert.equal(p.colorJitter, '1km-lattice', p.id);
-  for (const p of MAN.patches.slice(0, 11)) assert.equal(p.clipInsetKm, undefined, p.id);
+  for (const p of MAN.patches.slice(0, 11).filter((q) => !MAPSETO_IDS.includes(q.id))) assert.equal(p.clipInsetKm, undefined, p.id); // 【MapSeto】同上
   for (const p of NEW) assert.equal(p.clipInsetKm, 0.05, p.id);
   assert.match(src, /export const DETAIL_RECT_SLOTS = 16;/);
   assert.ok(MAN.patches.length <= 16, '枠の数 ≥ パッチの数');
@@ -244,24 +248,29 @@ test('terrain.js：変更は切り抜き枠 12 → 16 と、新規パッチ用�
 /* ---------------------------------------------------------------------- */
 test('regression：既存 11 パッチ・1 km / 4 km 地形・地形 manifest は baseline と同一', () => {
   const d = createHash('md5');
-  for (const f of readdirSync(root + 'data/terrain/detail').sort()) if (f.endsWith('.bin') && BASE_IDS.some((id) => f === id + '.bin')) { d.update(f); d.update(readFileSync(root + 'data/terrain/detail/' + f)); }
-  assert.equal(d.digest('hex'), 'fa8d6e4515e4a5a607b25290a6a982c5');
-  assert.equal(md5(JSON.stringify(MAN.patches.slice(0, 11))), '476d999c1704f39ceba65fc0971b33f4');
-  const { patches, _comment_phase4f8, ...top } = MAN;
+  // 【MapSeto】MapSeto で作り直した 3 パッチ（MAPSETO_IDS）を除いた 8 パッチで比べる
+  //   （旧値：11 パッチで fa8d6e4515e4a5a607b25290a6a982c5、manifest 先頭 11 項目 476d999c1704f39ceba65fc0971b33f4。除外後の値は baseline 84d4b76 で計算）
+  const UNCHANGED = BASE_IDS.filter((id) => !MAPSETO_IDS.includes(id));
+  for (const f of readdirSync(root + 'data/terrain/detail').sort()) if (f.endsWith('.bin') && UNCHANGED.some((id) => f === id + '.bin')) { d.update(f); d.update(readFileSync(root + 'data/terrain/detail/' + f)); }
+  assert.equal(d.digest('hex'), '5ae46906d18800bd2d593b8c51023a4c');
+  assert.equal(md5(JSON.stringify(MAN.patches.filter((p) => UNCHANGED.includes(p.id)))), '7ffc9cd53d9d6f65714138953e53986f');
+  const { patches, _comment_phase4f8, _comment_mapseto, ...top } = MAN; // 【MapSeto】_comment_mapseto を足したので除く
   assert.equal(md5(JSON.stringify(top)), '3472d135697c122c058f3aa200523894');
   const h = createHash('md5');
-  for (const f of readdirSync(root + 'data/terrain/hi').sort()) { h.update(f); h.update(readFileSync(root + 'data/terrain/hi/' + f)); }
-  assert.equal(h.digest('hex'), '4d6bcb9fca53cbff617125bc0c1a48d6');
+  // 【MapSeto】瀬戸内 4 河川の河道を刻んだ 1km チャンク 8 つを除く（旧値：全チャンクで 4d6bcb9fca53cbff617125bc0c1a48d6。除外後の値は baseline 84d4b76 で計算）
+  const MAPSETO_CH = ['h_15_6.bin', 'h_15_7.bin', 'h_16_6.bin', 'h_16_7.bin', 'h_17_5.bin', 'h_17_6.bin', 'h_18_5.bin', 'h_18_6.bin'];
+  for (const f of readdirSync(root + 'data/terrain/hi').sort()) if (!MAPSETO_CH.includes(f)) { h.update(f); h.update(readFileSync(root + 'data/terrain/hi/' + f)); }
+  assert.equal(h.digest('hex'), '34a0ed6c416792613adf13f015d6cf3d');
   assert.equal(md5(readFileSync(root + 'data/terrain/coarse.bin')), 'aa9880bf3fad335cdd46e840335f1838');
   assert.equal(md5(readFileSync(root + 'data/terrain/manifest.json')), '2c3e0d476bf9130722eeb4e13211acf0');
 });
 
 test('regression：河川（京都 5 河川・安倍川を含む）・湖・ランドマーク・都市ラベル・駅・ルート（新幹線・フェリー）は変更なし', () => {
   const H5 = {
-    'data/water.json': '237de1290dce5cb3dc78e9f6f157911e',
+    'data/water.json': '65bbe2d43524266698922cb624e71690', // 【MapSeto】瀬戸内 4 河川を追加。旧値 237de1290dce5cb3dc78e9f6f157911e
     'data/landmarks.json': '0b2dc1f8199faea4df1677a803c7361a',
     'data/landmarks-v8.json': 'facb570df421d7c3ef489996c08b3141',
-    'data/landmarks-v10.json': 'd50b80bdbc9750596f66ecea8111ef49',
+    'data/landmarks-v10.json': 'efe05332091029ae6bd5d291aa08cfb2', // 【MapSeto】来島海峡大橋・瀬戸大橋の経路とランドマーク 6 件。旧値 d50b80bdbc9750596f66ecea8111ef49
     'data/cities.json': 'dbd1519af9f6a16465bf3c2a2c70d779',
     'data/stations.json': '1cbe2b7c90a45849735af8655f76a2f7',
     'data/places.json': '7364d023685d7b9f2aa3659e45d873a8',

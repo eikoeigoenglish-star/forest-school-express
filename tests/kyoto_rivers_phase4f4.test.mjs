@@ -38,11 +38,13 @@ const distToLine = (p, pts) => {
 };
 
 test('追加された河川は exactly 5 本（鴨川・桂川・宇治川・木津川・大堰川）。baseline の 26 本は 1 本も消えていない', () => {
-  const added = W.rivers.filter((r) => !BASELINE_IDS.includes(r.id));
+  // 【MapSeto】瀬戸内の 5 本（高梁川・旭川・吉井川・太田川・旧太田川）を後から足したので、それらを除いて数える（検査は tests/mapseto_phase.test.mjs）
+  const MAPSETO_RIVERS = ['river-takahashi', 'river-asahi', 'river-yoshii', 'river-ota', 'river-kyu-ota'];
+  const added = W.rivers.filter((r) => !BASELINE_IDS.includes(r.id) && !MAPSETO_RIVERS.includes(r.id));
   assert.equal(added.length, 5);
   assert.deepEqual(Object.fromEntries(added.map((r) => [r.id, r.name])), TARGET);
   for (const id of BASELINE_IDS) assert.ok(byId[id], `${id} missing`);
-  assert.equal(W.rivers.length, 31);
+  assert.equal(W.rivers.length, 31 + MAPSETO_RIVERS.length); // 【MapSeto】旧値 31（京都の 5 本を含む）。MapSeto の 5 本を足して 36
 });
 
 test('5 つの名前が全部あり、河川名の重複・指定外の新しい河川名・新しいラベル専用項目が無い', () => {
@@ -154,17 +156,24 @@ test('地形：変更は京都周辺の 1km チャンク 3 つだけ。他の 21
   const hi = readdirSync(root + 'data/terrain/hi').sort();
   assert.equal(hi.length, 214);
   const h2 = createHash('md5');
-  for (const f of hi) if (!CH[f]) { h2.update(f); h2.update(readFileSync(root + 'data/terrain/hi/' + f)); }
-  assert.equal(h2.digest('hex'), '1b526389f0e9d60f10698322ac644130');
+  // 【MapSeto】瀬戸内 4 河川の河道を刻んだ 1km チャンク 8 つは除いて数える（旧値：除外なしで 1b526389f0e9d60f10698322ac644130）。
+  //   残り 203 チャンクは baseline と同一（除外後の baseline 値 1bd6acd2d828592f6977b822cd6e6ef0）
+  const MAPSETO_CH = ['h_15_6.bin', 'h_15_7.bin', 'h_16_6.bin', 'h_16_7.bin', 'h_17_5.bin', 'h_17_6.bin', 'h_18_5.bin', 'h_18_6.bin'];
+  for (const f of hi) if (!CH[f] && !MAPSETO_CH.includes(f)) { h2.update(f); h2.update(readFileSync(root + 'data/terrain/hi/' + f)); }
+  assert.equal(h2.digest('hex'), '1bd6acd2d828592f6977b822cd6e6ef0');
   // 【Phase 4F-8】詳細パッチに 4 地域（kawasaki-yokohama-miura / shizuoka / nagoya / southern-okinawa）を追加したので、
   //   ディレクトリ全体の md5（Phase 4F-7.1 まで 65d5a432f186dbcd0ef61a2d9f085323）ではなく、
   //   既存 11 パッチの .bin と manifest の既存 11 項目が baseline と同一であることを確かめる（新規 4 つは tests/regional_map_phase4f8.test.mjs）
   const PHASE4F8 = ['kawasaki-yokohama-miura.bin', 'shizuoka.bin', 'nagoya.bin', 'southern-okinawa.bin'];
   const d = createHash('md5');
-  for (const f of readdirSync(root + 'data/terrain/detail').sort()) if (f.endsWith('.bin') && !PHASE4F8.includes(f)) { d.update(f); d.update(readFileSync(root + 'data/terrain/detail/' + f)); }
-  assert.equal(d.digest('hex'), 'fa8d6e4515e4a5a607b25290a6a982c5');
+  // 【MapSeto】seto.bin を setouchi-okayama-kagawa.bin に置き換え、shimanami.bin / hiroshima-bay.bin を作り直したので除外する
+  //   （旧値：除外なしで fa8d6e4515e4a5a607b25290a6a982c5、manifest 先頭 11 項目 476d999c1704f39ceba65fc0971b33f4）。
+  //   残り 8 パッチの .bin と manifest 項目は baseline と同一（除外後の baseline 値）
+  const MAPSETO_P = ['seto', 'setouchi-okayama-kagawa', 'shimanami', 'hiroshima-bay'];
+  for (const f of readdirSync(root + 'data/terrain/detail').sort()) if (f.endsWith('.bin') && !PHASE4F8.includes(f) && !MAPSETO_P.includes(f.slice(0, -4))) { d.update(f); d.update(readFileSync(root + 'data/terrain/detail/' + f)); }
+  assert.equal(d.digest('hex'), '5ae46906d18800bd2d593b8c51023a4c');
   const dm = JSON.parse(readFileSync(root + 'data/terrain/detail/manifest.json', 'utf8'));
-  assert.equal(md5(JSON.stringify(dm.patches.slice(0, 11))), '476d999c1704f39ceba65fc0971b33f4');
+  assert.equal(md5(JSON.stringify(dm.patches.filter((p) => !MAPSETO_P.includes(p.id)).slice(0, 8))), '7ffc9cd53d9d6f65714138953e53986f');
   assert.equal(md5(readFileSync(root + 'data/terrain/coarse.bin')), 'aa9880bf3fad335cdd46e840335f1838');
   // 1km チャンクの値が有限（Int16）
   for (const f of Object.keys(CH)) {

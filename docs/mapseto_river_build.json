@@ -1,0 +1,265 @@
+{
+ "tool": "tools/setouchi_rivers/build_setouchi_rivers.py",
+ "rivers": [
+  {
+   "id": "river-takahashi",
+   "name": "高梁川",
+   "lengthKm": 102.8,
+   "w05LengthKm": 108.63,
+   "points": 205,
+   "start": [
+    35.11657,
+    133.43676
+   ],
+   "end": [
+    34.5268,
+    133.69827
+   ],
+   "trimHeadKm": 3.5,
+   "surfaceM": [
+    478.0,
+    9.0
+   ],
+   "widthKm": [
+    0.177,
+    0.45
+   ]
+  },
+  {
+   "id": "river-asahi",
+   "name": "旭川",
+   "lengthKm": 140.8,
+   "w05LengthKm": 144.26,
+   "points": 289,
+   "start": [
+    35.2608,
+    133.59185
+   ],
+   "end": [
+    34.60146,
+    133.97156
+   ],
+   "trimHeadKm": 0.25,
+   "surfaceM": [
+    591.4,
+    9.0
+   ],
+   "widthKm": [
+    0.153,
+    0.4
+   ]
+  },
+  {
+   "id": "river-yoshii",
+   "name": "吉井川",
+   "lengthKm": 117.8,
+   "w05LengthKm": 127.85,
+   "points": 225,
+   "start": [
+    35.28856,
+    133.94185
+   ],
+   "end": [
+    34.61234,
+    134.03803
+   ],
+   "trimHeadKm": 7.74,
+   "surfaceM": [
+    421.9,
+    9.0
+   ],
+   "widthKm": [
+    0.192,
+    0.45
+   ]
+  },
+  {
+   "id": "river-ota",
+   "name": "太田川",
+   "lengthKm": 99.0,
+   "w05LengthKm": 104.11,
+   "points": 224,
+   "start": [
+    34.44818,
+    132.09474
+   ],
+   "end": [
+    34.36027,
+    132.40562
+   ],
+   "trimHeadKm": 2.0,
+   "surfaceM": [
+    701.1,
+    9.0
+   ],
+   "widthKm": [
+    0.169,
+    0.45
+   ]
+  },
+  {
+   "id": "river-kyu-ota",
+   "name": "旧太田川",
+   "lengthKm": 8.8,
+   "w05LengthKm": 8.8,
+   "points": 12,
+   "start": [
+    34.42555,
+    132.46382
+   ],
+   "end": [
+    34.35302,
+    132.43674
+   ],
+   "trimHeadKm": 0,
+   "surfaceM": [
+    9.0,
+    9.0
+   ],
+   "widthKm": [
+    0.286,
+    0.3
+   ]
+  }
+ ],
+ "terrain": {
+  "carve": [
+   {
+    "id": "river-takahashi",
+    "name": "高梁川",
+    "verticesChanged": 234,
+    "cutMaxM": 405.0,
+    "cutP95M": 274.0
+   },
+   {
+    "id": "river-asahi",
+    "name": "旭川",
+    "verticesChanged": 304,
+    "cutMaxM": 423.0,
+    "cutP95M": 235.0
+   },
+   {
+    "id": "river-yoshii",
+    "name": "吉井川",
+    "verticesChanged": 266,
+    "cutMaxM": 328.0,
+    "cutP95M": 240.0
+   },
+   {
+    "id": "river-ota",
+    "name": "太田川",
+    "verticesChanged": 218,
+    "cutMaxM": 399.0,
+    "cutP95M": 304.0
+   },
+   {
+    "id": "river-kyu-ota",
+    "name": "旧太田川",
+    "verticesChanged": 14,
+    "cutMaxM": 21.0,
+    "cutP95M": 12.0
+   }
+  ],
+  "visibilityPass": {
+   "verticesLowered": 94,
+   "maxLoweredM": 378
+  },
+  "surfaceCheck": [
+   {
+    "id": "river-takahashi",
+    "name": "高梁川",
+    "minSurfaceMinusTerrainM": 1.6,
+    "pointsTerrainAboveWater": 0
+   },
+   {
+    "id": "river-asahi",
+    "name": "旭川",
+    "minSurfaceMinusTerrainM": 2.4,
+    "pointsTerrainAboveWater": 0
+   },
+   {
+    "id": "river-yoshii",
+    "name": "吉井川",
+    "minSurfaceMinusTerrainM": 1.5,
+    "pointsTerrainAboveWater": 0
+   },
+   {
+    "id": "river-ota",
+    "name": "太田川",
+    "minSurfaceMinusTerrainM": 1.0,
+    "pointsTerrainAboveWater": 0
+   },
+   {
+    "id": "river-kyu-ota",
+    "name": "旧太田川",
+    "minSurfaceMinusTerrainM": 5.6,
+    "pointsTerrainAboveWater": 0
+   }
+  ],
+  "chunks": [
+   {
+    "chunk": "h_17_5.bin",
+    "verticesChanged": 238,
+    "md5Before": "4a99e6bce89d95f14f44641c62bb5620",
+    "md5After": "3b2b0941c3a71fa25f2d8749ceb29e3b"
+   },
+   {
+    "chunk": "h_18_5.bin",
+    "verticesChanged": 106,
+    "md5Before": "33c84f2a26596d7c1f288c4c9d5ac5fb",
+    "md5After": "e732b63d61fc5599dfcb221a8e240409"
+   },
+   {
+    "chunk": "h_15_6.bin",
+    "verticesChanged": 189,
+    "md5Before": "b4350e703266227ecd0aeedc98f192a5",
+    "md5After": "e728e813ad7cccfd8ed2dbe64e6cd422"
+   },
+   {
+    "chunk": "h_16_6.bin",
+    "verticesChanged": 25,
+    "md5Before": "875be19c9be6ea7bdb394de4fe4759ce",
+    "md5After": "b311579d031b791873cdcfc7af1500e8"
+   },
+   {
+    "chunk": "h_17_6.bin",
+    "verticesChanged": 294,
+    "md5Before": "aaae77edd0e1be777ad8e1522d938b92",
+    "md5After": "1250fc1d9792448e790eeae86fe12faa"
+   },
+   {
+    "chunk": "h_18_6.bin",
+    "verticesChanged": 270,
+    "md5Before": "d34efb5d6f478ea074a47640185c0c1a",
+    "md5After": "f94ff4c925cb16e988daa9997ad138ab"
+   },
+   {
+    "chunk": "h_15_7.bin",
+    "verticesChanged": 54,
+    "md5Before": "cd7d4e33ac2dfbdc29f5ee0d89e300fc",
+    "md5After": "abab4ced90929dcba5042110fed37fc0"
+   },
+   {
+    "chunk": "h_16_7.bin",
+    "verticesChanged": 8,
+    "md5Before": "835e71184d78aa1d6eb219685b4fc323",
+    "md5After": "5aa24a9207d1fc3b786486eb94daada5"
+   }
+  ]
+ },
+ "branch": {
+  "river-kyu-ota": {
+   "fromMainPointKm": 94.89,
+   "gapKm": 0.088,
+   "mainSurfaceM": 9.0
+  }
+ },
+ "detailCarve": [
+  {
+   "patch": "hiroshima-bay",
+   "verticesChanged": 233,
+   "md5Before": "543d58347bd16ba23e0b9aa51f1343e6",
+   "md5After": "b0513af45c8b8d8f5f69c936ecee3ff0"
+  }
+ ]
+}

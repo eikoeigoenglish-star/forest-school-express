@@ -1,0 +1,13 @@
+data/terrain/detail/setouchi-okayama-kagawa.bin
+docs/changed_files/changed_files_mapseto.txt
+docs/changed_files/deleted_files_mapseto.txt
+docs/changed_files/new_files_mapseto.txt
+docs/mapseto_river_build.json
+docs/mapseto_terrain_build.json
+docs/reports/REPORT_MAPSETO.md
+tests/mapseto_phase.test.mjs
+tools/setouchi_rivers/build_setouchi_rivers.py
+tools/setouchi_rivers/extract_w05_08.py
+tools/setouchi_rivers/w05_setouchi_rivers.json
+tools/terrain_detail/build_setouchi_patches.py
+tools/terrain_detail/fit_bridges_mapseto.py

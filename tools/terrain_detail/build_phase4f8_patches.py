@@ -279,7 +279,8 @@ def river_carve(root, X, Z, H, land):
     return n, touched
 
 
-def build(root, n03_dir, R, onekm, neighbors):
+def build(root, n03_dir, R, onekm, neighbors, base_fn=None):
+    """base_fn（【MapSeto】で追加・省略時は従来どおり）: (X, Z, LAT, LON, base_1km, land) -> 陸の標高の元にする配列。Phase 4F-8 の 4 地域は渡さない"""
     step = R["step"]
     nx = int(round((R["x1"] - R["x0"]) / step)) + 1
     nz = int(round((R["z1"] - R["z0"]) / step)) + 1
@@ -302,6 +303,8 @@ def build(root, n03_dir, R, onekm, neighbors):
     # 1 km 地形（3 次補間）と、外周でなじませる相手（1 km 地形 / 接するパッチ）
     lat_g, lx0, lz0 = onekm.lattice(xs[0], xs[-1], zs[0], zs[-1])
     base = ndimage.map_coordinates(lat_g, [Z - lz0, X - lx0], order=3, mode="nearest")
+    if base_fn is not None:  # 【MapSeto】
+        base = base_fn(X, Z, LAT, LON, base, None)
     # なじませる相手は「実際に描かれているメッシュの面」（1 km タイルの三角形）。双線形だと山地で数十 m ずれ、切り抜き線に隙間が見える
     outer = onekm.at(X, Z, tri=True)
     nb = neighbors.get(R.get("neighbor"))

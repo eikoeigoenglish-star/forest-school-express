@@ -448,7 +448,7 @@ test('無変更：schedule data・resolver・placement・Room Lock・movement・
   assert.equal(md5('js/interior/sleepvisual.js'), '1ae84229f6c060ae421685fd7a7bd964');
   assert.equal(md5('js/interior/blinkcontroller.js'), '4a50b2a619bc083645dfa1adb9221f4d');
   assert.equal(md5('js/journeystate.js'), 'f66b68af9d092b004cb4a395ae2de2e8');
-  assert.equal(md5('data/water.json'), '237de1290dce5cb3dc78e9f6f157911e');
+  assert.equal(md5('data/water.json'), '65bbe2d43524266698922cb624e71690'); // 【MapSeto】瀬戸内 4 河川（高梁川・旭川・吉井川・太田川＋旧太田川）を追加。旧値 237de1290dce5cb3dc78e9f6f157911e
   const glb = (d) => readdirSync(root + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? glb(`${d}/${e.name}`) : e.name.endsWith('.glb') ? [`${d}/${e.name}`] : []));
   const h = createHash('md5');
   for (const f of glb('models').sort()) { h.update(f); h.update(readFileSync(root + f)); }

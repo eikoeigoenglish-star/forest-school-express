@@ -37,6 +37,16 @@
 
 > **Phase 4F-8（Regional Map Fidelity Patch・4 地域だけ）**：v10 / v17 と同じ詳細地形パッチ方式（`data/terrain/detail/`）で、**川崎・横浜・横須賀・三浦半島 / 静岡市 清水区・駿河区 / 名古屋市南部・名古屋港 / 沖縄本島南部** の 4 つを追加しました。海岸線は国土数値情報 行政区域 N03（2020）、標高は既存の 1 km 地形（Copernicus DEM）。全国の地形・既存 11 パッチ・河川・ランドマーク・ルートは変更なし。`js/terrain.js` は切り抜き枠 12 → 16 と、新規パッチの色を 1 km タイルにそろえる処理（manifest の `colorJitter: '1km-lattice'` で opt-in）だけ。再生成は `python3 -I tools/terrain_detail/build_phase4f8_patches.py --n03 <N03 GeoJSON のディレクトリ> --write`。詳細は [REPORT_PHASE4F8_REGIONAL_MAP_FIDELITY.md](docs/reports/REPORT_PHASE4F8_REGIONAL_MAP_FIDELITY.md)。
 
+> **MapSeto（瀬戸内の橋・地形・ランドマーク・河川）**：来島海峡大橋（今治側）・瀬戸大橋（坂出側）が四国の陸につながるよう、経路と地形を直しました。岡山県南部〜香川県北部と島々（福山〜笠岡〜倉敷〜玉野〜岡山市南部〜牛窓／丸亀・宇多津・坂出・高松・さぬき／直島・豊島・小豆島ほか）を Phase 4F-8 と同じ詳細地形パッチ（`setouchi-okayama-kagawa`、0.2 km 間隔。旧 `seto` を置き換え）にし、しまなみ海道のパッチも同じ方式で作り直しました。ランドマーク 6 件（ゴールドタワー・牛窓オリーブ園・地中美術館・寒霞渓・閑谷学校・備前長船刀剣博物館）と河川 4 本（高梁川・旭川・吉井川・太田川＋旧太田川）を追加。JS / CSS / HTML は無変更。詳細は [REPORT_MAPSETO.md](docs/reports/REPORT_MAPSETO.md)。
+>
+> 出典：国土数値情報（河川データ）（国土交通省）（https://nlftp.mlit.go.jp/ksj/）を加工して作成（MapSeto の高梁川・旭川・吉井川・太田川・旧太田川。W05-08 岡山県・広島県）
+>
+> 出典：国土数値情報（行政区域データ）（国土交通省）（https://nlftp.mlit.go.jp/ksj/）を加工して作成（MapSeto の詳細地形パッチの海岸線。2020-01-01 版 N03 を GeoJSON 化したミラー github.com/niiyz/JapanCityGeoJson から取得。岡山県・香川県・広島県・愛媛県の該当市町）
+>
+> 標高（MapSeto のパッチの陸の起伏）：produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
+>
+> ランドマークの座標の確認：国土地理院 住所検索（msearch.gsi.go.jp）・Wikidata（CC0）・各施設の所在地。座標と資料は `data/landmarks-v10.json` の各項目の `_src`
+
 > **Snapshot Mode（Journey Progress の 3 つ目の表示状態・SNS 用スクリーンショット）**：吹き出しの ⛶（記号だけのボタン）で、画面の半分を Journey Progress の dark HUD のペインにして「累積距離・駅・現在地」を大きく出します（横長 = 右半分、縦長 = 上半分。CSS と同じ `(orientation: portrait)` で切替）。列車・船は残りの景観ペインの中央に見えます（カメラの投影だけを `setViewOffset` でずらす。距離・route・車両の位置は不変）。ペイン上部の ↩ または Esc で吹き出しへ戻ります。値は吹き出しと同じ文字列を同じタイミングで書くだけ（独自の計算なし）。確認は `?snapshot=1` または `?debug=1` の `DHT.debug.snapshotMode(true)`。`npm test` = **297 件**（詳細は [REPORT_SNAPSHOT_MODE.md](docs/reports/REPORT_SNAPSHOT_MODE.md)）。
 
 > **UX 5 点**：BGM の初期音量 20%（保存済みの値はそのまま）・Snapshot Mode のペインに再生ボタン・Snapshot Mode でも列車 / 船のクリック / タップで乗車確認・MAP で列車 / 船が止まって乗れる状態が 2 秒続いたら「クリック（タップ）して乗車（乗船）できます」の案内（当日 0 km でも表示・Snapshot Mode では非表示・確認ダイアログを開いた乗り物にはそのページで再表示しない。`js/boardinghint.js`）・列車 Dining & Lounge の左舷の食卓の椅子 3 脚を撤去し、M の食事位置を窓辺のアームチェアの先頭側（Y は後尾側のまま）へ。`npm test` = **382 件**（詳細は [REPORT_PHASE_UX.md](docs/reports/REPORT_PHASE_UX.md)）。
