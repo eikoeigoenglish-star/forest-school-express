@@ -33,7 +33,7 @@ export const SCHEDULE_RESIDENTS = [
 
 export const RESIDENT_SCHEDULES = {
   train: {
-    source: { file: "data/residents/dht_express_resident_schedule_train_v5.tsv", sha256: "cec78ba38150242795f9feab04672f194c29fdf9389b9c20b372b31ba28068d5", rows: 387 },
+    source: { file: "data/residents/dht_express_resident_schedule_train_v5.tsv", sha256: "5cdcd346a227bb8f1e59e3ccd42bac173a87ac0c942baf3bd49f070d0d7045b9", rows: 387 },
     rooms: ["Room1","Room2","Room3"],
     locations: ["Room1","Room2","Room3","Corridor","View Room","Dining & Lounge"],
     entries: [
@@ -367,7 +367,7 @@ export const RESIDENT_SCHEDULES = {
       {"id":"tiger","start":945,"end":960,"location":"Room3","locked":false,"sleeping":false,"dialogue":"紫芋って、料理に使うだけでちょっと怪しい色になりますよね。沖縄では普通の食材なんですけど。","note":"料理の工夫","row":329},
       {"id":"tiger","start":960,"end":990,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"今日は何を作ろうかな。冷蔵庫の中身から献立を考える時間が好きなんです。","note":"【既存収録済み・本文変更禁止】起床・料理好き","row":330},
       {"id":"tiger","start":990,"end":1020,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"牡蠣が入ったお好み焼きですか。作ってみたいですね。","note":"料理","row":331},
-      {"id":"tiger","start":1020,"end":1050,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"リンさんは今日、赤と紫の煙が出る料理を食べたそうですね。僕は緑にしましょうか。","note":"緑スムージー","row":332},
+      {"id":"tiger","start":1020,"end":1050,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"リンさんは今日、赤と紫の煙が出る料理を食べたそうですね。僕は青にしましょうか。","note":"緑スムージー","row":332},
       {"id":"tiger","start":1050,"end":1080,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"築地場外市場の一不二は品質高い陶器が良心的な価格で買えるのでおすすめしたいですね。","note":"築地場外市場","row":333},
       {"id":"tiger","start":1080,"end":1095,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"Hさんのお料理も緑の煙が出るんですね。色がかぶっちゃいました。","note":"H・Dさんと緑煙スムージーをリンさんに勧める","row":334},
       {"id":"tiger","start":1095,"end":1110,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"リンさん、僕のスムージーは夕食の後に用意しますから、楽しみにしていてくださいね。","note":"緑煙スムージー","row":335},
@@ -427,7 +427,7 @@ export const RESIDENT_SCHEDULES = {
     ],
   },
   ship: {
-    source: { file: "data/residents/dht_express_resident_schedule_ship_v5.tsv", sha256: "9f7d5fc7ac0e22c5b4c86ed1924a3c22f919ece6e392768639e050bd1441b1bc", rows: 388 },
+    source: { file: "data/residents/dht_express_resident_schedule_ship_v5.tsv", sha256: "846a90d6698a37bd1e3b01cfb166cf324af98470760abf9597ed59bed2b9e503", rows: 388 },
     rooms: ["Room1","Room2","Room3","Room4"],
     locations: ["Room1","Room2","Room3","Room4","Aft Observation Deck","View Room","Dining & Lounge"],
     entries: [
@@ -762,7 +762,7 @@ export const RESIDENT_SCHEDULES = {
       {"id":"tiger","start":945,"end":960,"location":"Room4","locked":false,"sleeping":false,"dialogue":"紫芋って、料理に使うだけでちょっと怪しい色になりますよね。沖縄では普通の食材なんですけど。","note":"料理の工夫","row":330},
       {"id":"tiger","start":960,"end":990,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"今日は何を作ろうかな。冷蔵庫の中身から献立を考える時間が好きなんです。","note":"【既存収録済み・本文変更禁止】起床・料理好き","row":331},
       {"id":"tiger","start":990,"end":1020,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"牡蠣が入ったお好み焼きですか。作ってみたいですね。","note":"料理","row":332},
-      {"id":"tiger","start":1020,"end":1050,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"リンさんは今日、赤と紫の煙が出る料理を食べたそうですね。僕は緑にしましょうか。","note":"緑スムージー","row":333},
+      {"id":"tiger","start":1020,"end":1050,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"リンさんは今日、赤と紫の煙が出る料理を食べたそうですね。僕は青にしましょうか。","note":"緑スムージー","row":333},
       {"id":"tiger","start":1050,"end":1080,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"築地場外市場の一不二は品質高い陶器が良心的な価格で買えるのでおすすめしたいですね。","note":"築地場外市場","row":334},
       {"id":"tiger","start":1080,"end":1095,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"Hさんのお料理も緑の煙が出るんですね。色がかぶっちゃいました。","note":"H・Dさんと緑煙スムージーをリンさんに勧める","row":335},
       {"id":"tiger","start":1095,"end":1110,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"リンさん、僕のスムージーは夕食の後に用意しますから、楽しみにしていてくださいね。","note":"緑煙スムージー","row":336},

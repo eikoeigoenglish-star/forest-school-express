@@ -32,14 +32,34 @@ test('変更した既存ファイルは 3 つだけ：【Voice】の行を戻す
 });
 
 test('production 全体（js・css・data・models・index.html・package.json の 354 ファイル）は、新規ファイルを除き【Voice】の行を戻すと baseline と同一', () => {
-  const files = ['js', 'css', 'data', 'models'].flatMap(walk).concat(['index.html', 'package.json']).filter((f) => !VOICE_NEW_FILES.includes(f) && !UX_NEW_FILES.includes(f)).sort(); // 【UX】新規の js/boardinghint.js を除く
-  assert.equal(files.length, 354 - 3); // 【Slim】旧版の GLB 3 つ（models/characters/*_before.glb・monkey_bofore.glb）を削除（旧：354）
+  // 【SyBlue】MapSeto（地図の改修）で変えた地形・河川・ランドマークのデータは比較から外し、残りが改修前と同じことを確かめる（中身は tests/mapseto_phase.test.mjs が確かめる）
+  const MAPSETO_DATA = [
+    'data/landmarks-v10.json',
+    'data/terrain/detail/hiroshima-bay.bin',
+    'data/terrain/detail/manifest.json',
+    'data/terrain/detail/shimanami.bin',
+    'data/terrain/hi/h_15_6.bin',
+    'data/terrain/hi/h_15_7.bin',
+    'data/terrain/hi/h_16_6.bin',
+    'data/terrain/hi/h_16_7.bin',
+    'data/terrain/hi/h_17_5.bin',
+    'data/terrain/hi/h_17_6.bin',
+    'data/terrain/hi/h_18_5.bin',
+    'data/terrain/hi/h_18_6.bin',
+    'data/water.json',
+    'data/terrain/detail/seto.bin',
+    'data/terrain/detail/setouchi-okayama-kagawa.bin',
+  ];
+  const files = ['js', 'css', 'data', 'models'].flatMap(walk).concat(['index.html', 'package.json']).filter((f) => !VOICE_NEW_FILES.includes(f) && !UX_NEW_FILES.includes(f) && !MAPSETO_DATA.includes(f)).sort(); // 【UX】新規の js/boardinghint.js を除く
+  assert.equal(files.length, 354 - 3 - 14); // 【SyBlue】MapSeto のデータ 14 本を除く（旧：354 - 3）
+  // // 【Slim】旧版の GLB 3 つ（models/characters/*_before.glb・monkey_bofore.glb）を削除（旧：354）
   const h = createHash('md5');
   for (const f of files) {
     h.update(f);
     h.update(VOICE_CHANGED_FILES.includes(f) || UX_CHANGED_FILES.includes(f) || MAPV11_CHANGED_FILES.includes(f) || ROOM1_CHANGED_FILES.includes(f) || FULLVOICEV5_CHANGED_FILES.includes(f) || UATFIX_CHANGED_FILES.includes(f) || COLLECTION_CHANGED_FILES.includes(f) || OMIYA_CHANGED_FILES.includes(f) || DEMURE_CHANGED_FILES.includes(f) || FINAL_CHANGED_FILES.includes(f) || GLB_CHANGED_FILES.includes(f) || YEAREND_CHANGED_FILES.includes(f) || PERF2_CHANGED_FILES.includes(f) /* 【Perf2】 */ ? Buffer.from(revertVoice(revertUX(readFileSync(root + f, 'utf8')))) : readFileSync(root + f)); // 【UX】UX で変えたファイルも戻してから【MapV11】MAP の夜空・地点の追加で変えたファイルも【Room1Desk】Room 1 の家具で変えたファイルも【FullVoiceV5】v5 で変えたファイルも【UATFix】UAT 後の修正で変えたファイル（viewroom.js など）も【Omiya】大宮始発で変えたファイル（data/routes など）も【DemureBreaker】総合機能拡張で変えたファイル（portal.js・hologram.js・progress.js など）も
   }
-  assert.equal(h.digest('hex'), '863fa9bc1dbcff9a1abf9a8e87bb452d'); // 【Slim】旧版の GLB 3 つを削除。値は 2026-12-20 アップロード版（347662e）から同じ 3 つを除いて計算したものと一致（旧：a871d294e65a3e2da802a06afe58a610）
+  assert.equal(h.digest('hex'), 'a7e0f2e38177a1fde9e73094b8846d34'); // 【SyBlue】MapSeto のデータ 14 本を除き、改修前 84d4b76 で計算した値（旧：863fa9bc1dbcff9a1abf9a8e87bb452d）
+  // // 【Slim】旧版の GLB 3 つを削除。値は 2026-12-20 アップロード版（347662e）から同じ 3 つを除いて計算したものと一致（旧：a871d294e65a3e2da802a06afe58a610）
 });
 
 test('新規ファイルは js/audio/*・css/audio.css（と audio/ の manifest・MP3 99 本）。【Voice】の印のある既存 JS は main.js・train.js だけ', () => {

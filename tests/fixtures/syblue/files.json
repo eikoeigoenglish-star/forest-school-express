@@ -1,0 +1,12 @@
+{
+  "changed": [
+    "audio/voice_manifest.json",
+    "data/dialogue/dialogue_registry.json",
+    "data/residents/dht_express_resident_schedule_ship_v5.tsv",
+    "data/residents/dht_express_resident_schedule_train_v5.tsv",
+    "data/voice/uat_patch.json",
+    "data/voice/voice_mapping.csv",
+    "js/interior/data/residentschedule.js"
+  ],
+  "new": ["audio/voice/Sy/Sy_1700_u322.mp3"]
+}

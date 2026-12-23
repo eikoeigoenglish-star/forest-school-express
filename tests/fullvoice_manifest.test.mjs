@@ -23,9 +23,9 @@ const LEGACY = Object.keys(manifest).filter((k) => /^\d\d_/.test(k));
 test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル参照可能（sha256 も manifest と一致）', () => {
   const ids = Object.keys(manifest);
   assert.equal(LEGACY.length, 99);
-  assert.equal(ids.length, 378 + 29 + 2 + 3 + 4 + 1 + 1 + 1 + 27); // 【YearEnd】+ 年末の限定会話 27 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1 + 1） // 【Final:voice】+ C 20:30 の差し替え 1 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1）。 【DemureBreaker】+ リンさん 21:00 の再収録 1 本（旧：378 + 29 + 2 + 3 + 4 + 1）。 【UATFix4】+ M 05:30 の再収録 1 本（旧：378 + 29 + 2 + 3 + 4）。 【Collection】+ 4 本（旧：378 + 29 + 2 + 3）。 【FullVoiceV5】旧：99。【UATFix】再収録 29 本を追加（旧：378）。【UATFix2】+ 2 本（旧：378 + 29）。【UATFix3】+ 3 本（旧：378 + 29 + 2）
-  assert.equal(new Set(ids).size, 378 + 29 + 2 + 3 + 4 + 1 + 1 + 1 + 27); // 【YearEnd】+ 年末の限定会話 27 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1 + 1） // 【Final:voice】+ C 20:30 の差し替え 1 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1）。 【DemureBreaker】旧：378 + 29 + 2 + 3 + 4 + 1。 【UATFix4】旧：378 + 29 + 2 + 3 + 4。 【Collection】旧：378 + 29 + 2 + 3。 【UATFix】旧：378。【UATFix2】旧：378 + 29。【UATFix3】旧：378 + 29 + 2
-  assert.equal(cat.size, 378 + 29 + 2 + 3 + 4 + 1 + 1 + 1 + 27); // 【YearEnd】+ 年末の限定会話 27 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1 + 1） // 【Final:voice】+ C 20:30 の差し替え 1 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1）。 【DemureBreaker】旧：378 + 29 + 2 + 3 + 4 + 1。 【UATFix4】旧：378 + 29 + 2 + 3 + 4。 【Collection】旧：378 + 29 + 2 + 3。 【UATFix】旧：378。【UATFix2】旧：378 + 29。【UATFix3】旧：378 + 29 + 2
+  assert.equal(ids.length, 378 + 29 + 2 + 3 + 4 + 1 + 1 + 1 + 27 + 1 /* 【SyBlue】+ Sy 17:00 の再収録 1 本 */); // 【YearEnd】+ 年末の限定会話 27 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1 + 1） // 【Final:voice】+ C 20:30 の差し替え 1 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1）。 【DemureBreaker】+ リンさん 21:00 の再収録 1 本（旧：378 + 29 + 2 + 3 + 4 + 1）。 【UATFix4】+ M 05:30 の再収録 1 本（旧：378 + 29 + 2 + 3 + 4）。 【Collection】+ 4 本（旧：378 + 29 + 2 + 3）。 【FullVoiceV5】旧：99。【UATFix】再収録 29 本を追加（旧：378）。【UATFix2】+ 2 本（旧：378 + 29）。【UATFix3】+ 3 本（旧：378 + 29 + 2）
+  assert.equal(new Set(ids).size, 378 + 29 + 2 + 3 + 4 + 1 + 1 + 1 + 27 + 1 /* 【SyBlue】+ Sy 17:00 の再収録 1 本 */); // 【YearEnd】+ 年末の限定会話 27 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1 + 1） // 【Final:voice】+ C 20:30 の差し替え 1 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1）。 【DemureBreaker】旧：378 + 29 + 2 + 3 + 4 + 1。 【UATFix4】旧：378 + 29 + 2 + 3 + 4。 【Collection】旧：378 + 29 + 2 + 3。 【UATFix】旧：378。【UATFix2】旧：378 + 29。【UATFix3】旧：378 + 29 + 2
+  assert.equal(cat.size, 378 + 29 + 2 + 3 + 4 + 1 + 1 + 1 + 27 + 1 /* 【SyBlue】+ Sy 17:00 の再収録 1 本 */); // 【YearEnd】+ 年末の限定会話 27 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1 + 1） // 【Final:voice】+ C 20:30 の差し替え 1 本（旧：378 + 29 + 2 + 3 + 4 + 1 + 1）。 【DemureBreaker】旧：378 + 29 + 2 + 3 + 4 + 1。 【UATFix4】旧：378 + 29 + 2 + 3 + 4。 【Collection】旧：378 + 29 + 2 + 3。 【UATFix】旧：378。【UATFix2】旧：378 + 29。【UATFix3】旧：378 + 29 + 2
   assert.deepEqual(cat.errors, []);
   const files = new Set();
   const v5files = new Set();
@@ -57,7 +57,7 @@ test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル
   assert.equal(files.size, 99); // 【FullVoiceV5】既存 99 本はそのまま
   const v5Disk = allDisk.filter((f) => !/^\d\d_/.test(f.split('/').pop())); // 【Slim】（旧：readdirSync(root + 'audio/voice/v5', …)）
   assert.deepEqual(v5Disk, [...v5files].sort());
-  assert.equal(v5files.size, 279 + 29 + 2 + 3 + 4 + 1 + 1 + 1 + 27); // 【YearEnd】+ 27（旧：279 + 29 + 2 + 3 + 4 + 1 + 1 + 1） // 【Final:voice】+ C_2030_u079（旧：279 + 29 + 2 + 3 + 4 + 1 + 1）。【DemureBreaker】+ Rin_2100_u038（旧：279 + 29 + 2 + 3 + 4 + 1）。【UATFix4】+ M_0530_u341（旧：279 + 29 + 2 + 3 + 4）。 【Collection】+ 4 本（旧：279 + 29 + 2 + 3）。 【UATFix】再収録 29 本（voice/v5/<人物>/<人物>_<HHMM>_u<行>.mp3）を追加（旧：279）。【UATFix2】+ 2 本（旧：279 + 29）。【UATFix3】+ 3 本（旧：279 + 29 + 2）
+  assert.equal(v5files.size, 279 + 29 + 2 + 3 + 4 + 1 + 1 + 1 + 27 + 1 /* 【SyBlue】+ Sy 17:00 の再収録 1 本 */); // 【YearEnd】+ 27（旧：279 + 29 + 2 + 3 + 4 + 1 + 1 + 1） // 【Final:voice】+ C_2030_u079（旧：279 + 29 + 2 + 3 + 4 + 1 + 1）。【DemureBreaker】+ Rin_2100_u038（旧：279 + 29 + 2 + 3 + 4 + 1）。【UATFix4】+ M_0530_u341（旧：279 + 29 + 2 + 3 + 4）。 【Collection】+ 4 本（旧：279 + 29 + 2 + 3）。 【UATFix】再収録 29 本（voice/v5/<人物>/<人物>_<HHMM>_u<行>.mp3）を追加（旧：279）。【UATFix2】+ 2 本（旧：279 + 29）。【UATFix3】+ 3 本（旧：279 + 29 + 2）
   // URL は manifest の場所から解決（index.html からの相対）
   assert.equal(VOICE_MANIFEST_URL, './audio/voice_manifest.json');
   assert.equal(cat.urlFor('01_rin_normal_01'), 'http://x/audio/voice/Rin/01_rin_normal_01.mp3'); // 【Slim】（旧：'http://x/audio/voice/01_rin_normal_01.mp3'）
@@ -65,7 +65,7 @@ test('99/99：voiceId は 99 個・重複なし・欠けなし・全ファイル
 
 test('場面の内訳：通常 81・出発前（prelaunch）9・元日（newyear）9。9 人それぞれに prelaunch と newyear が 1 本ずつ', () => {
   const by = (t) => Object.values(manifest).filter((e) => e.scene_type === t);
-  assert.equal(by('normal').length, 81 + 279 + 29 + 2 + 3 + 4 + 1 + 1 + 1); // 【Final:voice】+ 1（旧：81 + 279 + 29 + 2 + 3 + 4 + 1 + 1）。 【DemureBreaker】+ 1（旧：81 + 279 + 29 + 2 + 3 + 4 + 1）。 【UATFix4】+ 1（旧：81 + 279 + 29 + 2 + 3 + 4）。 【Collection】+ 4（旧：81 + 279 + 29 + 2 + 3）。 【FullVoiceV5】既存 81 + 新規 279（旧：81）。【UATFix】+ 再収録 29（旧：81 + 279）。【UATFix2】+ 2（旧：81 + 279 + 29）。【UATFix3】+ 3（旧：81 + 279 + 29 + 2）
+  assert.equal(by('normal').length, 81 + 279 + 29 + 2 + 3 + 4 + 1 + 1 + 1 + 1 /* 【SyBlue】+ Sy 17:00 の再収録 1 本 */); // 【Final:voice】+ 1（旧：81 + 279 + 29 + 2 + 3 + 4 + 1 + 1）。 【DemureBreaker】+ 1（旧：81 + 279 + 29 + 2 + 3 + 4 + 1）。 【UATFix4】+ 1（旧：81 + 279 + 29 + 2 + 3 + 4）。 【Collection】+ 4（旧：81 + 279 + 29 + 2 + 3）。 【FullVoiceV5】既存 81 + 新規 279（旧：81）。【UATFix】+ 再収録 29（旧：81 + 279）。【UATFix2】+ 2（旧：81 + 279 + 29）。【UATFix3】+ 3（旧：81 + 279 + 29 + 2）
   assert.equal(LEGACY.filter((k) => manifest[k].scene_type === 'normal').length, 81);
   assert.equal(by('prelaunch').length, 9);
   assert.equal(by('newyear').length, 9);

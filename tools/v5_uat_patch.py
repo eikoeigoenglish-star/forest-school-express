@@ -86,7 +86,13 @@ RERECORD7_FILES = {
 
 H = lambda h, m=0: h * 60 + m
 
+# 【SyBlue】2026-12-23：Sy 17:00 の「僕は緑にしましょうか」→「青に」の再収録 1 本（audio_source = 'rerecord_syblue'。バイト列のままコピー）
+RERECORD8_FILES = {
+    'Sy_1700_u322': 'Tiger-2026-12-23-21-28-リンさんは今日_赤と紫の煙が出る料理を食べたそうですね_僕は青にしましょうか_.mp3',
+}
+
 MODIFY = {
+    322: {'text': 'リンさんは今日、赤と紫の煙が出る料理を食べたそうですね。僕は青にしましょうか。', 'voice': 'Sy_1700_u322', 'voiceSource': 'rerecord_syblue'},  # 【SyBlue】
     38: {'voice': 'Rin_2100_u038', 'voiceSource': 'rerecord_demure'},
     # 【Final:voice】C 20:30「…今度は緑色のスムージー…」→「青色」（変更は「緑色」→「青色」だけ。時刻・場所・列車と船・会話 ID fse.c.037 はそのまま）
     79: {'text': f'{STAR}先生は今度は青色のスムージーをもらうんだって。今日はいっぱい愛情をもらえてよかったね！', 'voice': 'C_2030_u079', 'voiceSource': 'rerecord_final'},

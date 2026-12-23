@@ -22,7 +22,7 @@ const walk = (d) => ls(d + '/', { withFileTypes: true }).flatMap((e) => (e.isDir
 const manifest = JSON.parse(read('audio/voice_manifest.json'));
 
 test('音声：419 本すべて audio/voice/<人物>/<名前>.mp3（人物 = character_id のフォルダ）・中身は manifest の sha256 のまま・フォルダの外に MP3 なし', () => {
-  assert.equal(Object.keys(manifest).length, 419 + 27); // 【YearEnd】+ 年末の限定会話 27 本（同じ人物フォルダ。旧：419）
+  assert.equal(Object.keys(manifest).length, 419 + 27 + 1 /* 【SyBlue】+ Sy 17:00 の再収録 1 本 */); // 【YearEnd】+ 年末の限定会話 27 本（同じ人物フォルダ。旧：419）
   const onDisk = walk('audio/voice').sort();
   assert.ok(onDisk.every((f) => /^audio\/voice\/(Rin|C|S|H|Y|A|D|Sy|M)\/[^/]+\.mp3$/.test(f)), 'audio/voice の中は人物フォルダの MP3 だけ');
   assert.deepEqual(ls('audio/voice/').sort(), Object.values(VOICE_PERSON_DIR).sort());
@@ -35,7 +35,7 @@ test('音声：419 本すべて audio/voice/<人物>/<名前>.mp3（人物 = cha
   }
   assert.deepEqual(files.sort(), onDisk);
   assert.equal(LEGACY_VOICE_FILES.length, 99);
-  assert.equal(V5_VOICE_FILES.length, 419 + 27 - 99); // 【YearEnd】（旧：419 - 99）
+  assert.equal(V5_VOICE_FILES.length, 419 + 27 + 1 - 99); // 【SyBlue】+ Sy 17:00 の再収録 1 本（旧：419 + 27 - 99）。【YearEnd】（旧：419 - 99）
   // 旧フォルダは残っていない
   for (const d of ['audio/voice/v5', 'data/voice_v5']) assert.ok(!existsSync(new URL(d, root)), d);
 });
@@ -47,7 +47,7 @@ test('音声の URL：アプリは manifest の file から URL を作るだけ�
   assert.equal(cat.urlFor('C_2030_u079'), 'http://x/audio/voice/C/C_2030_u079.mp3');
   // 前の版の manifest（revertSlim で戻した文字列）の file を slimPath で読み替えると今の file
   const before = JSON.parse(revertSlim(read('audio/voice_manifest.json')));
-  assert.deepEqual(Object.keys(before).sort(), Object.keys(manifest).filter((k) => !/_(xmas|omisoka|joya)2026$/.test(k)).sort()); // 【YearEnd】年末の 27 本は後から足した（旧：Object.keys(manifest).sort()）
+  assert.deepEqual(Object.keys(before).sort(), Object.keys(manifest).filter((k) => !/_(xmas|omisoka|joya)2026$/.test(k) && k !== 'Sy_1700_u322' /* 【SyBlue】後から足した 1 本 */).sort()); // 【YearEnd】年末の 27 本は後から足した（旧：Object.keys(manifest).sort()）
   for (const [id, e] of Object.entries(before)) {
     assert.equal(slimPath('audio/' + e.file), 'audio/' + manifest[id].file, id);
     // 中身は同じ（01_rin_normal_04 だけは 2026-12-20 のアップロード版でユーザーが差し替え済み：前の manifest の sha256 は差し替え前のまま）

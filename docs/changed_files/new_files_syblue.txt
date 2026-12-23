@@ -1,0 +1,4 @@
+audio/voice/Sy/Sy_1700_u322.mp3
+tests/fixtures/syblue/files.json
+tests/fixtures/syblue/replacements.json
+tests/fixtures/syblue/revert.mjs

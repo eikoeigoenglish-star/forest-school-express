@@ -1,5 +1,10 @@
 {
  "modify": {
+  "322": {
+   "text": "リンさんは今日、赤と紫の煙が出る料理を食べたそうですね。僕は青にしましょうか。",
+   "voice": "Sy_1700_u322",
+   "voiceSource": "rerecord_syblue"
+  },
   "38": {
    "voice": "Rin_2100_u038",
    "voiceSource": "rerecord_demure"
