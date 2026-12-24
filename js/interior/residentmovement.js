@@ -29,7 +29,7 @@ export const ROUTE_FLOOR_Y = Object.freeze({ train: 0, ship: 0 });
  *   stance … walk clip を timeScale 1 で 1 周再生し、接地している足（いちばん低い 1.5 cm 以内）が体に対して後ろへ動く速さ [m/s]（その住人の scale で）
  *   timeScale … 再生速度（1.2：既存の clip を少し速めに。極端な値は使わない）
  *   speed … 移動の速さ = stance × timeScale（足が床の上で滑らない速さ）
- * 【Phase 4C】walking resident は C・S・H・Y・A・Sy・M の 7 人。D（pony）は車内では歩かない（項目なし）
+ * 【Phase 4C】walking resident は C・S・H・Y・A・Sy・M の 7 人。【PonyWalk】D（pony）を追加して 8 人
  *   C・H … 実 GLB の Walk を runtime scale で 128 コマ測り直した値（Phase 4B の仮の値からの更新）
  *   A・Sy・M … 各 Walk asset の REPORT（REPORT_{A,SY,M}_WALK_RETARGET.md）の推奨値。Phase 4C の runtime 計測でも同じ値
  */
@@ -40,6 +40,7 @@ export const WALK_TUNING = Object.freeze({
   duck: { timeScale: 1.2, stance: 0.1008, speed: 0.121 }, // 【Phase 4C】二足歩行。Toes_L/R の接地 84 %・歩幅 0.040 m・1 周 0.7 s
   cat: { timeScale: 1.2, stance: 0.131, speed: 0.157 }, // 【Phase 4C】hachiware_cat.glb（Y の Walk から retarget）。REPORT_A_WALK_RETARGET.md §22–23
   tiger: { timeScale: 1.2, stance: 0.156, speed: 0.187 }, // 【Phase 4C】baby_tiger.glb（同上）。REPORT_SY_WALK_RETARGET.md §19–20
+  pony: { timeScale: 1.2, stance: 0.2998, speed: 0.36 }, // 【PonyWalk】kouma.glb（tools/build_pony_walk.py）。clip の接地の速さ 0.2712 × 表示倍率 0.9 / 0.8144
   rabbit: { timeScale: 1.2, stance: 0.0863, speed: 0.104 }, // 【Phase 4C】rabbit.glb（後脚は M 専用）。REPORT_M_WALK_RETARGET.md §27–28
 });
 
@@ -59,6 +60,8 @@ export const WALK_TUNING = Object.freeze({
 export const ROUTES = Object.freeze({
   train: Object.freeze({
     CORRIDOR: Object.freeze([[-5.8, 3.47], [-3.72, 3.47], [0.6, 3.47], [4.92, 3.47], [8.0, 3.47]]),
+    // 【PonyWalk】D 専用。体が長い（約 0.95 m）ので、折り返す両端だけ廊下の中央（z 3.7）へ寄る。途中は z 3.5（外側に葉っぱが通れる幅を残す）
+    CORRIDOR_D: Object.freeze([[-5.6, 3.7], [-4.8, 3.5], [0.6, 3.5], [7.0, 3.5], [7.8, 3.7]]),
   }),
   ship: Object.freeze({
     PORT: Object.freeze([[18.9, 8.74], [16.9, 8.74], [16.9, 5.44], [18.6, 5.44]]),
@@ -69,12 +72,12 @@ export const ROUTES = Object.freeze({
 /**
  * 【Phase 4C】住人 → route（承認済み。schedule とは独立に固定）
  *   船：PORT = A・S・C・Sy / STARBOARD = M・Y・H。同時に歩くのは A+M（05:00–07:00）と S+M（16:00–17:00）だけで、どちらも別の route
- *   D（pony）・リンさんは割り当てなし（車内では歩かない）
+ *   【PonyWalk】D（pony）：12:15–12:45 の散歩。列車 CORRIDOR_D・船 PORT（どちらもその時間は D だけ）。リンさんは割り当てなし（車内では歩かない）
  */
-export const WALKING_RESIDENTS = Object.freeze(['monkey', 'squirrel', 'duck', 'dog', 'cat', 'tiger', 'rabbit']);
+export const WALKING_RESIDENTS = Object.freeze(['monkey', 'squirrel', 'duck', 'dog', 'cat', 'tiger', 'rabbit', 'pony']); // 【PonyWalk】+ pony
 export const ROUTE_ASSIGNMENT = Object.freeze({
-  train: Object.freeze(Object.fromEntries(WALKING_RESIDENTS.map((id) => [id, 'CORRIDOR']))),
-  ship: Object.freeze({ cat: 'PORT', squirrel: 'PORT', monkey: 'PORT', tiger: 'PORT', rabbit: 'STARBOARD', dog: 'STARBOARD', duck: 'STARBOARD' }),
+  train: Object.freeze(Object.fromEntries(WALKING_RESIDENTS.map((id) => [id, id === 'pony' ? 'CORRIDOR_D' : 'CORRIDOR']))),
+  ship: Object.freeze({ cat: 'PORT', squirrel: 'PORT', monkey: 'PORT', tiger: 'PORT', pony: 'PORT', rabbit: 'STARBOARD', dog: 'STARBOARD', duck: 'STARBOARD' }),
 });
 
 /** 住人ごとの経路（Phase 4B と同じ形：vehicle → residentId → waypoint）。ROUTES・ROUTE_ASSIGNMENT から作る（同じ配列を共有） */

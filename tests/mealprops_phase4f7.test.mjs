@@ -1,6 +1,7 @@
 // 【Phase 4F-7】Meal Props（node --test tests/mealprops_phase4f7.test.mjs）
 //   meal type resolver（データの規則表）・固定 meal slot・Journey State / 元日 / prelaunch での非表示・
 //   セリフとの整合・3D layer（本物の three.js：1 皿 1 mesh・煙のループ・decorative・culling）を確かめる。
+import { revertPonyGlb } from './fixtures/ponywalk/revert.mjs'; // 【PonyWalk】
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -451,7 +452,7 @@ test('無変更：schedule data・resolver・placement・Room Lock・movement・
   assert.equal(md5('data/water.json'), '65bbe2d43524266698922cb624e71690'); // 【MapSeto】瀬戸内 4 河川（高梁川・旭川・吉井川・太田川＋旧太田川）を追加。旧値 237de1290dce5cb3dc78e9f6f157911e
   const glb = (d) => readdirSync(root + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? glb(`${d}/${e.name}`) : e.name.endsWith('.glb') ? [`${d}/${e.name}`] : []));
   const h = createHash('md5');
-  for (const f of glb('models').sort()) { h.update(f); h.update(readFileSync(root + f)); }
+  for (const f of glb('models').sort()) { h.update(f); h.update(/kouma\.glb$/.test(f) ? revertPonyGlb(readFileSync(root + f)) : readFileSync(root + f)); } // 【PonyWalk】D の GLB は足した Walk clip を外して比べる
   assert.equal(h.digest('hex'), GLB_MD5);
 });
 // 【Phase B】polished 版の monkey.glb・squirrel.glb（正式採用）を含む現行の models/ 全 GLB（14 ファイル。数は増えていない）の値。旧 c3fb08b6…

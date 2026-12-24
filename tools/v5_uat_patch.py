@@ -91,7 +91,15 @@ RERECORD8_FILES = {
     'Sy_1700_u322': 'Tiger-2026-12-23-21-28-リンさんは今日_赤と紫の煙が出る料理を食べたそうですね_僕は青にしましょうか_.mp3',
 }
 
+# 【PonyWalk】2026-12-24：D 12:15–12:45 の散歩の新しいセリフ 2 本（audio_source = 'rerecord_ponywalk'。バイト列のままコピー）
+RERECORD9_FILES = {
+    'D_1215_u410': 'Foal-2026-12-24-14-40-最近は英単語検定の勉強で座っている時間が長いので_食後は歩くことにしています_頭だけでなく_体も.mp3',
+    'D_1230_u411': 'Foal-2026-12-24-14-41-世界遺産検定のマイスターを目指して勉強しています_歩きながら世界遺産の知識を思い出すのも_いい復.mp3',
+}
+
 MODIFY = {
+    270: {'end': H(12, 15)},    # 【PonyWalk】D「次に受ける資格を調べています…」12:00–12:30 → 12:00–12:15（セリフ・音声・場所はそのまま）
+    271: {'start': H(12, 45)},  # 【PonyWalk】D「世界遺産検定の勉強をしてから…」12:30–13:00 → 12:45–13:00（同上）
     322: {'text': 'リンさんは今日、赤と紫の煙が出る料理を食べたそうですね。僕は青にしましょうか。', 'voice': 'Sy_1700_u322', 'voiceSource': 'rerecord_syblue'},  # 【SyBlue】
     38: {'voice': 'Rin_2100_u038', 'voiceSource': 'rerecord_demure'},
     # 【Final:voice】C 20:30「…今度は緑色のスムージー…」→「青色」（変更は「緑色」→「青色」だけ。時刻・場所・列車と船・会話 ID fse.c.037 はそのまま）
@@ -206,6 +214,13 @@ ADD = [
      'note': '【UAT】リンさんの様子', 'voice': 'M_1900_u406'},
     {'row': 407, 'id': 'rabbit', 'start': H(19, 15), 'end': H(19, 45), 'location': 'View Room',
      'text': 'CさんとSさんが「リンさんのdemureにdemurする」って言ってましたよ。', 'note': '【UAT】リンさんに demure の話', 'voice': 'M_1915_u407'},
+    # 【PonyWalk】2026-12-24 のご指示：D が食後に歩く（列車 Corridor・船 Aft Observation Deck）
+    {'row': 410, 'id': 'pony', 'start': H(12, 15), 'end': H(12, 30), 'location': 'Corridor (train) / Aft Observation Deck (ship)',
+     'text': '最近は英単語検定の勉強で座っている時間が長いので、食後は歩くことにしています。頭だけでなく、体も鍛えないといけませんね。',
+     'note': '【PonyWalk】食後の散歩', 'voice': 'D_1215_u410', 'voiceSource': 'rerecord_ponywalk'},
+    {'row': 411, 'id': 'pony', 'start': H(12, 30), 'end': H(12, 45), 'location': 'Corridor (train) / Aft Observation Deck (ship)',
+     'text': '世界遺産検定のマイスターを目指して勉強しています。歩きながら世界遺産の知識を思い出すのも、いい復習になりますよ。',
+     'note': '【PonyWalk】食後の散歩', 'voice': 'D_1230_u411', 'voiceSource': 'rerecord_ponywalk'},
 ]
 
 # セリフの無い休憩（自分の部屋・sleeping）。運動を 14:00 へ移して空いた M 15:30–16:00

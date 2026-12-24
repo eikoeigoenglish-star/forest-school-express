@@ -59,7 +59,7 @@ test('Phase 1：リセットは会話の取得履歴（このキー）だけを�
   const s = c.summary();
   assert.deepEqual([s.got, s.rate, s.characters.every((x) => x.got === 0 && x.rate === 0)], [0, 0, true]);
   assert.deepEqual({ total: s.total, chars: s.characters.map((x) => x.total), active: reg.active.length }, before, '総数・キャラクター別の分母・台帳は変わらない');
-  assert.equal(s.total, 365);
+  assert.equal(s.total, 367); // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   assert.equal(notified, 1);
   assert.equal(st.getItem(COLLECTION_STORAGE_KEY), null);
   assert.equal(st.getItem('forestSchoolExpress.audioSettings.v1'), '{"bgmVolume":33}');

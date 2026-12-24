@@ -31,12 +31,12 @@ test('Animation Inventory：9 人全員の GLB を解析でき、生成ファイ
   if (OUT) { mkdirSync(OUT, { recursive: true }); writeFileSync(`${OUT}/inventory_static.json`, JSON.stringify(rows, null, 1)); }
 });
 
-test('walk clip は GLB の実データで判定（名前を決め打ちしない）：Walk を持つのは C・S・H・Y・A・Sy・M、root motion なし', () => {
+test('walk clip は GLB の実データで判定（名前を決め打ちしない）：Walk を持つのは C・S・H・Y・A・Sy・M・D、root motion なし', () => {
   const walkers = RESIDENT_IDS.filter((id) => RESIDENT_ANIMATIONS[id].walk);
   // 【Phase 4C】A・Sy・M の Walk asset を統合（hachiware_cat / baby_tiger / rabbit.glb）。D・リンさんは Walk なし
-  assert.deepEqual(walkers.sort(), ['cat', 'dog', 'duck', 'monkey', 'rabbit', 'squirrel', 'tiger']);
+  assert.deepEqual(walkers.sort(), ['cat', 'dog', 'duck', 'monkey', 'pony', 'rabbit', 'squirrel', 'tiger']);
   for (const id of walkers) assert.match(RESIDENT_ANIMATIONS[id].walkRootMotion, /^in-place/);
-  for (const id of ['rin', 'pony']) assert.equal(RESIDENT_ANIMATIONS[id].walk, null);
+  assert.equal(RESIDENT_ANIMATIONS.rin.walk, null); // 【PonyWalk】D に Walk を追加（旧：D・リンさんとも null）
   assert.equal(RESIDENT_ANIMATIONS.rin.clips.length, 0); // リンさんは clip 無し（骨を回した座り姿勢）
 });
 
@@ -56,10 +56,10 @@ test('全 1440 分 × 9 人 × train / ship：movement zone に入った住人�
     }
     res[v] = { checked: 1440 * 9, movementEntries: entries, unknown, patrolMinutes: patrol, stationaryMinutes: stationary, residents: who };
     assert.equal(unknown, 0);
-    // 【schedule 改定】movement zone に入るのは Walk 対象の 7 人（C・S・H・Y・A・Sy・M）。Dさんは入らない
-    assert.deepEqual(Object.keys(who).sort(), ['cat', 'dog', 'duck', 'monkey', 'rabbit', 'squirrel', 'tiger']);
+    // 【schedule 改定】movement zone に入るのは Walk 対象の 7 人（C・S・H・Y・A・Sy・M）【PonyWalk】+ D（12:15–12:45）
+    assert.deepEqual(Object.keys(who).sort(), ['cat', 'dog', 'duck', 'monkey', 'pony', 'rabbit', 'squirrel', 'tiger']);
     // 【Phase 4C】7 人全員が patrol（missing movement configuration = 0）
-    for (const id of ['cat', 'dog', 'duck', 'monkey', 'rabbit', 'squirrel', 'tiger']) assert.equal(who[id], 'patrol', `${v} ${id}`);
+    for (const id of ['cat', 'dog', 'duck', 'monkey', 'pony', 'rabbit', 'squirrel', 'tiger']) assert.equal(who[id], 'patrol', `${v} ${id}`);
     assert.equal(stationary, 0);
   }
   if (OUT) writeFileSync(`${OUT}/movement_mapping.json`, JSON.stringify(res, null, 1));
@@ -87,7 +87,8 @@ test('経路：movement zone の中・Phase 4A の静止している住人の sl
     }
   }
   // 列車：扉（z 2.94〜3.2）・仔馬の当たり判定（z 3.70〜）の間の lane
-  for (const pts of Object.values(MOVEMENT_ROUTES.train)) for (const [, z] of pts) assert.ok(z - 0.2 > 3.2 && z + 0.2 < 3.7);
+  // 【PonyWalk】D は両端だけ廊下の中央へ寄る別の route（壁との距離は tests/ponywalk_phase.test.mjs で体の向きごと確かめる）
+  for (const [id, pts] of Object.entries(MOVEMENT_ROUTES.train)) if (id !== 'pony') for (const [, z] of pts) assert.ok(z - 0.2 > 3.2 && z + 0.2 < 3.7);
   // 船：手すり z -1.48 / 9.62・船尾 x 19.93 から 0.6 m 以上
   for (const pts of Object.values(MOVEMENT_ROUTES.ship)) for (const [x, z] of pts) assert.ok(z > -1.48 + 0.6 && z < 9.62 - 0.6 && x < 19.93 - 0.6 && x > 16.05 + 0.6);
 });
@@ -143,7 +144,7 @@ function mock(kind) {
   return I;
 }
 
-test('ResidentMover：Corridor の S → patrol、D → stationary（walk clip なし）、Room → static（walk 停止）', () => {
+test('ResidentMover：Corridor の S → patrol、リンさん → stationary（walk clip なし）、Room → static（walk 停止）', () => {
   const I = mock('train');
   const M = new ResidentMover(I);
   const S = I.characters.squirrel;
@@ -156,11 +157,11 @@ test('ResidentMover：Corridor の S → patrol、D → stationary（walk clip �
   const x0 = S.group.position.x;
   for (let i = 0; i < 40; i++) M.update(0.05);
   assert.notEqual(S.group.position.x, x0);
-  // 【Phase 4C】A は Walk を持つので patrol の対象。walk clip の無い D（車内では Corridor に来ない）を直接置いて stationary fallback を確認
-  M.onPlaced(I.characters.pony, 'Corridor');
-  assert.equal(M.status.pony.movement, 'stationary');
-  assert.equal(M.status.pony.reason, 'no usable walk clip');
-  assert.equal(I.characters.pony.moving, false);
+  // 【Phase 4C】A は Walk を持つので patrol の対象。walk clip の無いリンさん（Corridor に来ない。【PonyWalk】旧：D）を直接置いて stationary fallback を確認
+  M.onPlaced(I.characters.rin, 'Corridor');
+  assert.equal(M.status.rin.movement, 'stationary');
+  assert.equal(M.status.rin.reason, 'no usable walk clip');
+  assert.equal(I.characters.rin.moving, false);
   M.onPlaced(S, 'Room2');
   assert.equal(M.status.squirrel.movement, 'static');
   assert.ok(!S.walking && !S.moving && !M.patrols.has('squirrel'));

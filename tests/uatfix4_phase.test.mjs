@@ -126,15 +126,15 @@ test('台帳：時刻だけ変えた A の会話は ID を維持（旧 05:00 / 0
     assert.ok(!('superseded_by' in manifest[voice]), voice);
   }
   assert.deepEqual(REG.all.filter((d) => d.status === 'retired').map((d) => d.id), ['fse.c.016']);
-  assert.equal(REG.active.length, 365);
-  assert.equal(REG.all.length, 366, '廃止した ID も台帳に残す');
+  assert.equal(REG.active.length, 367); // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
+  assert.equal(REG.all.length, 368, '廃止した ID も台帳に残す'); // 【PonyWalk】+ 2（旧：366）
   const ids = (v) => {
     const out = new Set();
     for (let m = 0; m < 1440; m++) for (const s of getAllResidentStates(m, v)) { const k = cat.resolve(s, v); if (k && s.scene !== 'special') { const d = REG.active.find((x) => x.voiceId === k); if (d) out.add(d.id); } }
     return [...out].sort();
   };
   assert.deepEqual(ids('train'), ids('ship'));
-  assert.equal(ids('train').length, 365);
+  assert.equal(ids('train').length, 367); // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
 });
 
 /* ---------------------------------------------------------------------- */

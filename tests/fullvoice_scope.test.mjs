@@ -1,11 +1,12 @@
 // 【Voice】フルボイス：Scope Freeze の確認。既存の production は【Voice】の行を戻すと baseline（Snapshot Mode）と完全に同一
+import { PONYWALK_FILES } from './fixtures/ponywalk/revert.mjs'; // 【PonyWalk】
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { revertVoice, VOICE_NEW_FILES, VOICE_CHANGED_FILES } from './fixtures/voice/revert.mjs';
-import { revertUX, UX_NEW_FILES, UX_CHANGED_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の差分を先に戻す（期待値は変更なし）
+import { revertUX, readRevertedUX, UX_NEW_FILES, UX_CHANGED_FILES } from './fixtures/ux/revert.mjs'; // 【UX】UX 5 点の差分を先に戻す（期待値は変更なし）
 import { MAPV11_CHANGED_FILES } from './fixtures/mapv11/revert.mjs'; // 【MapV11】
 import { ROOM1_CHANGED_FILES } from './fixtures/room1/revert.mjs'; // 【Room1Desk】
 import { FULLVOICEV5_CHANGED_FILES } from './fixtures/fullvoicev5/revert.mjs'; // 【FullVoiceV5】
@@ -56,7 +57,8 @@ test('production 全体（js・css・data・models・index.html・package.json �
   const h = createHash('md5');
   for (const f of files) {
     h.update(f);
-    h.update(VOICE_CHANGED_FILES.includes(f) || UX_CHANGED_FILES.includes(f) || MAPV11_CHANGED_FILES.includes(f) || ROOM1_CHANGED_FILES.includes(f) || FULLVOICEV5_CHANGED_FILES.includes(f) || UATFIX_CHANGED_FILES.includes(f) || COLLECTION_CHANGED_FILES.includes(f) || OMIYA_CHANGED_FILES.includes(f) || DEMURE_CHANGED_FILES.includes(f) || FINAL_CHANGED_FILES.includes(f) || GLB_CHANGED_FILES.includes(f) || YEAREND_CHANGED_FILES.includes(f) || PERF2_CHANGED_FILES.includes(f) /* 【Perf2】 */ ? Buffer.from(revertVoice(revertUX(readFileSync(root + f, 'utf8')))) : readFileSync(root + f)); // 【UX】UX で変えたファイルも戻してから【MapV11】MAP の夜空・地点の追加で変えたファイルも【Room1Desk】Room 1 の家具で変えたファイルも【FullVoiceV5】v5 で変えたファイルも【UATFix】UAT 後の修正で変えたファイル（viewroom.js など）も【Omiya】大宮始発で変えたファイル（data/routes など）も【DemureBreaker】総合機能拡張で変えたファイル（portal.js・hologram.js・progress.js など）も
+    if (PONYWALK_FILES.changedBinary.includes(f)) { h.update(readRevertedUX(root + f)); continue; } // 【PonyWalk】D の GLB は足した Walk clip を外して比べる
+    h.update(PONYWALK_FILES.changed.includes(f) || VOICE_CHANGED_FILES.includes(f) || UX_CHANGED_FILES.includes(f) || MAPV11_CHANGED_FILES.includes(f) || ROOM1_CHANGED_FILES.includes(f) || FULLVOICEV5_CHANGED_FILES.includes(f) || UATFIX_CHANGED_FILES.includes(f) || COLLECTION_CHANGED_FILES.includes(f) || OMIYA_CHANGED_FILES.includes(f) || DEMURE_CHANGED_FILES.includes(f) || FINAL_CHANGED_FILES.includes(f) || GLB_CHANGED_FILES.includes(f) || YEAREND_CHANGED_FILES.includes(f) || PERF2_CHANGED_FILES.includes(f) /* 【Perf2】 */ ? Buffer.from(revertVoice(revertUX(readFileSync(root + f, 'utf8')))) : readFileSync(root + f)); // 【UX】UX で変えたファイルも戻してから【MapV11】MAP の夜空・地点の追加で変えたファイルも【Room1Desk】Room 1 の家具で変えたファイルも【FullVoiceV5】v5 で変えたファイルも【UATFix】UAT 後の修正で変えたファイル（viewroom.js など）も【Omiya】大宮始発で変えたファイル（data/routes など）も【DemureBreaker】総合機能拡張で変えたファイル（portal.js・hologram.js・progress.js など）も
   }
   assert.equal(h.digest('hex'), 'a7e0f2e38177a1fde9e73094b8846d34'); // 【SyBlue】MapSeto のデータ 14 本を除き、改修前 84d4b76 で計算した値（旧：863fa9bc1dbcff9a1abf9a8e87bb452d）
   // // 【Slim】旧版の GLB 3 つを削除。値は 2026-12-20 アップロード版（347662e）から同じ 3 つを除いて計算したものと一致（旧：a871d294e65a3e2da802a06afe58a610）

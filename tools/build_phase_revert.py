@@ -11,7 +11,7 @@ TAG, MARK, BASE = sys.argv[1], sys.argv[2], sys.argv[3]
 FIX = os.path.join(ROOT, 'tests/fixtures', TAG)
 FILES = json.load(open(os.path.join(FIX, 'files.json'), encoding='utf8'))['changed']
 def is_data(f):
-    return f.startswith('data/') or f in ('js/interior/data/residentschedule.js', 'audio/voice_manifest.json')
+    return f.startswith('data/') or f in ('js/interior/data/residentschedule.js', 'js/interior/data/residentanimations.js', 'audio/voice_manifest.json')
 OTHERS = {}
 for dp, dn, fn in os.walk(ROOT):
     rel = os.path.relpath(dp, ROOT)

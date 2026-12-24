@@ -317,12 +317,12 @@ test('Phase 4：公開判定の「今日」は ?date= ＞ GSS today（JST の暦
 test('Phase 4：通常会話は 365 件のまま。限定会話は通常の台帳・達成率・取得履歴に入れない。ポータルは台帳から描く（イベントごとの個別実装なし）', () => {
   const reg = json('data/dialogue/dialogue_registry.json');
   const R = new DialogueRegistry(reg);
-  assert.equal(R.active.length, 365);
+  assert.equal(R.active.length, 367); // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   assert.ok(!reg.dialogues.some((d) => d.id.startsWith('fse.special.')));
   const st = memStorage();
   const C = new DialogueCollection({ registry: R, store: new CollectionStore({ storage: st }) });
   C.special = L;
-  assert.equal(C.summary().total, 365);
+  assert.equal(C.summary().total, 367); // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   assert.equal(C.recordState({ residentId: 'rin', dialogue: NEW_YEAR_DIALOGUE.rin, calendarOverride: 'NEW_YEAR_DAY', startMinutes: 0, endMinutes: 1440, location: 'Room1', vehicle: 'train' }), null);
   assert.equal(st.getItem('forestSchoolExpress.dialogueCollection.v1'), null);
   const portal = read('js/portal/portal.js');

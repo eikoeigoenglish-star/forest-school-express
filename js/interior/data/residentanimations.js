@@ -234,12 +234,16 @@ export const RESIDENT_ANIMATIONS = Object.freeze({
       {
         "name": "blink",
         "duration": 0.3333
+      },
+      {
+        "name": "Walk",
+        "duration": 1.2
       }
     ],
     "idle": "idle",
-    "walk": null,
-    "walkRootMotion": null,
-    "reason": "no walk clip in GLB"
+    "walk": "Walk",
+    "walkRootMotion": "in-place（腰の揺れ 0.8 cm・正味 0）",
+    "reason": null
   },
   "tiger": {
     "model": "models/characters/baby_tiger.glb",

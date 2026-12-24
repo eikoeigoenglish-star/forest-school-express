@@ -1,5 +1,11 @@
 {
  "modify": {
+  "270": {
+   "end": 735
+  },
+  "271": {
+   "start": 765
+  },
   "322": {
    "text": "リンさんは今日、赤と紫の煙が出る料理を食べたそうですね。僕は青にしましょうか。",
    "voice": "Sy_1700_u322",
@@ -363,6 +369,28 @@
    "text": "CさんとSさんが「リンさんのdemureにdemurする」って言ってましたよ。",
    "note": "【UAT】リンさんに demure の話",
    "voice": "M_1915_u407"
+  },
+  {
+   "row": 410,
+   "id": "pony",
+   "start": 735,
+   "end": 750,
+   "location": "Corridor (train) / Aft Observation Deck (ship)",
+   "text": "最近は英単語検定の勉強で座っている時間が長いので、食後は歩くことにしています。頭だけでなく、体も鍛えないといけませんね。",
+   "note": "【PonyWalk】食後の散歩",
+   "voice": "D_1215_u410",
+   "voiceSource": "rerecord_ponywalk"
+  },
+  {
+   "row": 411,
+   "id": "pony",
+   "start": 750,
+   "end": 765,
+   "location": "Corridor (train) / Aft Observation Deck (ship)",
+   "text": "世界遺産検定のマイスターを目指して勉強しています。歩きながら世界遺産の知識を思い出すのも、いい復習になりますよ。",
+   "note": "【PonyWalk】食後の散歩",
+   "voice": "D_1230_u411",
+   "voiceSource": "rerecord_ponywalk"
   }
  ],
  "rest": [

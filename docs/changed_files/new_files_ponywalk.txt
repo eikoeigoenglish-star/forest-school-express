@@ -1,0 +1,9 @@
+audio/voice/D/D_1215_u410.mp3
+audio/voice/D/D_1230_u411.mp3
+tests/fixtures/ponywalk/files.json
+tests/fixtures/ponywalk/kouma_head.bin
+tests/fixtures/ponywalk/movement_occupancy_ponywalk.csv
+tests/fixtures/ponywalk/replacements.json
+tests/fixtures/ponywalk/revert.mjs
+tests/ponywalk_phase.test.mjs
+tools/build_pony_walk.py

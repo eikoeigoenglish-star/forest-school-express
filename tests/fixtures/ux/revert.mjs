@@ -3,6 +3,8 @@
 //   足した行には【UX】の印、まとまった追加は【UX:begin】〜【UX:end】で囲んである。既存の行を書き換えた箇所は UX_REPLACEMENTS で
 //   baseline の文字列へ戻す（[今の文字列, baseline の文字列]）。新規ファイル js/boardinghint.js は丸ごと UX の追加。
 //   既存テストの md5 の確認は、この revertUX を先に通してから従来どおり行う（期待値は変えていない）。
+import { revertPonyGlb } from '../ponywalk/revert.mjs'; // 【PonyWalk】
+import { revertGA } from '../ga/revert.mjs'; // 【Analytics】
 import { revertPortal, PORTAL_NEW_FILES } from '../portal/revert.mjs'; // 【Portal】
 import { MAPV11_NEW_FILES } from '../mapv11/revert.mjs'; // 【MapV11】
 import { FULLVOICEV5_NEW_FILES } from '../fullvoicev5/revert.mjs'; // 【FullVoiceV5】
@@ -31,6 +33,7 @@ export const UX_REPLACEMENTS = [
   ["    rabbit: P(17.15 + LOUNGE_BAY, ARM, 0.85, -HALF, 'lounge-1'), // 窓辺のアームチェアの先頭側（Y の lounge-2 と小卓を挟んで向かい合う）", "    rabbit: P(13.4 + LOUNGE_BAY, CHAIR, 2.95, 0, 'dining-p2'), // 左舷側の椅子"],
 ];
 export function revertUX(s) {
+  s = revertGA(s); // 【Analytics】先にアクセス解析タグを外す
   s = revertPortal(s); // 【Portal】次の Phase の差分を先に戻す（UX の差分はその上で戻す）
   for (const [now, base] of UX_REPLACEMENTS) s = s.split(now).join(base);
   const out = [];
@@ -46,5 +49,6 @@ import { readFileSync } from 'node:fs';
 /** ファイルを読み、テキストなら revertUX を通した内容（Buffer）、バイナリ（GLB など）はそのまま。md5 の確認用 */
 export function readRevertedUX(absPath) {
   if (/\.(m?js|css|html|json|tsv|csv|md|txt)$/.test(absPath)) return Buffer.from(revertUX(readFileSync(absPath, 'utf8')));
+  if (/kouma\.glb$/.test(absPath)) return revertPonyGlb(readFileSync(absPath)); // 【PonyWalk】足した Walk clip を外した元の GLB
   return readFileSync(absPath);
 }

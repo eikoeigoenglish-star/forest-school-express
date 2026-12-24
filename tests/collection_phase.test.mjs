@@ -65,9 +65,9 @@ test('共通化：9 人 × 1440 分の全件検査で、列車と船の取得で
   assert.deepEqual([...t.ids].sort(), [...s.ids].sort());
   assert.deepEqual([...t.ids].sort(), REG.active.map((d) => d.id).sort());
   // 【UATFix4】A の起床 06:15：A の旧 05:00 / 05:30 の会話（fse.a.002・fse.a.003）は 06:15–06:30・08:15–08:30 へ移した → 365 件のまま
-  assert.equal(REG.active.length, 365);
+  assert.equal(REG.active.length, 367); // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   const per = Object.fromEntries(RESIDENT_IDS.map((c) => [c, REG.active.filter((d) => d.character === c).length]));
-  assert.deepEqual(per, { rin: 44, monkey: 41, squirrel: 40, duck: 40, dog: 41, cat: 40, pony: 40, tiger: 40, rabbit: 39 });
+  assert.deepEqual(per, { rin: 44, monkey: 41, squirrel: 40, duck: 40, dog: 41, cat: 40, pony: 42, tiger: 40, rabbit: 39 }); // 【PonyWalk】D + 2（旧：pony 40）
   // 同じ会話は列車・船で同じ時間帯・同じ音声
   for (const d of REG.active) {
     const tr = d.usages.filter((u) => u.vehicle === 'train');
@@ -187,7 +187,7 @@ test('会話 ID 台帳：ID は一意・形式 fse.<キャラ>.<3桁>・調査�
 test('取得：初期 0 件・通常会話を開くと取得済み・何回聞いても 1 件・列車で聞いた会話は船でも取得済み（同じ ID）', () => {
   const store = new CollectionStore({ storage: new MemStorage() });
   const C = new DialogueCollection({ registry: REG, store, now: () => new Date('2027-01-05T03:00:00Z') });
-  assert.deepEqual([C.summary().got, C.summary().total, C.summary().rate], [0, 365, 0]);
+  assert.deepEqual([C.summary().got, C.summary().total, C.summary().rate], [0, 367, 0]); // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   const s = getResidentState('rin', 615, 'train');
   const r1 = C.recordState(s, 'train');
   assert.ok(r1.isNew);

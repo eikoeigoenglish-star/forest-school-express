@@ -1,0 +1,22 @@
+{
+ "changed": [
+  "audio/voice_manifest.json",
+  "data/dialogue/dialogue_registry.json",
+  "data/residents/dht_express_resident_schedule_ship_v5.tsv",
+  "data/residents/dht_express_resident_schedule_train_v5.tsv",
+  "data/voice/schedule_rows.json",
+  "data/voice/uat_patch.json",
+  "data/voice/voice_mapping.csv",
+  "js/interior/data/residentschedule.js",
+  "js/interior/data/residentanimations.js",
+  "js/interior/characters.js",
+  "js/interior/residentmovement.js"
+ ],
+ "changedBinary": [
+  "models/characters/kouma.glb"
+ ],
+ "new": [
+  "audio/voice/D/D_1215_u410.mp3",
+  "audio/voice/D/D_1230_u411.mp3"
+ ]
+}

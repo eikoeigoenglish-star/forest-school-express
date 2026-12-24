@@ -43,6 +43,7 @@ const BODY = {
   dog: { R: 0.40, HX: 0.35, HZ: 0.35, along: 0.35, across: 0.15 },
   cat: { R: 0.40, HX: 0.34, HZ: 0.33, along: 0.34, across: 0.18 },
   tiger: { R: 0.37, HX: 0.34, HZ: 0.34, along: 0.34, across: 0.14 },
+  pony: { R: 0.50, HX: 0.48, HZ: 0.48, along: 0.48, across: 0.15 }, // 【PonyWalk】実ブラウザの walkBox 0.29 × 0.94 m を切り上げ
   rabbit: { R: 0.28, HX: 0.24, HZ: 0.24, along: 0.24, across: 0.14 },
 };
 const BODY_R = Object.fromEntries(Object.entries(BODY).map(([k, v]) => [k, v.R]));
@@ -84,21 +85,21 @@ test('7 resident Walk availability：C・S・H・Y・A・Sy・M に GLB 実在�
   assert.equal(md5('models/characters/squirrel.glb'), '2dc05c3246a0c98c9479aca62f5dae9a');
   assert.equal(md5('models/characters/duck.glb'), '3949686d175ffd3eba010869ab72a923');
   assert.equal(md5('models/characters/dog.glb'), 'f55d93b60865bd0d7efc95d9d9fc3d1d');
-  assert.deepEqual([...WALKING_RESIDENTS].sort(), [...SEVEN].sort());
+  assert.deepEqual([...WALKING_RESIDENTS].sort(), [...SEVEN, 'pony'].sort()); // 【PonyWalk】+ D
   const missing = RESIDENT_IDS.filter((id) => RESIDENT_ANIMATIONS[id].walk == null).sort();
-  assert.deepEqual(missing, ['pony', 'rin']); // missing Walk は D・リンさんだけ（どちらも Walk 対象外）
+  assert.deepEqual(missing, ['rin']); // missing Walk はリンさんだけ【PonyWalk】旧：D・リンさん
 });
 
-test('D non-walker：Walk なし・route なし・WALK_TUNING なし・movement zone の schedule 0 分（列車・船）', () => {
-  assert.equal(RESIDENT_ANIMATIONS.pony.walk, null);
-  assert.equal(WALK_TUNING.pony, undefined);
+test('D walker【PonyWalk】：Walk・route・WALK_TUNING あり。movement zone にいるのは 12:15–12:45 の 30 分だけ（列車・船）。リンさんは対象外のまま', () => {
+  // 旧：D non-walker（Walk なし・route なし・WALK_TUNING なし・schedule 0 分）。2026-12-24 のご指示で D も歩く
+  assert.equal(RESIDENT_ANIMATIONS.pony.walk, 'Walk');
+  assert.ok(WALK_TUNING.pony.speed > 0);
   for (const v of VEHICLE_TYPES) {
-    assert.equal(ROUTE_ASSIGNMENT[v].pony, undefined);
-    assert.equal(MOVEMENT_ROUTES[v].pony, undefined);
-    assert.equal(movementEligibility(v, 'pony').eligible, false);
-    let minutes = 0;
-    for (let m = 0; m < 1440; m++) if (inZone(v, m).includes('pony')) minutes++;
-    assert.equal(minutes, 0, v);
+    assert.equal(ROUTE_ASSIGNMENT[v].pony, v === 'train' ? 'CORRIDOR_D' : 'PORT');
+    assert.equal(movementEligibility(v, 'pony').eligible, true);
+    const at = [];
+    for (let m = 0; m < 1440; m++) if (inZone(v, m).includes('pony')) at.push(m);
+    assert.deepEqual([at.length, at[0], at.at(-1)], [30, 735, 764], v);
   }
   assert.equal(WALK_TUNING.rin, undefined);
   for (const v of VEHICLE_TYPES) assert.equal(ROUTE_ASSIGNMENT[v].rin, undefined);
@@ -118,7 +119,7 @@ test('movement configuration coverage：movement zone にいる全 resident-minu
 });
 
 test('Train route coverage：7 人とも同じ 1 本の CORRIDOR route。Corridor の walker は各分 1 人以下', () => {
-  assert.deepEqual(Object.keys(ROUTES.train), ['CORRIDOR']);
+  assert.deepEqual(Object.keys(ROUTES.train), ['CORRIDOR', 'CORRIDOR_D']); // 【PonyWalk】D 専用の CORRIDOR_D（旧：CORRIDOR だけ）
   for (const id of SEVEN) {
     assert.equal(ROUTE_ASSIGNMENT.train[id], 'CORRIDOR');
     assert.equal(MOVEMENT_ROUTES.train[id], ROUTES.train.CORRIDOR); // 同じ配列
@@ -132,7 +133,7 @@ test('Train route coverage：7 人とも同じ 1 本の CORRIDOR route。Corrido
     assert.ok(walkersAt('train', m).length <= 1, `train walkers ${m}`);
     w.forEach((id) => seen.add(id));
   }
-  assert.deepEqual([...seen].sort(), [...SEVEN].sort()); // 7 人全員が列車で歩く時間がある
+  assert.deepEqual([...seen].sort(), [...SEVEN, 'pony'].sort()); // 【PonyWalk】+ D。7 人全員が列車で歩く時間がある
   // 指定の時刻（§12）【FullVoiceV5】v5 の時刻（H の散歩は 20:00–20:30・20:30 はスムージーのイベントでラウンジ。旧：'2030': 'duck'）
   const want = { '0230': 'tiger', '0530': 'squirrel', '0630': 'cat', '0830': 'dog', '1030': 'rabbit', '1130': 'monkey', '1630': 'rabbit', '1730': 'cat', '2000': 'duck', '2200': 'tiger' }; // 【UATFix3】Sy は 22:30 から Dining & Lounge（散歩は 22:00–22:30 まで。旧：'2230': 'tiger'）
   for (const [t, id] of Object.entries(want)) assert.deepEqual(inZone('train', +t.slice(0, 2) * 60 + +t.slice(2)), [id], t);
@@ -143,7 +144,7 @@ test('Train route coverage：7 人とも同じ 1 本の CORRIDOR route。Corrido
 
 test('Ship PORT assignment：A・S・C・Sy', () => {
   const port = Object.entries(ROUTE_ASSIGNMENT.ship).filter(([, r]) => r === 'PORT').map(([id]) => CODE[id]).sort();
-  assert.deepEqual(port, ['A', 'C', 'S', 'Sy']);
+  assert.deepEqual(port, ['A', 'C', 'D', 'S', 'Sy']); // 【PonyWalk】+ D
   for (const [x, z] of ROUTES.ship.PORT) assert.ok(z > 4.07); // 左舷（+Z）側
 });
 
@@ -217,6 +218,7 @@ test('経路は甲板 / 廊下の当たり判定から体の半径以上離れ�
   const train = [['room1:door', -4.19, 2.94, -3.25, 3.2], ['room2:door', 0.13, 2.94, 1.07, 3.2], ['room3:door', 4.45, 2.94, 5.39, 3.2], ['corridor-inner', -6.54, 2.96, 9, 3.1], ['corridor-outer', -8.3, 4.2, 9, 4.82], ['partition', -6.56, -0.5, -6.4, 3]];
   const overlaps = (bx0, bz0, bx1, bz1, [, x0, z0, x1, z1]) => bx0 < x1 && bx1 > x0 && bz0 < z1 && bz1 > z0;
   for (const [v, cols] of [['ship', ship], ['train', train]]) for (const [rid, pts] of Object.entries(ROUTES[v])) {
+    if (rid === 'CORRIDOR_D') continue; // 【PonyWalk】体の長い D は、向きまで追って tests/ponywalk_phase.test.mjs で確かめる（この箱は斜めの体を大きく見積もるため）
     const who = Object.entries(ROUTE_ASSIGNMENT[v]).filter(([, r]) => r === rid).map(([id]) => BODY[id]);
     const mx = (k) => Math.max(...who.map((b) => b[k]));
     // 向きを変える点：端点と、向きが変わる途中の waypoint（列車の途中の waypoint は一直線なので向きを変えない）
@@ -398,7 +400,8 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
   // 【UATFix3】Sy は 3:30–4:00・22:30–24:00 に Corridor / Aft にいない（tests/fixtures/uatfix3/movement_occupancy_uatfix3.csv。旧：uatfix/movement_occupancy_uatfix.csv）
   // 【Collection】tests/fixtures/collection/movement_occupancy_collection.csv（旧：uatfix3/movement_occupancy_uatfix3.csv）
   // 【UATFix4】A の Corridor / Aft は 06:30–07:00（tests/fixtures/uatfix4/movement_occupancy_uatfix4.csv。旧：collection/movement_occupancy_collection.csv の 06:00–07:00）
-  const rows = readFileSync(fromRoot('tests/fixtures/uatfix4/movement_occupancy_uatfix4.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
+  // 【PonyWalk】D の 12:15–12:45 を足した表（旧：uatfix4/movement_occupancy_uatfix4.csv。ほかの分は同じ）
+  const rows = readFileSync(fromRoot('tests/fixtures/ponywalk/movement_occupancy_ponywalk.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
   assert.equal(rows.length, 1440);
   let maxT = 0, maxS = 0;
   for (const [m, , tc, tr, sc, sr] of rows) {

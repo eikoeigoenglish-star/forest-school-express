@@ -26,11 +26,11 @@ test('generated data module is in sync with BOTH TSVs (single source of truth, d
   // 【UATFix3】10:15–10:30 のしりとり（リンさん・C の行を分割）：列車 384 行・船 381 行（旧 382 / 379）
   // 【UATFix4】A の睡眠（05:00–06:15・09:45–10:15・12:30–13:00）・30 分の場面の 15 分化・列車 Sy の睡眠が Lock の変わり目で分かれる：列車 389 行・船 388 行（旧 384 / 385）
   // 【DemureBreaker】列車の D 09:30–11:00 は Room 3 → 二度寝の間も Lock しないので Sy の睡眠の行は分かれない：列車 387 行（旧 389）
-  assert.equal(R.SCHEDULE_SOURCES.train.rows, 387); // 【DemureBreaker】旧 389【UATFix4】旧 384
+  assert.equal(R.SCHEDULE_SOURCES.train.rows, 389); // 【PonyWalk】D の散歩 2 行（旧 387） 【DemureBreaker】旧 389【UATFix4】旧 384
   // 【Collection】船に列車専用だった S 16:00・A 6:00・M 10:00 の行を追加し、Y の睡眠の行が Lock の変わり目で分かれる：船 385 行（旧 381）
-  assert.equal(R.SCHEDULE_SOURCES.ship.rows, 388); // 【UATFix4】旧 385
-  assert.equal(RAW.train.length, 387); // 【DemureBreaker】旧 389【UATFix4】旧 384
-  assert.equal(RAW.ship.length, 388); // 【Collection】旧 381【UATFix4】旧 385
+  assert.equal(R.SCHEDULE_SOURCES.ship.rows, 390); // 【PonyWalk】旧 388 【UATFix4】旧 385
+  assert.equal(RAW.train.length, 389); // 【PonyWalk】旧 387 【DemureBreaker】旧 389【UATFix4】旧 384
+  assert.equal(RAW.ship.length, 390); // 【PonyWalk】旧 388 【Collection】旧 381【UATFix4】旧 385
   assert.throws(() => renderModule({ train: TSV.train }), /missing TSV for ship/, 'never generate only one vehicle');
 });
 

@@ -251,6 +251,7 @@ export class RoomCharacter {
     return new THREE.Vector3(this.seat.x - Math.sin(this.facing) * k, 0, this.seat.z - Math.cos(this.facing) * k);
   }
   get promptY() {
+    if (this.anim?.walking && this.def.standHeight) return this.def.standHeight + 0.22; // 【PonyWalk】D は歩く間だけ立つ → 吹き出し・「話しかける」も頭の上へ
     return this.def.promptY ?? (this.def.height ?? 0.5) + 0.22;
   }
   get headWorld() {
