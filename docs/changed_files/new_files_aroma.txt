@@ -1,0 +1,12 @@
+audio/voice/M/M_1600_u412.mp3
+audio/voice/Rin/Rin_2215_u040.mp3
+audio/voice/S/S_2215_u123.mp3
+docs/changed_files/changed_files_aroma.txt
+docs/changed_files/new_files_aroma.txt
+docs/reports/REPORT_PHASE_AROMA.md
+js/interior/aromanight.js
+tests/aroma_phase.test.mjs
+tests/fixtures/aroma/files.json
+tests/fixtures/aroma/movement_occupancy_aroma.csv
+tests/fixtures/aroma/replacements.json
+tests/fixtures/aroma/revert.mjs

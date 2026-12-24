@@ -123,10 +123,11 @@ test('音声監査：再収録 3 本は個別添付の版（統合 ZIP の revie
     assert.equal(manifest[id].display_dialogue, m['表示用セリフ'], `${id}：手動収録の更新済みセリフ`);
     assert.equal(+row, manifest[id].master_row);
   }
-  // S 22:15（r123）は手動収録時の変更後のセリフ
+  // S 22:15（r123）は手動収録時の変更後のセリフ。【AromaNight】再収録 S_2215_u123 へ差し替え（旧音声は manifest に残る。旧：schedule のセリフ = r123 のセリフ）
   assert.equal(manifest.S_2215_r123.display_dialogue, '師匠、今日も⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️に過ごせましたか？ そうでしたか。ではXで皆さんにも聞いてみますね。');
-  assert.equal(getResidentState('S', mins('22:15'), 'train').dialogue, manifest.S_2215_r123.display_dialogue);
-  assert.equal(getResidentState('S', mins('22:15'), 'ship').dialogue, manifest.S_2215_r123.display_dialogue);
+  assert.equal(manifest.S_2215_r123.superseded_by, 'S_2215_u123'); // 【AromaNight】
+  assert.equal(getResidentState('S', mins('22:15'), 'train').dialogue, manifest.S_2215_u123.display_dialogue); // 【AromaNight】旧：r123 のセリフ
+  assert.equal(getResidentState('S', mins('22:15'), 'ship').dialogue, manifest.S_2215_u123.display_dialogue); // 【AromaNight】旧：r123 のセリフ
 });
 
 test('音声監査：master の全 360 行（通常）は、車両・時間帯・場所の一致する state から 1 つの voiceId に解決する（列車 359・船 356）', () => {

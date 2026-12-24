@@ -1,0 +1,19 @@
+{
+ "changed": [
+  "audio/voice_manifest.json",
+  "data/dialogue/dialogue_registry.json",
+  "data/residents/dht_express_resident_schedule_ship_v5.tsv",
+  "data/residents/dht_express_resident_schedule_train_v5.tsv",
+  "data/voice/schedule_rows.json",
+  "data/voice/uat_patch.json",
+  "data/voice/voice_mapping.csv",
+  "js/interior/data/residentschedule.js",
+  "js/interior/train.js"
+ ],
+ "new": [
+  "js/interior/aromanight.js",
+  "audio/voice/M/M_1600_u412.mp3",
+  "audio/voice/Rin/Rin_2215_u040.mp3",
+  "audio/voice/S/S_2215_u123.mp3"
+ ]
+}

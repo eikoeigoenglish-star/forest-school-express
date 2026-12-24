@@ -52,6 +52,7 @@ import { REASON_TEXT } from './roomaccess.js';
 import { JourneyResidentPlacer, JourneyRoomAccess } from './journeyinterior.js'; // 【Phase 4F-1】入力だけ journey state 込み（Phase 4A / Phase 3 の本体は無変更）
 import { SpecialEventLayer } from './specialevents.js'; // 【FullVoiceV5】Cさんのベッドの跳躍・Yさんの書道の額
 import { PersonalItemsLayer } from './personalitems.js'; // 【Final:items】9 人の居室の私物（2027-01-02 以降）
+import { AromaNightLayer } from './aromanight.js'; // 【AromaNight】22:15 の Room 1 の演出
 import { MealPropLayer } from './mealvisual.js'; // 【Phase 4F-7】食事の場面の料理（固定 meal slot・赤／緑の煙。collider・interaction なし）
 import { getSeasonalDecorationSlot, seasonalSlotBox } from './seasonalslots.js'; // 【Phase B】季節装飾スロット（?debug=1 の確認用の箱だけ。装飾は置かない）
 import { SeasonalDecorLayer } from './seasonaldecor.js'; // 【Phase C】日付 → 季節テーマ → 共通の装飾を季節装飾スロットへ（Train / Ship 共通）
@@ -259,6 +260,7 @@ export class TrainInterior {
     // 【Phase 4F-7】meal props：住人の座る slot ごとの固定 meal slot（区画の section の子 → 既存の culling に従う）
     this.meals = new MealPropLayer(this, { THREE, material: this.mats.paint });
     this.events = new SpecialEventLayer(this, { THREE }); // 【FullVoiceV5】
+    this.aroma = new AromaNightLayer(this, { THREE }); // 【AromaNight】
     this.personal = new PersonalItemsLayer(this, { THREE }); // 【Final:items】
   }
 
@@ -326,6 +328,7 @@ export class TrainInterior {
   _onResidentsPlaced() {
     this.mover?.afterPlaced(); // 【Phase 4C】route の交代（前の住人が route を空けた後に次の住人が歩き始める）
     this.meals?.invalidate(); // 【Phase 4F-7】料理の slot も同じ置き直しで引き直す
+    this.aroma?.invalidate(); // 【AromaNight】
     this._visKey = null;
   }
 
@@ -1747,6 +1750,7 @@ export class TrainInterior {
     this._tickResidents(dt);
     this.meals?.update(dt); // 【Phase 4F-7】分・mode が変わったときだけ判定。見えている煙だけ動かす
     this.events?.update(dt); // 【FullVoiceV5】跳躍・書道の額（分・置き直しが変わったときだけ判定）
+    this.aroma?.update(dt); // 【AromaNight】
     this.personal?.update(); // 【Final:items】日付が変わったときだけ表示を切り替える
     this._updatePrompt();
     this.voice?.tick(); // 【Voice】会話の条件（距離・部屋）を失ったらボイス停止・今いる部屋の音声の preload
@@ -1959,6 +1963,7 @@ export class TrainInterior {
     this.showSeasonalSlots(false); // 【Phase B】Debug の季節装飾スロットの箱
     this.seasonalDecor?.dispose(); // 【Phase C】季節装飾
     this.events?.dispose(); // 【FullVoiceV5】
+    this.aroma?.dispose(); // 【AromaNight】
     this.personal?.dispose(); // 【Final:items】
     this.placer?.dispose();
     this.placer = null;

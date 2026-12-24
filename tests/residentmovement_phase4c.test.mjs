@@ -326,9 +326,9 @@ test('vehicle switch：列車と船の mover は別。船の patrol は船の ro
   const T = mock('train'), S = mock('ship');
   const MT = new ResidentMover(T), MS = new ResidentMover(S);
   // 【FullVoiceV5】v5 で船の S・M が同時に甲板を歩くのは 15:30–16:30（列車の 16:00 は M だけ）→ 16:00 で確認（旧：16:30）
-  syncAt(T, MT, hhmm('1600'));
+  syncAt(T, MT, hhmm('1630')); // 【AromaNight】旧：1600
   for (let i = 0; i < 400; i++) MT.update(0.05);
-  syncAt(S, MS, hhmm('1600'));
+  syncAt(S, MS, hhmm('1630')); // 【AromaNight】M の運動は 16:30 から（旧：1600）
   for (let i = 0; i < 400; i++) MS.update(0.05);
   const trainPts = new Set(Object.values(ROUTES.train)), shipPts = new Set(Object.values(ROUTES.ship));
   assert.deepEqual([...MT.patrols.keys()], ['rabbit']);
@@ -401,7 +401,8 @@ test('schedule regression：TSV・生成物・resolver は baseline と同一。
   // 【Collection】tests/fixtures/collection/movement_occupancy_collection.csv（旧：uatfix3/movement_occupancy_uatfix3.csv）
   // 【UATFix4】A の Corridor / Aft は 06:30–07:00（tests/fixtures/uatfix4/movement_occupancy_uatfix4.csv。旧：collection/movement_occupancy_collection.csv の 06:00–07:00）
   // 【PonyWalk】D の 12:15–12:45 を足した表（旧：uatfix4/movement_occupancy_uatfix4.csv。ほかの分は同じ）
-  const rows = readFileSync(fromRoot('tests/fixtures/ponywalk/movement_occupancy_ponywalk.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
+  // 【AromaNight】M は 16:00–16:30 が Room3（旧：ponywalk/movement_occupancy_ponywalk.csv。ほかの分は同じ）
+  const rows = readFileSync(fromRoot('tests/fixtures/aroma/movement_occupancy_aroma.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
   assert.equal(rows.length, 1440);
   let maxT = 0, maxS = 0;
   for (const [m, , tc, tr, sc, sr] of rows) {

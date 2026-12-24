@@ -36,7 +36,7 @@
 37,Rin_2030_r037,manual,voice/v5/Rin/Rin_2030_r037.mp3,
 38,Rin_2100_r038,integrated,voice/v5/Rin/Rin_2100_r038.mp3,
 39,Rin_2200_r039,manual,voice/v5/Rin/Rin_2200_r039.mp3,
-40,Rin_2215_r040,manual,voice/v5/Rin/Rin_2215_r040.mp3,
+40,Rin_2215_u040,rerecord_aroma,voice/Rin/Rin_2215_u040.mp3,
 41,Rin_2230_r041,integrated,voice/v5/Rin/Rin_2230_r041.mp3,
 42,01_rin_normal_08,existing,voice/01_rin_normal_08.mp3,1.0
 45,C_0100_r045,integrated,voice/v5/C/C_0100_r045.mp3,
@@ -115,7 +115,7 @@
 120,S_2030_r120,integrated,voice/v5/S/S_2030_r120.mp3,
 121,S_2100_r121,integrated,voice/v5/S/S_2100_r121.mp3,
 122,S_2200_r122,manual,voice/v5/S/S_2200_r122.mp3,
-123,S_2215_r123,manual,voice/v5/S/S_2215_r123.mp3,
+123,S_2215_u123,rerecord_aroma,voice/S/S_2215_u123.mp3,
 124,S_2230_r124,integrated,voice/v5/S/S_2230_r124.mp3,
 125,03_squirrel_normal_10,existing,voice/03_squirrel_normal_10.mp3,1.0
 126,S_2330_r126,integrated,voice/v5/S/S_2330_r126.mp3,
@@ -402,3 +402,4 @@
 407,M_1915_u407,rerecord_uat,voice/v5/M/M_1915_u407.mp3,
 410,D_1215_u410,rerecord_ponywalk,voice/D/D_1215_u410.mp3,
 411,D_1230_u411,rerecord_ponywalk,voice/D/D_1230_u411.mp3,
+412,M_1600_u412,rerecord_aroma,voice/M/M_1600_u412.mp3,

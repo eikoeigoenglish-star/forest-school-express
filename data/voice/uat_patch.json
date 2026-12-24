@@ -1,5 +1,22 @@
 {
  "modify": {
+  "40": {
+   "text": "目も喉も痛いんですが……。って、Sさん！　どうして自分だけガスマスクを着けているんですか！",
+   "voice": "Rin_2215_u040",
+   "voiceSource": "rerecord_aroma"
+  },
+  "123": {
+   "text": "夜は冷えますからね。リン師匠が暖かく眠れるように、唐辛子のアロマを焚いておきました。どうぞ、ぽかぽかの夜をお過ごしください。",
+   "voice": "S_2215_u123",
+   "voiceSource": "rerecord_aroma"
+  },
+  "363": {
+   "start": 990,
+   "end": 1005
+  },
+  "364": {
+   "start": 1005
+  },
   "270": {
    "end": 735
   },
@@ -391,6 +408,17 @@
    "note": "【PonyWalk】食後の散歩",
    "voice": "D_1230_u411",
    "voiceSource": "rerecord_ponywalk"
+  },
+  {
+   "row": 412,
+   "id": "rabbit",
+   "start": 960,
+   "end": 990,
+   "location": "Room3",
+   "text": "Sさんいわく、リンさんは⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️さがzenithでお淑やかさがnadirですって。どういう意味かしら。",
+   "note": "【AromaNight】夕方の運動の前に部屋で",
+   "voice": "M_1600_u412",
+   "voiceSource": "rerecord_aroma"
   }
  ],
  "rest": [

@@ -97,7 +97,18 @@ RERECORD9_FILES = {
     'D_1230_u411': 'Foal-2026-12-24-14-41-世界遺産検定のマイスターを目指して勉強しています_歩きながら世界遺産の知識を思い出すのも_いい復.mp3',
 }
 
+# 【AromaNight】2026-12-24：M 16:00 の新規 1 本・22:15 の S とリンさんの差し替え 2 本（audio_source = 'rerecord_aroma'。バイト列のままコピー）
+RERECORD10_FILES = {
+    'M_1600_u412': 'Rabbit-2026-12-24-20-34-Sさんいわく_リンさんはド変態さがゼニス_おしとやかさがネィディア_ですって_どういう意味かしら.mp3',
+    'Rin_2215_u040': 'rin-2026-12-24-20-31-目も喉も痛いんですが___って_Sさん_-embarrassed-どうして自分だけガスマスク.mp3',
+    'S_2215_u123': 'Squirrel-2026-12-24-20-30-emphasis-夜は冷えますからね_リン師匠が暖かく眠れるように_唐辛子のアロマを焚いてお.mp3',
+}
+
 MODIFY = {
+    40: {'text': '目も喉も痛いんですが……。って、Sさん！　どうして自分だけガスマスクを着けているんですか！', 'voice': 'Rin_2215_u040', 'voiceSource': 'rerecord_aroma'},  # 【AromaNight】
+    123: {'text': '夜は冷えますからね。リン師匠が暖かく眠れるように、唐辛子のアロマを焚いておきました。どうぞ、ぽかぽかの夜をお過ごしください。', 'voice': 'S_2215_u123', 'voiceSource': 'rerecord_aroma'},  # 【AromaNight】
+    363: {'start': H(16, 30), 'end': H(16, 45)},  # 【AromaNight】M「夕方も少し走ってきますね。」16:00–16:30 → 16:30–16:45
+    364: {'start': H(16, 45)},                    # 【AromaNight】M「Sさんと一緒に運動すると…」16:30–17:00 → 16:45–17:00
     270: {'end': H(12, 15)},    # 【PonyWalk】D「次に受ける資格を調べています…」12:00–12:30 → 12:00–12:15（セリフ・音声・場所はそのまま）
     271: {'start': H(12, 45)},  # 【PonyWalk】D「世界遺産検定の勉強をしてから…」12:30–13:00 → 12:45–13:00（同上）
     322: {'text': 'リンさんは今日、赤と紫の煙が出る料理を食べたそうですね。僕は青にしましょうか。', 'voice': 'Sy_1700_u322', 'voiceSource': 'rerecord_syblue'},  # 【SyBlue】
@@ -221,6 +232,10 @@ ADD = [
     {'row': 411, 'id': 'pony', 'start': H(12, 30), 'end': H(12, 45), 'location': 'Corridor (train) / Aft Observation Deck (ship)',
      'text': '世界遺産検定のマイスターを目指して勉強しています。歩きながら世界遺産の知識を思い出すのも、いい復習になりますよ。',
      'note': '【PonyWalk】食後の散歩', 'voice': 'D_1230_u411', 'voiceSource': 'rerecord_ponywalk'},
+    # 【AromaNight】2026-12-24：M 16:00–16:30 は自分の部屋（Room3）
+    {'row': 412, 'id': 'rabbit', 'start': H(16, 0), 'end': H(16, 30), 'location': 'Room3',
+     'text': f'Sさんいわく、リンさんは{STAR}さがzenithでお淑やかさがnadirですって。どういう意味かしら。',
+     'note': '【AromaNight】夕方の運動の前に部屋で', 'voice': 'M_1600_u412', 'voiceSource': 'rerecord_aroma'},
 ]
 
 # セリフの無い休憩（自分の部屋・sleeping）。運動を 14:00 へ移して空いた M 15:30–16:00
