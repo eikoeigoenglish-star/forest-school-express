@@ -168,9 +168,9 @@ const TSUKIJI = [ // 受領の No.01〜50 の正答
 test('Phase 2：日本地理 50 問（各難易度 10 問）。既存 25 問はそのまま・追加 25 問の正答・No.34 は重複のため差し替え（理由を記録）', () => {
   const D = json('data/games/demure-breaker/questions/japan-geography.json');
   assert.deepEqual(validateQuestions(D), []);
-  assert.equal(QG.length, 200); // 【SnapShare】受領の 200 問版（2026-12-25）。旧：50
-  assert.deepEqual(TIERS.map((t) => QG.filter((q) => q.difficulty === t).length), [40, 40, 40, 40, 40]); // 【SnapShare】旧：[10, 10, 10, 10, 10]
-  assert.deepEqual(QG.map((q) => q.id), Array.from({ length: 200 }, (_, i) => `geo-${String(i + 1).padStart(3, '0')}`)); // 【SnapShare】旧：50 件
+  assert.equal(QG.length, 400); // 【Geo400】旧：200 【SnapShare】受領の 200 問版（2026-12-25）。旧：50
+  assert.deepEqual(TIERS.map((t) => QG.filter((q) => q.difficulty === t).length), [80, 80, 80, 80, 80]); // 【Geo400】旧：[40, 40, 40, 40, 40] 【SnapShare】旧：[10, 10, 10, 10, 10]
+  assert.deepEqual(QG.map((q) => q.id), Array.from({ length: 400 }, (_, i) => `geo-${String(i + 1).padStart(3, '0')}`)); // 【Geo400】旧：200 件 【SnapShare】旧：50 件
   for (const [n, ans] of Object.entries(GEO_NEW)) {
     const q = QG[n - 1];
     assert.equal(q.options[q.answer], ans, q.id);
@@ -201,8 +201,8 @@ test('Phase 3：築地市場ステージ 50 問（各難易度 10 問）。デ�
 
 test('Phase 2・3：品質（ID の一意性・重複なし・選択肢の重複なし・正答位置の偏りなし・スマートフォンで読める長さ）', () => {
   const all = [...QG, ...QT];
-  assert.equal(new Set(all.map((q) => q.id)).size, 250); // 【SnapShare】旧：100（日本地理 50 → 200 問）
-  assert.equal(new Set(all.map((q) => q.question)).size, 250, '同じ問題文なし'); // 【SnapShare】旧：100
+  assert.equal(new Set(all.map((q) => q.id)).size, 450); // 【Geo400】旧：250 【SnapShare】旧：100（日本地理 50 → 200 問）
+  assert.equal(new Set(all.map((q) => q.question)).size, 450, '同じ問題文なし'); // 【Geo400】旧：250 【SnapShare】旧：100
   assert.ok(all.every((q) => new Set(Object.values(q.options)).size === 4));
   for (const Q of [QG, QT]) {
     const c = Object.fromEntries(['A', 'B', 'C', 'D'].map((k) => [k, Q.filter((q) => q.answer === k).length]));
@@ -213,9 +213,9 @@ test('Phase 2・3：品質（ID の一意性・重複なし・選択肢の重複
   // 【SnapShare】旧：all（日本地理 50 問を含む）が 40 / 14 文字以内。従来の 100 問はそのまま。geo-051〜200 は受領のまま（最長 49 / 28 文字。375px の画面で収まることを確認）
   const fits = (q, ql, ol) => q.question.length <= ql && Object.values(q.options).every((o) => o.length <= ol);
   assert.ok([...QG.slice(0, 50), ...QT].every((q) => fits(q, 40, 14)), 'スマートフォンの 1 列の選択肢に収まる長さ');
-  assert.ok(QG.slice(50).every((q) => fits(q, 49, 28)));
+  assert.ok(QG.slice(50).every((q) => fits(q, 53, 28))); // 【Geo400】旧：49 文字（400 問版の問題文の最長は 53。375px の画面で収まることを確認）
   // 内容の重複：祖谷のかずら橋は 1 問だけ
-  assert.equal(all.filter((q) => /祖谷/.test(q.question)).length, 1);
+  assert.deepEqual(all.filter((q) => /祖谷/.test(q.question)).map((q) => q.id), ['geo-008', 'geo-288']); // 【Geo400】geo-288 はかずら橋に使う植物を問う別の問題（県を問うのは geo-008 だけ）。旧：件数 1
 });
 
 test('Phase 2・3：同じプレイでは、その難易度の 10 問を出し切るまで同じ問題を出さない', () => {

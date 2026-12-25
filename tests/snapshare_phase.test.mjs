@@ -23,7 +23,7 @@ test('日本地理 200 問：先頭 50 問は前の版のまま・正答の記�
   const now = JSON.parse(read(p));
   const old = JSON.parse(revertSnapShare(read(p)));
   assert.equal(old.questions.length, 50);
-  assert.equal(now.questions.length, 200);
+  assert.equal(now.questions.length, 400); // 【Geo400】旧：200
   assert.deepEqual(now.questions.slice(0, 50), old.questions);
   assert.ok(now.questions.every((q) => 'ABCD'.includes(q.answer) && new Set(Object.values(q.options)).size === 4));
 });
