@@ -262,14 +262,14 @@ export class ProgressHud {
   }
 
   /** 最小化（true）／再展開（false）。focus：キーボード操作のとき反対側のボタンへフォーカスを移す */
-  setMinimized(on, focus) {
+  setMinimized(on, focus, persist = true) { // 【SnapShare】persist = false：?snapshot=1 で一時的に開くとき、保存値を変えない
     this.minimized = on;
     this.el.classList.toggle('is-min', on);
     this.$body.hidden = on;
     this.$mini.hidden = !on;
     this.$('[data-act=minimize]').setAttribute('aria-expanded', String(!on));
     try {
-      localStorage.setItem(MIN_KEY, on ? '1' : '0');
+      if (persist) localStorage.setItem(MIN_KEY, on ? '1' : '0'); // 【SnapShare】
     } catch {
       /* 保存できなくても動作は同じ */
     }

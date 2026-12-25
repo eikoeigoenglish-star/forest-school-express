@@ -47,7 +47,7 @@
 >
 > ランドマークの座標の確認：国土地理院 住所検索（msearch.gsi.go.jp）・Wikidata（CC0）・各施設の所在地。座標と資料は `data/landmarks-v10.json` の各項目の `_src`
 
-> **Snapshot Mode（Journey Progress の 3 つ目の表示状態・SNS 用スクリーンショット）**：吹き出しの ⛶（記号だけのボタン）で、画面の半分を Journey Progress の dark HUD のペインにして「累積距離・駅・現在地」を大きく出します（横長 = 右半分、縦長 = 上半分。CSS と同じ `(orientation: portrait)` で切替）。列車・船は残りの景観ペインの中央に見えます（カメラの投影だけを `setViewOffset` でずらす。距離・route・車両の位置は不変）。ペイン上部の ↩ または Esc で吹き出しへ戻ります。値は吹き出しと同じ文字列を同じタイミングで書くだけ（独自の計算なし）。確認は `?snapshot=1` または `?debug=1` の `DHT.debug.snapshotMode(true)`。`npm test` = **297 件**（詳細は [REPORT_SNAPSHOT_MODE.md](docs/reports/REPORT_SNAPSHOT_MODE.md)）。
+> **Snapshot Mode（Journey Progress の 3 つ目の表示状態・SNS 用スクリーンショット）**：吹き出しの ⛶（記号だけのボタン）で、画面の半分を Journey Progress の dark HUD のペインにして「累積距離・駅・現在地」を大きく出します（横長 = 右半分、縦長 = 上半分。CSS と同じ `(orientation: portrait)` で切替）。列車・船は残りの景観ペインの中央に見えます（カメラの投影だけを `setViewOffset` でずらす。距離・route・車両の位置は不変）。ペイン上部の ↩ または Esc で吹き出しへ戻ります。値は吹き出しと同じ文字列を同じタイミングで書くだけ（独自の計算なし）。【SnapShare】共有用は `?snapshot=1`（起動した時点でこのペインが開き、列車・船は今日の km に停まった状態。`km`・`prev`・`date`・`time`・`timeMode` と併用可）。確認は `?snapshot=1` または `?debug=1` の `DHT.debug.snapshotMode(true)`。`npm test` = **297 件**（詳細は [REPORT_SNAPSHOT_MODE.md](docs/reports/REPORT_SNAPSHOT_MODE.md)）。
 
 > **UX 5 点**：BGM の初期音量 20%（保存済みの値はそのまま）・Snapshot Mode のペインに再生ボタン・Snapshot Mode でも列車 / 船のクリック / タップで乗車確認・MAP で列車 / 船が止まって乗れる状態が 2 秒続いたら「クリック（タップ）して乗車（乗船）できます」の案内（当日 0 km でも表示・Snapshot Mode では非表示・確認ダイアログを開いた乗り物にはそのページで再表示しない。`js/boardinghint.js`）・列車 Dining & Lounge の左舷の食卓の椅子 3 脚を撤去し、M の食事位置を窓辺のアームチェアの先頭側（Y は後尾側のまま）へ。`npm test` = **382 件**（詳細は [REPORT_PHASE_UX.md](docs/reports/REPORT_PHASE_UX.md)）。
 

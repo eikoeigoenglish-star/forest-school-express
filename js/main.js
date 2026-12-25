@@ -482,15 +482,43 @@ async function setupVehicles() {
     app.progress = { ...r, plan, effective: ep };
     p = ep;
   }
+  // 【SnapShare】?snapshot=1：昨日 → 今日 を再生せず、今日の km まで進んで停まった状態にする（SNS で今日の距離を共有する用）
+  const snapShare = new URLSearchParams(location.search).get('snapshot') === '1';
+  if (snapShare) parkAtToday();
   hud.setLive(vehicles.liveKm ?? p.previousKm);
   // v8: 1 度配置してから VEHICLE VIEW の追跡を始める（初期表示）。
   //     カメラが乗り物の後ろへ飛び終わってから「昨日 → 今日」を再生する（飛行中に動いて追跡位置がずれないように）
   vehicles.update(camera, 0, innerHeight, innerWidth);
   vehicleReady = true;
+  if (snapShare) return openSnapshotNow(); // 【SnapShare】飛行も再生もしない
   const fly = mode === 'vehicle' ? enterVehicleView() : 0;
   vehicles.play(1.2 + fly);
-  if (new URLSearchParams(location.search).get('snapshot') === '1' && !hud.minimized) hud.setSnapshot(true, false); // 【Snapshot】確認用 ?snapshot=1（吹き出しが最小化されていなければ起動時に Snapshot。保存しない）
 }
+
+/* 【SnapShare:begin】 ?snapshot=1 の起動 ---------------------------------- */
+/** 列車・船を今日の累積 km に置く（再生しない。昨日の km は残すので、ペインの再生ボタンはそのまま使える） */
+function parkAtToday() {
+  if (!vehicles.plan) return;
+  const { train, ship, cur } = vehicles.plan;
+  vehicles.train.userData.km = train.to;
+  vehicles.ship.userData.km = ship.to;
+  vehicles.liveKm = cur;
+}
+/** カメラを追跡位置へ直接置き、Snapshot Pane を最初から開く（飛行・投影のずらしの補間なし。最小化の保存値は変えない） */
+function openSnapshotNow() {
+  const pose = follow.desiredPose();
+  if (pose) {
+    rig.cancel();
+    terrain.prefetchAround(pose.look.x, pose.look.z);
+    camera.position.copy(pose.pos);
+    camera.lookAt(pose.look);
+  }
+  if (hud.minimized) hud.setMinimized(false, false, false);
+  hud.setSnapshot(true, false); // VEHICLE VIEW でなければ onSnapshotChange が切り替える
+  if (mode === 'vehicle') follow.enable();
+  snapFraming.weight = 1;
+}
+/* 【SnapShare:end】 */
 
 /* ---------------------------------------------------------------------- */
 /* 【Phase 4F-1】Journey State Control                                      */

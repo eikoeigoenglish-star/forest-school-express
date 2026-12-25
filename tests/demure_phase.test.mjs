@@ -302,8 +302,8 @@ const EXPECTED = {
 test('Phase 6：日本地理の 25 問（各難易度 5 問）。ID 固定・形式の検査・全問の正答（修正した 2 問は理由を記録）', () => {
   assert.deepEqual(validateQuestions(QDATA), []);
   assert.equal(QDATA.stageId, 'japan-geography');
-  assert.equal(Q.length, 50); // 【Final:questions】旧：25
-  assert.deepEqual(TIERS.map((t) => Q.filter((q) => q.difficulty === t).length), [10, 10, 10, 10, 10]); // 【Final:questions】旧：[5, 5, 5, 5, 5]
+  assert.equal(Q.length, 200); // 【SnapShare】旧：50 【Final:questions】旧：25
+  assert.deepEqual(TIERS.map((t) => Q.filter((q) => q.difficulty === t).length), [40, 40, 40, 40, 40]); // 【SnapShare】旧：[10, 10, 10, 10, 10] 【Final:questions】旧：[5, 5, 5, 5, 5]
   assert.deepEqual(Q.slice(0, 25).map((q) => q.id), Object.keys(EXPECTED)); // 【Final:questions】旧：Q.map(...)（既存 25 問は先頭のまま）
   for (const q of Q.slice(0, 25)) {
     const [tier, text] = EXPECTED[q.id];

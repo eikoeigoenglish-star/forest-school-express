@@ -1,647 +1,2447 @@
 {
- "stageId": "japan-geography",
- "version": 1,
- "questions": [
-  {
-   "id": "geo-001",
-   "difficulty": "EASY",
-   "question": "清水寺がある都市は？",
-   "options": {
-    "A": "奈良",
-    "B": "京都",
-    "C": "鎌倉",
-    "D": "金沢"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-002",
-   "difficulty": "EASY",
-   "question": "富士山がまたがる都道府県は？",
-   "options": {
-    "A": "静岡・長野",
-    "B": "山梨・長野",
-    "C": "静岡・神奈川",
-    "D": "静岡・山梨"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-003",
-   "difficulty": "EASY",
-   "question": "讃岐うどんで有名な県は？",
-   "options": {
-    "A": "香川",
-    "B": "愛媛",
-    "C": "徳島",
-    "D": "高知"
-   },
-   "answer": "A"
-  },
-  {
-   "id": "geo-004",
-   "difficulty": "EASY",
-   "question": "阿蘇山がある県は？",
-   "options": {
-    "A": "大分",
-    "B": "宮崎",
-    "C": "熊本",
-    "D": "鹿児島"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-005",
-   "difficulty": "EASY",
-   "question": "大通公園で雪まつりが開催される都市は？",
-   "options": {
-    "A": "旭川",
-    "B": "札幌",
-    "C": "函館",
-    "D": "青森"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-006",
-   "difficulty": "NORMAL",
-   "question": "下呂温泉がある県は？",
-   "options": {
-    "A": "長野",
-    "B": "福井",
-    "C": "岐阜",
-    "D": "富山"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-007",
-   "difficulty": "NORMAL",
-   "question": "角島大橋がある県は？",
-   "options": {
-    "A": "山口",
-    "B": "島根",
-    "C": "広島",
-    "D": "長崎"
-   },
-   "answer": "A"
-  },
-  {
-   "id": "geo-008",
-   "difficulty": "NORMAL",
-   "question": "祖谷のかずら橋がある県は？",
-   "options": {
-    "A": "愛媛",
-    "B": "高知",
-    "C": "香川",
-    "D": "徳島"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-009",
-   "difficulty": "NORMAL",
-   "question": "日本の最西端に位置する島は？",
-   "options": {
-    "A": "波照間島",
-    "B": "与那国島",
-    "C": "西表島",
-    "D": "石垣島"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-010",
-   "difficulty": "NORMAL",
-   "question": "中禅寺湖がある県は？",
-   "options": {
-    "A": "群馬",
-    "B": "長野",
-    "C": "栃木",
-    "D": "福島"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-011",
-   "difficulty": "HARD",
-   "question": "立山黒部アルペンルートの長野県側の入口は？",
-   "options": {
-    "A": "室堂",
-    "B": "美女平",
-    "C": "大観峰",
-    "D": "扇沢"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-012",
-   "difficulty": "HARD",
-   "question": "高千穂峡を形成した河川は？",
-   "options": {
-    "A": "球磨川",
-    "B": "五ヶ瀬川",
-    "C": "大淀川",
-    "D": "川内川"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-013",
-   "difficulty": "HARD",
-   "question": "十和田湖がまたがる県は？",
-   "options": {
-    "A": "青森・岩手",
-    "B": "岩手・秋田",
-    "C": "青森・秋田",
-    "D": "秋田・山形"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-014",
-   "difficulty": "HARD",
-   "question": "上高地の河童橋の下を流れる川は？",
-   "options": {
-    "A": "梓川",
-    "B": "犀川",
-    "C": "木曽川",
-    "D": "姫川"
-   },
-   "answer": "A"
-  },
-  {
-   "id": "geo-015",
-   "difficulty": "HARD",
-   "question": "佐田岬半島の両側に広がる海は？",
-   "options": {
-    "A": "周防灘・伊予灘",
-    "B": "燧灘・宇和海",
-    "C": "土佐湾・宇和海",
-    "D": "伊予灘・宇和海"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-016",
-   "difficulty": "EXPERT",
-   "question": "北海道の野付半島を形成する地形は？",
-   "options": {
-    "A": "砂嘴",
-    "B": "海岸段丘",
-    "C": "三角州",
-    "D": "リアス海岸"
-   },
-   "answer": "A"
-  },
-  {
-   "id": "geo-017",
-   "difficulty": "EXPERT",
-   "question": "「海上アルプス」と呼ばれる山口県の島は？",
-   "options": {
-    "A": "角島",
-    "B": "見島",
-    "C": "青海島",
-    "D": "屋代島"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-018",
-   "difficulty": "EXPERT",
-   "question": "約7万年分の年縞で知られる三方五湖の湖は？",
-   "options": {
-    "A": "三方湖",
-    "B": "水月湖",
-    "C": "日向湖",
-    "D": "久々子湖"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-019",
-   "difficulty": "EXPERT",
-   "question": "島根県の三瓶山が属する国立公園は？",
-   "options": {
-    "A": "山陰海岸",
-    "B": "瀬戸内海",
-    "C": "足摺宇和海",
-    "D": "大山隠岐"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-020",
-   "difficulty": "EXPERT",
-   "question": "青ヶ島の二重カルデラの内側にある火山は？",
-   "options": {
-    "A": "丸山",
-    "B": "三原山",
-    "C": "天上山",
-    "D": "雄山"
-   },
-   "answer": "A"
-  },
-  {
-   "id": "geo-021",
-   "difficulty": "EXTREME",
-   "question": "砺波平野の扇状地を主に形成した河川は？",
-   "options": {
-    "A": "神通川",
-    "B": "庄川",
-    "C": "黒部川",
-    "D": "常願寺川"
-   },
-   "answer": "B",
-   "revision": {
-    "changed": [
-     "options"
-    ],
-    "original": {
-     "options": {
-      "A": "神通川・常願寺川",
-      "B": "庄川・小矢部川",
-      "C": "黒部川・片貝川",
-      "D": "姫川・早月川"
-     },
-     "answer": "B"
+  "stageId": "japan-geography",
+  "version": 1,
+  "questions": [
+    {
+      "id": "geo-001",
+      "difficulty": "EASY",
+      "question": "清水寺がある都市は？",
+      "options": {
+        "A": "奈良",
+        "B": "京都",
+        "C": "鎌倉",
+        "D": "金沢"
+      },
+      "answer": "B"
     },
-    "reason": "砺波平野の扇状地（庄川扇状地）を形成したのは庄川。小矢部川は扇状地の西縁（扇端）を流れる川で扇状地は形成していないため、正答「庄川・小矢部川」は不正確。選択肢を河川 1 つずつにし、正答を「庄川」とした（正答の記号 B は同じ）。"
-   }
-  },
-  {
-   "id": "geo-022",
-   "difficulty": "EXTREME",
-   "question": "北大東島・南大東島の成り立ちは？",
-   "options": {
-    "A": "海底火山の噴火",
-    "B": "大陸からの分離",
-    "C": "河川堆積物の形成",
-    "D": "サンゴ礁の隆起"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-023",
-   "difficulty": "EXTREME",
-   "question": "明治時代に旧海軍が開削した、対馬の浅茅湾と三浦湾を結ぶ水路は？",
-   "options": {
-    "A": "万関瀬戸",
-    "B": "大船越瀬戸",
-    "C": "早鞆ノ瀬戸",
-    "D": "黒之瀬戸"
-   },
-   "answer": "A",
-   "revision": {
-    "changed": [
-     "question"
-    ],
-    "original": {
-     "question": "対馬の浅茅湾と三浦湾を結ぶ人工水路は？"
+    {
+      "id": "geo-002",
+      "difficulty": "EASY",
+      "question": "富士山がまたがる都道府県は？",
+      "options": {
+        "A": "静岡・長野",
+        "B": "山梨・長野",
+        "C": "静岡・神奈川",
+        "D": "静岡・山梨"
+      },
+      "answer": "D"
     },
-    "reason": "大船越瀬戸（1672 年に対馬藩が開削）も浅茅湾と対馬の東岸を結ぶ人工の水路で、「人工水路」だけでは複数正答のおそれがある。万関瀬戸を一意に決める「明治時代に旧海軍が開削した」を問題文に加えた（選択肢・正答は同じ）。"
-   }
-  },
-  {
-   "id": "geo-024",
-   "difficulty": "EXTREME",
-   "question": "上甑島の里集落が立地する特徴的な地形は？",
-   "options": {
-    "A": "カルスト",
-    "B": "海岸段丘",
-    "C": "トンボロ",
-    "D": "溶岩台地"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-025",
-   "difficulty": "EXTREME",
-   "question": "鳥取・島根県境の境水道が結ぶ水域は？",
-   "options": {
-    "A": "宍道湖・中海",
-    "B": "美保湾・宍道湖",
-    "C": "美保湾・加茂川",
-    "D": "中海・美保湾"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-026",
-   "difficulty": "EASY",
-   "question": "松島がある県は？",
-   "options": {
-    "A": "宮城",
-    "B": "岩手",
-    "C": "福島",
-    "D": "青森"
-   },
-   "answer": "A"
-  },
-  {
-   "id": "geo-027",
-   "difficulty": "EASY",
-   "question": "道後温泉がある県は？",
-   "options": {
-    "A": "香川",
-    "B": "愛媛",
-    "C": "高知",
-    "D": "徳島"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-028",
-   "difficulty": "EASY",
-   "question": "兼六園がある都市は？",
-   "options": {
-    "A": "富山",
-    "B": "福井",
-    "C": "金沢",
-    "D": "新潟"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-029",
-   "difficulty": "EASY",
-   "question": "厳島神社がある県は？",
-   "options": {
-    "A": "岡山",
-    "B": "山口",
-    "C": "島根",
-    "D": "広島"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-030",
-   "difficulty": "EASY",
-   "question": "首里城がある都市は？",
-   "options": {
-    "A": "那覇",
-    "B": "名護",
-    "C": "浦添",
-    "D": "宜野湾"
-   },
-   "answer": "A"
-  },
-  {
-   "id": "geo-031",
-   "difficulty": "NORMAL",
-   "question": "武家屋敷で知られる角館がある県は？",
-   "options": {
-    "A": "山形",
-    "B": "秋田",
-    "C": "岩手",
-    "D": "福島"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-032",
-   "difficulty": "NORMAL",
-   "question": "国宝の犬山城がある県は？",
-   "options": {
-    "A": "岐阜",
-    "B": "滋賀",
-    "C": "愛知",
-    "D": "三重"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-033",
-   "difficulty": "NORMAL",
-   "question": "黒部ダムがある県は？",
-   "options": {
-    "A": "長野",
-    "B": "岐阜",
-    "C": "新潟",
-    "D": "富山"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-034",
-   "difficulty": "NORMAL",
-   "question": "茅葺き屋根の宿場町・大内宿がある県は？",
-   "options": {
-    "A": "福島",
-    "B": "栃木",
-    "C": "山形",
-    "D": "宮城"
-   },
-   "answer": "A",
-   "revision": {
-    "changed": [
-     "question",
-     "options"
-    ],
-    "original": {
-     "question": "かずら橋で知られる祖谷がある県は？",
-     "options": {
-      "A": "徳島",
-      "B": "高知",
-      "C": "愛媛",
-      "D": "香川"
-     },
-     "answer": "A"
+    {
+      "id": "geo-003",
+      "difficulty": "EASY",
+      "question": "讃岐うどんで有名な県は？",
+      "options": {
+        "A": "香川",
+        "B": "愛媛",
+        "C": "徳島",
+        "D": "高知"
+      },
+      "answer": "A"
     },
-    "reason": "受領の No.34「かずら橋で知られる祖谷がある県は？（徳島）」は既存の geo-008「祖谷のかずら橋がある県は？（徳島）」と問題・正答・難易度（NORMAL）が同じで、同じプレイで重複して出題されるため、2026-12-19 のご判断で代替問題に差し替えた（正答の記号 A は受領のまま）。"
-   }
-  },
-  {
-   "id": "geo-035",
-   "difficulty": "NORMAL",
-   "question": "天空の城と呼ばれる竹田城跡がある県は？",
-   "options": {
-    "A": "岡山",
-    "B": "兵庫",
-    "C": "鳥取",
-    "D": "京都"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-036",
-   "difficulty": "HARD",
-   "question": "諏訪湖から流れ出す河川は？",
-   "options": {
-    "A": "木曽川",
-    "B": "千曲川",
-    "C": "天竜川",
-    "D": "大井川"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-037",
-   "difficulty": "HARD",
-   "question": "秋田県大潟村の造成に利用された湖は？",
-   "options": {
-    "A": "田沢湖",
-    "B": "十和田湖",
-    "C": "小川原湖",
-    "D": "八郎潟"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-038",
-   "difficulty": "HARD",
-   "question": "白山国立公園がまたがっていない県は？",
-   "options": {
-    "A": "長野",
-    "B": "福井",
-    "C": "富山",
-    "D": "岐阜"
-   },
-   "answer": "A"
-  },
-  {
-   "id": "geo-039",
-   "difficulty": "HARD",
-   "question": "三方五湖がある県は？",
-   "options": {
-    "A": "滋賀",
-    "B": "福井",
-    "C": "石川",
-    "D": "京都"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-040",
-   "difficulty": "HARD",
-   "question": "球磨川が注ぐ海域は？",
-   "options": {
-    "A": "有明海",
-    "B": "日向灘",
-    "C": "八代海",
-    "D": "鹿児島湾"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-041",
-   "difficulty": "EXPERT",
-   "question": "安積疏水が水源とする湖は？",
-   "options": {
-    "A": "桧原湖",
-    "B": "田沢湖",
-    "C": "十和田湖",
-    "D": "猪苗代湖"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-042",
-   "difficulty": "EXPERT",
-   "question": "フォッサマグナの西縁にあたる構造線は？",
-   "options": {
-    "A": "糸魚川静岡構造線",
-    "B": "中央構造線",
-    "C": "棚倉構造線",
-    "D": "柏崎千葉構造線"
-   },
-   "answer": "A"
-  },
-  {
-   "id": "geo-043",
-   "difficulty": "EXPERT",
-   "question": "室戸岬で発達する代表的な地形は？",
-   "options": {
-    "A": "砂嘴",
-    "B": "海岸段丘",
-    "C": "カルスト台地",
-    "D": "三角州"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-044",
-   "difficulty": "EXPERT",
-   "question": "鳥取砂丘の砂の主要な供給源となった河川は？",
-   "options": {
-    "A": "日野川",
-    "B": "天神川",
-    "C": "千代川",
-    "D": "円山川"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-045",
-   "difficulty": "EXPERT",
-   "question": "桜島の北側に広がるカルデラは？",
-   "options": {
-    "A": "阿多カルデラ",
-    "B": "鬼界カルデラ",
-    "C": "加久藤カルデラ",
-    "D": "姶良カルデラ"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-046",
-   "difficulty": "EXTREME",
-   "question": "濃尾平野の長期的な地殻変動による傾動方向は？",
-   "options": {
-    "A": "西",
-    "B": "東",
-    "C": "北",
-    "D": "南"
-   },
-   "answer": "A"
-  },
-  {
-   "id": "geo-047",
-   "difficulty": "EXTREME",
-   "question": "宍道湖と中海を結ぶ河川は？",
-   "options": {
-    "A": "境水道",
-    "B": "大橋川",
-    "C": "神戸川",
-    "D": "日野川"
-   },
-   "answer": "B"
-  },
-  {
-   "id": "geo-048",
-   "difficulty": "EXTREME",
-   "question": "三方五湖のうち、最も塩分濃度が高い湖は？",
-   "options": {
-    "A": "水月湖",
-    "B": "三方湖",
-    "C": "日向湖",
-    "D": "菅湖"
-   },
-   "answer": "C"
-  },
-  {
-   "id": "geo-049",
-   "difficulty": "EXTREME",
-   "question": "宮崎県青島の「鬼の洗濯板」で突出部分を構成する岩石は？",
-   "options": {
-    "A": "石灰岩",
-    "B": "泥岩",
-    "C": "凝灰岩",
-    "D": "砂岩"
-   },
-   "answer": "D"
-  },
-  {
-   "id": "geo-050",
-   "difficulty": "EXTREME",
-   "question": "「順中逆西」の航法が採用されている航路は？",
-   "options": {
-    "A": "浦賀水道航路",
-    "B": "中ノ瀬航路",
-    "C": "来島海峡航路",
-    "D": "中山水道航路"
-   },
-   "answer": "C"
-  }
- ]
+    {
+      "id": "geo-004",
+      "difficulty": "EASY",
+      "question": "阿蘇山がある県は？",
+      "options": {
+        "A": "大分",
+        "B": "宮崎",
+        "C": "熊本",
+        "D": "鹿児島"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-005",
+      "difficulty": "EASY",
+      "question": "大通公園で雪まつりが開催される都市は？",
+      "options": {
+        "A": "旭川",
+        "B": "札幌",
+        "C": "函館",
+        "D": "青森"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-006",
+      "difficulty": "NORMAL",
+      "question": "下呂温泉がある県は？",
+      "options": {
+        "A": "長野",
+        "B": "福井",
+        "C": "岐阜",
+        "D": "富山"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-007",
+      "difficulty": "NORMAL",
+      "question": "角島大橋がある県は？",
+      "options": {
+        "A": "山口",
+        "B": "島根",
+        "C": "広島",
+        "D": "長崎"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-008",
+      "difficulty": "NORMAL",
+      "question": "祖谷のかずら橋がある県は？",
+      "options": {
+        "A": "愛媛",
+        "B": "高知",
+        "C": "香川",
+        "D": "徳島"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-009",
+      "difficulty": "NORMAL",
+      "question": "日本の最西端に位置する島は？",
+      "options": {
+        "A": "波照間島",
+        "B": "与那国島",
+        "C": "西表島",
+        "D": "石垣島"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-010",
+      "difficulty": "NORMAL",
+      "question": "中禅寺湖がある県は？",
+      "options": {
+        "A": "群馬",
+        "B": "長野",
+        "C": "栃木",
+        "D": "福島"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-011",
+      "difficulty": "HARD",
+      "question": "立山黒部アルペンルートの長野県側の入口は？",
+      "options": {
+        "A": "室堂",
+        "B": "美女平",
+        "C": "大観峰",
+        "D": "扇沢"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-012",
+      "difficulty": "HARD",
+      "question": "高千穂峡を形成した河川は？",
+      "options": {
+        "A": "球磨川",
+        "B": "五ヶ瀬川",
+        "C": "大淀川",
+        "D": "川内川"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-013",
+      "difficulty": "HARD",
+      "question": "十和田湖がまたがる県は？",
+      "options": {
+        "A": "青森・岩手",
+        "B": "岩手・秋田",
+        "C": "青森・秋田",
+        "D": "秋田・山形"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-014",
+      "difficulty": "HARD",
+      "question": "上高地の河童橋の下を流れる川は？",
+      "options": {
+        "A": "梓川",
+        "B": "犀川",
+        "C": "木曽川",
+        "D": "姫川"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-015",
+      "difficulty": "HARD",
+      "question": "佐田岬半島の両側に広がる海は？",
+      "options": {
+        "A": "周防灘・伊予灘",
+        "B": "燧灘・宇和海",
+        "C": "土佐湾・宇和海",
+        "D": "伊予灘・宇和海"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-016",
+      "difficulty": "EXPERT",
+      "question": "北海道の野付半島を形成する地形は？",
+      "options": {
+        "A": "砂嘴",
+        "B": "海岸段丘",
+        "C": "三角州",
+        "D": "リアス海岸"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-017",
+      "difficulty": "EXPERT",
+      "question": "「海上アルプス」と呼ばれる山口県の島は？",
+      "options": {
+        "A": "角島",
+        "B": "見島",
+        "C": "青海島",
+        "D": "屋代島"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-018",
+      "difficulty": "EXPERT",
+      "question": "約7万年分の年縞で知られる三方五湖の湖は？",
+      "options": {
+        "A": "三方湖",
+        "B": "水月湖",
+        "C": "日向湖",
+        "D": "久々子湖"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-019",
+      "difficulty": "EXPERT",
+      "question": "島根県の三瓶山が属する国立公園は？",
+      "options": {
+        "A": "山陰海岸",
+        "B": "瀬戸内海",
+        "C": "足摺宇和海",
+        "D": "大山隠岐"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-020",
+      "difficulty": "EXPERT",
+      "question": "青ヶ島の二重カルデラの内側にある火山は？",
+      "options": {
+        "A": "丸山",
+        "B": "三原山",
+        "C": "天上山",
+        "D": "雄山"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-021",
+      "difficulty": "EXTREME",
+      "question": "砺波平野の扇状地を主に形成した河川は？",
+      "options": {
+        "A": "神通川",
+        "B": "庄川",
+        "C": "黒部川",
+        "D": "常願寺川"
+      },
+      "answer": "B",
+      "revision": {
+        "changed": [
+          "options"
+        ],
+        "original": {
+          "options": {
+            "A": "神通川・常願寺川",
+            "B": "庄川・小矢部川",
+            "C": "黒部川・片貝川",
+            "D": "姫川・早月川"
+          },
+          "answer": "B"
+        },
+        "reason": "砺波平野の扇状地（庄川扇状地）を形成したのは庄川。小矢部川は扇状地の西縁（扇端）を流れる川で扇状地は形成していないため、正答「庄川・小矢部川」は不正確。選択肢を河川 1 つずつにし、正答を「庄川」とした（正答の記号 B は同じ）。"
+      }
+    },
+    {
+      "id": "geo-022",
+      "difficulty": "EXTREME",
+      "question": "北大東島・南大東島の成り立ちは？",
+      "options": {
+        "A": "海底火山の噴火",
+        "B": "大陸からの分離",
+        "C": "河川堆積物の形成",
+        "D": "サンゴ礁の隆起"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-023",
+      "difficulty": "EXTREME",
+      "question": "明治時代に旧海軍が開削した、対馬の浅茅湾と三浦湾を結ぶ水路は？",
+      "options": {
+        "A": "万関瀬戸",
+        "B": "大船越瀬戸",
+        "C": "早鞆ノ瀬戸",
+        "D": "黒之瀬戸"
+      },
+      "answer": "A",
+      "revision": {
+        "changed": [
+          "question"
+        ],
+        "original": {
+          "question": "対馬の浅茅湾と三浦湾を結ぶ人工水路は？"
+        },
+        "reason": "大船越瀬戸（1672 年に対馬藩が開削）も浅茅湾と対馬の東岸を結ぶ人工の水路で、「人工水路」だけでは複数正答のおそれがある。万関瀬戸を一意に決める「明治時代に旧海軍が開削した」を問題文に加えた（選択肢・正答は同じ）。"
+      }
+    },
+    {
+      "id": "geo-024",
+      "difficulty": "EXTREME",
+      "question": "上甑島の里集落が立地する特徴的な地形は？",
+      "options": {
+        "A": "カルスト",
+        "B": "海岸段丘",
+        "C": "トンボロ",
+        "D": "溶岩台地"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-025",
+      "difficulty": "EXTREME",
+      "question": "鳥取・島根県境の境水道が結ぶ水域は？",
+      "options": {
+        "A": "宍道湖・中海",
+        "B": "美保湾・宍道湖",
+        "C": "美保湾・加茂川",
+        "D": "中海・美保湾"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-026",
+      "difficulty": "EASY",
+      "question": "松島がある県は？",
+      "options": {
+        "A": "宮城",
+        "B": "岩手",
+        "C": "福島",
+        "D": "青森"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-027",
+      "difficulty": "EASY",
+      "question": "道後温泉がある県は？",
+      "options": {
+        "A": "香川",
+        "B": "愛媛",
+        "C": "高知",
+        "D": "徳島"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-028",
+      "difficulty": "EASY",
+      "question": "兼六園がある都市は？",
+      "options": {
+        "A": "富山",
+        "B": "福井",
+        "C": "金沢",
+        "D": "新潟"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-029",
+      "difficulty": "EASY",
+      "question": "厳島神社がある県は？",
+      "options": {
+        "A": "岡山",
+        "B": "山口",
+        "C": "島根",
+        "D": "広島"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-030",
+      "difficulty": "EASY",
+      "question": "首里城がある都市は？",
+      "options": {
+        "A": "那覇",
+        "B": "名護",
+        "C": "浦添",
+        "D": "宜野湾"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-031",
+      "difficulty": "NORMAL",
+      "question": "武家屋敷で知られる角館がある県は？",
+      "options": {
+        "A": "山形",
+        "B": "秋田",
+        "C": "岩手",
+        "D": "福島"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-032",
+      "difficulty": "NORMAL",
+      "question": "国宝の犬山城がある県は？",
+      "options": {
+        "A": "岐阜",
+        "B": "滋賀",
+        "C": "愛知",
+        "D": "三重"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-033",
+      "difficulty": "NORMAL",
+      "question": "黒部ダムがある県は？",
+      "options": {
+        "A": "長野",
+        "B": "岐阜",
+        "C": "新潟",
+        "D": "富山"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-034",
+      "difficulty": "NORMAL",
+      "question": "茅葺き屋根の宿場町・大内宿がある県は？",
+      "options": {
+        "A": "福島",
+        "B": "栃木",
+        "C": "山形",
+        "D": "宮城"
+      },
+      "answer": "A",
+      "revision": {
+        "changed": [
+          "question",
+          "options"
+        ],
+        "original": {
+          "question": "かずら橋で知られる祖谷がある県は？",
+          "options": {
+            "A": "徳島",
+            "B": "高知",
+            "C": "愛媛",
+            "D": "香川"
+          },
+          "answer": "A"
+        },
+        "reason": "受領の No.34「かずら橋で知られる祖谷がある県は？（徳島）」は既存の geo-008「祖谷のかずら橋がある県は？（徳島）」と問題・正答・難易度（NORMAL）が同じで、同じプレイで重複して出題されるため、2026-12-19 のご判断で代替問題に差し替えた（正答の記号 A は受領のまま）。"
+      }
+    },
+    {
+      "id": "geo-035",
+      "difficulty": "NORMAL",
+      "question": "天空の城と呼ばれる竹田城跡がある県は？",
+      "options": {
+        "A": "岡山",
+        "B": "兵庫",
+        "C": "鳥取",
+        "D": "京都"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-036",
+      "difficulty": "HARD",
+      "question": "諏訪湖から流れ出す河川は？",
+      "options": {
+        "A": "木曽川",
+        "B": "千曲川",
+        "C": "天竜川",
+        "D": "大井川"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-037",
+      "difficulty": "HARD",
+      "question": "秋田県大潟村の造成に利用された湖は？",
+      "options": {
+        "A": "田沢湖",
+        "B": "十和田湖",
+        "C": "小川原湖",
+        "D": "八郎潟"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-038",
+      "difficulty": "HARD",
+      "question": "白山国立公園がまたがっていない県は？",
+      "options": {
+        "A": "長野",
+        "B": "福井",
+        "C": "富山",
+        "D": "岐阜"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-039",
+      "difficulty": "HARD",
+      "question": "三方五湖がある県は？",
+      "options": {
+        "A": "滋賀",
+        "B": "福井",
+        "C": "石川",
+        "D": "京都"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-040",
+      "difficulty": "HARD",
+      "question": "球磨川が注ぐ海域は？",
+      "options": {
+        "A": "有明海",
+        "B": "日向灘",
+        "C": "八代海",
+        "D": "鹿児島湾"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-041",
+      "difficulty": "EXPERT",
+      "question": "安積疏水が水源とする湖は？",
+      "options": {
+        "A": "桧原湖",
+        "B": "田沢湖",
+        "C": "十和田湖",
+        "D": "猪苗代湖"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-042",
+      "difficulty": "EXPERT",
+      "question": "フォッサマグナの西縁にあたる構造線は？",
+      "options": {
+        "A": "糸魚川静岡構造線",
+        "B": "中央構造線",
+        "C": "棚倉構造線",
+        "D": "柏崎千葉構造線"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-043",
+      "difficulty": "EXPERT",
+      "question": "室戸岬で発達する代表的な地形は？",
+      "options": {
+        "A": "砂嘴",
+        "B": "海岸段丘",
+        "C": "カルスト台地",
+        "D": "三角州"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-044",
+      "difficulty": "EXPERT",
+      "question": "鳥取砂丘の砂の主要な供給源となった河川は？",
+      "options": {
+        "A": "日野川",
+        "B": "天神川",
+        "C": "千代川",
+        "D": "円山川"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-045",
+      "difficulty": "EXPERT",
+      "question": "桜島の北側に広がるカルデラは？",
+      "options": {
+        "A": "阿多カルデラ",
+        "B": "鬼界カルデラ",
+        "C": "加久藤カルデラ",
+        "D": "姶良カルデラ"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-046",
+      "difficulty": "EXTREME",
+      "question": "濃尾平野の長期的な地殻変動による傾動方向は？",
+      "options": {
+        "A": "西",
+        "B": "東",
+        "C": "北",
+        "D": "南"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-047",
+      "difficulty": "EXTREME",
+      "question": "宍道湖と中海を結ぶ河川は？",
+      "options": {
+        "A": "境水道",
+        "B": "大橋川",
+        "C": "神戸川",
+        "D": "日野川"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-048",
+      "difficulty": "EXTREME",
+      "question": "三方五湖のうち、最も塩分濃度が高い湖は？",
+      "options": {
+        "A": "水月湖",
+        "B": "三方湖",
+        "C": "日向湖",
+        "D": "菅湖"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-049",
+      "difficulty": "EXTREME",
+      "question": "宮崎県青島の「鬼の洗濯板」で突出部分を構成する岩石は？",
+      "options": {
+        "A": "石灰岩",
+        "B": "泥岩",
+        "C": "凝灰岩",
+        "D": "砂岩"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-050",
+      "difficulty": "EXTREME",
+      "question": "「順中逆西」の航法が採用されている航路は？",
+      "options": {
+        "A": "浦賀水道航路",
+        "B": "中ノ瀬航路",
+        "C": "来島海峡航路",
+        "D": "中山水道航路"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-051",
+      "difficulty": "EASY",
+      "question": "浅草寺の雷門から本堂へ向かう参道に並ぶ商店街は？",
+      "options": {
+        "A": "仲見世通り",
+        "B": "竹下通り",
+        "C": "錦市場",
+        "D": "黒門市場"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-052",
+      "difficulty": "EASY",
+      "question": "日光東照宮がある都道府県は？",
+      "options": {
+        "A": "群馬県",
+        "B": "栃木県",
+        "C": "茨城県",
+        "D": "福島県"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-053",
+      "difficulty": "EASY",
+      "question": "姫路城がある都道府県は？",
+      "options": {
+        "A": "大阪府",
+        "B": "岡山県",
+        "C": "兵庫県",
+        "D": "京都府"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-054",
+      "difficulty": "EASY",
+      "question": "「千本鳥居」で知られる京都の神社は？",
+      "options": {
+        "A": "平安神宮",
+        "B": "北野天満宮",
+        "C": "八坂神社",
+        "D": "伏見稲荷大社"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-055",
+      "difficulty": "EASY",
+      "question": "原爆ドームがある都市は？",
+      "options": {
+        "A": "広島市",
+        "B": "長崎市",
+        "C": "呉市",
+        "D": "福山市"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-056",
+      "difficulty": "EASY",
+      "question": "ユニバーサル・スタジオ・ジャパンがある都市は？",
+      "options": {
+        "A": "神戸市",
+        "B": "大阪市",
+        "C": "京都市",
+        "D": "堺市"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-057",
+      "difficulty": "EASY",
+      "question": "東京ディズニーリゾートがある都道府県は？",
+      "options": {
+        "A": "東京都",
+        "B": "神奈川県",
+        "C": "千葉県",
+        "D": "埼玉県"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-058",
+      "difficulty": "EASY",
+      "question": "熊本城がある都市は？",
+      "options": {
+        "A": "阿蘇市",
+        "B": "八代市",
+        "C": "天草市",
+        "D": "熊本市"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-059",
+      "difficulty": "EASY",
+      "question": "春日大社に隣接し、シカで知られる公園は？",
+      "options": {
+        "A": "奈良公園",
+        "B": "上野公園",
+        "C": "大濠公園",
+        "D": "舞鶴公園"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-060",
+      "difficulty": "EASY",
+      "question": "箱根の芦ノ湖から、天候に恵まれると眺められる山は？",
+      "options": {
+        "A": "筑波山",
+        "B": "富士山",
+        "C": "桜島",
+        "D": "大山"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-061",
+      "difficulty": "NORMAL",
+      "question": "国宝の天守を持つ城のうち、長野県にあるのは？",
+      "options": {
+        "A": "松江城",
+        "B": "彦根城",
+        "C": "松本城",
+        "D": "犬山城"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-062",
+      "difficulty": "NORMAL",
+      "question": "日本三名園の一つ、偕楽園がある都市は？",
+      "options": {
+        "A": "宇都宮市",
+        "B": "前橋市",
+        "C": "甲府市",
+        "D": "水戸市"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-063",
+      "difficulty": "NORMAL",
+      "question": "福岡城の外堀として利用されていた水域を整備した公園は？",
+      "options": {
+        "A": "大濠公園",
+        "B": "西公園",
+        "C": "東公園",
+        "D": "南公園"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-064",
+      "difficulty": "NORMAL",
+      "question": "伏見稲荷大社で多く見られる鳥居は、主にどのように設けられたもの？",
+      "options": {
+        "A": "参拝者が持ち帰ったもの",
+        "B": "願いが通るように、または願いが通ったお礼に奉納されたもの",
+        "C": "すべて明治時代に国が設置したもの",
+        "D": "鉄道の開通を記念して設置されたもの"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-065",
+      "difficulty": "NORMAL",
+      "question": "沖縄県の海洋博公園内にある水族館は？",
+      "options": {
+        "A": "かごしま水族館",
+        "B": "うみたまご",
+        "C": "沖縄美ら海水族館",
+        "D": "すみだ水族館"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-066",
+      "difficulty": "NORMAL",
+      "question": "神奈川県の鎌倉大仏がある寺院は？",
+      "options": {
+        "A": "建長寺",
+        "B": "長谷寺",
+        "C": "円覚寺",
+        "D": "高徳院"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-067",
+      "difficulty": "NORMAL",
+      "question": "長崎県佐世保市にある、オランダの街並みを再現したテーマパークは？",
+      "options": {
+        "A": "ハウステンボス",
+        "B": "志摩スペイン村",
+        "C": "東武ワールドスクウェア",
+        "D": "レゴランド・ジャパン"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-068",
+      "difficulty": "NORMAL",
+      "question": "北海道の五稜郭公園がある都市は？",
+      "options": {
+        "A": "札幌市",
+        "B": "函館市",
+        "C": "旭川市",
+        "D": "釧路市"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-069",
+      "difficulty": "NORMAL",
+      "question": "伊勢神宮の内宮と外宮がある都道府県は？",
+      "options": {
+        "A": "愛知県",
+        "B": "和歌山県",
+        "C": "三重県",
+        "D": "奈良県"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-070",
+      "difficulty": "NORMAL",
+      "question": "小豆島の寒霞渓がある都道府県は？",
+      "options": {
+        "A": "岡山県",
+        "B": "愛媛県",
+        "C": "兵庫県",
+        "D": "香川県"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-071",
+      "difficulty": "HARD",
+      "question": "現存12天守のうち、連立式天守を持つ四国の城は？",
+      "options": {
+        "A": "松山城",
+        "B": "今治城",
+        "C": "丸亀城",
+        "D": "大洲城"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-072",
+      "difficulty": "HARD",
+      "question": "島根県の出雲大社の本殿建築に見られる様式は？",
+      "options": {
+        "A": "春日造",
+        "B": "大社造",
+        "C": "日吉造",
+        "D": "権現造"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-073",
+      "difficulty": "HARD",
+      "question": "北海道の洞爺湖が含まれる国立公園は？",
+      "options": {
+        "A": "大雪山国立公園",
+        "B": "阿寒摩周国立公園",
+        "C": "支笏洞爺国立公園",
+        "D": "知床国立公園"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-074",
+      "difficulty": "HARD",
+      "question": "愛知県にある「ジブリパーク」が所在する公園は？",
+      "options": {
+        "A": "鶴舞公園",
+        "B": "久屋大通公園",
+        "C": "庄内緑地",
+        "D": "愛・地球博記念公園"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-075",
+      "difficulty": "HARD",
+      "question": "長崎市の眼鏡橋が架かる河川は？",
+      "options": {
+        "A": "中島川",
+        "B": "浦上川",
+        "C": "八郎川",
+        "D": "大井手川"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-076",
+      "difficulty": "HARD",
+      "question": "香川県の栗林公園を構成する庭園の形式は？",
+      "options": {
+        "A": "枯山水のみの庭園",
+        "B": "池を中心に歩いて楽しむ回遊式の庭園",
+        "C": "建物内部だけで完結する庭園",
+        "D": "砂丘を保存する自然庭園"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-077",
+      "difficulty": "HARD",
+      "question": "和歌山県の熊野那智大社の近くにある、熊野信仰の対象として知られる滝は？",
+      "options": {
+        "A": "袋田の滝",
+        "B": "華厳の滝",
+        "C": "那智の滝",
+        "D": "吹割の滝"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-078",
+      "difficulty": "HARD",
+      "question": "志摩スペイン村への直通バスが発着する近鉄の駅は？",
+      "options": {
+        "A": "志摩磯部駅",
+        "B": "賢島駅",
+        "C": "鳥羽駅",
+        "D": "鵜方駅"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-079",
+      "difficulty": "HARD",
+      "question": "富山県の五箇山のうち、世界文化遺産に登録されている集落の組み合わせは？",
+      "options": {
+        "A": "相倉・菅沼",
+        "B": "相倉・上梨",
+        "C": "菅沼・下梨",
+        "D": "上梨・田向"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-080",
+      "difficulty": "HARD",
+      "question": "岡山県の後楽園の近くを流れる川は？",
+      "options": {
+        "A": "高梁川",
+        "B": "旭川",
+        "C": "吉井川",
+        "D": "太田川"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-081",
+      "difficulty": "EXPERT",
+      "question": "城郭で、本丸を守るために本丸の周囲などに設けられる曲輪は？",
+      "options": {
+        "A": "二の丸",
+        "B": "天守台",
+        "C": "石落とし",
+        "D": "破風"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-082",
+      "difficulty": "EXPERT",
+      "question": "岡山県の吉備津神社の国宝本殿に用いられている建築様式は？",
+      "options": {
+        "A": "八幡造",
+        "B": "比翼入母屋造",
+        "C": "日吉造",
+        "D": "権現造"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-083",
+      "difficulty": "EXPERT",
+      "question": "ネモフィラやコキアで知られる国営ひたち海浜公園は、戦後、何に使用されていた土地を整備したもの？",
+      "options": {
+        "A": "米軍の通信施設",
+        "B": "米軍の燃料貯蔵施設",
+        "C": "米軍の射爆撃場",
+        "D": "米軍の車両整備施設"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-084",
+      "difficulty": "EXPERT",
+      "question": "大分県の耶馬渓にある青の洞門付近を流れる河川は？",
+      "options": {
+        "A": "大分川",
+        "B": "大野川",
+        "C": "筑後川",
+        "D": "山国川"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-085",
+      "difficulty": "EXPERT",
+      "question": "国宝の松江城の築城を主導した大名は？",
+      "options": {
+        "A": "堀尾吉晴",
+        "B": "加藤清正",
+        "C": "山名誠通",
+        "D": "藤堂高虎"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-086",
+      "difficulty": "EXPERT",
+      "question": "京都の東福寺本坊庭園で、苔と石による市松模様などの斬新な庭園を作庭した人物は？",
+      "options": {
+        "A": "小堀遠州",
+        "B": "重森三玲",
+        "C": "夢窓疎石",
+        "D": "七代目小川治兵衛"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-087",
+      "difficulty": "EXPERT",
+      "question": "「耶馬日田英彦山国定公園」に含まれる耶馬渓がある県は？",
+      "options": {
+        "A": "熊本県",
+        "B": "宮崎県",
+        "C": "大分県",
+        "D": "鹿児島県"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-088",
+      "difficulty": "EXPERT",
+      "question": "浜離宮恩賜庭園の「中島の御茶屋」が面している池の名称は？",
+      "options": {
+        "A": "大泉水",
+        "B": "三四郎池",
+        "C": "心字池",
+        "D": "潮入の池"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-089",
+      "difficulty": "EXPERT",
+      "question": "奈良公園の浅茅ヶ原園地にある浮見堂は、何という池に建てられている？",
+      "options": {
+        "A": "鷺池",
+        "B": "猿沢池",
+        "C": "大仏池",
+        "D": "荒池"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-090",
+      "difficulty": "EXPERT",
+      "question": "世界遺産「『神宿る島』宗像・沖ノ島と関連遺産群」の構成資産である宗像大社沖津宮遙拝所がある島は？",
+      "options": {
+        "A": "地島",
+        "B": "大島",
+        "C": "沖ノ島",
+        "D": "相島"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-091",
+      "difficulty": "EXTREME",
+      "question": "国宝松本城の天守群を構成する建造物のうち、江戸時代に松平直政によって増築されたものの組み合わせは？",
+      "options": {
+        "A": "乾小天守・渡櫓",
+        "B": "乾小天守・月見櫓",
+        "C": "辰巳附櫓・月見櫓",
+        "D": "辰巳附櫓・渡櫓"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-092",
+      "difficulty": "EXTREME",
+      "question": "熊野本宮大社の旧社地「大斎原」は、熊野川と何という2つの河川の合流地点にある？",
+      "options": {
+        "A": "大塔川・四村川",
+        "B": "北山川・音無川",
+        "C": "岩田川・四村川",
+        "D": "音無川・岩田川"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-093",
+      "difficulty": "EXTREME",
+      "question": "西表石垣国立公園の西表島にある滝のうち、浦内川の上流に位置するものの組み合わせは？",
+      "options": {
+        "A": "マリユドゥの滝・カンピレーの滝",
+        "B": "ピナイサーラの滝・サンガラの滝",
+        "C": "マリユドゥの滝・ピナイサーラの滝",
+        "D": "カンピレーの滝・サンガラの滝"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-094",
+      "difficulty": "EXTREME",
+      "question": "大分県竹田市の岡城跡が立地する台地は、何という2つの河川に挟まれている？",
+      "options": {
+        "A": "大野川・緒方川",
+        "B": "稲葉川・白滝川",
+        "C": "芹川・七瀬川",
+        "D": "玉来川・野津川"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-095",
+      "difficulty": "EXTREME",
+      "question": "愛知県犬山市の博物館明治村にある聖ザビエル天主堂は、もともとどの都市に建てられていた？",
+      "options": {
+        "A": "長崎市",
+        "B": "神戸市",
+        "C": "京都市",
+        "D": "横浜市"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-096",
+      "difficulty": "EXTREME",
+      "question": "日本三大峡谷とされる黒部峡谷・清津峡・大杉谷が属する国立公園を、同じ順序で並べたものは？",
+      "options": {
+        "A": "上信越高原・中部山岳・吉野熊野",
+        "B": "中部山岳・吉野熊野・上信越高原",
+        "C": "吉野熊野・上信越高原・中部山岳",
+        "D": "中部山岳・上信越高原・吉野熊野"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-097",
+      "difficulty": "EXTREME",
+      "question": "横浜の三溪園を象徴する旧燈明寺三重塔は、現在のどの都市から移築されたもの？",
+      "options": {
+        "A": "木津川市",
+        "B": "宇治市",
+        "C": "奈良市",
+        "D": "大津市"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-098",
+      "difficulty": "EXTREME",
+      "question": "越前加賀海岸国定公園にある東尋坊の柱状節理を構成する代表的な岩石は？",
+      "options": {
+        "A": "玄武岩",
+        "B": "輝石安山岩",
+        "C": "流紋岩",
+        "D": "石英斑岩"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-099",
+      "difficulty": "EXTREME",
+      "question": "吉野山の金峯神社が位置する区域は？",
+      "options": {
+        "A": "下千本",
+        "B": "中千本",
+        "C": "奥千本",
+        "D": "上千本"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-100",
+      "difficulty": "EXTREME",
+      "question": "小石川後楽園の円月橋を設計したとされる明の儒学者は？",
+      "options": {
+        "A": "黄宗羲",
+        "B": "顧炎武",
+        "C": "王夫之",
+        "D": "朱舜水"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-101",
+      "difficulty": "EASY",
+      "question": "金の鯱で知られる尾張徳川家の居城は？",
+      "options": {
+        "A": "岡崎城",
+        "B": "名古屋城",
+        "C": "岐阜城",
+        "D": "彦根城"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-102",
+      "difficulty": "EASY",
+      "question": "草津温泉がある県は？",
+      "options": {
+        "A": "長野県",
+        "B": "栃木県",
+        "C": "新潟県",
+        "D": "群馬県"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-103",
+      "difficulty": "EASY",
+      "question": "伊豆半島の南部にあり、ペリー来航ゆかりの地として知られる都市は？",
+      "options": {
+        "A": "下田市",
+        "B": "伊東市",
+        "C": "熱海市",
+        "D": "沼津市"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-104",
+      "difficulty": "EASY",
+      "question": "大型の人形灯籠が練り歩く「ねぶた祭」で有名な都市は？",
+      "options": {
+        "A": "秋田市",
+        "B": "盛岡市",
+        "C": "青森市",
+        "D": "山形市"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-105",
+      "difficulty": "EASY",
+      "question": "合掌造り集落で知られる白川郷がある県は？",
+      "options": {
+        "A": "岐阜県",
+        "B": "富山県",
+        "C": "石川県",
+        "D": "福井県"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-106",
+      "difficulty": "EASY",
+      "question": "道頓堀がある都市は？",
+      "options": {
+        "A": "京都市",
+        "B": "神戸市",
+        "C": "名古屋市",
+        "D": "大阪市"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-107",
+      "difficulty": "EASY",
+      "question": "運河と石造倉庫群で知られる北海道の港町は？",
+      "options": {
+        "A": "函館市",
+        "B": "小樽市",
+        "C": "室蘭市",
+        "D": "釧路市"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-108",
+      "difficulty": "EASY",
+      "question": "世界自然遺産の屋久島が属する県は？",
+      "options": {
+        "A": "沖縄県",
+        "B": "宮崎県",
+        "C": "鹿児島県",
+        "D": "長崎県"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-109",
+      "difficulty": "EASY",
+      "question": "地獄めぐりで知られる別府温泉がある県は？",
+      "options": {
+        "A": "熊本県",
+        "B": "佐賀県",
+        "C": "宮崎県",
+        "D": "大分県"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-110",
+      "difficulty": "EASY",
+      "question": "明石海峡大橋が結ぶ都市の組み合わせは？",
+      "options": {
+        "A": "神戸市と淡路市",
+        "B": "明石市と洲本市",
+        "C": "神戸市と洲本市",
+        "D": "明石市と淡路市"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-111",
+      "difficulty": "NORMAL",
+      "question": "天橋立の北側にあり、「股のぞき」の発祥地とされる展望スポットは？",
+      "options": {
+        "A": "天橋立ビューランド",
+        "B": "舞鶴公園",
+        "C": "傘松公園",
+        "D": "笠松山展望台"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-112",
+      "difficulty": "NORMAL",
+      "question": "サンリオピューロランドがある東京都の市は？",
+      "options": {
+        "A": "多摩市",
+        "B": "町田市",
+        "C": "八王子市",
+        "D": "稲城市"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-113",
+      "difficulty": "NORMAL",
+      "question": "明治神宮に祀られているのは？",
+      "options": {
+        "A": "明治天皇と大正天皇",
+        "B": "明治天皇と孝明天皇",
+        "C": "明治天皇と神武天皇",
+        "D": "明治天皇と昭憲皇太后"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-114",
+      "difficulty": "NORMAL",
+      "question": "金刀比羅宮がある香川県の町は？",
+      "options": {
+        "A": "多度津町",
+        "B": "琴平町",
+        "C": "まんのう町",
+        "D": "宇多津町"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-115",
+      "difficulty": "NORMAL",
+      "question": "アドベンチャーワールドの鉄道での最寄り駅は？",
+      "options": {
+        "A": "紀伊田辺駅",
+        "B": "周参見駅",
+        "C": "白浜駅",
+        "D": "串本駅"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-116",
+      "difficulty": "NORMAL",
+      "question": "「東洋のナイアガラ」とも称される吹割の滝がある県は？",
+      "options": {
+        "A": "栃木県",
+        "B": "群馬県",
+        "C": "福島県",
+        "D": "新潟県"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-117",
+      "difficulty": "NORMAL",
+      "question": "五重塔と富士山を一緒に撮影できる新倉山浅間公園がある市は？",
+      "options": {
+        "A": "富士宮市",
+        "B": "富士市",
+        "C": "御殿場市",
+        "D": "富士吉田市"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-118",
+      "difficulty": "NORMAL",
+      "question": "福井県の永平寺は何宗の大本山か？",
+      "options": {
+        "A": "曹洞宗",
+        "B": "臨済宗",
+        "C": "天台宗",
+        "D": "真言宗"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-119",
+      "difficulty": "NORMAL",
+      "question": "クラゲの展示で知られる加茂水族館がある都市は？",
+      "options": {
+        "A": "酒田市",
+        "B": "新潟市",
+        "C": "鶴岡市",
+        "D": "村上市"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-120",
+      "difficulty": "NORMAL",
+      "question": "弘前城を居城とした江戸時代の藩主家は？",
+      "options": {
+        "A": "南部氏",
+        "B": "津軽氏",
+        "C": "最上氏",
+        "D": "佐竹氏"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-121",
+      "difficulty": "HARD",
+      "question": "長野県の善光寺の本尊は？",
+      "options": {
+        "A": "薬師如来",
+        "B": "釈迦三尊像",
+        "C": "大日如来",
+        "D": "一光三尊阿弥陀如来"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-122",
+      "difficulty": "HARD",
+      "question": "鎌倉五山の第一位に位置する寺院は？",
+      "options": {
+        "A": "円覚寺",
+        "B": "建長寺",
+        "C": "寿福寺",
+        "D": "浄智寺"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-123",
+      "difficulty": "HARD",
+      "question": "大沼国定公園の湖沼の形成に深く関わった火山は？",
+      "options": {
+        "A": "北海道駒ヶ岳",
+        "B": "羊蹄山",
+        "C": "有珠山",
+        "D": "樽前山"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-124",
+      "difficulty": "HARD",
+      "question": "広島県の帝釈峡にある天然の橋「雄橋」は主に何の岩石でできているか？",
+      "options": {
+        "A": "凝灰岩",
+        "B": "砂岩",
+        "C": "石灰岩",
+        "D": "安山岩"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-125",
+      "difficulty": "HARD",
+      "question": "佐渡島の金山で「大流し」という砂金採取技術が用いられた地区は？",
+      "options": {
+        "A": "相川",
+        "B": "西三川",
+        "C": "鶴子",
+        "D": "沢根"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-126",
+      "difficulty": "HARD",
+      "question": "上野の不忍池にある弁天堂は、琵琶湖のどの島を手本としているか？",
+      "options": {
+        "A": "沖島",
+        "B": "多景島",
+        "C": "沖の白石",
+        "D": "竹生島"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-127",
+      "difficulty": "HARD",
+      "question": "徳川慶喜が大政奉還の意思を表明した二条城二の丸御殿の部屋は？",
+      "options": {
+        "A": "大広間",
+        "B": "黒書院",
+        "C": "白書院",
+        "D": "遠侍"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-128",
+      "difficulty": "HARD",
+      "question": "山梨県の御岳昇仙峡を形成した河川は？",
+      "options": {
+        "A": "笛吹川",
+        "B": "釜無川",
+        "C": "荒川",
+        "D": "御勅使川"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-129",
+      "difficulty": "HARD",
+      "question": "レゴランド・ジャパンがある名古屋港の地区は？",
+      "options": {
+        "A": "ガーデンふ頭",
+        "B": "稲永ふ頭",
+        "C": "大江ふ頭",
+        "D": "金城ふ頭"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-130",
+      "difficulty": "HARD",
+      "question": "一般に「日本三大水城」とされる城の組み合わせは？",
+      "options": {
+        "A": "高松城・今治城・唐津城",
+        "B": "高松城・今治城・中津城",
+        "C": "高松城・中津城・平戸城",
+        "D": "今治城・中津城・福岡城"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-131",
+      "difficulty": "EXPERT",
+      "question": "宮崎県の鵜戸神宮の主祭神は、神武天皇から見てどのような関係にあるか？",
+      "options": {
+        "A": "父",
+        "B": "母方の祖父",
+        "C": "父方の祖父",
+        "D": "兄"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-132",
+      "difficulty": "EXPERT",
+      "question": "福井県の丸岡城天守の石瓦に使われている石材は？",
+      "options": {
+        "A": "大谷石",
+        "B": "竜山石",
+        "C": "笏谷石",
+        "D": "十和田石"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-133",
+      "difficulty": "EXPERT",
+      "question": "阿蘇くじゅう国立公園の長者原ビジターセンターに隣接する湿原は？",
+      "options": {
+        "A": "坊ガツル",
+        "B": "雨ヶ池",
+        "C": "樫原湿原",
+        "D": "タデ原湿原"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-134",
+      "difficulty": "EXPERT",
+      "question": "平泉の毛越寺にある浄土庭園の中心となる池は？",
+      "options": {
+        "A": "舞鶴が池",
+        "B": "大泉が池",
+        "C": "心字池",
+        "D": "阿字池"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-135",
+      "difficulty": "EXPERT",
+      "question": "長野県小布施で、葛飾北斎の天井絵「八方睨み鳳凰図」を鑑賞できる寺院は？",
+      "options": {
+        "A": "岩松院",
+        "B": "浄光寺",
+        "C": "玄照寺",
+        "D": "西證寺"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-136",
+      "difficulty": "EXPERT",
+      "question": "大雪山国立公園の層雲峡を形成した河川は？",
+      "options": {
+        "A": "天塩川",
+        "B": "十勝川",
+        "C": "湧別川",
+        "D": "石狩川"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-137",
+      "difficulty": "EXPERT",
+      "question": "倉敷の大原美術館が所蔵する「受胎告知」の作者は？",
+      "options": {
+        "A": "ティツィアーノ",
+        "B": "ルーベンス",
+        "C": "エル・グレコ",
+        "D": "ムリーリョ"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-138",
+      "difficulty": "EXPERT",
+      "question": "明治時代に現在の清澄庭園の造成を計画した実業家は？",
+      "options": {
+        "A": "渋沢栄一",
+        "B": "岩崎弥太郎",
+        "C": "安田善次郎",
+        "D": "大倉喜八郎"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-139",
+      "difficulty": "EXPERT",
+      "question": "東国三社は鹿島神宮、香取神宮ともう一つは？",
+      "options": {
+        "A": "息栖神社",
+        "B": "大洗磯前神社",
+        "C": "酒列磯前神社",
+        "D": "常磐神社"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-140",
+      "difficulty": "EXPERT",
+      "question": "沖縄県の斎場御嶽の三庫理から望むことができる、琉球神話ゆかりの島は？",
+      "options": {
+        "A": "津堅島",
+        "B": "伊計島",
+        "C": "浜比嘉島",
+        "D": "久高島"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-141",
+      "difficulty": "EXTREME",
+      "question": "京都の仁和寺の国宝・金堂は、京都御所のどの建物を移築したものか？",
+      "options": {
+        "A": "清涼殿",
+        "B": "常御殿",
+        "C": "紫宸殿",
+        "D": "小御所"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-142",
+      "difficulty": "EXTREME",
+      "question": "伊豆下田のペリーロードに沿って流れる川は？",
+      "options": {
+        "A": "稲生沢川",
+        "B": "平滑川",
+        "C": "青野川",
+        "D": "河津川"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-143",
+      "difficulty": "EXTREME",
+      "question": "日光の神橋にまつわる勝道上人の伝説では、何の動物が橋になったとされるか？",
+      "options": {
+        "A": "龍",
+        "B": "鹿",
+        "C": "亀",
+        "D": "蛇"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-144",
+      "difficulty": "EXTREME",
+      "question": "長崎県の世界遺産「野崎島の集落跡」に形成された二つの潜伏キリシタン集落は？",
+      "options": {
+        "A": "野首・舟森",
+        "B": "野首・野崎",
+        "C": "舟森・野崎",
+        "D": "野首・頭ヶ島"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-145",
+      "difficulty": "EXTREME",
+      "question": "白川郷の合掌造りでは屋根裏で養蚕が行われていたが、旧遠山家住宅の床下で生産されていたものは？",
+      "options": {
+        "A": "和紙",
+        "B": "藍",
+        "C": "焔硝",
+        "D": "漆"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-146",
+      "difficulty": "EXTREME",
+      "question": "箱根寄木細工で、模様のある種板を薄く削り、箱などの表面に貼り付ける技法は？",
+      "options": {
+        "A": "ムク技法",
+        "B": "木象嵌",
+        "C": "挽物技法",
+        "D": "ヅク技法"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-147",
+      "difficulty": "EXTREME",
+      "question": "江戸時代に芦ノ湖の水を現在の静岡県裾野市方面へ導くために開削された用水は？",
+      "options": {
+        "A": "文命用水",
+        "B": "深良用水",
+        "C": "小田原用水",
+        "D": "二ヶ領用水"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-148",
+      "difficulty": "EXTREME",
+      "question": "原爆ドームの前身である広島県物産陳列館を設計した建築家は？",
+      "options": {
+        "A": "ヤン・レツル",
+        "B": "ジョサイア・コンドル",
+        "C": "フランク・ロイド・ライト",
+        "D": "ウィリアム・メレル・ヴォーリズ"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-149",
+      "difficulty": "EXTREME",
+      "question": "兼六園の名称の由来となった「六勝」のうち、「人力」と相反する景観の要素は？",
+      "options": {
+        "A": "幽邃",
+        "B": "水泉",
+        "C": "蒼古",
+        "D": "眺望"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-150",
+      "difficulty": "EXTREME",
+      "question": "山口県の瑠璃光寺五重塔は、大内盛見が誰の菩提を弔うために建立したものか？",
+      "options": {
+        "A": "大内弘世",
+        "B": "大内義弘",
+        "C": "大内義興",
+        "D": "大内義隆"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-151",
+      "difficulty": "EASY",
+      "question": "白壁の蔵や柳並木の運河、大原美術館で知られる岡山県の都市は？",
+      "options": {
+        "A": "総社市",
+        "B": "倉敷市",
+        "C": "高梁市",
+        "D": "津山市"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-152",
+      "difficulty": "EASY",
+      "question": "京都の銀閣寺の建立に深く関わった室町幕府の将軍は？",
+      "options": {
+        "A": "足利尊氏",
+        "B": "足利義満",
+        "C": "足利義教",
+        "D": "足利義政"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-153",
+      "difficulty": "EASY",
+      "question": "白良浜で知られる南紀白浜温泉がある県は？",
+      "options": {
+        "A": "和歌山県",
+        "B": "三重県",
+        "C": "徳島県",
+        "D": "高知県"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-154",
+      "difficulty": "EASY",
+      "question": "鬼怒川温泉がある県は？",
+      "options": {
+        "A": "群馬県",
+        "B": "福島県",
+        "C": "栃木県",
+        "D": "茨城県"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-155",
+      "difficulty": "EASY",
+      "question": "グラバー園がある都市は？",
+      "options": {
+        "A": "佐世保市",
+        "B": "長崎市",
+        "C": "平戸市",
+        "D": "函館市"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-156",
+      "difficulty": "EASY",
+      "question": "鶴岡八幡宮がある都市は？",
+      "options": {
+        "A": "藤沢市",
+        "B": "横浜市",
+        "C": "小田原市",
+        "D": "鎌倉市"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-157",
+      "difficulty": "EASY",
+      "question": "旭山動物園がある都市は？",
+      "options": {
+        "A": "旭川市",
+        "B": "帯広市",
+        "C": "札幌市",
+        "D": "釧路市"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-158",
+      "difficulty": "EASY",
+      "question": "大正ロマンを感じさせる木造旅館群で知られる銀山温泉がある県は？",
+      "options": {
+        "A": "秋田県",
+        "B": "宮城県",
+        "C": "山形県",
+        "D": "福島県"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-159",
+      "difficulty": "EASY",
+      "question": "日光の華厳の滝に流れ込む水の水源となっている湖は？",
+      "options": {
+        "A": "湯ノ湖",
+        "B": "五十里湖",
+        "C": "川俣湖",
+        "D": "中禅寺湖"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-160",
+      "difficulty": "EASY",
+      "question": "鹿児島県で砂むし温泉を楽しめる代表的な温泉地は？",
+      "options": {
+        "A": "指宿温泉",
+        "B": "霧島温泉",
+        "C": "妙見温泉",
+        "D": "日当山温泉"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-161",
+      "difficulty": "NORMAL",
+      "question": "黒い外壁が特徴的な岡山城の別名は？",
+      "options": {
+        "A": "錦城",
+        "B": "白帝城",
+        "C": "烏城",
+        "D": "亀城"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-162",
+      "difficulty": "NORMAL",
+      "question": "国営昭和記念公園は、どの施設の跡地に整備されたか？",
+      "options": {
+        "A": "立川飛行場",
+        "B": "調布飛行場",
+        "C": "横田飛行場",
+        "D": "入間飛行場"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-163",
+      "difficulty": "NORMAL",
+      "question": "徳島県の大塚国際美術館では、世界の名画を原寸大で何に再現しているか？",
+      "options": {
+        "A": "木板",
+        "B": "銅板",
+        "C": "ガラス板",
+        "D": "陶板"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-164",
+      "difficulty": "NORMAL",
+      "question": "伊勢神宮の参道の通行方法として正しい組み合わせは？",
+      "options": {
+        "A": "内宮は左・外宮は右",
+        "B": "内宮は右・外宮は左",
+        "C": "両方とも左",
+        "D": "両方とも右"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-165",
+      "difficulty": "NORMAL",
+      "question": "雲仙温泉が位置する半島は？",
+      "options": {
+        "A": "長崎半島",
+        "B": "西彼杵半島",
+        "C": "島原半島",
+        "D": "東松浦半島"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-166",
+      "difficulty": "NORMAL",
+      "question": "ナガシマスパーランドがある三重県の都市は？",
+      "options": {
+        "A": "桑名市",
+        "B": "四日市市",
+        "C": "鈴鹿市",
+        "D": "津市"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-167",
+      "difficulty": "NORMAL",
+      "question": "国営武蔵丘陵森林公園がある県は？",
+      "options": {
+        "A": "千葉県",
+        "B": "茨城県",
+        "C": "栃木県",
+        "D": "埼玉県"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-168",
+      "difficulty": "NORMAL",
+      "question": "仙台城跡の東側を流れる河川は？",
+      "options": {
+        "A": "名取川",
+        "B": "広瀬川",
+        "C": "七北田川",
+        "D": "阿武隈川"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-169",
+      "difficulty": "NORMAL",
+      "question": "出羽三山すべての神を祀る三神合祭殿がある山は？",
+      "options": {
+        "A": "月山",
+        "B": "湯殿山",
+        "C": "羽黒山",
+        "D": "鳥海山"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-170",
+      "difficulty": "NORMAL",
+      "question": "スパリゾートハワイアンズがある福島県の都市は？",
+      "options": {
+        "A": "いわき市",
+        "B": "郡山市",
+        "C": "白河市",
+        "D": "会津若松市"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-171",
+      "difficulty": "HARD",
+      "question": "岡山県にある備中国一宮は？",
+      "options": {
+        "A": "吉備津彦神社",
+        "B": "石上布都魂神社",
+        "C": "由加神社本宮",
+        "D": "吉備津神社"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-172",
+      "difficulty": "HARD",
+      "question": "三内丸山遺跡の大型掘立柱建物跡から発見された柱の樹種は？",
+      "options": {
+        "A": "スギ",
+        "B": "クリ",
+        "C": "ケヤキ",
+        "D": "ヒノキ"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-173",
+      "difficulty": "HARD",
+      "question": "熱田神宮の信長塀は、織田信長がどの戦いで勝利したことへの感謝として奉納したと伝わるか？",
+      "options": {
+        "A": "桶狭間の戦い",
+        "B": "長篠の戦い",
+        "C": "姉川の戦い",
+        "D": "稲生の戦い"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-174",
+      "difficulty": "HARD",
+      "question": "有田焼の歴史において、磁器の原料となる陶石が発見された場所は？",
+      "options": {
+        "A": "柿右衛門窯",
+        "B": "大川内山",
+        "C": "泉山磁石場",
+        "D": "陶山神社"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-175",
+      "difficulty": "HARD",
+      "question": "富士五湖のうち、最大水深が最も深い湖は？",
+      "options": {
+        "A": "西湖",
+        "B": "河口湖",
+        "C": "山中湖",
+        "D": "本栖湖"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-176",
+      "difficulty": "HARD",
+      "question": "大台ヶ原や大杉谷を含む国立公園は？",
+      "options": {
+        "A": "伊勢志摩国立公園",
+        "B": "吉野熊野国立公園",
+        "C": "山陰海岸国立公園",
+        "D": "瀬戸内海国立公園"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-177",
+      "difficulty": "HARD",
+      "question": "温泉に入るニホンザルで知られる地獄谷野猿公苑が位置する国立公園は？",
+      "options": {
+        "A": "上信越高原国立公園",
+        "B": "中部山岳国立公園",
+        "C": "妙高戸隠連山国立公園",
+        "D": "日光国立公園"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-178",
+      "difficulty": "HARD",
+      "question": "佐賀県唐津市の虹の松原が含まれる国定公園は？",
+      "options": {
+        "A": "壱岐対馬国定公園",
+        "B": "北長門海岸国定公園",
+        "C": "玄海国定公園",
+        "D": "日豊海岸国定公園"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-179",
+      "difficulty": "HARD",
+      "question": "城崎温泉の外湯のうち、洞窟風呂で知られる外湯は？",
+      "options": {
+        "A": "御所の湯",
+        "B": "柳湯",
+        "C": "地蔵湯",
+        "D": "一の湯"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-180",
+      "difficulty": "HARD",
+      "question": "雲海に浮かぶ竹田城跡を対岸から撮影する代表的なスポットは？",
+      "options": {
+        "A": "立雲峡",
+        "B": "天滝",
+        "C": "生野銀山",
+        "D": "神子畑選鉱場跡"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-181",
+      "difficulty": "EXPERT",
+      "question": "現存天守を持つ岡山県の備中松山城が築かれている山は？",
+      "options": {
+        "A": "鬼城山",
+        "B": "臥牛山",
+        "C": "鷲羽山",
+        "D": "王子が岳"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-182",
+      "difficulty": "EXPERT",
+      "question": "東大寺の大仏で、奈良時代の当初のものが現在も残っている部分は？",
+      "options": {
+        "A": "頭部の螺髪",
+        "B": "右手",
+        "C": "台座の蓮弁の一部",
+        "D": "左手"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-183",
+      "difficulty": "EXPERT",
+      "question": "現在の大阪城天守閣が建つ天守台は、どの政権の時代に築かれたものか？",
+      "options": {
+        "A": "徳川政権",
+        "B": "豊臣政権",
+        "C": "織田政権",
+        "D": "室町幕府"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-184",
+      "difficulty": "EXPERT",
+      "question": "西洋式の星形要塞である函館の五稜郭を設計した人物は？",
+      "options": {
+        "A": "榎本武揚",
+        "B": "大鳥圭介",
+        "C": "江川英龍",
+        "D": "武田斐三郎"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-185",
+      "difficulty": "EXPERT",
+      "question": "藤原頼通が平等院を創建する以前、その場所に別荘を持っていた人物は？",
+      "options": {
+        "A": "藤原頼長",
+        "B": "藤原道長",
+        "C": "藤原実資",
+        "D": "藤原兼家"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-186",
+      "difficulty": "EXPERT",
+      "question": "熊野古道の中辺路を熊野本宮大社まで歩く際、一般的な山道区間の出発地点として知られる王子は？",
+      "options": {
+        "A": "近露王子",
+        "B": "継桜王子",
+        "C": "滝尻王子",
+        "D": "発心門王子"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-187",
+      "difficulty": "EXPERT",
+      "question": "屋久島の縄文杉を目指し、長いトロッコ道を歩く代表的な登山コースの出発地点は？",
+      "options": {
+        "A": "荒川登山口",
+        "B": "淀川登山口",
+        "C": "白谷雲水峡",
+        "D": "ヤクスギランド"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-188",
+      "difficulty": "EXPERT",
+      "question": "沖縄の識名園でも接待された、中国皇帝から琉球国王の即位承認のために派遣された使節は？",
+      "options": {
+        "A": "朝貢使",
+        "B": "遣明使",
+        "C": "慶賀使",
+        "D": "冊封使"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-189",
+      "difficulty": "EXPERT",
+      "question": "万博記念公園の太陽の塔の背面にある「黒い太陽」が象徴するものは？",
+      "options": {
+        "A": "未来",
+        "B": "過去",
+        "C": "現在",
+        "D": "生命の誕生"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-190",
+      "difficulty": "EXPERT",
+      "question": "博物館明治村に移築保存されている帝国ホテル中央玄関の設計者は？",
+      "options": {
+        "A": "ジョサイア・コンドル",
+        "B": "アントニン・レーモンド",
+        "C": "フランク・ロイド・ライト",
+        "D": "ヴォーリズ"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-191",
+      "difficulty": "EXTREME",
+      "question": "大原孫三郎の支援を受け、大原美術館の核となる西洋美術作品をヨーロッパで収集した画家は？",
+      "options": {
+        "A": "児島虎次郎",
+        "B": "梅原龍三郎",
+        "C": "藤田嗣治",
+        "D": "関根正二"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-192",
+      "difficulty": "EXTREME",
+      "question": "東大寺二月堂のお水取りに先立つ「お水送り」が行われる福井県小浜市の寺院は？",
+      "options": {
+        "A": "明通寺",
+        "B": "萬徳寺",
+        "C": "神宮寺",
+        "D": "高成寺"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-193",
+      "difficulty": "EXTREME",
+      "question": "金閣寺の舎利殿の建築様式を、第一層から順に正しく並べたものは？",
+      "options": {
+        "A": "武家造・寝殿造・禅宗仏殿造",
+        "B": "寝殿造・武家造・禅宗仏殿造",
+        "C": "寝殿造・禅宗仏殿造・武家造",
+        "D": "禅宗仏殿造・寝殿造・武家造"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-194",
+      "difficulty": "EXTREME",
+      "question": "伊勢神宮の正宮の屋根にある千木の先端の切り方は、内宮と外宮でどう異なるか？",
+      "options": {
+        "A": "内宮は垂直・外宮は水平",
+        "B": "両方とも水平",
+        "C": "両方とも垂直",
+        "D": "内宮は水平・外宮は垂直"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-195",
+      "difficulty": "EXTREME",
+      "question": "東京の旧岩崎邸庭園で、洋館と地下通路でつながっている別棟は？",
+      "options": {
+        "A": "馬車庫",
+        "B": "温室",
+        "C": "撞球室",
+        "D": "茶室"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-196",
+      "difficulty": "EXTREME",
+      "question": "1865年、長崎の大浦天主堂で「信徒発見」に立ち会った神父は？",
+      "options": {
+        "A": "プティジャン",
+        "B": "ド・ロ",
+        "C": "フューレ",
+        "D": "マルマン"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "geo-197",
+      "difficulty": "EXTREME",
+      "question": "厳島神社の大鳥居の主柱は、どのように海底に立っているか？",
+      "options": {
+        "A": "岩盤まで打ち込まれている",
+        "B": "海底に深く埋められている",
+        "C": "海底の石造基礎に金具で固定されている",
+        "D": "海底に置かれ、自重で立っている"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "geo-198",
+      "difficulty": "EXTREME",
+      "question": "春と秋の高山祭は、それぞれどの神社の例祭か？",
+      "options": {
+        "A": "春：櫻山八幡宮・秋：日枝神社",
+        "B": "春：日枝神社・秋：櫻山八幡宮",
+        "C": "春：水無神社・秋：日枝神社",
+        "D": "春：日枝神社・秋：水無神社"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "geo-199",
+      "difficulty": "EXTREME",
+      "question": "オホーツク海の流氷形成に関係する、低塩分の海水をもたらす大河は？",
+      "options": {
+        "A": "レナ川",
+        "B": "エニセイ川",
+        "C": "アムール川",
+        "D": "オビ川"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "geo-200",
+      "difficulty": "EXTREME",
+      "question": "沖縄の世界遺産・玉陵（たまうどぅん）にある三つの墓室のうち、中央の墓室の役割は？",
+      "options": {
+        "A": "洗骨前の遺体の安置",
+        "B": "王と王妃の遺骨の安置",
+        "C": "その他の王族の遺骨の安置",
+        "D": "葬送儀礼に用いる祭具の保管"
+      },
+      "answer": "A"
+    }
+  ]
 }
