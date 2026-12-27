@@ -10,7 +10,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PRELAUNCH_DIALOGUE, JOURNEY_BOUNDARIES } from '../js/journeystate.js';
-import { NEW_YEAR_DIALOGUE, NEW_YEAR_DAY, YEAR_END_DIALOGUE, CHRISTMAS_DAY, NEW_YEARS_EVE } from '../js/calendarmode.js';
+import { NEW_YEAR_DIALOGUE, NEW_YEAR_DAY, YEAR_END_DIALOGUE, CHRISTMAS_DAY, NEW_YEARS_EVE, OSOJI_DIALOGUE, OSOJI_DAY } from '../js/calendarmode.js';
 
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('audio/voice_manifest.json', root), 'utf8'));
@@ -53,6 +53,8 @@ const out = {
     event({ eventId: 'newyear-2027', key: 'newyear2027', name: '元日', nameEn: "NEW YEAR'S DAY", startDate: NEW_YEAR_DAY, endDate: NEW_YEAR_DAY, scene: 'newyear', lines: NEW_YEAR_DIALOGUE }),
     // 【YearEnd】公開：クリスマス 2026-12-26 00:00・大晦日 / 除夜の鐘 2027-01-01 00:00（イベント最終日の翌日 00:00 JST）
     event({ eventId: 'christmas-2026', key: 'christmas2026', name: 'クリスマス', nameEn: 'CHRISTMAS', startDate: CHRISTMAS_DAY, endDate: CHRISTMAS_DAY, scene: 'christmas', lines: YEAR_END_DIALOGUE.christmas }),
+    // 【Osoji】公開：2026-12-30 00:00 JST
+    event({ eventId: 'osoji-2026', key: 'osoji2026', name: '大掃除', nameEn: 'YEAR-END CLEANING', startDate: OSOJI_DAY, endDate: OSOJI_DAY, scene: 'osoji', lines: OSOJI_DIALOGUE }),
     event({ eventId: 'omisoka-2026', key: 'omisoka2026', name: '大晦日', nameEn: "NEW YEAR'S EVE", startDate: NEW_YEARS_EVE, endDate: NEW_YEARS_EVE, scene: 'omisoka', lines: YEAR_END_DIALOGUE.omisoka }),
     event({ eventId: 'joya-2026', key: 'joya2026', name: '除夜の鐘', nameEn: 'JOYA NO KANE', startDate: NEW_YEARS_EVE, endDate: NEW_YEARS_EVE, scene: 'joya', lines: YEAR_END_DIALOGUE.joya }),
   ],

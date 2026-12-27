@@ -75,6 +75,7 @@ export const MEAL_RULES = Object.freeze([
  */
 export const CALENDAR_MEALS = Object.freeze({
   [CM.CHRISTMAS]: Object.freeze({ rin: 'xmas_cake' }),
+  [CM.OSOJI]: Object.freeze({ monkey: 'banana' }), // 【Osoji】C と A の間の皿とバナナ 3 本の房（2026-12-27 のご指示：手には持たせない）
   [CM.OMISOKA]: Object.freeze({ rin: 'toshikoshi_soba_green', duck: 'toshikoshi_soba', cat: 'toshikoshi_soba' }),
 });
 
@@ -133,6 +134,7 @@ export const MEAL_SLOTS = Object.freeze({
     }),
     'View Room': Object.freeze({
       'sofa-2': S(-10.64, 0.49, 1.62, Math.PI / 2), // C のバナナ（ソファーの隣の座面）
+      'sofa-2-share': S(-10.64, 0.49, 2.28, Math.PI / 2), // 【Osoji】C と A の間の座面
     }),
     'Aft Observation Deck': Object.freeze({}),
   }),

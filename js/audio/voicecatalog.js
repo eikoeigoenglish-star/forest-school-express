@@ -16,11 +16,11 @@ import { JOURNEY_STATES } from '../journeystate.js';
 import { CALENDAR_MODES } from '../calendarmode.js';
 
 /** 【YearEnd】calendarOverride → 音声の場面 */
-const YEAR_END_SCENE = Object.freeze({ [CALENDAR_MODES.CHRISTMAS]: 'christmas', [CALENDAR_MODES.OMISOKA]: 'omisoka', [CALENDAR_MODES.JOYA]: 'joya' });
+const YEAR_END_SCENE = Object.freeze({ [CALENDAR_MODES.CHRISTMAS]: 'christmas', [CALENDAR_MODES.OMISOKA]: 'omisoka', [CALENDAR_MODES.JOYA]: 'joya', [CALENDAR_MODES.OSOJI]: 'osoji' }); // 【Osoji】+ osoji
 
 /** manifest の場所（index.html からの相対パス）。音声ファイルの URL は manifest の file をこの場所から解決する */
 export const VOICE_MANIFEST_URL = './audio/voice_manifest.json';
-export const VOICE_SCENES = Object.freeze(['normal', 'prelaunch', 'newyear', 'christmas', 'omisoka', 'joya']); // 【YearEnd】+ christmas・omisoka・joya
+export const VOICE_SCENES = Object.freeze(['normal', 'prelaunch', 'newyear', 'christmas', 'omisoka', 'joya', 'osoji']); // 【Osoji】+ osoji  【YearEnd】+ christmas・omisoka・joya
 
 const usageKey = (vehicle, charId, start, end, location) => `${vehicle}|${charId}|${start}|${end}|${location}`;
 

@@ -21,7 +21,7 @@ import { HOME_ROOMS, BODY_RADIUS } from '../js/interior/residentplacement.js';
 import { CAB, CABINS, cabinXZ } from '../js/interior/shiplayout.js';
 import { COMPARTMENTS, BENCH, TABLE } from '../js/interior/layout.js';
 import { normalizeDohentai, yearTotalOf } from '../js/interior/data/dohentai.js';
-import { NEW_YEAR_DIALOGUE, YEAR_END_DIALOGUE } from '../js/calendarmode.js'; // 【YearEnd】+ YEAR_END_DIALOGUE
+import { NEW_YEAR_DIALOGUE, YEAR_END_DIALOGUE, OSOJI_DIALOGUE /* 【Osoji】 */ } from '../js/calendarmode.js'; // 【YearEnd】+ YEAR_END_DIALOGUE
 import { PRELAUNCH_DIALOGUE } from '../js/journeystate.js';
 
 const root = new URL('../', import.meta.url);
@@ -249,6 +249,7 @@ test('Phase 4：台帳 = 既存の限定会話すべて（出発前 9・元日 9
   assert.deepEqual(L.events.map((e) => [e.eventId, e.startDate, e.endDate, e.publishAt, e.dialogues.length]), [
     // 【YearEnd】12/24 から乗車開始・年末の 3 イベントを追加（旧：prelaunch-2026 '2026-12-26'〜・newyear-2027 の 2 件）。並びは公開日時 → 開始日 → 台帳の順
     ['christmas-2026', '2026-12-25', '2026-12-25', '2026-12-26T00:00:00+09:00', 9],
+    ['osoji-2026', '2026-12-29', '2026-12-29', '2026-12-30T00:00:00+09:00', 9], // 【Osoji】大掃除スペシャル（旧：この行なし）
     ['prelaunch-2026', '2026-12-24', '2026-12-31', '2027-01-01T00:00:00+09:00', 9],
     ['omisoka-2026', '2026-12-31', '2026-12-31', '2027-01-01T00:00:00+09:00', 9],
     ['joya-2026', '2026-12-31', '2026-12-31', '2027-01-01T00:00:00+09:00', 9],
@@ -258,7 +259,7 @@ test('Phase 4：台帳 = 既存の限定会話すべて（出発前 9・元日 9
   const specials = Object.entries(M).filter(([, e]) => e.scene_type !== 'normal').map(([id]) => id).sort();
   assert.deepEqual(L.events.flatMap((e) => e.dialogues.map((d) => d.voiceId)).sort(), specials, 'manifest の限定会話の音声をすべて載せる（新規創作なし）');
   for (const e of L.events) {
-    const src = e.scene === 'newyear' ? NEW_YEAR_DIALOGUE : e.scene === 'prelaunch' ? PRELAUNCH_DIALOGUE : YEAR_END_DIALOGUE[e.scene]; // 【YearEnd】（旧：newyear / それ以外 = PRELAUNCH）
+    const src = e.scene === 'newyear' ? NEW_YEAR_DIALOGUE : e.scene === 'prelaunch' ? PRELAUNCH_DIALOGUE : e.scene === 'osoji' ? OSOJI_DIALOGUE : YEAR_END_DIALOGUE[e.scene]; // 【Osoji】大掃除を追加（旧：osoji の分岐なし） 【YearEnd】（旧：newyear / それ以外 = PRELAUNCH）
     for (const d of e.dialogues) {
       assert.equal(d.text, src[d.character], `${d.id}：字幕 = ゲーム内のセリフ`);
       assert.equal(d.text.trim(), M[d.voiceId].display_dialogue.trim(), `${d.id}：字幕と音声（manifest の表示セリフ）が一致`);
@@ -267,7 +268,7 @@ test('Phase 4：台帳 = 既存の限定会話すべて（出発前 9・元日 9
       assert.equal(d.audio, `audio/${M[d.voiceId].file}`);
     }
   }
-  assert.equal(new Set(L.events.flatMap((e) => e.dialogues.map((d) => d.id))).size, 18 + 27); // 【YearEnd】+ 年末の 27 件（旧：18）
+  assert.equal(new Set(L.events.flatMap((e) => e.dialogues.map((d) => d.id))).size, 18 + 27 + 9); // 【Osoji】+ 大掃除 9 件（旧：18 + 27） 【YearEnd】+ 年末の 27 件（旧：18）
 });
 
 test('Phase 4：公開は翌日 00:00 JST（端末のタイムゾーンに関係なく）。公開前は字幕・音声・キャラクターを出さない', () => {
@@ -280,7 +281,7 @@ test('Phase 4：公開は翌日 00:00 JST（端末のタイムゾーンに関係
   const before = L.publicView(at('2026-12-31T12:00:00+09:00'));
   assert.deepEqual(OLD2(before).map((e) => e.published), [false, false]); // 【YearEnd】（旧：before.map）
   const s = JSON.stringify(before);
-  for (const e of L.events.filter((x) => x.eventId !== 'christmas-2026')) for (const d of e.dialogues) assert.ok(!s.includes(d.text) && !s.includes(d.voiceId) && !s.includes(d.id), d.id); // 【YearEnd】12/31 にはクリスマス（12/26 公開）だけ公開済み（旧：L.events すべて）
+  for (const e of L.events.filter((x) => !['christmas-2026', 'osoji-2026' /* 【Osoji】12/30 公開（旧：christmas だけ除く） */].includes(x.eventId))) for (const d of e.dialogues) assert.ok(!s.includes(d.text) && !s.includes(d.voiceId) && !s.includes(d.id), d.id); // 【YearEnd】12/31 にはクリスマス（12/26 公開）だけ公開済み（旧：L.events すべて）
   assert.equal(L.dialoguesFor('newyear-2027', at('2027-01-01T12:00:00+09:00')), null);
   const after = L.publicView(at('2027-01-02T00:00:00+09:00'));
   assert.deepEqual(OLD2(after).map((e) => e.published), [true, true]); // 【YearEnd】（旧：after.map）

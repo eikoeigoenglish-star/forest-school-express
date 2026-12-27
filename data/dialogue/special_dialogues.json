@@ -262,6 +262,92 @@
    ]
   },
   {
+   "eventId": "osoji-2026",
+   "name": "大掃除",
+   "nameEn": "YEAR-END CLEANING",
+   "startDate": "2026-12-29",
+   "endDate": "2026-12-29",
+   "publishAt": "2026-12-30T00:00:00+09:00",
+   "scene": "osoji",
+   "vehicles": [
+    "train"
+   ],
+   "dialogues": [
+    {
+     "id": "fse.special.osoji2026.rin",
+     "character": "rin",
+     "text": "勝手に人のパソコンをいじらないでください！ やましいものなんてありませんから！",
+     "voiceId": "Rin_osoji2026",
+     "audio": "audio/voice/Rin/Rin_osoji2026.mp3",
+     "sha256": "0aa648090fa1e35a428cf6ff6d8bfb7c7f78e49476fc287c8ffbb3bec1c09f22"
+    },
+    {
+     "id": "fse.special.osoji2026.monkey",
+     "character": "monkey",
+     "text": "大掃除疲れたよ〜。もうバナナ食べる〜。Aさんもバナナ食べる？",
+     "voiceId": "C_osoji2026",
+     "audio": "audio/voice/C/C_osoji2026.mp3",
+     "sha256": "3984506d621ffaaa6dd036fbd94d55b73a94ed863b7ff8ce2b1217af3bdf613c"
+    },
+    {
+     "id": "fse.special.osoji2026.squirrel",
+     "character": "squirrel",
+     "text": "リン師匠のお淑やかさも、今年のうちに綺麗さっぱり取り除いておきたいですね。",
+     "voiceId": "S_osoji2026",
+     "audio": "audio/voice/S/S_osoji2026.mp3",
+     "sha256": "7f20873e5ecda0eea68a7ee5872a9cdc04a1474594b35f86785d512f98b1c7af"
+    },
+    {
+     "id": "fse.special.osoji2026.duck",
+     "character": "duck",
+     "text": "本を整理していたら、読み返したくなってしまいました。これではなかなか掃除が進みませんね。",
+     "voiceId": "H_osoji2026",
+     "audio": "audio/voice/H/H_osoji2026.mp3",
+     "sha256": "b3d0c39c4801ca538081d77d4d1fa682a419ea9783135516a4abb65316dae28b"
+    },
+    {
+     "id": "fse.special.osoji2026.dog",
+     "character": "dog",
+     "text": "リン師匠のお部屋から何かすごいものが見つかりそうですね。Mさん、何か発見したら私にも教えてくださいね。",
+     "voiceId": "Y_osoji2026",
+     "audio": "audio/voice/Y/Y_osoji2026.mp3",
+     "sha256": "f659cb79d3c8ce18fa64d2ef6da8270260e58971c7b8bb901a8111e52169456e"
+    },
+    {
+     "id": "fse.special.osoji2026.cat",
+     "character": "cat",
+     "text": "Cさん、バナナありがと、疲れにしみるわ〜。掃除が終わったらサウナに入りたいわね。一年分の疲れも洗い流したいわ。",
+     "voiceId": "A_osoji2026",
+     "audio": "audio/voice/A/A_osoji2026.mp3",
+     "sha256": "1fd2d7b03eb6689d465a24a8da35ec732bcffeb27226c665544c2b0a50c20b8d"
+    },
+    {
+     "id": "fse.special.osoji2026.pony",
+     "character": "pony",
+     "text": "掃除もいい運動になりますね。今日はいつもより体を動かせそうです。",
+     "voiceId": "D_osoji2026",
+     "audio": "audio/voice/D/D_osoji2026.mp3",
+     "sha256": "203a028854ed6b38708afe58729ce4a0a5d7a768b10a37c26edfaa2f446909ff"
+    },
+    {
+     "id": "fse.special.osoji2026.tiger",
+     "character": "tiger",
+     "text": "ハワイでは年末を暖かく過ごせるのにね。掃除が終わったらハワイの写真でも眺めようかな。",
+     "voiceId": "Sy_osoji2026",
+     "audio": "audio/voice/Sy/Sy_osoji2026.mp3",
+     "sha256": "f31c61339cc366484739bf4b002b1e8c0b07e0fcc63c6f856072b08a8abf5095"
+    },
+    {
+     "id": "fse.special.osoji2026.rabbit",
+     "character": "rabbit",
+     "text": "リンさんのパソコンも大掃除しておきますね。やましいファイルがないか、念入りに確認しなくちゃ。",
+     "voiceId": "M_osoji2026",
+     "audio": "audio/voice/M/M_osoji2026.mp3",
+     "sha256": "4809e5645cde1f625f821e1319b35445cbe088ba8e0f3b49d169e5043699560e"
+    }
+   ]
+  },
+  {
    "eventId": "omisoka-2026",
    "name": "大晦日",
    "nameEn": "NEW YEAR'S EVE",

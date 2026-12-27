@@ -28,11 +28,11 @@ import {
   RESIDENT_INFO,
 } from './residentschedule.js';
 import { prelaunchResidentState } from './journeystate.js';
-import { newYearResidentState, yearEndResidentState, yearEndSceneFor } from './calendarmode.js';
+import { newYearResidentState, yearEndResidentState, yearEndSceneFor, osojiResidentState } from './calendarmode.js'; // 【Osoji】+ osojiResidentState
 
-export const RESIDENT_MODES = Object.freeze(['schedule', 'absent', 'prelaunch', 'newyear', 'christmas', 'yearend']); // 【YearEnd】+ christmas・yearend
+export const RESIDENT_MODES = Object.freeze(['schedule', 'absent', 'prelaunch', 'newyear', 'christmas', 'yearend', 'osoji']); // 【Osoji】+ osoji  【YearEnd】+ christmas・yearend
 /** 固定 state の mode → その分の場面（【YearEnd】12/31 は分で場面が変わる。旧：mode = 場面） */
-const FIXED_MODES = Object.freeze({ prelaunch: () => 'prelaunch', newyear: () => 'newyear', christmas: (m) => yearEndSceneFor('christmas', m), yearend: (m) => yearEndSceneFor('yearend', m) });
+const FIXED_MODES = Object.freeze({ prelaunch: () => 'prelaunch', newyear: () => 'newyear', christmas: (m) => yearEndSceneFor('christmas', m), yearend: (m) => yearEndSceneFor('yearend', m), osoji: () => 'osoji' }); // 【Osoji】
 /** 場面 → state を作る関数（9 人・awake・固定セリフ） */
 const SCENE_STATES = Object.freeze({
   prelaunch: prelaunchResidentState,
@@ -40,6 +40,7 @@ const SCENE_STATES = Object.freeze({
   christmas: (v, info) => yearEndResidentState('christmas', v, info),
   omisoka: (v, info) => yearEndResidentState('omisoka', v, info),
   joya: (v, info) => yearEndResidentState('joya', v, info),
+  osoji: osojiResidentState, // 【Osoji】
 });
 
 let provider = null;

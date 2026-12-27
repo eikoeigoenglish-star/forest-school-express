@@ -34,6 +34,7 @@ export const CALENDAR_MODES = Object.freeze({
   NEW_YEARS_EVE: 'NEW_YEARS_EVE', // 【YearEnd】2026-12-31（日の単位。12:00 までは出発前のまま、12:00〜は下の 2 つ）
   OMISOKA: 'OMISOKA', // 【YearEnd】2026-12-31 12:00〜21:00
   JOYA: 'JOYA', // 【YearEnd】2026-12-31 21:00〜24:00
+  OSOJI: 'OSOJI', // 【Osoji】2026-12-29 終日（大掃除スペシャル）
 });
 
 /** 元日 special mode の resident mode（journeyresidents.js の RESIDENT_MODES の 1 つ） */
@@ -74,6 +75,7 @@ export function getCalendarMode({ date, state } = {}) {
     const t = normalizeJourneyDate(date);
     if (t === CHRISTMAS_DAY) return CALENDAR_MODES.CHRISTMAS;
     if (t === NEW_YEARS_EVE) return CALENDAR_MODES.NEW_YEARS_EVE;
+    if (t === OSOJI_DAY) return CALENDAR_MODES.OSOJI; // 【Osoji】
   }
   return CALENDAR_MODES.NONE;
 }
@@ -89,7 +91,7 @@ export function resolveResidentModes(j) {
   const calendarMode = j ? getCalendarMode({ date: j.date, state: j.state }) : CALENDAR_MODES.NONE;
   const special = calendarMode === CALENDAR_MODES.NEW_YEAR_DAY;
   // 【YearEnd】年末のイベント日は、出発前の固定 mode（'prelaunch'）の乗り物だけを差し替える（出発前は船に乗れない：船は 'absent' のまま）
-  const yearEnd = YEAR_END_RESIDENT_MODE[calendarMode] ?? null;
+  const yearEnd = calendarMode === CALENDAR_MODES.OSOJI ? OSOJI_RESIDENT_MODE : YEAR_END_RESIDENT_MODE[calendarMode] ?? null; // 【Osoji】
   const swap = (m) => (special && m === 'schedule' ? NEW_YEAR_RESIDENT_MODE : yearEnd && m === 'prelaunch' ? yearEnd : m);
   return Object.freeze({
     calendarMode,
@@ -253,5 +255,51 @@ export function yearEndResidentState(scene, vehicle, info) {
     row: null,
     calendarOverride: e.mode,
     yearEndScene: scene,
+  });
+}
+
+/* ---------------------------------------------------------------------- */
+/* 【Osoji】大掃除スペシャル（2026-12-27 のご依頼）                          */
+/* ---------------------------------------------------------------------- */
+/** 2026-12-29 の終日（JST・出発前）。年末の 3 イベント（YEAR_END_*）とは別に持ち、列車だけ（出発前は船に乗れない） */
+export const OSOJI_DAY = '2026-12-29';
+export const OSOJI_RESIDENT_MODE = 'osoji';
+export const OSOJI_EVENT = Object.freeze({ mode: CALENDAR_MODES.OSOJI, scene: 'osoji', date: OSOJI_DAY, from: 0, to: 1440, name: '大掃除' });
+/** 部屋割り（列車）。公共エリアと Room 1 の席は residentplacement.js の CALENDAR_PLACEMENTS */
+export const OSOJI_ROOMS = Object.freeze({
+  train: Object.freeze({ rin: 'Room1', monkey: 'View Room', squirrel: 'Room1', duck: 'Room2', dog: 'Room1', cat: 'View Room', pony: 'Corridor', tiger: 'Room3', rabbit: 'Room1' }),
+});
+/** 限定セリフ（ご依頼の本文のまま） */
+export const OSOJI_DIALOGUE = Object.freeze({
+  rin: '勝手に人のパソコンをいじらないでください！ やましいものなんてありませんから！',
+  monkey: '大掃除疲れたよ〜。もうバナナ食べる〜。Aさんもバナナ食べる？',
+  squirrel: 'リン師匠のお淑やかさも、今年のうちに綺麗さっぱり取り除いておきたいですね。',
+  duck: '本を整理していたら、読み返したくなってしまいました。これではなかなか掃除が進みませんね。',
+  dog: 'リン師匠のお部屋から何かすごいものが見つかりそうですね。Mさん、何か発見したら私にも教えてくださいね。',
+  cat: 'Cさん、バナナありがと、疲れにしみるわ〜。掃除が終わったらサウナに入りたいわね。一年分の疲れも洗い流したいわ。',
+  pony: '掃除もいい運動になりますね。今日はいつもより体を動かせそうです。',
+  tiger: 'ハワイでは年末を暖かく過ごせるのにね。掃除が終わったらハワイの写真でも眺めようかな。',
+  rabbit: 'リンさんのパソコンも大掃除しておきますね。やましいファイルがないか、念入りに確認しなくちゃ。',
+});
+
+export function osojiResidentState(vehicle, info) {
+  const id = info.id;
+  const location = OSOJI_ROOMS[vehicle]?.[id];
+  if (!location) return null;
+  return Object.freeze({
+    vehicle,
+    residentId: id,
+    code: info.code,
+    displayName: info.name,
+    location,
+    locked: false,
+    sleeping: false,
+    dialogue: OSOJI_DIALOGUE[id],
+    note: `大掃除（${OSOJI_DAY} 00:00–24:00・calendar special override）`,
+    startMinutes: 0,
+    endMinutes: 1440,
+    span: '00:00–24:00',
+    row: null,
+    calendarOverride: CALENDAR_MODES.OSOJI,
   });
 }

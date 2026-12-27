@@ -335,7 +335,7 @@ test('料理：クリスマスはリンさんの前に赤い煙のケーキ。�
   } finally {
     reset();
   }
-  assert.deepEqual(Object.keys(CALENDAR_MEALS).sort(), [CM.CHRISTMAS, CM.OMISOKA].sort());
+  assert.deepEqual(Object.keys(CALENDAR_MEALS).sort(), [CM.CHRISTMAS, CM.OMISOKA, CM.OSOJI /* 【Osoji】C と A の間のバナナ */].sort()); // 旧：[CM.CHRISTMAS, CM.OMISOKA]
   // 部屋（Room）・睡眠中は出さない
   const s = yearEndResidentState('omisoka', 'train', RESIDENT_INFO.dog);
   assert.equal(s.location, 'Room2');
@@ -347,6 +347,7 @@ test('SPECIAL DIALOGUES：3 イベント 27 件を台帳に追加。公開はク
   assert.deepEqual(L.errors, []);
   assert.deepEqual(L.events.map((e) => [e.eventId, e.publishAt, e.scene, e.dialogues.length]), [
     ['christmas-2026', '2026-12-26T00:00:00+09:00', 'christmas', 9],
+    ['osoji-2026', '2026-12-30T00:00:00+09:00', 'osoji', 9], // 【Osoji】（旧：この行なし）
     ['prelaunch-2026', '2027-01-01T00:00:00+09:00', 'prelaunch', 9],
     ['omisoka-2026', '2027-01-01T00:00:00+09:00', 'omisoka', 9],
     ['joya-2026', '2027-01-01T00:00:00+09:00', 'joya', 9],
@@ -364,11 +365,11 @@ test('SPECIAL DIALOGUES：3 イベント 27 件を台帳に追加。公開はク
     }
   }
   const pub = (date) => Object.fromEntries(L.publicView({ date }).map((e) => [e.eventId, e.published]));
-  assert.deepEqual(pub('2026-12-25'), { 'christmas-2026': false, 'prelaunch-2026': false, 'omisoka-2026': false, 'joya-2026': false, 'newyear-2027': false });
-  assert.deepEqual(pub('2026-12-26'), { 'christmas-2026': true, 'prelaunch-2026': false, 'omisoka-2026': false, 'joya-2026': false, 'newyear-2027': false });
-  assert.deepEqual(pub('2026-12-31'), { 'christmas-2026': true, 'prelaunch-2026': false, 'omisoka-2026': false, 'joya-2026': false, 'newyear-2027': false });
-  assert.deepEqual(pub('2027-01-01'), { 'christmas-2026': true, 'prelaunch-2026': true, 'omisoka-2026': true, 'joya-2026': true, 'newyear-2027': false });
-  assert.deepEqual(pub('2027-01-02'), { 'christmas-2026': true, 'prelaunch-2026': true, 'omisoka-2026': true, 'joya-2026': true, 'newyear-2027': true });
+  assert.deepEqual(pub('2026-12-25'), { 'osoji-2026': false /* 【Osoji】（旧：この項なし） */, 'christmas-2026': false, 'prelaunch-2026': false, 'omisoka-2026': false, 'joya-2026': false, 'newyear-2027': false });
+  assert.deepEqual(pub('2026-12-26'), { 'osoji-2026': false /* 【Osoji】（旧：この項なし） */, 'christmas-2026': true, 'prelaunch-2026': false, 'omisoka-2026': false, 'joya-2026': false, 'newyear-2027': false });
+  assert.deepEqual(pub('2026-12-31'), { 'osoji-2026': true /* 【Osoji】（旧：この項なし） */, 'christmas-2026': true, 'prelaunch-2026': false, 'omisoka-2026': false, 'joya-2026': false, 'newyear-2027': false });
+  assert.deepEqual(pub('2027-01-01'), { 'osoji-2026': true /* 【Osoji】（旧：この項なし） */, 'christmas-2026': true, 'prelaunch-2026': true, 'omisoka-2026': true, 'joya-2026': true, 'newyear-2027': false });
+  assert.deepEqual(pub('2027-01-02'), { 'osoji-2026': true /* 【Osoji】（旧：この項なし） */, 'christmas-2026': true, 'prelaunch-2026': true, 'omisoka-2026': true, 'joya-2026': true, 'newyear-2027': true });
   // 公開前は字幕・音声を画面へ出さない（12/31 の時点の大晦日・除夜の鐘）
   const view = JSON.stringify(L.publicView({ date: '2026-12-31' }).filter((e) => !e.published));
   for (const scene of ['omisoka', 'joya']) for (const t of Object.values(LINES[scene])) assert.ok(!view.includes(t));

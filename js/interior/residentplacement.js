@@ -372,9 +372,31 @@ export const CALENDAR_PLACEMENTS = Object.freeze({
   }),
 });
 
+/**
+ * 【Osoji】大掃除（12/29・列車だけ）の席
+ *   Room 1 … リンさん：簡易ベッドに浅く腰掛ける（13:15 と同じ点。オフィスチェアの M の方へ少し向きを変える）
+ *            M：オフィスチェア（PC の方 -X を向く）／Y：先頭側のソファー（M の方を向く）／S：窓側の床（ハタキがけ）
+ *   View Room … C：3 人掛けソファーの真ん中／A：その左隣（同じソファー）
+ *   D は Corridor（往復は residentmovement.js の CORRIDOR_D）、H・Sy は各自の部屋の既存の席
+ */
+const OSOJI_TALK = (dx, dz) => Object.freeze({ talkOffset: Object.freeze({ dx, dz }) });
+export const OSOJI_PLACEMENTS = CAL({
+  Room1: {
+    rin: P(-5.45, 0.52, 2.4, -0.62, 'room1-bed', { onBed: true, ...OSOJI_TALK(0.45, -0.8) }),
+    rabbit: P(RIN_TRAIN.x, 0.505, RIN_TRAIN.z, HALF, 'room1-chair', { talkOffset: RIN_TRAIN_CHAIR_TALK }),
+    dog: toward(-6.02, 0.5, 1.32, RIN_TRAIN, 'room1-sofa', OSOJI_TALK(0.75, 0.05)),
+    squirrel: toward(-4.55, 0, 0.62, { x: -3.6, z: 2.4 }, 'room1-window'),
+  },
+  'View Room': {
+    monkey: P(-10.64, ARM, 1.95, HALF, 'sofa-2-share'), // sofa-2 と同じ点。皿は A との間（mealprops.js の 'sofa-2-share'）
+    cat: P(-10.64, ARM, 2.6, HALF, 'sofa-3'),
+  },
+});
+
 /** 【YearEnd】年末の限定イベントの席（state.calendarOverride。無ければ null） */
 export function calendarPlacement(vehicle, residentId, location, state) {
   if (!state?.calendarOverride || state.sleeping) return null;
+  if (state.calendarOverride === CM.OSOJI) return (vehicle === 'train' && OSOJI_PLACEMENTS[location]?.[residentId]) || null; // 【Osoji】
   return CALENDAR_PLACEMENTS[vehicle]?.[state.calendarOverride]?.[location]?.[residentId] ?? null;
 }
 
@@ -410,6 +432,8 @@ export function resolvePlacement(vehicle, residentId, location, state = null) {
   if (entry === 'home') {
     const rev = roomEventPlacement(vehicle, residentId, location, state); // 【UATFix】Room の中のイベントの席
     if (rev) return { ok: true, zone, home: false, event: true, placement: rev, key: placementKey(vehicle, location, residentId, rev.slot) };
+    const osoji = state?.calendarOverride === CM.OSOJI ? calendarPlacement(vehicle, residentId, location, state) : null; // 【Osoji】Room 1 に 4 人
+    if (osoji) return { ok: true, zone, home: false, event: true, calendar: true, placement: osoji, key: placementKey(vehicle, location, residentId, osoji.slot) };
     const visit = VISITOR_PLACEMENTS[vehicle]?.[location]?.[residentId]; // 【FullVoiceV5】ほかの住人の部屋を訪ねる（Room 1 の C・S）
     if (visit && HOME_ROOMS[vehicle][residentId] !== location) return { ok: true, zone, home: false, visitor: true, placement: visit, key: placementKey(vehicle, location, residentId, visit.slot) };
     if (HOME_ROOMS[vehicle][residentId] !== location) return { ok: false, error: 'not-home-room' };
