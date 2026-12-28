@@ -221,7 +221,9 @@ test('席：全員の置き場所が引ける。同じ場所の人どうし重�
     }
   }
   // クリスマスの A：列車は S の右隣の床（大晦日の Sy と同じ席・丸テーブルの方を向く）、船はリンさんの隣のアームチェア
-  assert.deepEqual({ ...CALENDAR_PLACEMENTS.train[CM.CHRISTMAS]['Dining & Lounge'].cat }, { ...CALENDAR_PLACEMENTS.train[CM.OMISOKA]['Dining & Lounge'].tiger });
+  // 【Soba2】大晦日の Sy は M の指定席へ（旧：クリスマスの A と同じ席）
+  assert.equal(CALENDAR_PLACEMENTS.train[CM.CHRISTMAS]['Dining & Lounge'].cat.slot, 'floor-roundtable-side');
+  assert.equal(CALENDAR_PLACEMENTS.train[CM.OMISOKA]['Dining & Lounge'].tiger.slot, 'lounge-1');
   {
     // S の右（S は丸テーブルの方 = +X を向く → 右 = +Z）・少し後ろ。リンさんの話しかける位置（席の 0.4 m 前）からは 1 m 以上離す
     const a = CALENDAR_PLACEMENTS.train[CM.CHRISTMAS]['Dining & Lounge'].cat;
@@ -319,7 +321,10 @@ test('料理：クリスマスはリンさんの前に赤い煙のケーキ。�
     };
     assert.deepEqual(meals('2026-12-25', 0), { rin: ['xmas_cake', 'red', 'lounge-4'] });
     assert.deepEqual(meals('2026-12-25', 1439), { rin: ['xmas_cake', 'red', 'lounge-4'] });
-    assert.deepEqual(meals('2026-12-31', 720), { rin: ['toshikoshi_soba_green', 'green', 'lounge-4'], duck: ['toshikoshi_soba', 'steam', 'lounge-3'], cat: ['toshikoshi_soba', 'steam', 'floor-roundtable'] });
+    assert.deepEqual(meals('2026-12-31', 720), { rin: ['toshikoshi_soba_green', 'green', 'lounge-4'], duck: ['toshikoshi_soba', 'steam', 'lounge-3'], cat: ['toshikoshi_soba', 'steam', 'floor-roundtable'],
+      // 【Soba2】残りの 6 人（旧：この 6 行なし）
+      tiger: ['toshikoshi_soba', 'steam', 'lounge-1'], rabbit: ['toshikoshi_soba', 'steam', 'soba-rabbit'], squirrel: ['toshikoshi_soba', 'steam', 'soba-squirrel'],
+      monkey: ['toshikoshi_soba', 'steam', 'soba-monkey'], dog: ['toshikoshi_soba', 'steam', 'soba-dog'], pony: ['toshikoshi_soba', 'steam', 'soba-pony'] });
     assert.deepEqual(meals('2026-12-31', 1259), meals('2026-12-31', 720));
     for (const [d, m] of [['2026-12-24', 720], ['2026-12-26', 0], ['2026-12-31', 719], ['2026-12-31', 1260], ['2026-12-31', 1439], ['2027-01-01', 0]]) assert.deepEqual(meals(d, m), {}, `${d} ${m}`);
     // 船も同じ顔ぶれ（データとして。出発前は船に乗れない）
@@ -339,7 +344,7 @@ test('料理：クリスマスはリンさんの前に赤い煙のケーキ。�
   // 部屋（Room）・睡眠中は出さない
   const s = yearEndResidentState('omisoka', 'train', RESIDENT_INFO.dog);
   assert.equal(s.location, 'Room2');
-  assert.equal(resolveMealType(s, { mode: 'yearend' }), null);
+  assert.equal(resolveMealType(s, { mode: 'yearend' }), 'toshikoshi_soba'); // 【Soba2】Y の私室にも年越しそば（旧：null）
 });
 
 test('SPECIAL DIALOGUES：3 イベント 27 件を台帳に追加。公開はクリスマス 12/26 00:00・大晦日 / 除夜の鐘 1/1 00:00（JST）。公開前は中身を出さない', () => {

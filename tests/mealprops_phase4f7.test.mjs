@@ -181,8 +181,8 @@ test('固定 meal slot：食事中の住人は全 1440 分で必ず slot があ�
   const used = new Set();
   for (const v of VEHICLE_TYPES) for (let m = 0; m < 1440; m++) for (const k of assignMeals(v, getAllResidentStates(m, v)).meals.keys()) used.add(k);
   const all = VEHICLE_TYPES.flatMap((v) => listMealSlots(v).map((s) => s.key));
-  assert.deepEqual(all.filter((k) => !used.has(k)), all.filter((k) => k.includes('sofa-2-share'))); // 【Osoji】12/29 の calendar 専用 slot は通常 schedule では使わない（旧：[]）
-  assert.equal(listMealSlots('train').length, 10); // 【Osoji】（旧：9）
+  assert.deepEqual(all.filter((k) => !used.has(k)), all.filter((k) => k.includes('sofa-2-share') || k.includes('/soba-'))); // 【Soba2】大晦日専用の soba-* も同じ（旧：sofa-2-share だけ） 【Osoji】12/29 の calendar 専用 slot は通常 schedule では使わない（旧：[]）
+  assert.equal(listMealSlots('train').length, 15); // 【Soba2】+ soba-* 5 つ（旧：10）
   assert.equal(listMealSlots('ship').length, 10);
   // 私室は slot を持たない
   assert.equal(resolveMealSlot('train', 'rin', 'Room1'), null);
@@ -275,7 +275,7 @@ test('3D：料理は 1 皿 1 Mesh（結合 geometry・頂点カラー・既存 m
 test('3D：MealPropLayer は slot ごとの Group を区画（section）の子に作り、食事中の slot だけ表示。手に持たせない', () => {
   const I = mockInterior('train');
   const L = new MealPropLayer(I, { THREE, material });
-  assert.equal(L.slots.size, 10); // 【Osoji】+ sofa-2-share（旧：9）
+  assert.equal(L.slots.size, 15); // 【Soba2】+ soba-* 5 つ（旧：10）
   for (const s of L.slots.values()) assert.equal(s.group.parent, I.sections[LOCATION_ZONES.train[s.def.location]], s.def.key);
   try {
     useDate('2027-01-03', 100);

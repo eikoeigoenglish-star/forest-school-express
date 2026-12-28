@@ -348,7 +348,7 @@ export const CALENDAR_PLACEMENTS = Object.freeze({
       'View Room': { rabbit: P(-10.64, ARM, 1.3, HALF, 'sofa-1'), pony: P(-11.375, 0, 3.64, 0.25, 'floor-sofa-left', { footprint: true }) },
     }),
     [CM.OMISOKA]: CAL({
-      'Dining & Lounge': { rin: TRAIN_PUBLIC['Dining & Lounge'].rin, duck: P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3'), cat: P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable'), tiger: ROUNDTABLE_SIDE }, // 【YearEnd】Sy もリンさんに話しかけやすい席へ（2026-12-21。旧：floor-aisle-near）
+      'Dining & Lounge': { rin: TRAIN_PUBLIC['Dining & Lounge'].rin, duck: P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3'), cat: P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable'), tiger: TRAIN_PUBLIC['Dining & Lounge'].rabbit }, // 【Soba2】Sy は M の指定席（Y の真向かい）へ（2026-12-29。旧：ROUNDTABLE_SIDE）
       'View Room': { monkey: P(-10.64, ARM, 2.6, HALF, 'sofa-3'), squirrel: P(-10.64, ARM, 1.95, HALF, 'sofa-2'), rabbit: P(-10.64, ARM, 1.3, HALF, 'sofa-1') },
     }),
     [CM.JOYA]: CAL({

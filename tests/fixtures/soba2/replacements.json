@@ -1,0 +1,37 @@
+[
+{
+"file": "js/mealprops.js",
+"now": "\n/** 【Soba2】2026-12-29 のご指示：列車の大晦日は残りの 6 人も普通の湯気のそば（船は出発前に乗れないので従来のまま） */\nconst OMISOKA_TRAIN_MORE = Object.freeze(['monkey', 'squirrel', 'rabbit', 'dog', 'pony', 'tiger']);\n\n/**",
+"base": "\n/**"
+},
+{
+"file": "js/mealprops.js",
+"now": " */\nexport function resolveMealType(state, { mode = 'schedule', vehicle = 'train' } = {}) {\n  if (!state) return null;\n  if (state.calendarOverride) { // 【YearEnd】年末の限定イベント：その場面の料理の表（CALENDAR_MEALS）だけ。元日は料理なし（表に無い）\n    const more = state.calendarOverride === CM.OMISOKA && vehicle === 'train' && OMISOKA_TRAIN_MORE.includes(state.residentId); // 【Soba2】\n    const room = more && (state.location === 'Room2' || state.location === 'Room3'); // Y・D の私室にも年越しそば\n    if ((!MEAL_LOCATIONS.includes(state.location) && !room) || state.sleeping) return null;\n    return more ? 'toshikoshi_soba' : CALENDAR_MEALS[state.calendarOverride]?.[state.residentId] ?? null;\n  }",
+"base": " */\nexport function resolveMealType(state, { mode = 'schedule' } = {}) {\n  if (!state) return null;\n  if (state.calendarOverride) { // 【YearEnd】年末の限定イベント：その場面の料理の表（CALENDAR_MEALS）だけ。元日は料理なし（表に無い）\n    if (!MEAL_LOCATIONS.includes(state.location) || state.sleeping) return null;\n    return CALENDAR_MEALS[state.calendarOverride]?.[state.residentId] ?? null;\n  }"
+},
+{
+"file": "js/mealprops.js",
+"now": "    }),\n    Room2: Object.freeze({ 'soba-dog': S(1.72, 0.49, 0.92, -Math.PI / 2) }), // 【Soba2】Y の隣の座面\n    Room3: Object.freeze({ 'soba-pony': S(3.12, 0, 1.95, -Math.PI / 2) }), // 【Soba2】D の隣の床\n    'View Room': Object.freeze({",
+"base": "    }),\n    'View Room': Object.freeze({"
+},
+{
+"file": "js/mealprops.js",
+"now": "      'sofa-2-share': S(-10.64, 0.49, 2.28, Math.PI / 2), // 【Osoji】C と A の間の座面\n      'soba-rabbit': S(-10.64, 0.49, 1.62, Math.PI / 2), // 【Soba2】大晦日だけ：M の左隣（本人から見て = +Z）\n      'soba-squirrel': S(-10.64, 0.49, 2.28, Math.PI / 2), // 【Soba2】S の左隣\n      'soba-monkey': S(-10.68, 0.55, 3.09, Math.PI / 2), // 【Soba2】C の左のサイドテーブル（天板 0.55・ランタンの手前）\n    }),",
+"base": "      'sofa-2-share': S(-10.64, 0.49, 2.28, Math.PI / 2), // 【Osoji】C と A の間の座面\n    }),"
+},
+{
+"file": "js/mealprops.js",
+"now": "export function resolveMealSlot(vehicle, residentId, location, state = null) {\n  if (state?.calendarOverride === CM.OMISOKA) { // 【Soba2】大晦日の隣に置くそば（住人ごとの位置）\n    const q = MEAL_SLOTS[vehicle]?.[location]?.[`soba-${residentId}`];\n    if (q) return { key: mealSlotKey(vehicle, location, `soba-${residentId}`), vehicle, location, slot: `soba-${residentId}`, ...q };\n  }\n  const r = resolvePlacement(vehicle, residentId, location, state?.calendarOverride ? state : null); // 【YearEnd】イベントの席の料理（通常の行は従来どおり state なし）",
+"base": "export function resolveMealSlot(vehicle, residentId, location, state = null) {\n  const r = resolvePlacement(vehicle, residentId, location, state?.calendarOverride ? state : null); // 【YearEnd】イベントの席の料理（通常の行は従来どおり state なし）"
+},
+{
+"file": "js/mealprops.js",
+"now": "  for (const s of states ?? []) {\n    const type = resolveMealType(s, { mode, vehicle });\n    if (!type) continue;",
+"base": "  for (const s of states ?? []) {\n    const type = resolveMealType(s, { mode });\n    if (!type) continue;"
+},
+{
+"file": "js/interior/residentplacement.js",
+"now": "    [CM.OMISOKA]: CAL({\n      'Dining & Lounge': { rin: TRAIN_PUBLIC['Dining & Lounge'].rin, duck: P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3'), cat: P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable'), tiger: TRAIN_PUBLIC['Dining & Lounge'].rabbit }, // 【Soba2】Sy は M の指定席（Y の真向かい）へ（2026-12-29。旧：ROUNDTABLE_SIDE）\n      'View Room': { monkey: P(-10.64, ARM, 2.6, HALF, 'sofa-3'), squirrel: P(-10.64, ARM, 1.95, HALF, 'sofa-2'), rabbit: P(-10.64, ARM, 1.3, HALF, 'sofa-1') },",
+"base": "    [CM.OMISOKA]: CAL({\n      'Dining & Lounge': { rin: TRAIN_PUBLIC['Dining & Lounge'].rin, duck: P(20.3 + LOUNGE_BAY, ARM, 1.2, PI, 'lounge-3'), cat: P(19.45 + LOUNGE_BAY, 0, 2.15, -HALF, 'floor-roundtable'), tiger: ROUNDTABLE_SIDE }, // 【YearEnd】Sy もリンさんに話しかけやすい席へ（2026-12-21。旧：floor-aisle-near）\n      'View Room': { monkey: P(-10.64, ARM, 2.6, HALF, 'sofa-3'), squirrel: P(-10.64, ARM, 1.95, HALF, 'sofa-2'), rabbit: P(-10.64, ARM, 1.3, HALF, 'sofa-1') },"
+}
+]

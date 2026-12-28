@@ -79,16 +79,21 @@ export const CALENDAR_MEALS = Object.freeze({
   [CM.OMISOKA]: Object.freeze({ rin: 'toshikoshi_soba_green', duck: 'toshikoshi_soba', cat: 'toshikoshi_soba' }),
 });
 
+/** 【Soba2】2026-12-29 のご指示：列車の大晦日は残りの 6 人も普通の湯気のそば（船は出発前に乗れないので従来のまま） */
+const OMISOKA_TRAIN_MORE = Object.freeze(['monkey', 'squirrel', 'rabbit', 'dog', 'pony', 'tiger']);
+
 /**
  * meal type resolver。食事を出さないときは null。
  * @param {object|null} state resident state（resolver / journey override の state と同じ形）
  * @param {{ mode?: string }} [ctx] mode = その乗り物の resident mode（省略 = 'schedule'）
  */
-export function resolveMealType(state, { mode = 'schedule' } = {}) {
+export function resolveMealType(state, { mode = 'schedule', vehicle = 'train' } = {}) {
   if (!state) return null;
   if (state.calendarOverride) { // 【YearEnd】年末の限定イベント：その場面の料理の表（CALENDAR_MEALS）だけ。元日は料理なし（表に無い）
-    if (!MEAL_LOCATIONS.includes(state.location) || state.sleeping) return null;
-    return CALENDAR_MEALS[state.calendarOverride]?.[state.residentId] ?? null;
+    const more = state.calendarOverride === CM.OMISOKA && vehicle === 'train' && OMISOKA_TRAIN_MORE.includes(state.residentId); // 【Soba2】
+    const room = more && (state.location === 'Room2' || state.location === 'Room3'); // Y・D の私室にも年越しそば
+    if ((!MEAL_LOCATIONS.includes(state.location) && !room) || state.sleeping) return null;
+    return more ? 'toshikoshi_soba' : CALENDAR_MEALS[state.calendarOverride]?.[state.residentId] ?? null;
   }
   if (mode !== 'schedule') return null;
   if (!MEAL_LOCATIONS.includes(state.location)) return null;
@@ -132,9 +137,14 @@ export const MEAL_SLOTS = Object.freeze({
       'dining-s2': S(13.4 + LOUNGE_BAY, PLATE, 1.62, Math.PI), // Sy
       'floor-mid': S(15.15 + LOUNGE_BAY, 0, 2.4, Math.PI / 2), // D（伏せた仔馬の頭の前の床）
     }),
+    Room2: Object.freeze({ 'soba-dog': S(1.72, 0.49, 0.92, -Math.PI / 2) }), // 【Soba2】Y の隣の座面
+    Room3: Object.freeze({ 'soba-pony': S(3.12, 0, 1.95, -Math.PI / 2) }), // 【Soba2】D の隣の床
     'View Room': Object.freeze({
       'sofa-2': S(-10.64, 0.49, 1.62, Math.PI / 2), // C のバナナ（ソファーの隣の座面）
       'sofa-2-share': S(-10.64, 0.49, 2.28, Math.PI / 2), // 【Osoji】C と A の間の座面
+      'soba-rabbit': S(-10.64, 0.49, 1.62, Math.PI / 2), // 【Soba2】大晦日だけ：M の左隣（本人から見て = +Z）
+      'soba-squirrel': S(-10.64, 0.49, 2.28, Math.PI / 2), // 【Soba2】S の左隣
+      'soba-monkey': S(-10.68, 0.55, 3.09, Math.PI / 2), // 【Soba2】C の左のサイドテーブル（天板 0.55・ランタンの手前）
     }),
     'Aft Observation Deck': Object.freeze({}),
   }),
@@ -172,6 +182,10 @@ export function listMealSlots(vehicle) {
  * @returns {{ key, vehicle, location, slot, x, y, z, yaw } | null}
  */
 export function resolveMealSlot(vehicle, residentId, location, state = null) {
+  if (state?.calendarOverride === CM.OMISOKA) { // 【Soba2】大晦日の隣に置くそば（住人ごとの位置）
+    const q = MEAL_SLOTS[vehicle]?.[location]?.[`soba-${residentId}`];
+    if (q) return { key: mealSlotKey(vehicle, location, `soba-${residentId}`), vehicle, location, slot: `soba-${residentId}`, ...q };
+  }
   const r = resolvePlacement(vehicle, residentId, location, state?.calendarOverride ? state : null); // 【YearEnd】イベントの席の料理（通常の行は従来どおり state なし）
   if (!r.ok || r.home) return null;
   const p = MEAL_SLOTS[vehicle]?.[location]?.[r.placement.slot];
@@ -187,7 +201,7 @@ export function assignMeals(vehicle, states, mode = 'schedule') {
   const meals = new Map();
   const missingSlot = [];
   for (const s of states ?? []) {
-    const type = resolveMealType(s, { mode });
+    const type = resolveMealType(s, { mode, vehicle });
     if (!type) continue;
     const slot = resolveMealSlot(vehicle, s.residentId, s.location, s); // 【YearEnd】
     if (!slot) {

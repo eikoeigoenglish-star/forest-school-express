@@ -118,7 +118,7 @@ test('View Room の C のバナナ：小皿 + GLB のバナナ 3 本の房（読
   assert.equal(MEAL_GLB.banana.pieces, BANANA_BUNCH);
   assert.equal(MEAL_GLB.banana.base.length, 1, '皿だけ');
   assert.equal(MEAL_SHAPES.banana.length, 4, '手作りの形（GLB を読めないとき）はそのまま');
-  assert.deepEqual(Object.keys(MEAL_SLOTS.train['View Room']), ['sofa-2', 'sofa-2-share']); // 【Osoji】C と A の間の皿の位置（旧：['sofa-2']）
+  assert.deepEqual(Object.keys(MEAL_SLOTS.train['View Room']), ['sofa-2', 'sofa-2-share', 'soba-rabbit', 'soba-squirrel', 'soba-monkey']); // 【Soba2】大晦日のそばの位置 3 つ（旧：['sofa-2', 'sofa-2-share']）
   assert.deepEqual(Object.keys(MEAL_SLOTS.ship['View Room']), ['sofa-s2']);
   const mv = read('js/interior/mealvisual.js');
   assert.match(mv, /if \(MEAL_GLB\[type\]\) this\._upgradeGlb\(mesh, type\); \/\/ 【GLBProps】/);
