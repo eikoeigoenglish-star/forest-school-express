@@ -418,10 +418,10 @@
     {
      "id": "fse.special.omisoka2026.tiger",
      "character": "tiger",
-     "text": "沖縄では沖縄そばで年を越す方もいますね。今度は僕がソーキそばを作って、皆さんに振る舞いたいです。",
+     "text": "沖縄では沖縄そばで年を越す方もいますが、リンさんのおそばは無事に年を越せるか心配になりますね。",
      "voiceId": "Sy_omisoka2026",
      "audio": "audio/voice/Sy/Sy_omisoka2026.mp3",
-     "sha256": "263220f513fc2e53a3536afd7a911f82abac9b7b259899a5ac9520afdb308be1"
+     "sha256": "12deff2e49a4021145dcb097646542549c433ff82c0d26bca179efac48c0beaf"
     },
     {
      "id": "fse.special.omisoka2026.rabbit",
