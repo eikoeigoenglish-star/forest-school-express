@@ -1,0 +1,16 @@
+A	docs/GAME_SPEC_SLEEP.md
+A	docs/changed_files/changed_files_sleeppose.txt
+A	docs/reports/REPORT_PHASE_SLEEPPOSE.md
+A	js/interior/data/sleepposes.js
+A	js/interior/skinsmooth.js
+A	js/interior/sleepblanket.js
+A	js/interior/sleeppose.js
+A	tests/fixtures/sleeppose/files.json
+A	tests/fixtures/sleeppose/replacements.json
+A	tests/fixtures/sleeppose/revert.mjs
+A	tests/sleeppose_phase.test.mjs
+M	js/interior/characters.js
+M	js/interior/train.js
+M	tests/fixtures/scouter/revert.mjs
+M	tests/fullvoice_scope.test.mjs
+M	tests/kyoto_rivers_phase4f4.test.mjs

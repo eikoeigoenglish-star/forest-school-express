@@ -1,5 +1,6 @@
 // 【Voice】フルボイス：Scope Freeze の確認。既存の production は【Voice】の行を戻すと baseline（Snapshot Mode）と完全に同一
 import { OSOJI_NEW_FILES } from './fixtures/osoji/revert.mjs'; // 【Osoji】
+import { SLEEPPOSE_NEW_FILES } from './fixtures/sleeppose/revert.mjs'; // 【SleepPose】
 import { SCOUTER_NEW_FILES } from './fixtures/scouter/revert.mjs'; // 【Scouter】
 import { PONYWALK_FILES } from './fixtures/ponywalk/revert.mjs'; // 【PonyWalk】
 import { AROMA_FILES, AROMA_NEW_FILES } from './fixtures/aroma/revert.mjs'; // 【AromaNight】
@@ -54,7 +55,7 @@ test('production 全体（js・css・data・models・index.html・package.json �
     'data/terrain/detail/seto.bin',
     'data/terrain/detail/setouchi-okayama-kagawa.bin',
   ];
-  const files = ['js', 'css', 'data', 'models'].flatMap(walk).concat(['index.html', 'package.json']).filter((f) => !VOICE_NEW_FILES.includes(f) && !UX_NEW_FILES.includes(f) && !MAPSETO_DATA.includes(f) && !AROMA_NEW_FILES.includes(f) /* 【AromaNight】新規の js/interior/aromanight.js */ && !OSOJI_NEW_FILES.includes(f) && !SCOUTER_NEW_FILES.includes(f) /* 【Scouter】新規 scouter.js（旧：この条件なし） */ /* 【Osoji】新規の js/interior/osoji.js（旧：この条件なし） */).sort(); // 【UX】新規の js/boardinghint.js を除く
+  const files = ['js', 'css', 'data', 'models'].flatMap(walk).concat(['index.html', 'package.json']).filter((f) => !VOICE_NEW_FILES.includes(f) && !UX_NEW_FILES.includes(f) && !MAPSETO_DATA.includes(f) && !AROMA_NEW_FILES.includes(f) /* 【AromaNight】新規の js/interior/aromanight.js */ && !OSOJI_NEW_FILES.includes(f) && !SCOUTER_NEW_FILES.includes(f) && !SLEEPPOSE_NEW_FILES.includes(f) /* 【SleepPose】新規 4 ファイル（旧：この条件なし） */ /* 【Scouter】新規 scouter.js（旧：この条件なし） */ /* 【Osoji】新規の js/interior/osoji.js（旧：この条件なし） */).sort(); // 【UX】新規の js/boardinghint.js を除く
   assert.equal(files.length, 354 - 3 - 14); // 【SyBlue】MapSeto のデータ 14 本を除く（旧：354 - 3）
   // // 【Slim】旧版の GLB 3 つ（models/characters/*_before.glb・monkey_bofore.glb）を削除（旧：354）
   const h = createHash('md5');

@@ -1,0 +1,37 @@
+[
+{
+"file": "js/interior/characters.js",
+"now": "import { SleepVisual, createZzzSprite, findEyeMorphs, isScheduleSleeping, sleepIndicatorHeight } from './sleepvisual.js'; // 【Phase 4E】\nimport { SleepPose } from './sleeppose.js'; // 【SleepPose】睡眠中の寝姿\nimport { BLINK_PROFILES, EyeRestGuard, ProceduralBlink, openEyesAtLoad } from './blinkcontroller.js'; // 【Phase 4F-5】A・Y・リンさんの瞬き",
+"base": "import { SleepVisual, createZzzSprite, findEyeMorphs, isScheduleSleeping, sleepIndicatorHeight } from './sleepvisual.js'; // 【Phase 4E】\nimport { BLINK_PROFILES, EyeRestGuard, ProceduralBlink, openEyesAtLoad } from './blinkcontroller.js'; // 【Phase 4F-5】A・Y・リンさんの瞬き"
+},
+{
+"file": "js/interior/characters.js",
+"now": "    if (this.sleepVis?.setSleeping(isScheduleSleeping(this._schedule)) && this.bubble) this.bubble.visible = !this.sleepVis.on; // 見えない間も確定\n    if (!this.sleepVis?.on) this.sleepPose?.release(); // 【SleepPose】起きたらその場で通常の姿勢へ（寝姿にするのは update）\n  }",
+"base": "    if (this.sleepVis?.setSleeping(isScheduleSleeping(this._schedule)) && this.bubble) this.bubble.visible = !this.sleepVis.on; // 見えない間も確定\n  }"
+},
+{
+"file": "js/interior/characters.js",
+"now": "    this.sleepVis.bindModel(findEyeMorphs(root), { blink: holder.userData.blink ?? null });\n    this.sleepPose?.discard(); // モデルの差し替え\n    this.sleepPose = SleepPose.create(THREE, this, this.vehicle); // 【SleepPose】リンさん・D は null（今までどおり）\n    // 【Phase 4F-5】Y・リンさん：瞬きの clip が無い → 既存の blink morph を直接動かす（morph は上で 1 回だけ集めたもの）",
+"base": "    this.sleepVis.bindModel(findEyeMorphs(root), { blink: holder.userData.blink ?? null });\n    // 【Phase 4F-5】Y・リンさん：瞬きの clip が無い → 既存の blink morph を直接動かす（morph は上で 1 回だけ集めたもの）"
+},
+{
+"file": "js/interior/characters.js",
+"now": "  prepareWalk(clipName, timeScale = 1) {\n    this.sleepPose?.release(); // 【SleepPose】歩きの接地は通常の姿勢で測る\n    const a = this.anim;",
+"base": "  prepareWalk(clipName, timeScale = 1) {\n    const a = this.anim;"
+},
+{
+"file": "js/interior/characters.js",
+"now": "    if (!a || !a.walk || a.walking === !!on) return;\n    this.sleepPose?.release(); // 【SleepPose】寝姿のまま idle・walk を切り替えない\n    a.walking = !!on;",
+"base": "    if (!a || !a.walk || a.walking === !!on) return;\n    a.walking = !!on;"
+},
+{
+"file": "js/interior/characters.js",
+"now": "      }\n      this.sleepPose?.sync(dt); // 【SleepPose】眠っている間だけ寝姿（mixer より先に idle を止める）\n      u.mixer?.update(dt);",
+"base": "      }\n      u.mixer?.update(dt);"
+},
+{
+"file": "js/interior/train.js",
+"now": "      const c = new RoomCharacter(id, def, roomId);\n      c.vehicle = this.kind; // 【SleepPose】寝ている間の位置の微調整は列車・船ごと\n      this.characters[id] = c;",
+"base": "      const c = new RoomCharacter(id, def, roomId);\n      this.characters[id] = c;"
+}
+]

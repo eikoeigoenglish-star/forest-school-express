@@ -221,6 +221,7 @@ export class TrainInterior {
     for (const { id, roomId, def } of listCharacters(this.characterTable)) {
       if (def.enabled === false) continue; // まだ乗っていない
       const c = new RoomCharacter(id, def, roomId);
+      c.vehicle = this.kind; // 【SleepPose】寝ている間の位置の微調整は列車・船ごと
       this.characters[id] = c;
       this.scene.add(c.group);
       // 【Phase 4A】話しかける位置（anchor）は住人と一緒に動かす（_layoutCharacter で毎回コピー）

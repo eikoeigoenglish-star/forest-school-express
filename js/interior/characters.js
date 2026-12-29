@@ -22,6 +22,7 @@ import { applyQuadPose, filterIdle, bodyMinY, poseTail } from './quadpose.js';
 import { isTouchUI } from '../device.js';
 import { RESIDENTS } from './data/residents.js'; // 【v21】表示名（Cさん など）。内部 ID・GLB はそのまま
 import { SleepVisual, createZzzSprite, findEyeMorphs, isScheduleSleeping, sleepIndicatorHeight } from './sleepvisual.js'; // 【Phase 4E】
+import { SleepPose } from './sleeppose.js'; // 【SleepPose】睡眠中の寝姿
 import { BLINK_PROFILES, EyeRestGuard, ProceduralBlink, openEyesAtLoad } from './blinkcontroller.js'; // 【Phase 4F-5】A・Y・リンさんの瞬き
 
 const SEAT_Y = BENCH.seatTop;
@@ -227,6 +228,7 @@ export class RoomCharacter {
   set schedule(state) {
     this._schedule = state ?? null;
     if (this.sleepVis?.setSleeping(isScheduleSleeping(this._schedule)) && this.bubble) this.bubble.visible = !this.sleepVis.on; // 見えない間も確定
+    if (!this.sleepVis?.on) this.sleepPose?.release(); // 【SleepPose】起きたらその場で通常の姿勢へ（寝姿にするのは update）
   }
   /** 【Phase 4E】QA：sleeping の見た目（schedule の sleeping・目が閉じているか・Zzz が出ているか） */
   get sleepVisual() {
@@ -343,6 +345,8 @@ export class RoomCharacter {
     const hp = head ? head.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv) : null;
     this.sleepVis.setHeight(h, hp ? hp.x : 0, hp ? hp.z : 0);
     this.sleepVis.bindModel(findEyeMorphs(root), { blink: holder.userData.blink ?? null });
+    this.sleepPose?.discard(); // モデルの差し替え
+    this.sleepPose = SleepPose.create(THREE, this, this.vehicle); // 【SleepPose】リンさん・D は null（今までどおり）
     // 【Phase 4F-5】Y・リンさん：瞬きの clip が無い → 既存の blink morph を直接動かす（morph は上で 1 回だけ集めたもの）
     if (BLINK_PROFILES[this.id]?.procedural) this.procBlink = new ProceduralBlink(this.sleepVis.morphs);
     // 【Phase 4F-5】A：歩行中など idle が止まっている間に、mixer が覚え直した「元の値」（閉じた目）へ戻さないように
@@ -431,6 +435,7 @@ export class RoomCharacter {
    *   （大きさは変えない。座り姿勢の idle で決めた scale のまま）。戻り値：使えるか
    */
   prepareWalk(clipName, timeScale = 1) {
+    this.sleepPose?.release(); // 【SleepPose】歩きの接地は通常の姿勢で測る
     const a = this.anim;
     if (!a || !clipName) return false;
     if (a.walk) return true;
@@ -478,6 +483,7 @@ export class RoomCharacter {
   setWalking(on, fade = 0.25) {
     const a = this.anim;
     if (!a || !a.walk || a.walking === !!on) return;
+    this.sleepPose?.release(); // 【SleepPose】寝姿のまま idle・walk を切り替えない
     a.walking = !!on;
     const [from, to] = on ? [a.idle, a.walk] : [a.walk, a.idle];
     if (!(fade > 0)) {
@@ -702,6 +708,7 @@ export class RoomCharacter {
           u.blinkIn = 2.5 + Math.random() * 3.5;
         }
       }
+      this.sleepPose?.sync(dt); // 【SleepPose】眠っている間だけ寝姿（mixer より先に idle を止める）
       u.mixer?.update(dt);
       this.procBlink?.update(dt, this.sleepVis.blinkAllowed); // 【Phase 4F-5】Y・リンさん：起きているときだけ瞬き（sleeping は下で閉じた目）
       this.eyeGuard?.update(); // 【Phase 4F-5】A：起きていて blink も idle も目を動かしていない間は開いた目
