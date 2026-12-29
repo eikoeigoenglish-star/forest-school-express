@@ -1,0 +1,12 @@
+A	docs/changed_files/changed_files_geo500.txt
+A	docs/reports/REPORT_PHASE_GEO500.md
+A	tests/fixtures/geo500/files.json
+A	tests/fixtures/geo500/replacements.json
+A	tests/fixtures/geo500/revert.mjs
+A	tests/geo500_phase.test.mjs
+M	data/games/demure-breaker/questions/japan-geography.json
+M	tests/demure_phase.test.mjs
+M	tests/final_phase.test.mjs
+M	tests/fixtures/geo400/revert.mjs
+M	tests/geo400_phase.test.mjs
+M	tests/snapshare_phase.test.mjs
