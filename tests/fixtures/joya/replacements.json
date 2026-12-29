@@ -1,0 +1,7 @@
+[
+{
+"file": "js/interior/residentplacement.js",
+"now": "      'View Room': { squirrel: P(-10.64, ARM, 2.6, HALF, 'sofa-3'), rin: P(-10.62, RIN_Y, 1.95, HALF, 'sofa-2-rin'), duck: P(-10.64, ARM, 1.3, HALF, 'sofa-1') },\n      'Dining & Lounge': { monkey: TRAIN_PUBLIC['Dining & Lounge'].rabbit, cat: TRAIN_PUBLIC['Dining & Lounge'].cat, tiger: TRAIN_PUBLIC['Dining & Lounge'].tiger, dog: TRAIN_PUBLIC['Dining & Lounge'].dog }, // 【Joya】2026-12-29 のご指示：C は M の指定席（Y の向かい）へ（旧：monkey は C の席）\n    }),",
+"base": "      'View Room': { squirrel: P(-10.64, ARM, 2.6, HALF, 'sofa-3'), rin: P(-10.62, RIN_Y, 1.95, HALF, 'sofa-2-rin'), duck: P(-10.64, ARM, 1.3, HALF, 'sofa-1') },\n      'Dining & Lounge': { monkey: TRAIN_PUBLIC['Dining & Lounge'].monkey, cat: TRAIN_PUBLIC['Dining & Lounge'].cat, tiger: TRAIN_PUBLIC['Dining & Lounge'].tiger, dog: TRAIN_PUBLIC['Dining & Lounge'].dog },\n    }),"
+}
+]
