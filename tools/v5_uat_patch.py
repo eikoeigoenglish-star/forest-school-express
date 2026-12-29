@@ -196,6 +196,10 @@ MODIFY = {
     375: {'text': 'Cさんから、お淑やかさはannihilateしろって教えてもらったわ。どういう意味かしら。', 'voice': 'M_2200_u375'},
 }
 
+# 【Scouter】2026-12-29：既存の 30 分の会話を前半 15 分に短縮（音声・字幕・会話 ID はそのまま。後半は ADD 413〜417）
+for _row, _end in ((54, H(9, 15)), (96, H(9, 15)), (13, H(9, 45)), (55, H(9, 45)), (97, H(9, 45))):
+    MODIFY[_row] = {**MODIFY.get(_row, {}), 'end': _end}
+
 REMOVE = {
     57: '【Collection】C の船の「ちょっと甲板を歩こうっと」（02_monkey_normal_09）。列車の版 row 59 を船でも使う（会話の共通化）',
     358: 'M 14:00–14:30 七尾城（運動を 14:00 へ移すため削除。ご指示）',
@@ -236,6 +240,22 @@ ADD = [
     {'row': 412, 'id': 'rabbit', 'start': H(16, 0), 'end': H(16, 30), 'location': 'Room3',
      'text': f'Sさんいわく、リンさんは{STAR}さがzenithでお淑やかさがnadirですって。どういう意味かしら。',
      'note': '【AromaNight】夕方の運動の前に部屋で', 'voice': 'M_1600_u412', 'voiceSource': 'rerecord_aroma'},
+    # 【Scouter】2026-12-29：09:15 の Room2 の相談と 09:45 の測定器の会話
+    {'row': 413, 'id': 'monkey', 'start': H(9, 15), 'end': H(9, 30), 'location': 'Room2',
+     'text': f'Sさん、そろそろ{STAR}先生のお部屋に遊びに行かない？ 朝からお勉強ばかりしているといけないからね！',
+     'note': '【Scouter】リンさんのお部屋へ行く相談', 'voice': 'C_0915_u413', 'voiceSource': 'rerecord_scouter'},
+    {'row': 414, 'id': 'squirrel', 'start': H(9, 15), 'end': H(9, 30), 'location': 'Room2',
+     'text': 'いいですね、Cパイセン。リン師匠にはお勉強以外にも、私たちとの大切な時間を過ごしていただかなくては。',
+     'note': '【Scouter】リンさんのお部屋へ行く相談', 'voice': 'S_0915_u414', 'voiceSource': 'rerecord_scouter'},
+    {'row': 415, 'id': 'monkey', 'start': H(9, 45), 'end': H(10, 0), 'location': 'Room1',
+     'text': f'{STAR}先生の{STAR}力は……53万！？ すごい！ さすが先生だね！',
+     'note': '【Scouter】測定器でリンさんを測る', 'voice': 'C_0945_u415', 'voiceSource': 'rerecord_scouter'},
+    {'row': 416, 'id': 'squirrel', 'start': H(9, 45), 'end': H(10, 0), 'location': 'Room1',
+     'text': f'リン師匠のお淑やかさは……100、70、40……あら、どんどん下がっていますね。師匠、この際、お淑やか路線はやめて、{STAR}路線はどうでしょうか？',
+     'note': '【Scouter】測定器でリンさんを測る', 'voice': 'S_0945_u416', 'voiceSource': 'rerecord_scouter'},
+    {'row': 417, 'id': 'rin', 'start': H(9, 45), 'end': H(10, 0), 'location': 'Room1',
+     'text': 'ちょっと！ 二人とも勝手に測るのをやめてください！ そもそも何なんですか、その測定器は！',
+     'note': '【Scouter】測定される', 'voice': 'Rin_0945_u417', 'voiceSource': 'rerecord_scouter'},
 ]
 
 # セリフの無い休憩（自分の部屋・sleeping）。運動を 14:00 へ移して空いた M 15:30–16:00

@@ -1,0 +1,22 @@
+{
+ "changed": [
+  "js/interior/train.js",
+  "tools/v5_uat_patch.py",
+  "audio/voice_manifest.json",
+  "data/dialogue/dialogue_registry.json",
+  "data/residents/dht_express_resident_schedule_ship_v5.tsv",
+  "data/residents/dht_express_resident_schedule_train_v5.tsv",
+  "data/voice/schedule_rows.json",
+  "data/voice/uat_patch.json",
+  "data/voice/voice_mapping.csv",
+  "js/interior/data/residentschedule.js"
+ ],
+ "added": [
+  "js/interior/scouter.js",
+  "audio/voice/C/C_0915_u413.mp3",
+  "audio/voice/S/S_0915_u414.mp3",
+  "audio/voice/C/C_0945_u415.mp3",
+  "audio/voice/S/S_0945_u416.mp3",
+  "audio/voice/Rin/Rin_0945_u417.mp3"
+ ]
+}

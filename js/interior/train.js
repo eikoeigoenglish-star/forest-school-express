@@ -53,6 +53,7 @@ import { JourneyResidentPlacer, JourneyRoomAccess } from './journeyinterior.js';
 import { SpecialEventLayer } from './specialevents.js'; // 【FullVoiceV5】Cさんのベッドの跳躍・Yさんの書道の額
 import { PersonalItemsLayer } from './personalitems.js'; // 【Final:items】9 人の居室の私物（2027-01-02 以降）
 import { AromaNightLayer } from './aromanight.js'; // 【AromaNight】22:15 の Room 1 の演出
+import { ScouterLayer } from './scouter.js'; // 【Scouter】09:45 の Room 1 の測定器
 import { OsojiLayer } from './osoji.js'; // 【Osoji】12/29 の小物
 import { MealPropLayer } from './mealvisual.js'; // 【Phase 4F-7】食事の場面の料理（固定 meal slot・赤／緑の煙。collider・interaction なし）
 import { getSeasonalDecorationSlot, seasonalSlotBox } from './seasonalslots.js'; // 【Phase B】季節装飾スロット（?debug=1 の確認用の箱だけ。装飾は置かない）
@@ -262,6 +263,7 @@ export class TrainInterior {
     this.meals = new MealPropLayer(this, { THREE, material: this.mats.paint });
     this.events = new SpecialEventLayer(this, { THREE }); // 【FullVoiceV5】
     this.aroma = new AromaNightLayer(this, { THREE }); // 【AromaNight】
+    this.scouter = new ScouterLayer(this, { THREE }); // 【Scouter】
     this.osoji = new OsojiLayer(this, { THREE }); // 【Osoji】
     this.personal = new PersonalItemsLayer(this, { THREE }); // 【Final:items】
   }
@@ -331,6 +333,7 @@ export class TrainInterior {
     this.mover?.afterPlaced(); // 【Phase 4C】route の交代（前の住人が route を空けた後に次の住人が歩き始める）
     this.meals?.invalidate(); // 【Phase 4F-7】料理の slot も同じ置き直しで引き直す
     this.aroma?.invalidate(); // 【AromaNight】
+    this.scouter?.invalidate(); // 【Scouter】
     this._visKey = null;
   }
 
@@ -1753,6 +1756,7 @@ export class TrainInterior {
     this.meals?.update(dt); // 【Phase 4F-7】分・mode が変わったときだけ判定。見えている煙だけ動かす
     this.events?.update(dt); // 【FullVoiceV5】跳躍・書道の額（分・置き直しが変わったときだけ判定）
     this.aroma?.update(dt); // 【AromaNight】
+    this.scouter?.update(); // 【Scouter】
     this.osoji?.update(); // 【Osoji】
     this.personal?.update(); // 【Final:items】日付が変わったときだけ表示を切り替える
     this._updatePrompt();
@@ -1967,6 +1971,7 @@ export class TrainInterior {
     this.seasonalDecor?.dispose(); // 【Phase C】季節装飾
     this.events?.dispose(); // 【FullVoiceV5】
     this.aroma?.dispose(); // 【AromaNight】
+    this.scouter?.dispose(); // 【Scouter】
     this.osoji?.dispose(); // 【Osoji】
     this.personal?.dispose(); // 【Final:items】
     this.placer?.dispose();

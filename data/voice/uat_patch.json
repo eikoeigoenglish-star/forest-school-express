@@ -173,7 +173,8 @@
   },
   "54": {
    "text": "Sさんは⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生を⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️って700回呼ぶのが今年の目標だって。自分は800回を目指そうかな。",
-   "voice": "C_0900_u054"
+   "voice": "C_0900_u054",
+   "end": 555
   },
   "58": {
    "location": "View Room",
@@ -285,6 +286,18 @@
   "375": {
    "text": "Cさんから、お淑やかさはannihilateしろって教えてもらったわ。どういう意味かしら。",
    "voice": "M_2200_u375"
+  },
+  "96": {
+   "end": 555
+  },
+  "13": {
+   "end": 585
+  },
+  "55": {
+   "end": 585
+  },
+  "97": {
+   "end": 585
   }
  },
  "remove": {
@@ -419,6 +432,61 @@
    "note": "【AromaNight】夕方の運動の前に部屋で",
    "voice": "M_1600_u412",
    "voiceSource": "rerecord_aroma"
+  },
+  {
+   "row": 413,
+   "id": "monkey",
+   "start": 555,
+   "end": 570,
+   "location": "Room2",
+   "text": "Sさん、そろそろ⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生のお部屋に遊びに行かない？ 朝からお勉強ばかりしているといけないからね！",
+   "note": "【Scouter】リンさんのお部屋へ行く相談",
+   "voice": "C_0915_u413",
+   "voiceSource": "rerecord_scouter"
+  },
+  {
+   "row": 414,
+   "id": "squirrel",
+   "start": 555,
+   "end": 570,
+   "location": "Room2",
+   "text": "いいですね、Cパイセン。リン師匠にはお勉強以外にも、私たちとの大切な時間を過ごしていただかなくては。",
+   "note": "【Scouter】リンさんのお部屋へ行く相談",
+   "voice": "S_0915_u414",
+   "voiceSource": "rerecord_scouter"
+  },
+  {
+   "row": 415,
+   "id": "monkey",
+   "start": 585,
+   "end": 600,
+   "location": "Room1",
+   "text": "⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生の⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️力は……53万！？ すごい！ さすが先生だね！",
+   "note": "【Scouter】測定器でリンさんを測る",
+   "voice": "C_0945_u415",
+   "voiceSource": "rerecord_scouter"
+  },
+  {
+   "row": 416,
+   "id": "squirrel",
+   "start": 585,
+   "end": 600,
+   "location": "Room1",
+   "text": "リン師匠のお淑やかさは……100、70、40……あら、どんどん下がっていますね。師匠、この際、お淑やか路線はやめて、⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️路線はどうでしょうか？",
+   "note": "【Scouter】測定器でリンさんを測る",
+   "voice": "S_0945_u416",
+   "voiceSource": "rerecord_scouter"
+  },
+  {
+   "row": 417,
+   "id": "rin",
+   "start": 585,
+   "end": 600,
+   "location": "Room1",
+   "text": "ちょっと！ 二人とも勝手に測るのをやめてください！ そもそも何なんですか、その測定器は！",
+   "note": "【Scouter】測定される",
+   "voice": "Rin_0945_u417",
+   "voiceSource": "rerecord_scouter"
   }
  ],
  "rest": [
