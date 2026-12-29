@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from '../js/vendor/three.module.js';
 import { SLEEP_POSES } from '../js/interior/data/sleepposes.js';
-import { SleepPose, applyOps } from '../js/interior/sleeppose.js';
+import { getResidentState } from '../js/residentschedule.js';
+import { SleepPose, applyOps, keepsPoseAwake } from '../js/interior/sleeppose.js';
 import { smoothSkin } from '../js/interior/skinsmooth.js';
 import { buildBlanket } from '../js/interior/sleepblanket.js';
 import { SleepVisual } from '../js/interior/sleepvisual.js';
@@ -96,6 +97,26 @@ test('歩いている間は寝姿にしない。寝姿のまま歩き出して�
   c.anim.walking = true;
   sp.release();
   assert.equal(c.log.at(-1), 'stop');
+});
+
+test('A の 10:15–10:30 だけは起きていて寝姿のまま（列車・船の全分・全員）。限定イベントの行は対象外', () => {
+  for (const v of ['train', 'ship']) for (const id of Object.keys(GLB)) for (let m = 0; m < 1440; m++) {
+    assert.equal(keepsPoseAwake(SLEEP_POSES[id], getResidentState(id, m, v)), id === 'cat' && m >= 615 && m < 630, `${v} ${id} ${m}`);
+  }
+  const s = getResidentState('cat', 615, 'train');
+  assert.match(s.dialogue, /^毛布のちょうどいい温度ってあるのよ。/);
+  assert.equal(keepsPoseAwake(SLEEP_POSES.cat, { ...s, calendarOverride: 'osoji' }), false);
+  // 眠り → 会話 → 10:30：寝姿のまま目だけ起き、最後に元へ戻る
+  const c = character('cat');
+  const sp = SleepPose.create(THREE, c, 'train');
+  const rest = state(c);
+  const go = (m) => { c.schedule = getResidentState('cat', m, 'train'); c.sleepVis.setSleeping(c.schedule.sleeping); if (!sp.wanted) sp.release(); sp.sync(0); };
+  go(600);
+  go(615);
+  assert.deepEqual([sp.on, c.sleepVis.on, sp.applied], [true, false, 1]);
+  go(630);
+  assert.equal(sp.on, false);
+  assert.deepEqual(state(c), rest);
 });
 
 test('ウェイトのならし：合計 1・最大 4 本・離れた頂点は変えない', () => {

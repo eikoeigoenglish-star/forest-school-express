@@ -6,8 +6,13 @@
 },
 {
 "file": "js/interior/characters.js",
-"now": "    if (this.sleepVis?.setSleeping(isScheduleSleeping(this._schedule)) && this.bubble) this.bubble.visible = !this.sleepVis.on; // 見えない間も確定\n    if (!this.sleepVis?.on) this.sleepPose?.release(); // 【SleepPose】起きたらその場で通常の姿勢へ（寝姿にするのは update）\n  }",
+"now": "    if (this.sleepVis?.setSleeping(isScheduleSleeping(this._schedule)) && this.bubble) this.bubble.visible = !this.sleepVis.on; // 見えない間も確定\n    if (!this.sleepPose?.wanted) this.sleepPose?.release(); // 【SleepPose】起きたらその場で通常の姿勢へ（寝姿にするのは update）\n  }",
 "base": "    if (this.sleepVis?.setSleeping(isScheduleSleeping(this._schedule)) && this.bubble) this.bubble.visible = !this.sleepVis.on; // 見えない間も確定\n  }"
+},
+{
+"file": "js/interior/characters.js",
+"now": "    if (this.anim?.walking && this.def.standHeight) return this.def.standHeight + 0.22; // 【PonyWalk】D は歩く間だけ立つ → 吹き出し・「話しかける」も頭の上へ\n    if (this.sleepPose?.on && !this.sleepVis.on) return this.sleepVis.height + 0.22; // 【SleepPose】寝姿のまま話す A：吹き出しも低い頭の上へ\n    return this.def.promptY ?? (this.def.height ?? 0.5) + 0.22;",
+"base": "    if (this.anim?.walking && this.def.standHeight) return this.def.standHeight + 0.22; // 【PonyWalk】D は歩く間だけ立つ → 吹き出し・「話しかける」も頭の上へ\n    return this.def.promptY ?? (this.def.height ?? 0.5) + 0.22;"
 },
 {
 "file": "js/interior/characters.js",
@@ -33,5 +38,10 @@
 "file": "js/interior/train.js",
 "now": "      const c = new RoomCharacter(id, def, roomId);\n      c.vehicle = this.kind; // 【SleepPose】寝ている間の位置の微調整は列車・船ごと\n      this.characters[id] = c;",
 "base": "      const c = new RoomCharacter(id, def, roomId);\n      this.characters[id] = c;"
+},
+{
+"file": "js/interior/train.js",
+"now": "      if (c.turnsBody) {\n        const turn = talking && !c.sleepPose?.on; // 【SleepPose】寝姿のまま話すときは体の向きを変えない（毛布・帽子と重ならない）\n        let want = turn && !c.moving ? toLeaf : c.facing; // 【Phase 4B】歩いている住人は進む方向を向いたまま（会話中も）\n        // 【v14】ソファーの背・本棚へめり込まないよう、向きを変える角度に上限（Room 3 の 4 匹）\n        if (turn && c.def.turnLimit != null) want = c.facing + THREE.MathUtils.clamp(wrapA(toLeaf - c.facing), -c.def.turnLimit, c.def.turnLimit);\n        c.group.rotation.y += wrapA(want - c.group.rotation.y) * damp(5, dt);",
+"base": "      if (c.turnsBody) {\n        let want = talking && !c.moving ? toLeaf : c.facing; // 【Phase 4B】歩いている住人は進む方向を向いたまま（会話中も）\n        // 【v14】ソファーの背・本棚へめり込まないよう、向きを変える角度に上限（Room 3 の 4 匹）\n        if (talking && c.def.turnLimit != null) want = c.facing + THREE.MathUtils.clamp(wrapA(toLeaf - c.facing), -c.def.turnLimit, c.def.turnLimit);\n        c.group.rotation.y += wrapA(want - c.group.rotation.y) * damp(5, dt);"
 }
 ]

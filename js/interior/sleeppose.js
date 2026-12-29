@@ -1,7 +1,7 @@
 /**
  * interior/sleeppose.js — 【SleepPose】睡眠中の寝姿（C・S・H・Y・A・Sy・M。列車・船で共通）
  * ---------------------------------------------------------------------------
- *   判定は SleepVisual.on（= schedule state の sleeping）だけ。寝姿の定義は data/sleepposes.js。
+ *   判定は SleepVisual.on（= schedule state の sleeping）と、定義の awake（A の 10:15 の会話）だけ。寝姿の定義は data/sleepposes.js。
  *   ・RoomCharacter が 1 つ持つ（部屋ごとの処理は無い）。sync(dt) を update から、release() を起床・歩き出しの前に呼ぶ
  *   ・寝る：idle の action を止める（mixer が骨を元の姿勢へ戻す）→ 元の姿勢を覚える → 骨を回す → 座面へ接地 → 閉じた目を書き直す
  *     結果は覚えておき、2 回目からは同じ値を代入するだけ（毎回「元の姿勢」から始めるので、回転や位置は累積しない）
@@ -77,6 +77,12 @@ export function eachVertex(THREE, root, inv, fn) {
   });
 }
 
+/** 起きていても寝姿のままでいる会話の区間か（年末などの限定イベントの行は除く） */
+export function keepsPoseAwake(def, state) {
+  if (!state || state.sleeping || state.calendarOverride) return false;
+  return (def.awake ?? []).some((a) => state.startMinutes === a.start && state.endMinutes === a.end && state.location === a.location);
+}
+
 export class SleepPose {
   /** 寝姿の無い住人（リンさん・D）は null */
   static create(THREE, char, vehicle) {
@@ -96,9 +102,15 @@ export class SleepPose {
     this._posed = null; // 寝姿（1 回目に計算して覚える）
   }
 
-  /** RoomCharacter.update から毎フレーム（mixer.update の前）。眠っていて、歩いていないときだけ寝姿 */
+  /** いま寝姿でいるべきか：眠っている、または寝姿のまま話す区間（歩いている間は除く） */
+  get wanted() {
+    const c = this.char;
+    return !c.anim.walking && (c.sleepVis.on || keepsPoseAwake(this.def, c.schedule));
+  }
+
+  /** RoomCharacter.update から毎フレーム（mixer.update の前） */
   sync(dt) {
-    const want = this.char.sleepVis.on && !this.char.anim.walking;
+    const want = this.wanted;
     if (want !== this.on) want ? this._apply() : this.release();
     if (!this.on || !this._posed.chest) return;
     // 寝息：胸の骨だけをわずかに拡縮（子の骨は打ち消す = 頭・腕は動かない）

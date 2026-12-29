@@ -228,7 +228,7 @@ export class RoomCharacter {
   set schedule(state) {
     this._schedule = state ?? null;
     if (this.sleepVis?.setSleeping(isScheduleSleeping(this._schedule)) && this.bubble) this.bubble.visible = !this.sleepVis.on; // 見えない間も確定
-    if (!this.sleepVis?.on) this.sleepPose?.release(); // 【SleepPose】起きたらその場で通常の姿勢へ（寝姿にするのは update）
+    if (!this.sleepPose?.wanted) this.sleepPose?.release(); // 【SleepPose】起きたらその場で通常の姿勢へ（寝姿にするのは update）
   }
   /** 【Phase 4E】QA：sleeping の見た目（schedule の sleeping・目が閉じているか・Zzz が出ているか） */
   get sleepVisual() {
@@ -254,6 +254,7 @@ export class RoomCharacter {
   }
   get promptY() {
     if (this.anim?.walking && this.def.standHeight) return this.def.standHeight + 0.22; // 【PonyWalk】D は歩く間だけ立つ → 吹き出し・「話しかける」も頭の上へ
+    if (this.sleepPose?.on && !this.sleepVis.on) return this.sleepVis.height + 0.22; // 【SleepPose】寝姿のまま話す A：吹き出しも低い頭の上へ
     return this.def.promptY ?? (this.def.height ?? 0.5) + 0.22;
   }
   get headWorld() {

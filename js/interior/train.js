@@ -1792,9 +1792,10 @@ export class TrainInterior {
       c.update(dt, c._hl || talking);
       const toLeaf = Math.atan2(-(pp.x - c.seat.x), -(pp.z - c.seat.z));
       if (c.turnsBody) {
-        let want = talking && !c.moving ? toLeaf : c.facing; // 【Phase 4B】歩いている住人は進む方向を向いたまま（会話中も）
+        const turn = talking && !c.sleepPose?.on; // 【SleepPose】寝姿のまま話すときは体の向きを変えない（毛布・帽子と重ならない）
+        let want = turn && !c.moving ? toLeaf : c.facing; // 【Phase 4B】歩いている住人は進む方向を向いたまま（会話中も）
         // 【v14】ソファーの背・本棚へめり込まないよう、向きを変える角度に上限（Room 3 の 4 匹）
-        if (talking && c.def.turnLimit != null) want = c.facing + THREE.MathUtils.clamp(wrapA(toLeaf - c.facing), -c.def.turnLimit, c.def.turnLimit);
+        if (turn && c.def.turnLimit != null) want = c.facing + THREE.MathUtils.clamp(wrapA(toLeaf - c.facing), -c.def.turnLimit, c.def.turnLimit);
         c.group.rotation.y += wrapA(want - c.group.rotation.y) * damp(5, dt);
       } else {
         // 人は首だけ：近くにいる・話しているときは葉っぱの方へ
