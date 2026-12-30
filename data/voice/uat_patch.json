@@ -126,7 +126,9 @@
   "275": {
    "text": "淑女検定があったら、リンさんにも受けてもらいたいですね。どんな問題が出るんでしょうか。",
    "voice": "D_1430_u275",
-   "voiceSource": "rerecord_collection"
+   "voiceSource": "rerecord_collection",
+   "start": 885,
+   "end": 900
   },
   "357": {
    "text": "Aさんは夜更かしが好きみたいですね。私は朝から体を動かす方が好きです。",
@@ -198,7 +200,9 @@
   },
   "107": {
    "voice": "S_1400_u107",
-   "voiceSource": "rerecord_uat2"
+   "voiceSource": "rerecord_uat2",
+   "start": 870,
+   "end": 885
   },
   "104": {
    "text": "お残しはダメでちゅよ〜",
@@ -206,7 +210,9 @@
   },
   "108": {
    "text": "リン師匠の🥹✨付きのポスト、初めて見た方はお淑やかな人だと思うかもしれませんね。でも中身は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なんです。",
-   "voice": "S_1430_u108"
+   "voice": "S_1430_u108",
+   "start": 885,
+   "end": 900
   },
   "121": {
    "text": "Cさん、北木石は何キロあるんですか？ リン師匠のお家まで運んだら、いい運動になりそうですね。",
@@ -298,6 +304,42 @@
   },
   "97": {
    "end": 585
+  },
+  "64": {
+   "start": 810,
+   "end": 825
+  },
+  "65": {
+   "start": 825,
+   "end": 840
+  },
+  "66": {
+   "start": 840,
+   "end": 855
+  },
+  "106": {
+   "start": 855,
+   "end": 870
+  },
+  "147": {
+   "start": 810,
+   "end": 825
+  },
+  "148": {
+   "start": 825,
+   "end": 840
+  },
+  "149": {
+   "start": 840,
+   "end": 855
+  },
+  "274": {
+   "start": 810,
+   "end": 825
+  },
+  "273": {
+   "start": 870,
+   "end": 885
   }
  },
  "remove": {
@@ -487,9 +529,77 @@
    "note": "【Scouter】測定される",
    "voice": "Rin_0945_u417",
    "voiceSource": "rerecord_scouter"
+  },
+  {
+   "row": 418,
+   "id": "monkey",
+   "start": 855,
+   "end": 870,
+   "location": "Room2",
+   "text": "バナナも食べたし、ちょっとお昼寝するね。夢の中でも⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生に会えるかなぁ。",
+   "note": "【Nap】お昼寝の前",
+   "voice": "C_1415_u418",
+   "voiceSource": "rerecord_nap"
+  },
+  {
+   "row": 419,
+   "id": "squirrel",
+   "start": 810,
+   "end": 825,
+   "location": "Room2",
+   "text": "少しお昼寝しますね。午後もリン師匠のお淑やかさを削るために、体力を温存しておかないと。",
+   "note": "【Nap】お昼寝の前",
+   "voice": "S_1330_u419",
+   "voiceSource": "rerecord_nap"
+  },
+  {
+   "row": 420,
+   "id": "duck",
+   "start": 855,
+   "end": 870,
+   "location": "Room2 (train) / Room4 (ship)",
+   "text": "春眠暁を覚えず、といいますが、季節を問わず食後は眠くなりますね。日本史の勉強は午睡の後にしましょう。",
+   "note": "【Nap】お昼寝の前",
+   "voice": "H_1415_u420",
+   "voiceSource": "rerecord_nap"
+  },
+  {
+   "row": 421,
+   "id": "pony",
+   "start": 825,
+   "end": 840,
+   "location": "Room3 (train) / Room4 (ship)",
+   "text": "ふぁ〜、お昼ごはんを食べたら眠くなってきました。世界遺産検定の勉強は起きてからにしましょう。では、おやすみなさい。",
+   "note": "【Nap】お昼寝の前",
+   "voice": "D_1345_u421",
+   "voiceSource": "rerecord_nap"
   }
  ],
  "rest": [
+  {
+   "id": "monkey",
+   "start": 870,
+   "end": 900,
+   "note": "睡眠【Nap】お昼寝"
+  },
+  {
+   "id": "squirrel",
+   "start": 825,
+   "end": 855,
+   "note": "睡眠【Nap】お昼寝"
+  },
+  {
+   "id": "duck",
+   "start": 870,
+   "end": 900,
+   "note": "睡眠【Nap】お昼寝"
+  },
+  {
+   "id": "pony",
+   "start": 840,
+   "end": 870,
+   "note": "睡眠【Nap】お昼寝"
+  },
   {
    "id": "rabbit",
    "start": 930,

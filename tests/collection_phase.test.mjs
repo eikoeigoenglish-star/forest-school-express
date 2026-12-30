@@ -65,9 +65,9 @@ test('共通化：9 人 × 1440 分の全件検査で、列車と船の取得で
   assert.deepEqual([...t.ids].sort(), [...s.ids].sort());
   assert.deepEqual([...t.ids].sort(), REG.active.map((d) => d.id).sort());
   // 【UATFix4】A の起床 06:15：A の旧 05:00 / 05:30 の会話（fse.a.002・fse.a.003）は 06:15–06:30・08:15–08:30 へ移した → 365 件のまま
-  assert.equal(REG.active.length, 373); // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
+  assert.equal(REG.active.length, 377); // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   const per = Object.fromEntries(RESIDENT_IDS.map((c) => [c, REG.active.filter((d) => d.character === c).length]));
-  assert.deepEqual(per, { rin: 45, monkey: 43, squirrel: 42, duck: 40, dog: 41, cat: 40, pony: 42, tiger: 40, rabbit: 40 }); // 【AromaNight】M + 1（旧：39） // 【PonyWalk】D + 2（旧：pony 40） // 【Scouter】リンさん +1・C +2・S +2（旧：rin 44・monkey 41・squirrel 40）
+  assert.deepEqual(per, { rin: 45, monkey: 44, squirrel: 43, duck: 41, dog: 41, cat: 40, pony: 43, tiger: 40, rabbit: 40 }); // 【Nap】C・S・H・D + 1（旧：monkey 43・squirrel 42・duck 40・pony 42） // 【AromaNight】M + 1（旧：39） // 【PonyWalk】D + 2（旧：pony 40） // 【Scouter】リンさん +1・C +2・S +2（旧：rin 44・monkey 41・squirrel 40）
   // 同じ会話は列車・船で同じ時間帯・同じ音声
   for (const d of REG.active) {
     const tr = d.usages.filter((u) => u.vehicle === 'train');
@@ -121,7 +121,7 @@ test('共通化：取得不能な会話なし（全区間で置き場所が決�
 /* ---------------------------------------------------------------------- */
 const RERECORD = {
   Rin_0700_u008: ['rin', 420, 450, 'さて、AIエージェントに今日は何をさせようかしら。', '0261bd116d1402ebe333935b524d68004caeb2f53c39560feecd1a048f55d7f5', '01_rin_normal_03'],
-  D_1430_u275: ['pony', 870, 900, '淑女検定があったら、リンさんにも受けてもらいたいですね。どんな問題が出るんでしょうか。', 'c8a83412d004b63c459ca436772010970b5be3521a8285abc37636f8c532ed95', 'D_1430_r275'],
+  D_1430_u275: ['pony', 885, 900, '淑女検定があったら、リンさんにも受けてもらいたいですね。どんな問題が出るんでしょうか。', 'c8a83412d004b63c459ca436772010970b5be3521a8285abc37636f8c532ed95', 'D_1430_r275'], // 【Nap】開始 14:45（旧：870）
   M_1330_u357: ['rabbit', 810, 840, 'Aさんは夜更かしが好きみたいですね。私は朝から体を動かす方が好きです。', 'ce49cdd40d0ba3fd06a51397420a5b80d8a7727cbf8d4859571b898d1e0b9437', 'M_1330_r357'],
   S_2000_u119: ['squirrel', 1200, 1230, 'リン師匠に使う英単語なら、demureよりincorrigibleの方がよさそうですね。Mさんにも教えてあげましょう。', 'f58c65c557e36b086ab39c198dc883d8ac5418e801f740b832dcbba6c236be3d', 'S_2000_r119'],
 };
@@ -187,7 +187,7 @@ test('会話 ID 台帳：ID は一意・形式 fse.<キャラ>.<3桁>・調査�
 test('取得：初期 0 件・通常会話を開くと取得済み・何回聞いても 1 件・列車で聞いた会話は船でも取得済み（同じ ID）', () => {
   const store = new CollectionStore({ storage: new MemStorage() });
   const C = new DialogueCollection({ registry: REG, store, now: () => new Date('2027-01-05T03:00:00Z') });
-  assert.deepEqual([C.summary().got, C.summary().total, C.summary().rate], [0, 373, 0]); // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
+  assert.deepEqual([C.summary().got, C.summary().total, C.summary().rate], [0, 377, 0]); // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   const s = getResidentState('rin', 615, 'train');
   const r1 = C.recordState(s, 'train');
   assert.ok(r1.isNew);

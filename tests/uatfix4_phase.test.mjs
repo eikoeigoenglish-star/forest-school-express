@@ -126,15 +126,15 @@ test('台帳：時刻だけ変えた A の会話は ID を維持（旧 05:00 / 0
     assert.ok(!('superseded_by' in manifest[voice]), voice);
   }
   assert.deepEqual(REG.all.filter((d) => d.status === 'retired').map((d) => d.id), ['fse.c.016']);
-  assert.equal(REG.active.length, 373); // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
-  assert.equal(REG.all.length, 374, '廃止した ID も台帳に残す'); // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：369） // 【AromaNight】+ 1（旧：368） // 【PonyWalk】+ 2（旧：366）
+  assert.equal(REG.active.length, 377); // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
+  assert.equal(REG.all.length, 378, '廃止した ID も台帳に残す'); // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：374） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：369） // 【AromaNight】+ 1（旧：368） // 【PonyWalk】+ 2（旧：366）
   const ids = (v) => {
     const out = new Set();
     for (let m = 0; m < 1440; m++) for (const s of getAllResidentStates(m, v)) { const k = cat.resolve(s, v); if (k && s.scene !== 'special') { const d = REG.active.find((x) => x.voiceId === k); if (d) out.add(d.id); } }
     return [...out].sort();
   };
   assert.deepEqual(ids('train'), ids('ship'));
-  assert.equal(ids('train').length, 373); // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
+  assert.equal(ids('train').length, 377); // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
 });
 
 /* ---------------------------------------------------------------------- */

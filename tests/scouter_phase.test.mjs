@@ -33,7 +33,7 @@ test('新しい 5 件：時刻・部屋・音声・会話 ID（列車・船で�
     }
     assert.equal(createHash('sha256').update(read(`audio/voice/${dir}/${voice}.mp3`)).digest('hex'), manifest[voice].sha256, voice);
   }
-  assert.equal(reg.active.length, 373);
+  assert.equal(reg.active.length, 377); // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373）
 });
 
 test('残す会話は時間の短縮だけ（ID・音声はそのまま）。10:00 以降は変更なし', () => {

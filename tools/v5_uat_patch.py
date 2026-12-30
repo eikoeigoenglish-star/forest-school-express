@@ -200,6 +200,14 @@ MODIFY = {
 for _row, _end in ((54, H(9, 15)), (96, H(9, 15)), (13, H(9, 45)), (55, H(9, 45)), (97, H(9, 45))):
     MODIFY[_row] = {**MODIFY.get(_row, {}), 'end': _end}
 
+# 【Nap】2026-12-30：13:30–15:00 の C・S・H・D に昼寝（REST）を入れる。既存の 30 分の会話 12 本を 15 分にして時刻を移す（音声・字幕・会話 ID・場所はそのまま）
+for _row, _start, _end in (
+        (64, H(13, 30), H(13, 45)), (65, H(13, 45), H(14, 0)), (66, H(14, 0), H(14, 15)),        # C 路面電車・桃太郎・大手まんぢゅう
+        (106, H(14, 15), H(14, 30)), (107, H(14, 30), H(14, 45)), (108, H(14, 45), H(15, 0)),    # S 大英博物館・marche・ポスト
+        (147, H(13, 30), H(13, 45)), (148, H(13, 45), H(14, 0)), (149, H(14, 0), H(14, 15)),     # H 枕草子・藩・史跡の説明板
+        (274, H(13, 30), H(13, 45)), (273, H(14, 30), H(14, 45)), (275, H(14, 45), H(15, 0))):   # D A さんはもう起きたかな・勉強時間・淑女検定
+    MODIFY[_row] = {**MODIFY.get(_row, {}), 'start': _start, 'end': _end}
+
 REMOVE = {
     57: '【Collection】C の船の「ちょっと甲板を歩こうっと」（02_monkey_normal_09）。列車の版 row 59 を船でも使う（会話の共通化）',
     358: 'M 14:00–14:30 七尾城（運動を 14:00 へ移すため削除。ご指示）',
@@ -256,10 +264,28 @@ ADD = [
     {'row': 417, 'id': 'rin', 'start': H(9, 45), 'end': H(10, 0), 'location': 'Room1',
      'text': 'ちょっと！ 二人とも勝手に測るのをやめてください！ そもそも何なんですか、その測定器は！',
      'note': '【Scouter】測定される', 'voice': 'Rin_0945_u417', 'voiceSource': 'rerecord_scouter'},
+    # 【Nap】2026-12-30：昼寝の前の一言
+    {'row': 418, 'id': 'monkey', 'start': H(14, 15), 'end': H(14, 30), 'location': 'Room2',
+     'text': f'バナナも食べたし、ちょっとお昼寝するね。夢の中でも{STAR}先生に会えるかなぁ。',
+     'note': '【Nap】お昼寝の前', 'voice': 'C_1415_u418', 'voiceSource': 'rerecord_nap'},
+    {'row': 419, 'id': 'squirrel', 'start': H(13, 30), 'end': H(13, 45), 'location': 'Room2',
+     'text': '少しお昼寝しますね。午後もリン師匠のお淑やかさを削るために、体力を温存しておかないと。',
+     'note': '【Nap】お昼寝の前', 'voice': 'S_1330_u419', 'voiceSource': 'rerecord_nap'},
+    {'row': 420, 'id': 'duck', 'start': H(14, 15), 'end': H(14, 30), 'location': 'Room2 (train) / Room4 (ship)',
+     'text': '春眠暁を覚えず、といいますが、季節を問わず食後は眠くなりますね。日本史の勉強は午睡の後にしましょう。',
+     'note': '【Nap】お昼寝の前', 'voice': 'H_1415_u420', 'voiceSource': 'rerecord_nap'},
+    {'row': 421, 'id': 'pony', 'start': H(13, 45), 'end': H(14, 0), 'location': 'Room3 (train) / Room4 (ship)',
+     'text': 'ふぁ〜、お昼ごはんを食べたら眠くなってきました。世界遺産検定の勉強は起きてからにしましょう。では、おやすみなさい。',
+     'note': '【Nap】お昼寝の前', 'voice': 'D_1345_u421', 'voiceSource': 'rerecord_nap'},
 ]
 
 # セリフの無い休憩（自分の部屋・sleeping）。運動を 14:00 へ移して空いた M 15:30–16:00
 REST = [
+    # 【Nap】2026-12-30：お昼寝（どの部屋も起きている住人がいるので Lock しない）
+    {'id': 'monkey', 'start': H(14, 30), 'end': H(15, 0), 'note': '睡眠【Nap】お昼寝'},
+    {'id': 'squirrel', 'start': H(13, 45), 'end': H(14, 15), 'note': '睡眠【Nap】お昼寝'},
+    {'id': 'duck', 'start': H(14, 30), 'end': H(15, 0), 'note': '睡眠【Nap】お昼寝'},
+    {'id': 'pony', 'start': H(14, 0), 'end': H(14, 30), 'note': '睡眠【Nap】お昼寝'},
     {'id': 'rabbit', 'start': H(15, 30), 'end': H(16, 0), 'note': '昼寝（休憩）【UAT】運動を 14:00 へ移した後の待機'},
     # 【UATFix4】A の睡眠（自分の部屋。既存の睡眠ポーズ・Dynamic Lock は既存のルールで再計算）
     {'id': 'cat', 'start': H(5, 0), 'end': H(6, 15), 'note': '睡眠【UATFix4】起床 06:15'},

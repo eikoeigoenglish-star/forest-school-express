@@ -98,9 +98,9 @@ test('リンさん 07:00：字幕は「さて、AIエージェントに今日は
 test('S 14:00：再収録の音声（列車・船）。字幕はフランス語表記（marche / marché）のまま。旧音声は残して使わない', () => {
   const text = 'フランス語でmarcheは歩くことにも使いますけど、marchéは市場なんですよね。アクセント記号一つで寄り道してしまいます。';
   for (const v of VEH) {
-    const s = getResidentState('squirrel', 840, v);
+    const s = getResidentState('squirrel', 870, v); // 【Nap】14:30 へ移した（旧：840）
     assert.equal(s.dialogue, text);
-    assert.deepEqual([s.location, s.startMinutes, s.endMinutes], ['Room2', 840, 870]);
+    assert.deepEqual([s.location, s.startMinutes, s.endMinutes], ['Room2', 870, 885]); // 【Nap】（旧：840, 870）
     assert.equal(cat.resolve(s, v), 'S_1400_u107');
     assert.doesNotMatch(s.dialogue, /マルシュ|マルシェ/);
   }
