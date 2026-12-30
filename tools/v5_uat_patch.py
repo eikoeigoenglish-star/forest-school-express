@@ -208,6 +208,13 @@ for _row, _start, _end in (
         (274, H(13, 30), H(13, 45)), (273, H(14, 30), H(14, 45)), (275, H(14, 45), H(15, 0))):   # D A さんはもう起きたかな・勉強時間・淑女検定
     MODIFY[_row] = {**MODIFY.get(_row, {}), 'start': _start, 'end': _end}
 
+# 【Banter】2026-12-30：キャラクター同士の掛け合い。既存の 30 分の会話 16 本を前半 15 分に短縮（音声・字幕・会話 ID・場所はそのまま。後半は ADD 422〜437）
+for _rows, _end in (
+        ((261, 219), H(7, 45)), ((137, 347), H(8, 45)), ((138, 348), H(9, 15)), ((139, 349), H(9, 45)),
+        ((269, 353), H(11, 45)), ((277, 192), H(15, 45)), ((278, 69), H(16, 15)), ((281, 114), H(17, 45))):
+    for _row in _rows:
+        MODIFY[_row] = {**MODIFY.get(_row, {}), 'end': _end}
+
 REMOVE = {
     57: '【Collection】C の船の「ちょっと甲板を歩こうっと」（02_monkey_normal_09）。列車の版 row 59 を船でも使う（会話の共通化）',
     358: 'M 14:00–14:30 七尾城（運動を 14:00 へ移すため削除。ご指示）',
@@ -277,6 +284,55 @@ ADD = [
     {'row': 421, 'id': 'pony', 'start': H(13, 45), 'end': H(14, 0), 'location': 'Room3 (train) / Room4 (ship)',
      'text': 'ふぁ〜、お昼ごはんを食べたら眠くなってきました。世界遺産検定の勉強は起きてからにしましょう。では、おやすみなさい。',
      'note': '【Nap】お昼寝の前', 'voice': 'D_1345_u421', 'voiceSource': 'rerecord_nap'},
+    # 【Banter】2026-12-30：同じ場所の 2 人の掛け合い（後半 15 分）
+    {'row': 422, 'id': 'pony', 'start': H(7, 45), 'end': H(8, 0), 'location': 'Dining & Lounge',
+     'text': 'Aさん、試験の前日はドーミーインに泊まるのもいいですね。大浴場でリラックスして、翌朝は万全の状態で受験できそうです。',
+     'note': '【Banter】試験前日のドーミーイン', 'voice': 'D_0745_u422', 'voiceSource': 'rerecord_banter'},
+    {'row': 423, 'id': 'cat', 'start': H(7, 45), 'end': H(8, 0), 'location': 'Dining & Lounge',
+     'text': 'いいわね。でも朝食ブッフェをゆっくり楽しめないなら、私だったら試験の日程を変えるわ。',
+     'note': '【Banter】試験前日のドーミーイン', 'voice': 'A_0745_u423', 'voiceSource': 'rerecord_banter'},
+    {'row': 424, 'id': 'duck', 'start': H(8, 45), 'end': H(9, 0), 'location': 'View Room',
+     'text': 'Mさん、熊本城の武者返しって、石垣を登ろうとする敵を防ぐための工夫なんですよ。ウサギの跳躍力なら攻略できそうですか？',
+     'note': '【Banter】熊本城の武者返し', 'voice': 'H_0845_u424', 'voiceSource': 'rerecord_banter'},
+    {'row': 425, 'id': 'rabbit', 'start': H(8, 45), 'end': H(9, 0), 'location': 'View Room',
+     'text': 'いくら私でもあれは無理ですよ。加藤清正公もまさかウサギに攻略されることまでは想定していなかったでしょうけど。',
+     'note': '【Banter】熊本城の武者返し', 'voice': 'M_0845_u425', 'voiceSource': 'rerecord_banter'},
+    {'row': 426, 'id': 'rabbit', 'start': H(9, 15), 'end': H(9, 30), 'location': 'View Room',
+     'text': 'Hさん、もし安土城の天主を完全に復元できるとしたら、見に行きたいですか？',
+     'note': '【Banter】安土城の天主', 'voice': 'M_0915_u426', 'voiceSource': 'rerecord_banter'},
+    {'row': 427, 'id': 'duck', 'start': H(9, 15), 'end': H(9, 30), 'location': 'View Room',
+     'text': '見たいですねえ。ただ、どの史料に基づいて復元したのかが気になって、天主に入る前に一日が終わりそうです。',
+     'note': '【Banter】安土城の天主', 'voice': 'H_0915_u427', 'voiceSource': 'rerecord_banter'},
+    {'row': 428, 'id': 'duck', 'start': H(9, 45), 'end': H(10, 0), 'location': 'View Room',
+     'text': 'Mさん、今度一緒に山城巡りをしませんか？ 朝から夕方まで、じっくり調査したいんですよ。',
+     'note': '【Banter】山城巡り', 'voice': 'H_0945_u428', 'voiceSource': 'rerecord_banter'},
+    {'row': 429, 'id': 'rabbit', 'start': H(9, 45), 'end': H(10, 0), 'location': 'View Room',
+     'text': 'いいですね！ でもHさん、前に一緒にお城へ行ったとき、最初の説明板だけで20分も立ち止まっていましたよね。あのペースで山頂まで着くかしら。',
+     'note': '【Banter】山城巡り', 'voice': 'M_0945_u429', 'voiceSource': 'rerecord_banter'},
+    {'row': 430, 'id': 'rabbit', 'start': H(11, 45), 'end': H(12, 0), 'location': 'Dining & Lounge',
+     'text': 'Dさん、incorrigibleってどういう意味かしら。Cさんがリンさんにぴったりの英単語だって教えてくれたの。',
+     'note': '【Banter】incorrigible', 'voice': 'M_1145_u430', 'voiceSource': 'rerecord_banter'},
+    {'row': 431, 'id': 'pony', 'start': H(11, 45), 'end': H(12, 0), 'location': 'Dining & Lounge',
+     'text': '「矯正できない」とか「根っからの」という意味ですね。なるほど、リンさんのお淑やかさを取り戻すのは、もう難しいということでしょうか。',
+     'note': '【Banter】incorrigible', 'voice': 'D_1145_u431', 'voiceSource': 'rerecord_banter'},
+    {'row': 432, 'id': 'pony', 'start': H(15, 45), 'end': H(16, 0), 'location': 'View Room',
+     'text': 'Yさん、合格証書の名前を毛筆で書いてもらえませんか？ 自分の名前が立派に書かれていると、勉強の励みになりますから。',
+     'note': '【Banter】合格証書の毛筆', 'voice': 'D_1545_u432', 'voiceSource': 'rerecord_banter'},
+    {'row': 433, 'id': 'dog', 'start': H(15, 45), 'end': H(16, 0), 'location': 'View Room',
+     'text': 'もちろんです。リンさんの合格証書にも「弩変態」と書き添えておきましょうか。',
+     'note': '【Banter】合格証書の毛筆', 'voice': 'Y_1545_u433', 'voiceSource': 'rerecord_banter'},
+    {'row': 434, 'id': 'monkey', 'start': H(16, 15), 'end': H(16, 30), 'location': 'View Room',
+     'text': f'Dさん、岡山の後楽園みたいな広いお庭があるお家を{STAR}先生に買ってあげたいな。Dさん、宅建持ってるから探せるよね？',
+     'note': '【Banter】後楽園のようなお庭', 'voice': 'C_1615_u434', 'voiceSource': 'rerecord_banter'},
+    {'row': 435, 'id': 'pony', 'start': H(16, 15), 'end': H(16, 30), 'location': 'View Room',
+     'text': 'Cさん、宅建を持っていても購入資金までは用意できませんよ。まずはリンさんの予算を確認しましょう。',
+     'note': '【Banter】後楽園のようなお庭', 'voice': 'D_1615_u435', 'voiceSource': 'rerecord_banter'},
+    {'row': 436, 'id': 'pony', 'start': H(17, 45), 'end': H(18, 0), 'location': 'Dining & Lounge',
+     'text': 'Sさん、フランス語検定の勉強は順調ですか？ 私も英単語検定の勉強をしているので、お互いに語彙力を鍛えたいですね。',
+     'note': '【Banter】フランス語検定と英単語検定', 'voice': 'D_1745_u436', 'voiceSource': 'rerecord_banter'},
+    {'row': 437, 'id': 'squirrel', 'start': H(17, 45), 'end': H(18, 0), 'location': 'Dining & Lounge',
+     'text': '順調ですよ。最近はリン師匠のお淑やかさを否定する表現をフランス語でも覚えています。英語だけではもったいないですからね。',
+     'note': '【Banter】フランス語検定と英単語検定', 'voice': 'S_1745_u437', 'voiceSource': 'rerecord_banter'},
 ]
 
 # セリフの無い休憩（自分の部屋・sleeping）。運動を 14:00 へ移して空いた M 15:30–16:00

@@ -7,6 +7,7 @@ import { getResidentState, getAllResidentStates, getRoomState } from '../js/resi
 import { DialogueRegistry } from '../js/collection/dialoguecollection.js';
 import { VoiceCatalog } from '../js/audio/voicecatalog.js';
 import { revertNap } from './fixtures/nap/revert.mjs';
+import { revertBanter } from './fixtures/banter/revert.mjs'; // 【Banter】この版の後の変更を戻して比べる
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url));
 const reg = new DialogueRegistry(JSON.parse(read('data/dialogue/dialogue_registry.json')));
@@ -48,15 +49,15 @@ test('新しい 4 本：会話 ID・音声の中身。既存の 12 本は会話 
     assert.equal(createHash('sha256').update(read(`audio/voice/${f}.mp3`)).digest('hex'), manifest[voice].sha256);
   }
   const old = JSON.parse(revertNap(read('data/dialogue/dialogue_registry.json').toString('utf8'))).dialogues;
-  assert.equal(old.length + 4, reg.all.length);
+  assert.equal(old.length + 4 + 16, reg.all.length); // 【Banter】+ 掛け合い 16 件（旧：+ 16 なし）
   for (const d of old) assert.deepEqual([reg.byId.get(d.id).text, reg.byId.get(d.id).voiceId, reg.byId.get(d.id).status], [d.text, d.voiceId, d.status], d.id);
-  assert.equal(reg.active.length, 377);
+  assert.equal(reg.active.length, 393); // 【Banter】+ 掛け合い 16 件（旧：377）
 });
 
 test('ほかの住人・13:30–15:00 以外の時間割は変わらない', () => {
   for (const v of ['train', 'ship']) {
     const f = `data/residents/dht_express_resident_schedule_${v}_v5.tsv`;
-    const now = read(f).toString('utf8');
+    const now = revertBanter(read(f).toString('utf8')); // 【Banter】（旧：戻さない）
     const rest = (t) => t.split('\n').filter((l) => !(/^(C|S|H|D)さん\t(13:30|13:45|14:\d\d)<=t/.test(l)));
     assert.deepEqual(rest(now), rest(revertNap(now)));
   }

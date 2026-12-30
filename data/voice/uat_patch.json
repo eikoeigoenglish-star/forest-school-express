@@ -97,7 +97,7 @@
    "location": "Corridor (train) / Aft Observation Deck (ship)"
   },
   "349": {
-   "end": 600
+   "end": 585
   },
   "340": {
    "location": "Room3"
@@ -340,6 +340,51 @@
   "273": {
    "start": 870,
    "end": 885
+  },
+  "261": {
+   "end": 465
+  },
+  "219": {
+   "end": 465
+  },
+  "137": {
+   "end": 525
+  },
+  "347": {
+   "end": 525
+  },
+  "138": {
+   "end": 555
+  },
+  "348": {
+   "end": 555
+  },
+  "139": {
+   "end": 585
+  },
+  "269": {
+   "end": 705
+  },
+  "353": {
+   "end": 705
+  },
+  "277": {
+   "end": 945
+  },
+  "192": {
+   "end": 945
+  },
+  "278": {
+   "end": 975
+  },
+  "69": {
+   "end": 975
+  },
+  "281": {
+   "end": 1065
+  },
+  "114": {
+   "end": 1065
   }
  },
  "remove": {
@@ -573,6 +618,182 @@
    "note": "【Nap】お昼寝の前",
    "voice": "D_1345_u421",
    "voiceSource": "rerecord_nap"
+  },
+  {
+   "row": 422,
+   "id": "pony",
+   "start": 465,
+   "end": 480,
+   "location": "Dining & Lounge",
+   "text": "Aさん、試験の前日はドーミーインに泊まるのもいいですね。大浴場でリラックスして、翌朝は万全の状態で受験できそうです。",
+   "note": "【Banter】試験前日のドーミーイン",
+   "voice": "D_0745_u422",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 423,
+   "id": "cat",
+   "start": 465,
+   "end": 480,
+   "location": "Dining & Lounge",
+   "text": "いいわね。でも朝食ブッフェをゆっくり楽しめないなら、私だったら試験の日程を変えるわ。",
+   "note": "【Banter】試験前日のドーミーイン",
+   "voice": "A_0745_u423",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 424,
+   "id": "duck",
+   "start": 525,
+   "end": 540,
+   "location": "View Room",
+   "text": "Mさん、熊本城の武者返しって、石垣を登ろうとする敵を防ぐための工夫なんですよ。ウサギの跳躍力なら攻略できそうですか？",
+   "note": "【Banter】熊本城の武者返し",
+   "voice": "H_0845_u424",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 425,
+   "id": "rabbit",
+   "start": 525,
+   "end": 540,
+   "location": "View Room",
+   "text": "いくら私でもあれは無理ですよ。加藤清正公もまさかウサギに攻略されることまでは想定していなかったでしょうけど。",
+   "note": "【Banter】熊本城の武者返し",
+   "voice": "M_0845_u425",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 426,
+   "id": "rabbit",
+   "start": 555,
+   "end": 570,
+   "location": "View Room",
+   "text": "Hさん、もし安土城の天主を完全に復元できるとしたら、見に行きたいですか？",
+   "note": "【Banter】安土城の天主",
+   "voice": "M_0915_u426",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 427,
+   "id": "duck",
+   "start": 555,
+   "end": 570,
+   "location": "View Room",
+   "text": "見たいですねえ。ただ、どの史料に基づいて復元したのかが気になって、天主に入る前に一日が終わりそうです。",
+   "note": "【Banter】安土城の天主",
+   "voice": "H_0915_u427",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 428,
+   "id": "duck",
+   "start": 585,
+   "end": 600,
+   "location": "View Room",
+   "text": "Mさん、今度一緒に山城巡りをしませんか？ 朝から夕方まで、じっくり調査したいんですよ。",
+   "note": "【Banter】山城巡り",
+   "voice": "H_0945_u428",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 429,
+   "id": "rabbit",
+   "start": 585,
+   "end": 600,
+   "location": "View Room",
+   "text": "いいですね！ でもHさん、前に一緒にお城へ行ったとき、最初の説明板だけで20分も立ち止まっていましたよね。あのペースで山頂まで着くかしら。",
+   "note": "【Banter】山城巡り",
+   "voice": "M_0945_u429",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 430,
+   "id": "rabbit",
+   "start": 705,
+   "end": 720,
+   "location": "Dining & Lounge",
+   "text": "Dさん、incorrigibleってどういう意味かしら。Cさんがリンさんにぴったりの英単語だって教えてくれたの。",
+   "note": "【Banter】incorrigible",
+   "voice": "M_1145_u430",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 431,
+   "id": "pony",
+   "start": 705,
+   "end": 720,
+   "location": "Dining & Lounge",
+   "text": "「矯正できない」とか「根っからの」という意味ですね。なるほど、リンさんのお淑やかさを取り戻すのは、もう難しいということでしょうか。",
+   "note": "【Banter】incorrigible",
+   "voice": "D_1145_u431",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 432,
+   "id": "pony",
+   "start": 945,
+   "end": 960,
+   "location": "View Room",
+   "text": "Yさん、合格証書の名前を毛筆で書いてもらえませんか？ 自分の名前が立派に書かれていると、勉強の励みになりますから。",
+   "note": "【Banter】合格証書の毛筆",
+   "voice": "D_1545_u432",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 433,
+   "id": "dog",
+   "start": 945,
+   "end": 960,
+   "location": "View Room",
+   "text": "もちろんです。リンさんの合格証書にも「弩変態」と書き添えておきましょうか。",
+   "note": "【Banter】合格証書の毛筆",
+   "voice": "Y_1545_u433",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 434,
+   "id": "monkey",
+   "start": 975,
+   "end": 990,
+   "location": "View Room",
+   "text": "Dさん、岡山の後楽園みたいな広いお庭があるお家を⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生に買ってあげたいな。Dさん、宅建持ってるから探せるよね？",
+   "note": "【Banter】後楽園のようなお庭",
+   "voice": "C_1615_u434",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 435,
+   "id": "pony",
+   "start": 975,
+   "end": 990,
+   "location": "View Room",
+   "text": "Cさん、宅建を持っていても購入資金までは用意できませんよ。まずはリンさんの予算を確認しましょう。",
+   "note": "【Banter】後楽園のようなお庭",
+   "voice": "D_1615_u435",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 436,
+   "id": "pony",
+   "start": 1065,
+   "end": 1080,
+   "location": "Dining & Lounge",
+   "text": "Sさん、フランス語検定の勉強は順調ですか？ 私も英単語検定の勉強をしているので、お互いに語彙力を鍛えたいですね。",
+   "note": "【Banter】フランス語検定と英単語検定",
+   "voice": "D_1745_u436",
+   "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 437,
+   "id": "squirrel",
+   "start": 1065,
+   "end": 1080,
+   "location": "Dining & Lounge",
+   "text": "順調ですよ。最近はリン師匠のお淑やかさを否定する表現をフランス語でも覚えています。英語だけではもったいないですからね。",
+   "note": "【Banter】フランス語検定と英単語検定",
+   "voice": "S_1745_u437",
+   "voiceSource": "rerecord_banter"
   }
  ],
  "rest": [

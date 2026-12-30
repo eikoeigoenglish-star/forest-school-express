@@ -31,8 +31,8 @@ test('22:15：セリフと音声は受領した 2 本（バイト列のまま）
   }
   const sha = { 'M/M_1600_u412': '10efe42c1d4b', 'Rin/Rin_2215_u040': '4dcd7520dcf8', 'S/S_2215_u123': '461c62610891' };
   for (const [f, md5] of Object.entries(sha)) assert.equal(createHash('md5').update(read(`audio/voice/${f}.mp3`)).digest('hex').slice(0, 12), md5);
-  assert.equal(reg.active.length, 377); // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368）
-  assert.equal(reg.active.filter((d) => d.character === 'rabbit').length, 40);
+  assert.equal(reg.active.length, 393); // 【Banter】+ 掛け合い 16 件（旧：377） // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368）
+  assert.equal(reg.active.filter((d) => d.character === 'rabbit').length, 44); // 【Banter】M + 4（旧：40）
 });
 
 test('演出は 22:15–22:30 の通常スケジュールだけ（列車・船の全分）。限定イベントの mode では出ない', () => {

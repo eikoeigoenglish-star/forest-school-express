@@ -387,5 +387,5 @@ test('SPECIAL DIALOGUES：3 イベント 27 件を台帳に追加。公開はク
 test('通常会話の取得：年末の限定会話は記録しない（取得数・達成率・取得履歴は変わらない）', () => {
   const reg = new DialogueRegistry(json('data/dialogue/dialogue_registry.json'));
   for (const scene of SCENES) for (const v of ['train', 'ship']) for (const id of RESIDENT_IDS) assert.equal(reg.resolve(yearEndResidentState(scene, v, RESIDENT_INFO[id]), v), null, `${scene} ${v} ${id}`);
-  assert.equal(reg.all.filter((d) => d.status === 'active').length, 377, '通常会話の数は 377 のまま'); // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
+  assert.equal(reg.all.filter((d) => d.status === 'active').length, 393, '通常会話の数は 393 のまま'); // 【Banter】+ 掛け合い 16 件（旧：377） // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
 });
