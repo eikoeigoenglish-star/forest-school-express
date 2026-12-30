@@ -21,7 +21,7 @@
  *
  * 将来の拡張（ドングリ・ニンジン・個別メニュー）は MEAL_RULES に 1 行足し、mealvisual.js に形を 1 つ足すだけ。
  */
-import { resolvePlacement } from './interior/residentplacement.js';
+import { resolvePlacement, facingPlacement } from './interior/residentplacement.js';
 import { CALENDAR_MODES as CM } from './calendarmode.js'; // 【YearEnd】年末の限定イベントの名前（calendarOverride）
 import { LOUNGE_BAY } from './interior/layout.js'; // 【Phase A】列車 Dining & Lounge の延長（家具・席と同じだけ slot も平行移動）
 
@@ -181,15 +181,16 @@ export function listMealSlots(vehicle) {
  * 住人のいまの placement slot → meal slot。無ければ null（私室 'home'・slot 未定義）
  * @returns {{ key, vehicle, location, slot, x, y, z, yaw } | null}
  */
-export function resolveMealSlot(vehicle, residentId, location, state = null) {
+export function resolveMealSlot(vehicle, residentId, location, state = null, minute = null) {
   if (state?.calendarOverride === CM.OMISOKA) { // 【Soba2】大晦日の隣に置くそば（住人ごとの位置）
     const q = MEAL_SLOTS[vehicle]?.[location]?.[`soba-${residentId}`];
     if (q) return { key: mealSlotKey(vehicle, location, `soba-${residentId}`), vehicle, location, slot: `soba-${residentId}`, ...q };
   }
   const r = resolvePlacement(vehicle, residentId, location, state?.calendarOverride ? state : null); // 【YearEnd】イベントの席の料理（通常の行は従来どおり state なし）
   if (!r.ok || r.home) return null;
-  const p = MEAL_SLOTS[vehicle]?.[location]?.[r.placement.slot];
-  return p ? { key: mealSlotKey(vehicle, location, r.placement.slot), vehicle, location, slot: r.placement.slot, ...p } : null;
+  const seat = (facingPlacement(vehicle, residentId, location, state, minute) ?? r.placement).slot; // 【Talk400】向かい合わせの席では料理も一緒に動く
+  const p = MEAL_SLOTS[vehicle]?.[location]?.[seat];
+  return p ? { key: mealSlotKey(vehicle, location, seat), vehicle, location, slot: seat, ...p } : null;
 }
 
 /**
@@ -197,13 +198,13 @@ export function resolveMealSlot(vehicle, residentId, location, state = null) {
  * @returns {{ meals: Map<string, { type: string, residentId: string, slot: object }>, missingSlot: string[] }}
  *   missingSlot … 食事中なのに meal slot が無い住人（QA。0 が合格）
  */
-export function assignMeals(vehicle, states, mode = 'schedule') {
+export function assignMeals(vehicle, states, mode = 'schedule', minute = null) { // 【Talk400】minute = いまの分
   const meals = new Map();
   const missingSlot = [];
   for (const s of states ?? []) {
     const type = resolveMealType(s, { mode, vehicle });
     if (!type) continue;
-    const slot = resolveMealSlot(vehicle, s.residentId, s.location, s); // 【YearEnd】
+    const slot = resolveMealSlot(vehicle, s.residentId, s.location, s, minute); // 【YearEnd】
     if (!slot) {
       missingSlot.push(`${vehicle} ${s.residentId} ${s.location}`);
       continue;

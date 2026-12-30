@@ -322,12 +322,12 @@ test('Phase 4：公開判定の「今日」は ?date= ＞ GSS today（JST の暦
 test('Phase 4：通常会話は 365 件のまま。限定会話は通常の台帳・達成率・取得履歴に入れない。ポータルは台帳から描く（イベントごとの個別実装なし）', () => {
   const reg = json('data/dialogue/dialogue_registry.json');
   const R = new DialogueRegistry(reg);
-  assert.equal(R.active.length, 393); // 【Banter】+ 掛け合い 16 件（旧：377） // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
+  assert.equal(R.active.length, 400); // 【Talk400】+ Sy・A・Y の 7 件（旧：393） // 【Banter】+ 掛け合い 16 件（旧：377） // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   assert.ok(!reg.dialogues.some((d) => d.id.startsWith('fse.special.')));
   const st = memStorage();
   const C = new DialogueCollection({ registry: R, store: new CollectionStore({ storage: st }) });
   C.special = L;
-  assert.equal(C.summary().total, 393); // 【Banter】+ 掛け合い 16 件（旧：377） // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
+  assert.equal(C.summary().total, 400); // 【Talk400】+ Sy・A・Y の 7 件（旧：393） // 【Banter】+ 掛け合い 16 件（旧：377） // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   assert.equal(C.recordState({ residentId: 'rin', dialogue: NEW_YEAR_DIALOGUE.rin, calendarOverride: 'NEW_YEAR_DAY', startMinutes: 0, endMinutes: 1440, location: 'Room1', vehicle: 'train' }), null);
   assert.equal(st.getItem('forestSchoolExpress.dialogueCollection.v1'), null);
   const portal = read('js/portal/portal.js');

@@ -312,9 +312,42 @@ export function roomEventPlacement(vehicle, residentId, location, state) {
   return null;
 }
 
+/**
+ * 【Talk400】2026-12-30：Y が話しかける相手は、同じテーブルの真向かいの席へ（Y の席はそのまま）。どれも既存の席の点
+ *   19:15–19:30 A／19:45–20:00 Sy（終われば元の席）
+ *   列車：窓辺の小卓。Y（lounge-2）の向かい = M の席 lounge-1（この時刻 M は View Room）
+ *   船  ：船首側の食卓。Y（table1-s1）の向かい = Sy の席 table1-p1。19:15–19:30 は Sy が隣の椅子 table1-p2（この時刻 M は View Room）へずれる
+ *         19:45–20:00 の Sy はもともと Y の向かいなので変更なし
+ *   Sy の 19:00–19:30 は 1 つの会話なので、行の開始時刻ではなく「いまの分」で決める（minute が無ければ行の開始時刻）
+ */
+export const FACING_PLACEMENTS = Object.freeze({
+  train: Object.freeze({
+    'Dining & Lounge': Object.freeze({
+      cat: EV(1155, 1170, TRAIN_PUBLIC['Dining & Lounge'].rabbit),
+      tiger: EV(1185, 1200, TRAIN_PUBLIC['Dining & Lounge'].rabbit),
+    }),
+  }),
+  ship: Object.freeze({
+    'Dining & Lounge': Object.freeze({
+      cat: EV(1155, 1170, SHIP_PUBLIC['Dining & Lounge'].tiger),
+      tiger: EV(1155, 1170, SHIP_PUBLIC['Dining & Lounge'].rabbit),
+    }),
+  }),
+});
+
+/** 【Talk400】その分の向かい合わせの席（無ければ null）。料理（mealprops.js）も同じ席へ動かす */
+export function facingPlacement(vehicle, residentId, location, state, minute = null) {
+  if (!state || state.sleeping || state.calendarOverride) return null;
+  const e = FACING_PLACEMENTS[vehicle]?.[location]?.[residentId];
+  const m = minute ?? state.startMinutes;
+  return e && m >= e.from && m < e.to ? e.placement : null;
+}
+
 /** その時刻の住人のイベント用の置き場所（無ければ null） */
-export function eventPlacement(vehicle, residentId, location, state) {
+export function eventPlacement(vehicle, residentId, location, state, minute = null) {
   if (!state || state.sleeping) return null;
+  const face = facingPlacement(vehicle, residentId, location, state, minute); // 【Talk400】
+  if (face) return face;
   for (const e of [EVENT_PLACEMENTS[vehicle]?.[location]?.[residentId], ...(SEAT_PLACEMENTS[vehicle]?.[location]?.[residentId] ?? [])]) { // 【UATFix4】席替え
     if (e && state.startMinutes >= e.from && state.startMinutes < e.to) return e.placement;
   }
@@ -420,7 +453,7 @@ const placementKey = (vehicle, location, residentId, slot) => `${vehicle}/${LOCA
  *   { ok: true, zone, home: false, placement: {x,y,z,facing,slot}, key }
  *   { ok: false, error: 'unknown-location' | 'missing-zone' | 'missing-placement' | 'not-home-room' }
  */
-export function resolvePlacement(vehicle, residentId, location, state = null) {
+export function resolvePlacement(vehicle, residentId, location, state = null, minute = null) { // 【Talk400】minute = いまの分
   const zones = LOCATION_ZONES[vehicle];
   const table = RESIDENT_PLACEMENTS[vehicle];
   if (!zones || !table) return { ok: false, error: 'unknown-vehicle' };
@@ -441,7 +474,7 @@ export function resolvePlacement(vehicle, residentId, location, state = null) {
   }
   const cal = calendarPlacement(vehicle, residentId, location, state); // 【YearEnd】年末の限定イベントの席（いちばん先に見る）
   if (cal) return { ok: true, zone, home: false, event: true, calendar: true, placement: cal, key: placementKey(vehicle, location, residentId, cal.slot) };
-  const ev = eventPlacement(vehicle, residentId, location, state); // 【FullVoiceV5】イベントの間だけの置き場所
+  const ev = eventPlacement(vehicle, residentId, location, state, minute); // 【FullVoiceV5】イベントの間だけの置き場所
   if (ev) return { ok: true, zone, home: false, event: true, placement: ev, key: placementKey(vehicle, location, residentId, ev.slot) };
   const placement = entry[residentId];
   if (!placement) return { ok: false, error: 'missing-placement' };
@@ -491,8 +524,8 @@ export function validateResidentPlacements(vehicle) {
         for (let j = i + 1; j < ids.length; j++) {
           const sa = states.find((x) => x.residentId === ids[i]); // 【FullVoiceV5】イベントの置き場所も含めて（時刻つき）
           const sb = states.find((x) => x.residentId === ids[j]);
-          const a = eventPlacement(vehicle, ids[i], loc, sa) ?? RESIDENT_PLACEMENTS[vehicle][loc]?.[ids[i]];
-          const b = eventPlacement(vehicle, ids[j], loc, sb) ?? RESIDENT_PLACEMENTS[vehicle][loc]?.[ids[j]];
+          const a = eventPlacement(vehicle, ids[i], loc, sa, m) ?? RESIDENT_PLACEMENTS[vehicle][loc]?.[ids[i]];
+          const b = eventPlacement(vehicle, ids[j], loc, sb, m) ?? RESIDENT_PLACEMENTS[vehicle][loc]?.[ids[j]];
           if (!a || !b) continue;
           const d = Math.hypot(a.x - b.x, a.z - b.z);
           const key = `${loc}:${ids[i]}+${ids[j]}`;
@@ -557,7 +590,7 @@ export class ResidentPlacer {
         this.current[id] = { location: null, zone: null, key: null, state: null };
         continue;
       }
-      const r = resolvePlacement(this.vehicle, id, state.location, state); // 【FullVoiceV5】イベントの置き場所は時刻で変わる
+      const r = resolvePlacement(this.vehicle, id, state.location, state, minute); // 【FullVoiceV5】イベントの置き場所は時刻で変わる
       if (!force && prev && prev.location === state.location && (!r.ok || prev.key === r.key)) {
         prev.state = state;
         continue;

@@ -215,6 +215,11 @@ for _rows, _end in (
     for _row in _rows:
         MODIFY[_row] = {**MODIFY.get(_row, {}), 'end': _end}
 
+# 【Talk400】2026-12-30：Sy・A・Y の新しい会話 7 本（通常会話 400 件）。既存の 30 分の会話 7 本を前半 15 分に短縮（後半は ADD 438〜444）
+for _rows, _end in (((314,), H(13, 45)), ((199, 243), H(19, 15)), ((200, 328), H(19, 45)), ((247, 331), H(21, 15))):
+    for _row in _rows:
+        MODIFY[_row] = {**MODIFY.get(_row, {}), 'end': _end}
+
 REMOVE = {
     57: '【Collection】C の船の「ちょっと甲板を歩こうっと」（02_monkey_normal_09）。列車の版 row 59 を船でも使う（会話の共通化）',
     358: 'M 14:00–14:30 七尾城（運動を 14:00 へ移すため削除。ご指示）',
@@ -333,6 +338,28 @@ ADD = [
     {'row': 437, 'id': 'squirrel', 'start': H(17, 45), 'end': H(18, 0), 'location': 'Dining & Lounge',
      'text': '順調ですよ。最近はリン師匠のお淑やかさを否定する表現をフランス語でも覚えています。英語だけではもったいないですからね。',
      'note': '【Banter】フランス語検定と英単語検定', 'voice': 'S_1745_u437', 'voiceSource': 'rerecord_banter'},
+    # 【Talk400】2026-12-30：Sy・A・Y の新しい会話（後半 15 分）。備考の「昼食・夕食」は料理の表示に使う（前半の会話と同じ料理を続ける）
+    {'row': 438, 'id': 'tiger', 'start': H(13, 45), 'end': H(14, 0), 'location': 'Dining & Lounge',
+     'text': 'ハワイでアサイーボウルを食べると、自分でも作ってみたくなるんですよね。今度リンさんにも特製のアサイーボウルを作ってあげましょう。何色の煙にしようかな。',
+     'note': '【Talk400】昼食・ハワイのアサイーボウル', 'voice': 'Sy_1345_u438', 'voiceSource': 'rerecord_talk400'},
+    {'row': 439, 'id': 'dog', 'start': H(19, 15), 'end': H(19, 30), 'location': 'Dining & Lounge',
+     'text': 'Aさん、今度ドーミーインに泊まるとき、私も連れていってください。湯上がりに筆を持つのも風情がありそうです。',
+     'note': '【Talk400】夕食・ドーミーインと書道', 'voice': 'Y_1915_u439', 'voiceSource': 'rerecord_talk400'},
+    {'row': 440, 'id': 'cat', 'start': H(19, 15), 'end': H(19, 30), 'location': 'Dining & Lounge',
+     'text': 'いいわよ。でも夜鳴きそばの提供時間になったら、書道は中断してもらうわね。',
+     'note': '【Talk400】夕食・ドーミーインと書道', 'voice': 'A_1915_u440', 'voiceSource': 'rerecord_talk400'},
+    {'row': 441, 'id': 'dog', 'start': H(19, 45), 'end': H(20, 0), 'location': 'Dining & Lounge',
+     'text': 'Syさん、リン師匠にお出しする料理のお品書きを毛筆で書きましょうか？ 立派なお品書きがあれば、高級料亭みたいになりますよ。',
+     'note': '【Talk400】夕食・毛筆のお品書き', 'voice': 'Y_1945_u441', 'voiceSource': 'rerecord_talk400'},
+    {'row': 442, 'id': 'tiger', 'start': H(19, 45), 'end': H(20, 0), 'location': 'Dining & Lounge',
+     'text': 'いいですね。料理の名前だけ書いてください。煙の色と原材料は、リンさんのお楽しみということで。',
+     'note': '【Talk400】片付け・毛筆のお品書き', 'voice': 'Sy_1945_u442', 'voiceSource': 'rerecord_talk400'},
+    {'row': 443, 'id': 'cat', 'start': H(21, 15), 'end': H(21, 30), 'location': 'View Room',
+     'text': 'Syさん、ハワイに行くときは何の機材に乗るかも確認しているの？ 私は787だと、それだけで旅行が楽しみになるわ。',
+     'note': '【Talk400】ハワイ行きの機材', 'voice': 'A_2115_u443', 'voiceSource': 'rerecord_talk400'},
+    {'row': 444, 'id': 'tiger', 'start': H(21, 15), 'end': H(21, 30), 'location': 'View Room',
+     'text': '僕は機材より機内食のメニューを確認しちゃいますね。ハワイに着いてから何を食べるかも、出発前から考えていますよ。',
+     'note': '【Talk400】機内食', 'voice': 'Sy_2115_u444', 'voiceSource': 'rerecord_talk400'},
 ]
 
 # セリフの無い休憩（自分の部屋・sleeping）。運動を 14:00 へ移して空いた M 15:30–16:00

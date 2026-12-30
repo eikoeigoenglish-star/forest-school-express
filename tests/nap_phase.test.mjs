@@ -49,9 +49,9 @@ test('新しい 4 本：会話 ID・音声の中身。既存の 12 本は会話 
     assert.equal(createHash('sha256').update(read(`audio/voice/${f}.mp3`)).digest('hex'), manifest[voice].sha256);
   }
   const old = JSON.parse(revertNap(read('data/dialogue/dialogue_registry.json').toString('utf8'))).dialogues;
-  assert.equal(old.length + 4 + 16, reg.all.length); // 【Banter】+ 掛け合い 16 件（旧：+ 16 なし）
+  assert.equal(old.length + 4 + 16 + 7, reg.all.length); // 【Talk400】+ 7 件（旧：+ 7 なし） // 【Banter】+ 掛け合い 16 件（旧：+ 16 なし）
   for (const d of old) assert.deepEqual([reg.byId.get(d.id).text, reg.byId.get(d.id).voiceId, reg.byId.get(d.id).status], [d.text, d.voiceId, d.status], d.id);
-  assert.equal(reg.active.length, 393); // 【Banter】+ 掛け合い 16 件（旧：377）
+  assert.equal(reg.active.length, 400); // 【Talk400】+ Sy・A・Y の 7 件（旧：393） // 【Banter】+ 掛け合い 16 件（旧：377）
 });
 
 test('ほかの住人・13:30–15:00 以外の時間割は変わらない', () => {

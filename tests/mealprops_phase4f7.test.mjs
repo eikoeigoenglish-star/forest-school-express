@@ -19,7 +19,7 @@ import { resolveResidentModes } from '../js/calendarmode.js';
 import { setJourneyResidentMode, getJourneyResidentMode, getJourneyAllResidentStates } from '../js/journeyresidents.js';
 import { getAllResidentStates, getResidentState, RESIDENT_IDS, VEHICLE_TYPES } from '../js/residentschedule.js';
 import { RESIDENT_SCHEDULES } from '../js/interior/data/residentschedule.js';
-import { LOCATION_ZONES, RESIDENT_PLACEMENTS } from '../js/interior/residentplacement.js';
+import { LOCATION_ZONES, RESIDENT_PLACEMENTS, facingPlacement } from '../js/interior/residentplacement.js';
 import { JourneyResidentPlacer } from '../js/interior/journeyinterior.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -163,13 +163,13 @@ test('固定 meal slot：食事中の住人は全 1440 分で必ず slot があ�
     let shown = 0;
     for (let m = 0; m < 1440; m++) {
       const states = getAllResidentStates(m, v);
-      const { meals, missingSlot } = assignMeals(v, states);
+      const { meals, missingSlot } = assignMeals(v, states, 'schedule', m); // 【Talk400】いまの分を渡す（旧：assignMeals(v, states)）
       assert.deepEqual(missingSlot, [], `${v} ${m}`);
       const diners = states.filter((s) => resolveMealType(s)).length;
       assert.equal(meals.size, diners, `${v} ${m}：slot の取り合い`);
       for (const x of meals.values()) {
         const s = states.find((q) => q.residentId === x.residentId);
-        const p = RESIDENT_PLACEMENTS[v][s.location][x.residentId];
+        const p = facingPlacement(v, x.residentId, s.location, s, m) ?? RESIDENT_PLACEMENTS[v][s.location][x.residentId]; // 【Talk400】19:15・19:45 は Y の向かいの席（旧：?? の右だけ）
         assert.equal(x.slot.slot, p.slot, '住人の座る placement slot と同じ名前');
         assert.ok(Math.hypot(x.slot.x - p.x, x.slot.z - p.z) < 1.4, `${v} ${x.residentId}：料理は住人の前（1.4 m 以内：アームチェアからコーヒーテーブルまで）`);
       }

@@ -241,7 +241,8 @@
   },
   "199": {
    "text": "Hさんに愛情料理を食らった後かな。",
-   "voice": "Y_1900_u199"
+   "voice": "Y_1900_u199",
+   "end": 1155
   },
   "210": {
    "text": "おやすみなさい。明日も楽しい一日になりますように。",
@@ -385,6 +386,24 @@
   },
   "114": {
    "end": 1065
+  },
+  "314": {
+   "end": 825
+  },
+  "243": {
+   "end": 1155
+  },
+  "200": {
+   "end": 1185
+  },
+  "328": {
+   "end": 1185
+  },
+  "247": {
+   "end": 1275
+  },
+  "331": {
+   "end": 1275
   }
  },
  "remove": {
@@ -794,6 +813,83 @@
    "note": "【Banter】フランス語検定と英単語検定",
    "voice": "S_1745_u437",
    "voiceSource": "rerecord_banter"
+  },
+  {
+   "row": 438,
+   "id": "tiger",
+   "start": 825,
+   "end": 840,
+   "location": "Dining & Lounge",
+   "text": "ハワイでアサイーボウルを食べると、自分でも作ってみたくなるんですよね。今度リンさんにも特製のアサイーボウルを作ってあげましょう。何色の煙にしようかな。",
+   "note": "【Talk400】昼食・ハワイのアサイーボウル",
+   "voice": "Sy_1345_u438",
+   "voiceSource": "rerecord_talk400"
+  },
+  {
+   "row": 439,
+   "id": "dog",
+   "start": 1155,
+   "end": 1170,
+   "location": "Dining & Lounge",
+   "text": "Aさん、今度ドーミーインに泊まるとき、私も連れていってください。湯上がりに筆を持つのも風情がありそうです。",
+   "note": "【Talk400】夕食・ドーミーインと書道",
+   "voice": "Y_1915_u439",
+   "voiceSource": "rerecord_talk400"
+  },
+  {
+   "row": 440,
+   "id": "cat",
+   "start": 1155,
+   "end": 1170,
+   "location": "Dining & Lounge",
+   "text": "いいわよ。でも夜鳴きそばの提供時間になったら、書道は中断してもらうわね。",
+   "note": "【Talk400】夕食・ドーミーインと書道",
+   "voice": "A_1915_u440",
+   "voiceSource": "rerecord_talk400"
+  },
+  {
+   "row": 441,
+   "id": "dog",
+   "start": 1185,
+   "end": 1200,
+   "location": "Dining & Lounge",
+   "text": "Syさん、リン師匠にお出しする料理のお品書きを毛筆で書きましょうか？ 立派なお品書きがあれば、高級料亭みたいになりますよ。",
+   "note": "【Talk400】夕食・毛筆のお品書き",
+   "voice": "Y_1945_u441",
+   "voiceSource": "rerecord_talk400"
+  },
+  {
+   "row": 442,
+   "id": "tiger",
+   "start": 1185,
+   "end": 1200,
+   "location": "Dining & Lounge",
+   "text": "いいですね。料理の名前だけ書いてください。煙の色と原材料は、リンさんのお楽しみということで。",
+   "note": "【Talk400】片付け・毛筆のお品書き",
+   "voice": "Sy_1945_u442",
+   "voiceSource": "rerecord_talk400"
+  },
+  {
+   "row": 443,
+   "id": "cat",
+   "start": 1275,
+   "end": 1290,
+   "location": "View Room",
+   "text": "Syさん、ハワイに行くときは何の機材に乗るかも確認しているの？ 私は787だと、それだけで旅行が楽しみになるわ。",
+   "note": "【Talk400】ハワイ行きの機材",
+   "voice": "A_2115_u443",
+   "voiceSource": "rerecord_talk400"
+  },
+  {
+   "row": 444,
+   "id": "tiger",
+   "start": 1275,
+   "end": 1290,
+   "location": "View Room",
+   "text": "僕は機材より機内食のメニューを確認しちゃいますね。ハワイに着いてから何を食べるかも、出発前から考えていますよ。",
+   "note": "【Talk400】機内食",
+   "voice": "Sy_2115_u444",
+   "voiceSource": "rerecord_talk400"
   }
  ],
  "rest": [

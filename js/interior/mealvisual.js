@@ -470,7 +470,7 @@ export class MealPropLayer {
     this.syncs++;
     const mode = getJourneyResidentMode(this.vehicle);
     const states = Object.values(this.I.characters ?? {}).filter((c) => !c.unplaced && c.schedule).map((c) => c.schedule);
-    const { meals, missingSlot } = assignMeals(this.vehicle, states, mode);
+    const { meals, missingSlot } = assignMeals(this.vehicle, states, mode, this.I.placer?.minute ?? null); // 【Talk400】席と同じ「分」
     this.missingSlot = missingSlot;
     for (const [key, s] of this.slots) {
       const m = meals.get(key);

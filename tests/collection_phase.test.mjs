@@ -65,9 +65,9 @@ test('共通化：9 人 × 1440 分の全件検査で、列車と船の取得で
   assert.deepEqual([...t.ids].sort(), [...s.ids].sort());
   assert.deepEqual([...t.ids].sort(), REG.active.map((d) => d.id).sort());
   // 【UATFix4】A の起床 06:15：A の旧 05:00 / 05:30 の会話（fse.a.002・fse.a.003）は 06:15–06:30・08:15–08:30 へ移した → 365 件のまま
-  assert.equal(REG.active.length, 393); // 【Banter】+ 掛け合い 16 件（旧：377） // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
+  assert.equal(REG.active.length, 400); // 【Talk400】+ Sy・A・Y の 7 件（旧：393） // 【Banter】+ 掛け合い 16 件（旧：377） // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   const per = Object.fromEntries(RESIDENT_IDS.map((c) => [c, REG.active.filter((d) => d.character === c).length]));
-  assert.deepEqual(per, { rin: 45, monkey: 45, squirrel: 44, duck: 44, dog: 42, cat: 41, pony: 48, tiger: 40, rabbit: 44 }); // 【Banter】C + 1・S + 1・H + 3・Y + 1・A + 1・D + 5・M + 4（旧：44・43・41・41・40・43・40） // 【Nap】C・S・H・D + 1（旧：monkey 43・squirrel 42・duck 40・pony 42） // 【AromaNight】M + 1（旧：39） // 【PonyWalk】D + 2（旧：pony 40） // 【Scouter】リンさん +1・C +2・S +2（旧：rin 44・monkey 41・squirrel 40）
+  assert.deepEqual(per, { rin: 45, monkey: 45, squirrel: 44, duck: 44, dog: 44, cat: 43, pony: 48, tiger: 43, rabbit: 44 }); // 【Talk400】Y + 2・A + 2・Sy + 3（旧：42・41・40） // 【Banter】C + 1・S + 1・H + 3・Y + 1・A + 1・D + 5・M + 4（旧：44・43・41・41・40・43・40） // 【Nap】C・S・H・D + 1（旧：monkey 43・squirrel 42・duck 40・pony 42） // 【AromaNight】M + 1（旧：39） // 【PonyWalk】D + 2（旧：pony 40） // 【Scouter】リンさん +1・C +2・S +2（旧：rin 44・monkey 41・squirrel 40）
   // 同じ会話は列車・船で同じ時間帯・同じ音声
   for (const d of REG.active) {
     const tr = d.usages.filter((u) => u.vehicle === 'train');
@@ -187,7 +187,7 @@ test('会話 ID 台帳：ID は一意・形式 fse.<キャラ>.<3桁>・調査�
 test('取得：初期 0 件・通常会話を開くと取得済み・何回聞いても 1 件・列車で聞いた会話は船でも取得済み（同じ ID）', () => {
   const store = new CollectionStore({ storage: new MemStorage() });
   const C = new DialogueCollection({ registry: REG, store, now: () => new Date('2027-01-05T03:00:00Z') });
-  assert.deepEqual([C.summary().got, C.summary().total, C.summary().rate], [0, 393, 0]); // 【Banter】+ 掛け合い 16 件（旧：377） // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
+  assert.deepEqual([C.summary().got, C.summary().total, C.summary().rate], [0, 400, 0]); // 【Talk400】+ 7 件（旧：393） // 【Banter】+ 掛け合い 16 件（旧：377） // 【Nap】+ 昼寝の前の 4 件（C・S・H・D）（旧：373） // 【Scouter】+ 09:15 の C・S、09:45 のリンさん・C・S の 5 件（旧：368） // 【AromaNight】+ M 16:00 の新しい会話 1 件（旧：367） // 【PonyWalk】+ D の散歩の新しいセリフ 2 件（旧：365）
   const s = getResidentState('rin', 615, 'train');
   const r1 = C.recordState(s, 'train');
   assert.ok(r1.isNew);
