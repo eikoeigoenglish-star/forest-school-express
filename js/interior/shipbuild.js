@@ -938,7 +938,9 @@ export function buildShipLounge(b) {
   roundTable(b, 11.95, 6.35, 0.36, 0.46, 'sl:coffee');
   b.add('ceramicWhite', cylinder(0.04, 0.03, 0.07, 12), trs(11.85, 0.495, 6.3));
   b.add('ceramicWhite', cylinder(0.08, 0.06, 0.012, 16), trs(11.85, 0.466, 6.3));
+  b.section('lounge-books'); // 【Lunch】コーヒーテーブルの本は別の Group（昼食イベントの間だけ隣のカウンターへ。ship.js・lunchdishes.js）
   books(b, R, 12.05, [0.46], 6.25, 6.45, 'z', 0.15);
+  b.section('lounge');
   // ---- サービスカウンター（前の壁の左舷側） ----
   {
     const cx0 = x0;

@@ -18,6 +18,8 @@ export const PROP_MODELS = Object.freeze({
   banana: 'media/models/props/banana.glb', // CC0-1.0・grab3d.com（Cozy Home Kit）
   acorn: 'media/models/props/acorn.glb', // CC0-1.0・grab3d.com（Cozy Nature Kit）。実 4 個と殻斗 1 個のセット
   carrot: 'media/models/props/carrot.glb', // CC0-1.0・grab3d.com（Cozy Fruit & Vegetables Kit）
+  friedScorpion: 'media/models/props/fried_scorpion.glb', // 【Lunch】受領の GLB から tools/build_lunch_props.mjs で軽くした配信用（出典・ライセンスは素材対応一覧）
+  friedTarantula: 'media/models/props/fried_tarantula.glb', // 【Lunch】同上
   saunaHat: 'media/models/props/sauna_hat.glb', // 受領名 B489_01_sauna_hat.glb（GLB に出典・ライセンスの記載なし）
 });
 

@@ -215,6 +215,11 @@ for _rows, _end in (
     for _row in _rows:
         MODIFY[_row] = {**MODIFY.get(_row, {}), 'end': _end}
 
+# 【Lunch】2026-12-30：12:00–13:00 の昼食イベント「世界の食文化体験」（新しい会話 6 本。通常会話 406 件）。既存の 30 分の会話 6 本を前半 15 分に短縮（後半は ADD 445〜450）
+for _rows, _end in (((18, 61, 103), H(12, 15)), ((19, 62, 104), H(12, 45))):
+    for _row in _rows:
+        MODIFY[_row] = {**MODIFY.get(_row, {}), 'end': _end}
+
 # 【Talk400】2026-12-30：Sy・A・Y の新しい会話 7 本（通常会話 400 件）。既存の 30 分の会話 7 本を前半 15 分に短縮（後半は ADD 438〜444）
 for _rows, _end in (((314,), H(13, 45)), ((199, 243), H(19, 15)), ((200, 328), H(19, 45)), ((247, 331), H(21, 15))):
     for _row in _rows:
@@ -360,6 +365,25 @@ ADD = [
     {'row': 444, 'id': 'tiger', 'start': H(21, 15), 'end': H(21, 30), 'location': 'View Room',
      'text': '僕は機材より機内食のメニューを確認しちゃいますね。ハワイに着いてから何を食べるかも、出発前から考えていますよ。',
      'note': '【Talk400】機内食', 'voice': 'Sy_2115_u444', 'voiceSource': 'rerecord_talk400'},
+    # 【Lunch】2026-12-30：昼食イベントの新しい会話（後半 15 分）。備考は料理の表示に使う（リンさんの赤い煙の料理・C と S の昼食を続ける）
+    {'row': 445, 'id': 'rin', 'start': H(12, 15), 'end': H(12, 30), 'location': 'Dining & Lounge',
+     'text': 'ちょっと！ これ、サソリじゃないですか！ どこから調達したんですか！？',
+     'note': '【Lunch】赤い煙が出る怪しい料理とサソリの串揚げをすすめられながら昼食', 'voice': 'Rin_1215_u445', 'voiceSource': 'rerecord_lunch'},
+    {'row': 446, 'id': 'monkey', 'start': H(12, 15), 'end': H(12, 30), 'location': 'Dining & Lounge',
+     'text': '⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生！サソリの串揚げだよ。中国の食材屋さんから取り寄せたんだよ！ 先生のために5匹も用意したよ！',
+     'note': '【Lunch】リンさんにサソリの串揚げをすすめながら昼食', 'voice': 'C_1215_u446', 'voiceSource': 'rerecord_lunch'},
+    {'row': 447, 'id': 'squirrel', 'start': H(12, 15), 'end': H(12, 30), 'location': 'Dining & Lounge',
+     'text': 'リン師匠、中国ではサソリは生薬としても使われているそうですよ。今日は中国の食文化についてもお勉強しましょう。',
+     'note': '【Lunch】リンさんにサソリの串揚げをすすめながら昼食', 'voice': 'S_1215_u447', 'voiceSource': 'rerecord_lunch'},
+    {'row': 448, 'id': 'rin', 'start': H(12, 45), 'end': H(13, 0), 'location': 'Dining & Lounge',
+     'text': '今度はタランチュラですか！？ いったいどこの国から取り寄せているんですか！',
+     'note': '【Lunch】赤い煙が出る怪しい料理とタランチュラの唐揚げをすすめられながら昼食', 'voice': 'Rin_1245_u448', 'voiceSource': 'rerecord_lunch'},
+    {'row': 449, 'id': 'monkey', 'start': H(12, 45), 'end': H(13, 0), 'location': 'Dining & Lounge',
+     'text': '⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生！カンボジア産のタランチュラの唐揚げだよ！先生は旅行好きだから、世界のお料理を楽しんでほしいんだ！',
+     'note': '【Lunch】リンさんにタランチュラの唐揚げをすすめながら昼食', 'voice': 'C_1245_u449', 'voiceSource': 'rerecord_lunch'},
+    {'row': 450, 'id': 'squirrel', 'start': H(12, 45), 'end': H(13, 0), 'location': 'Dining & Lounge',
+     'text': 'リン師匠、カンボジアのスクンという町で有名なタランチュラの唐揚げです。感謝して召し上がってくださいね。',
+     'note': '【Lunch】リンさんにタランチュラの唐揚げをすすめながら昼食', 'voice': 'S_1245_u450', 'voiceSource': 'rerecord_lunch'},
 ]
 
 # セリフの無い休憩（自分の部屋・sleeping）。運動を 14:00 へ移して空いた M 15:30–16:00

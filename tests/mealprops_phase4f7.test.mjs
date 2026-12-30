@@ -89,7 +89,7 @@ test('セリフとの整合：赤い煙の料理はリンさん・C・S が赤�
         if (type === 'mystery_red') {
           assert.equal(id, 'rin');
           // 【FullVoiceV5】12:00–12:30 は赤い煙のセリフ、12:30–13:00 は「何であの子たちは私に妙なものを…」（同じ料理の続き）
-          assert.match(d, /赤い煙|妙なものを食べさせ/);
+          assert.match(d, /赤い煙|妙なものを食べさせ|サソリ|タランチュラ/); // 【Lunch】12:15・12:45 の新しいセリフ（赤い煙の料理も出たまま）（旧：/赤い煙|妙なものを食べさせ/）
           for (const x of ['monkey', 'squirrel']) {
             if (/赤い煙/.test(d)) assert.match(by[x].dialogue, /赤い煙/, `${v} ${m} ${x}`);
             assert.equal(by[x].location, 'Dining & Lounge');

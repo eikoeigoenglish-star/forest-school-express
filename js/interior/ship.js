@@ -58,6 +58,9 @@ export class ShipInterior extends TrainInterior {
     this.aftDeck = buildAftDeck(b);
     this.scene.add(b.build('ship'));
     this.sections = b.sections;
+    this.tableBooks = this.sections['lounge-books']; // 【Lunch】区画は lounge のまま（culling は従来どおり）
+    delete this.sections['lounge-books'];
+    this.sections.lounge.add(this.tableBooks);
     this.colliders.push(...b.colliders);
     // 札（プレート）は区画の Group にぶら下げる（区画と一緒に出し入れ）
     const plates = [...this.cabins.flatMap((c) => c.plates), ...this.corr.plates, ...this.loungeS.plates, ...this.aftDeck.plates];

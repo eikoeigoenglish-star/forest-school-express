@@ -18,6 +18,7 @@ import { MEAL_TYPES, MEAL_SMOKE, listMealSlots, assignMeals } from '../mealprops
 import { getJourneyResidentMode, journeyResidentModeVersion } from '../journeyresidents.js';
 import { LOCATION_ZONES } from './residentplacement.js';
 import { BANANA_BUNCH } from './personalitems.js'; // 【GLBProps】私物と同じバナナ 3 本の房
+import { LunchDishLayer } from './lunchdishes.js'; // 【Lunch】12:15 のサソリの串揚げ・12:45 のタランチュラの唐揚げ
 
 /**
  * 煙の見た目（【Phase 4F-7.1】Smoke Polish：遠くからでも分かる太い「もくもくした煙柱」）
@@ -203,6 +204,8 @@ export function buildPartsGeometry(THREE, parts, name) {
       g = new THREE.TorusGeometry(a[0], a[1], 6, 12, a[2]); // バナナ：弧（XY 面）→ 寝かせる
       g.rotateX(-Math.PI / 2);
     }
+    else if (kind === 'rod') g = new THREE.CylinderGeometry(a[0], a[0], a[1], a[2]).rotateZ(-Math.PI / 2); // 【Lunch】X 方向の棒（串）
+    else if (kind === 'tip') g = new THREE.CylinderGeometry(0.0004, a[0], a[1], a[2]).rotateZ(-Math.PI / 2); // 【Lunch】串の先
     e.set(0, yaw, 0);
     m.compose(new THREE.Vector3(...p), q.setFromEuler(e), new THREE.Vector3(...s));
     const ng = (g.index ? g.toNonIndexed() : g).applyMatrix4(m);
@@ -446,6 +449,7 @@ export class MealPropLayer {
     this.slots = new Map();
     this._key = null;
     this.syncs = 0;
+    this.lunch = new LunchDishLayer(interior, { THREE, material }); // 【Lunch】
     for (const def of listMealSlots(this.vehicle)) {
       const zone = LOCATION_ZONES[this.vehicle][def.location];
       const parent = interior.sections?.[zone] ?? interior.scene;
@@ -472,6 +476,7 @@ export class MealPropLayer {
     const states = Object.values(this.I.characters ?? {}).filter((c) => !c.unplaced && c.schedule).map((c) => c.schedule);
     const { meals, missingSlot } = assignMeals(this.vehicle, states, mode, this.I.placer?.minute ?? null); // 【Talk400】席と同じ「分」
     this.missingSlot = missingSlot;
+    this.lunch.sync(states, mode, this.I.placer?.minute ?? null); // 【Lunch】
     for (const [key, s] of this.slots) {
       const m = meals.get(key);
       this._apply(s, m?.type ?? null, m?.residentId ?? null);
@@ -560,6 +565,7 @@ export class MealPropLayer {
   }
 
   dispose() {
+    this.lunch.dispose(); // 【Lunch】
     for (const s of this.slots.values()) {
       for (const p of Object.values(s.smoke)) p.dispose();
       s.group.parent?.remove(s.group);

@@ -1,5 +1,6 @@
 // 【Phase 4F-4】京都 5 河川（鴨川・桂川・宇治川・木津川・大堰川）の regression（node --test tests/kyoto_rivers_phase4f4.test.mjs）
 //   data/water.json の河川データ・1km 地形チャンク・production code（JS / CSS / HTML）の範囲を検査する。three.js は使わない。
+import { LUNCH_NEW_FILES } from './fixtures/lunch/revert.mjs'; // 【Lunch】
 import { OSOJI_NEW_FILES } from './fixtures/osoji/revert.mjs'; // 【Osoji】
 import { SLEEPPOSE_NEW_FILES } from './fixtures/sleeppose/revert.mjs'; // 【SleepPose】
 import { SCOUTER_NEW_FILES } from './fixtures/scouter/revert.mjs'; // 【Scouter】
@@ -207,7 +208,7 @@ test('production code（JS / CSS / HTML）は Phase 4F-3.1 と同一：Journey S
   // 【Phase C】季節テーマで変える scheduledebug.js（debug 枠の 1 行）と新規の seasonaltheme.js・interior/seasonaldecor.js も除く。残りの 68 ファイルは Phase B と同一
   // 【Phase B】新規の interior/seasonalslots.js（季節装飾スロットの定義）も除く。Phase B で変える lounge.js・train.js・main.js は除外済みなので、残りの 69 ファイルは Phase A と同一（md5 も同じ）
   // 【Snapshot Mode】新規の js/snapshotframing.js を除き、css/style.css・index.html は Snapshot の行を戻してから（戻すと Phase D と同一。68 ファイル・md5 は同じ値のまま）
-  const files = walk('js').filter((f) => f.endsWith('.js') && !EXCLUDE.includes(f) && !SNAPSHOT_NEW_FILES.includes(f) && !VOICE_NEW_FILES.includes(f) && !UX_NEW_FILES.includes(f) && !AROMA_NEW_FILES.includes(f) /* 【AromaNight】 */ && !OSOJI_NEW_FILES.includes(f) && !SCOUTER_NEW_FILES.includes(f) && !SLEEPPOSE_NEW_FILES.includes(f) /* 【SleepPose】新規 4 ファイル（旧：この条件なし） */ /* 【Scouter】新規 scouter.js（旧：この条件なし） */ /* 【Osoji】（旧：この条件なし） */).sort().concat(['css/style.css', 'index.html']);
+  const files = walk('js').filter((f) => f.endsWith('.js') && !EXCLUDE.includes(f) && !SNAPSHOT_NEW_FILES.includes(f) && !VOICE_NEW_FILES.includes(f) && !UX_NEW_FILES.includes(f) && !AROMA_NEW_FILES.includes(f) /* 【AromaNight】 */ && !OSOJI_NEW_FILES.includes(f) && !LUNCH_NEW_FILES.includes(f) /* 【Lunch】新規（旧：この条件なし） */ && !SCOUTER_NEW_FILES.includes(f) && !SLEEPPOSE_NEW_FILES.includes(f) /* 【SleepPose】新規 4 ファイル（旧：この条件なし） */ /* 【Scouter】新規 scouter.js（旧：この条件なし） */ /* 【Osoji】（旧：この条件なし） */).sort().concat(['css/style.css', 'index.html']);
   assert.equal(files.length, 68);
   const h = createHash('md5');
   for (const f of files) { h.update(f); h.update(revertSnapshot(revertVoice(revertUX(readFileSync(root + f, 'utf8'))))); } // 【Voice】新規の js/audio/* を除き、index.html はフルボイスの行を戻してから（68 ファイル・md5 は同じ値のまま）

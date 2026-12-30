@@ -148,7 +148,8 @@
   },
   "19": {
    "text": "何でこの子たちは私に妙なものを食べさせようとするのかしら。。。",
-   "voice": "Rin_1230_u019"
+   "voice": "Rin_1230_u019",
+   "end": 765
   },
   "20": {
    "end": 795,
@@ -206,7 +207,8 @@
   },
   "104": {
    "text": "お残しはダメでちゅよ〜",
-   "voice": "S_1230_u104"
+   "voice": "S_1230_u104",
+   "end": 765
   },
   "108": {
    "text": "リン師匠の🥹✨付きのポスト、初めて見た方はお淑やかな人だと思うかもしれませんね。でも中身は⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️なんです。",
@@ -386,6 +388,18 @@
   },
   "114": {
    "end": 1065
+  },
+  "18": {
+   "end": 735
+  },
+  "61": {
+   "end": 735
+  },
+  "103": {
+   "end": 735
+  },
+  "62": {
+   "end": 765
   },
   "314": {
    "end": 825
@@ -890,6 +904,72 @@
    "note": "【Talk400】機内食",
    "voice": "Sy_2115_u444",
    "voiceSource": "rerecord_talk400"
+  },
+  {
+   "row": 445,
+   "id": "rin",
+   "start": 735,
+   "end": 750,
+   "location": "Dining & Lounge",
+   "text": "ちょっと！ これ、サソリじゃないですか！ どこから調達したんですか！？",
+   "note": "【Lunch】赤い煙が出る怪しい料理とサソリの串揚げをすすめられながら昼食",
+   "voice": "Rin_1215_u445",
+   "voiceSource": "rerecord_lunch"
+  },
+  {
+   "row": 446,
+   "id": "monkey",
+   "start": 735,
+   "end": 750,
+   "location": "Dining & Lounge",
+   "text": "⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生！サソリの串揚げだよ。中国の食材屋さんから取り寄せたんだよ！ 先生のために5匹も用意したよ！",
+   "note": "【Lunch】リンさんにサソリの串揚げをすすめながら昼食",
+   "voice": "C_1215_u446",
+   "voiceSource": "rerecord_lunch"
+  },
+  {
+   "row": 447,
+   "id": "squirrel",
+   "start": 735,
+   "end": 750,
+   "location": "Dining & Lounge",
+   "text": "リン師匠、中国ではサソリは生薬としても使われているそうですよ。今日は中国の食文化についてもお勉強しましょう。",
+   "note": "【Lunch】リンさんにサソリの串揚げをすすめながら昼食",
+   "voice": "S_1215_u447",
+   "voiceSource": "rerecord_lunch"
+  },
+  {
+   "row": 448,
+   "id": "rin",
+   "start": 765,
+   "end": 780,
+   "location": "Dining & Lounge",
+   "text": "今度はタランチュラですか！？ いったいどこの国から取り寄せているんですか！",
+   "note": "【Lunch】赤い煙が出る怪しい料理とタランチュラの唐揚げをすすめられながら昼食",
+   "voice": "Rin_1245_u448",
+   "voiceSource": "rerecord_lunch"
+  },
+  {
+   "row": 449,
+   "id": "monkey",
+   "start": 765,
+   "end": 780,
+   "location": "Dining & Lounge",
+   "text": "⭐️ᗪᗝᕼᗴᑎ丅ᗩI⭐️先生！カンボジア産のタランチュラの唐揚げだよ！先生は旅行好きだから、世界のお料理を楽しんでほしいんだ！",
+   "note": "【Lunch】リンさんにタランチュラの唐揚げをすすめながら昼食",
+   "voice": "C_1245_u449",
+   "voiceSource": "rerecord_lunch"
+  },
+  {
+   "row": 450,
+   "id": "squirrel",
+   "start": 765,
+   "end": 780,
+   "location": "Dining & Lounge",
+   "text": "リン師匠、カンボジアのスクンという町で有名なタランチュラの唐揚げです。感謝して召し上がってくださいね。",
+   "note": "【Lunch】リンさんにタランチュラの唐揚げをすすめながら昼食",
+   "voice": "S_1245_u450",
+   "voiceSource": "rerecord_lunch"
   }
  ],
  "rest": [

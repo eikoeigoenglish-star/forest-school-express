@@ -213,3 +213,29 @@ export function assignMeals(vehicle, states, mode = 'schedule', minute = null) {
   }
   return { meals, missingSlot };
 }
+
+/* ---------------------------------------------------------------------- */
+/* 【Lunch】昼食イベント「世界の食文化体験」（2026-12-30）                     */
+/* ---------------------------------------------------------------------- */
+/**
+ * 12:00–13:00 のリンさん・C・S の昼食に、時刻で追加される料理。一度出たら 13:00 まで減らない（数も変わらない）。
+ *   12:15– サソリの串揚げ（1 串に 5 匹）／12:45– タランチュラの唐揚げ（1 皿に 3 匹）。赤い煙の料理（mystery_red）は 12:00–13:00 のまま
+ *   出すかどうかは「いまの分」だけで決める（直接入室・時刻設定・再読み込みでも同じ構成）。煙は付けない
+ *   位置は、いまある皿・ランタン・花瓶・カップと重ならない卓上の点（y = 天板。yaw = 0 で串が X 方向）
+ */
+export const LUNCH_EVENT = Object.freeze({ from: 720, to: 780, location: 'Dining & Lounge', resident: 'rin' });
+export const LUNCH_DISHES = Object.freeze([
+  Object.freeze({ type: 'fried_scorpions', from: 735, at: Object.freeze({ train: S(20.3 + LOUNGE_BAY - 0.253, 0.6, 2.15, Math.PI / 2), ship: S(12.115, 0.46, 6.35, 0) }) }),
+  Object.freeze({ type: 'fried_tarantulas', from: 765, at: Object.freeze({ train: S(20.3 + LOUNGE_BAY + 0.185, 0.6, 2.258, 0), ship: S(11.8, 0.46, 6.52, 0) }) }),
+]);
+
+/** いま出す追加の料理の type（リンさんが昼食イベントの席にいるときだけ。年末の限定イベント・元日・無人は出さない） */
+export function lunchDishes(states, mode = 'schedule', minute = null) {
+  const s = (states ?? []).find((x) => x.residentId === LUNCH_EVENT.resident);
+  if (!s || mode !== 'schedule' || s.calendarOverride || s.sleeping || s.location !== LUNCH_EVENT.location) return [];
+  const m = minute ?? s.startMinutes;
+  return LUNCH_DISHES.filter((d) => m >= d.from && m < LUNCH_EVENT.to).map((d) => d.type);
+}
+
+/** 昼食イベントの時間（12:00–13:00）か：料理の GLB の先読みに使う */
+export const inLunchEvent = (minute) => minute >= LUNCH_EVENT.from && minute < LUNCH_EVENT.to;
