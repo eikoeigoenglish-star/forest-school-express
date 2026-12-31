@@ -218,7 +218,7 @@
 229,A_1230_r229,integrated,voice/v5/A/A_1230_r229.mp3,
 230,06_cat_normal_04,existing,voice/06_cat_normal_04.mp3,1.0
 231,A_1330_r231,integrated,voice/v5/A/A_1330_r231.mp3,
-232,A_1400_r232,integrated,voice/v5/A/A_1400_r232.mp3,
+232,A_1400_u232,rerecord_swap4,voice/A/A_1400_u232.mp3,
 233,A_1430_r233,integrated,voice/v5/A/A_1430_r233.mp3,
 234,A_1500_r234,manual,voice/v5/A/A_1500_r234.mp3,
 235,A_1515_r235,manual,voice/v5/A/A_1515_r235.mp3,
@@ -227,8 +227,8 @@
 238,A_1630_r238,integrated,voice/v5/A/A_1630_r238.mp3,
 239,06_cat_normal_05,existing,voice/06_cat_normal_05.mp3,1.0
 240,A_1730_r240,integrated,voice/v5/A/A_1730_r240.mp3,
-241,06_cat_normal_06,existing,voice/06_cat_normal_06.mp3,1.0
-242,A_1830_r242,integrated,voice/v5/A/A_1830_r242.mp3,
+241,A_1800_u241,rerecord_swap4,voice/A/A_1800_u241.mp3,
+242,A_1830_u242,rerecord_swap4,voice/A/A_1830_u242.mp3,
 243,06_cat_normal_07,existing,voice/06_cat_normal_07.mp3,1.0
 244,A_1930_r244,integrated,voice/v5/A/A_1930_r244.mp3,
 245,06_cat_normal_08,existing,voice/06_cat_normal_08.mp3,1.0
@@ -383,7 +383,7 @@
 162,H_2030_u162,rerecord_uat,voice/v5/H/H_2030_u162.mp3,
 184,Y_1200_u184,rerecord_uat,voice/v5/Y/Y_1200_u184.mp3,
 186,Y_1300_u186,rerecord_uat,voice/v5/Y/Y_1300_u186.mp3,
-199,Y_1900_u199,rerecord_uat,voice/v5/Y/Y_1900_u199.mp3,
+199,Y_1900_u451,rerecord_swap4,voice/Y/Y_1900_u451.mp3,
 210,Y_2345_u210,rerecord_uat,voice/v5/Y/Y_2345_u210.mp3,
 249,A_2200_u249,rerecord_uat,voice/v5/A/A_2200_u249.mp3,
 321,Sy_1630_u321,rerecord_uat,voice/v5/Sy/Sy_1630_u321.mp3,

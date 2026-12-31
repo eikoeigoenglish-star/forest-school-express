@@ -1,4 +1,5 @@
 // 【Nap】2026-12-30：13:30–15:00 の C・S・H・D の昼寝。会話は減らさず 15 分に短縮し、昼寝の前の 4 本を追加
+import { SWAP4 } from './fixtures/swap4/revert.mjs'; // 【Swap4】2026-12-31 に差し替えた 4 件
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -50,7 +51,7 @@ test('新しい 4 本：会話 ID・音声の中身。既存の 12 本は会話 
   }
   const old = JSON.parse(revertNap(read('data/dialogue/dialogue_registry.json').toString('utf8'))).dialogues;
   assert.equal(old.length + 4 + 16 + 7 + 6, reg.all.length); // 【Lunch】+ 6 件（旧：+ 6 なし） // 【Talk400】+ 7 件（旧：+ 7 なし） // 【Banter】+ 掛け合い 16 件（旧：+ 16 なし）
-  for (const d of old) assert.deepEqual([reg.byId.get(d.id).text, reg.byId.get(d.id).voiceId, reg.byId.get(d.id).status], [d.text, d.voiceId, d.status], d.id);
+  for (const d of old) assert.deepEqual([reg.byId.get(d.id).text, reg.byId.get(d.id).voiceId, reg.byId.get(d.id).status], [...(SWAP4[d.id] ?? [d.text, d.voiceId]), d.status], d.id); // 【Swap4】差し替えた 4 件だけ新しい字幕・音声（旧：[d.text, d.voiceId, d.status]）
   assert.equal(reg.active.length, 406); // 【Lunch】+ リンさん・C・S の 6 件（旧：400） // 【Talk400】+ Sy・A・Y の 7 件（旧：393） // 【Banter】+ 掛け合い 16 件（旧：377）
 });
 

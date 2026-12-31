@@ -45,6 +45,7 @@ def main():
     manual = {int(r['row_id']): r for r in csv.DictReader(open(MANUAL, encoding='utf-8-sig'))}
     rows = json.load(open(ROWS, encoding='utf-8'))
     man = json.load(open(MANIFEST, encoding='utf-8'))
+    prev_man = dict(man)  # 【Swap4】
     man = {k: v for k, v in man.items() if re.match(r'^\d\d_', k)}  # 既存 99 本だけから作り直す（何度実行しても同じ結果）
     for v in man.values():  # 【UATFix4】前回の実行で付けた superseded_by は持ち越さない（使われるようになった旧音声に残らないよう。毎回 superseded から付け直す）
         v.pop('superseded_by', None)
@@ -126,6 +127,10 @@ def main():
     for i, m in UAT.MODIFY.items():
         if 'voice' in m:
             superseded[row_voice[i]] = m['voice']
+            if m.get('prevVoice'):  # 【Swap4】再収録をもう一度差し替えた行
+                superseded[m['prevVoice']] = m['voice']
+                if m['prevVoice'] not in man:  # 旧音声の記録も残す（会話 ID を引き継ぐ手がかり）
+                    man[m['prevVoice']] = prev_man[m['prevVoice']]
             if m['voice'] is None:
                 del row_voice[i]
                 report.append({'row': i, 'voiceId': '', 'source': 'none(UAT: 受領音声なし)', 'file': '', 'score': ''})

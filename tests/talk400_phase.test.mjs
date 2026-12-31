@@ -1,4 +1,5 @@
 // 【Talk400】2026-12-30：Sy・A・Y の新しい会話 7 本（通常会話 400 件）と、Y と向かい合う席（19:15 A・19:45 Sy）
+import { SWAP4 } from './fixtures/swap4/revert.mjs'; // 【Swap4】2026-12-31 に差し替えた 4 件
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -56,7 +57,7 @@ test('既存 7 本：前半 15 分に残る。境界の 1 分前まで既存、�
 test('台帳：既存の会話は 1 件も減らず、ID・字幕・音声・状態は同じ。新規の ID は欠番・廃止番号を使わない', () => {
   const old = JSON.parse(revertTalk400(read(REG).toString('utf8'))).dialogues;
   assert.equal(reg.all.length, old.length + 7 + 6); // 【Lunch】+ 6 件（旧：+ 6 なし）
-  for (const d of old) assert.deepEqual([reg.byId.get(d.id).text, reg.byId.get(d.id).voiceId, reg.byId.get(d.id).status], [d.text, d.voiceId, d.status], d.id);
+  for (const d of old) assert.deepEqual([reg.byId.get(d.id).text, reg.byId.get(d.id).voiceId, reg.byId.get(d.id).status], [...(SWAP4[d.id] ?? [d.text, d.voiceId]), d.status], d.id); // 【Swap4】差し替えた 4 件だけ新しい字幕・音声（旧：[d.text, d.voiceId, d.status]）
   for (const [, , , , conv] of NEW) {
     const [, who, n] = conv.match(/^fse\.(\w+)\.(\d+)$/);
     assert.ok(+n > Math.max(...old.filter((d) => d.id.startsWith(`fse.${who}.`)).map((d) => +d.id.split('.')[2])), conv);
