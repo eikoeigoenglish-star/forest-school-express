@@ -220,7 +220,7 @@ async def run(browser, kind):
     await shot(P, f'{tag}_ranking_2025')
     await tap(P, '[data-room1="holo"] [data-year="2026"]')
     r26 = await P.ev(RK)
-    expect(tag, r26['on'] == ['2026'] and r26['rows'] == ['COMING SOON'], 'ランキング 2026：COMING SOON だけ（暫定値・ダミーなし）', r26)
+    expect(tag, r26['on'] == ['2026'] and r26['rows'][0] == 'TOTAL 1,531' and [x.split()[0] for x in r26['rows'][1:4]] == ['1', '2', '3'] and [x.split()[-1] for x in r26['rows'][1:]] == ['551', '538', '296', '146'] and len(r26['rows']) == 5, 'ランキング 2026：TOTAL 1,531・上位 3 名とその他 146', r26)  # 【Rank2026】確定値（旧：COMING SOON だけ）
     await shot(P, f'{tag}_ranking_2026')
     await tap(P, '[data-room1="holo"] [data-year="2027"]')
     r27 = await P.ev(RK)

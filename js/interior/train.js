@@ -1457,7 +1457,7 @@ export class TrainInterior {
   /** 【v21】E で開く全員ランキング（DOM）。自動スライドと同じ state（順位・回数は API の値） */
   _renderHoloPanel(d, loading) {
     const list = this.$holo.querySelector('[data-holo="list"]');
-    // 【DemureBreaker】年度：選択中のボタンを強調。2025（確定値）・2026（COMING SOON）は API の state を使わない
+    // 【DemureBreaker】年度：選択中のボタンを強調。2025・2026（確定値）は API の state を使わない // 【Rank2026】
     const Y = rankingYear(this.rankYear);
     for (const b of this.$holo.querySelectorAll('[data-holo="years"] [data-year]')) {
       const on = Number(b.dataset.year) === Y.year;
@@ -1501,7 +1501,7 @@ export class TrainInterior {
     this.$holo.querySelector('[data-holo="meta"]').textContent = [src, when && `更新 ${when}`].filter(Boolean).join(' ・ ');
   }
 
-  /** 【DemureBreaker】2025（確定値の総数と内訳）・2026（COMING SOON）。値はすべて textContent（HTML として実行しない） */
+  /** 【DemureBreaker】2025・2026（確定値の総数と内訳）。【Rank2026】2026 は 1〜3 位の順位つき。値はすべて textContent（HTML として実行しない） */
   _renderRankingArchive(Y, list) {
     const el = (tag, cls, text) => {
       const n = document.createElement(tag);
@@ -1512,17 +1512,18 @@ export class TrainInterior {
     this.$holo.querySelector('.holo-panel__title').textContent = `DOHENTAI Ranking ${Y.year}`;
     if (Y.kind === 'summary') {
       const max = Math.max(1, ...Y.items.map((i) => i.count));
+      const ranked = Y.items.some((i) => i.rank); // 【Rank2026】順位の列を出す年度
       const total = el('li', 'is-total');
       total.append(el('span', 'nm', 'TOTAL'), el('b', 'ct', Y.total.toLocaleString('en-US')));
       list.replaceChildren(
         total,
         ...Y.items.map((i) => {
-          const li = el('li', 'is-split');
+          const li = el('li', ranked ? 'is-split is-ranked' : 'is-split'); // 【Rank2026】
           const bar = el('span', 'bar');
           const w = el('i');
           w.style.width = `${((i.count / max) * 100).toFixed(1)}%`;
           bar.append(w);
-          li.append(el('span', 'rk', ''), el('span', 'nm', i.emoji ? `${i.label}（${i.emoji}）` : i.label), bar, el('b', 'ct', i.count.toLocaleString('en-US')));
+          li.append(el('span', 'rk', i.rank ? String(i.rank) : ''), el('span', 'nm', i.emoji ? `${i.label}（${i.emoji}）` : i.label), bar, el('b', 'ct', i.count.toLocaleString('en-US')));
           return li;
         }),
       );

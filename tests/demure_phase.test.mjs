@@ -93,15 +93,19 @@ test('Phase 1：画面は確認ダイアログ（消える範囲・元に戻せ�
 /* ====================================================================== */
 /* Phase 2：DOHENTAI RANKING の年度                                         */
 /* ====================================================================== */
-test('Phase 2：2025 / 2026 / 2027 を切り替え。開いたときは 2027（現行の API ランキング）。2025 は確定値の総数と内訳だけ・2026 は COMING SOON', () => {
-  assert.deepEqual(RANKING_YEARS.map((y) => [y.year, y.kind]), [[2025, 'summary'], [2026, 'coming-soon'], [2027, 'live']]);
+test('Phase 2：2025 / 2026 / 2027 を切り替え。開いたときは 2027（現行の API ランキング）。2025 は確定値の総数と内訳だけ・2026 は確定値の上位 3 名とその他', () => {
+  assert.deepEqual(RANKING_YEARS.map((y) => [y.year, y.kind]), [[2025, 'summary'], [2026, 'summary'], [2027, 'live']]); // 【Rank2026】2026 は 2027-01-01 に確定（旧：[2026, 'coming-soon']）
   assert.equal(DEFAULT_RANKING_YEAR, 2027);
   const y25 = rankingYear(2025);
   assert.equal(y25.total, 1205);
   assert.deepEqual(y25.items.map((i) => [i.label, i.emoji, i.count]), [['Cさん', '🐵', 601], ['その他の人', '', 604]]);
   assert.ok(summaryConsistent(y25), '601 + 604 = 1,205');
   const y26 = rankingYear(2026);
-  assert.deepEqual(Object.keys(y26).sort(), ['kind', 'year'], '2026 は暫定値・ダミーを持たない');
+  // 【Rank2026】確定値（旧：assert.deepEqual(Object.keys(y26).sort(), ['kind', 'year'], '2026 は暫定値・ダミーを持たない')）
+  assert.equal(y26.total, 1531);
+  assert.deepEqual(y26.items.map((i) => [i.rank ?? null, i.label, i.emoji, i.count]), [[1, 'Sさん', '🐿️', 551], [2, 'Hさん', '🦆', 538], [3, 'Cさん', '🐵', 296], [null, 'その他', '', 146]], '4 位以下は合計だけ（内訳を持たない）');
+  assert.ok(summaryConsistent(y26), '551 + 538 + 296 + 146 = 1,531');
+  assert.ok(y25.items.every((i) => !('rank' in i)), '2025 は順位なしのまま');
   assert.equal(rankingYear(1999).year, 2027);
   const html = read('index.html');
   assert.match(html, /data-holo="years"[\s\S]*?data-year="2025"[\s\S]*?data-year="2026"[\s\S]*?data-year="2027" aria-selected="true"/);

@@ -1,0 +1,12 @@
+M	README.md
+M	css/style.css
+A	docs/changed_files/changed_files_rank2026.txt
+A	docs/reports/REPORT_PHASE_RANK2026.md
+M	js/interior/data/rankingyears.js
+M	js/interior/train.js
+M	tests/demure_phase.test.mjs
+A	tests/fixtures/rank2026/files.json
+A	tests/fixtures/rank2026/replacements.json
+A	tests/fixtures/rank2026/revert.mjs
+M	tests/fixtures/swap4/revert.mjs
+M	tests/qa/qa_demure_browser.py

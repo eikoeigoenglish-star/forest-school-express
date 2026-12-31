@@ -1,0 +1,47 @@
+[
+{
+"file": "js/interior/data/rankingyears.js",
+"now": " *   'live'        … API（data/dohentai.js の共通 state）の現行ランキング。集計・取得・旅の進捗は従来どおり（2027）\n *   'summary'     … 確定値の総数と内訳だけ。items に { label, emoji, count } を並べる（2025・2026）。rank があれば順位も出す（2026 の 1〜3 位）\n *   'coming-soon' … 確定値がまだ無い年。暫定値・ダミーは出さない（いまは無し）\n * 【Rank2026】2026 は 2027-01-01 に確定。4 位以下は「その他」の合計だけを公開する（名前・回数・順位の内訳はここにも書かない）。\n * 2025・2026 を表示しても、API の取得・2027 年の集計・旅の進捗には一切触れない（純データ。DOM にも three.js にも依存しない）。",
+"base": " *   'live'        … API（data/dohentai.js の共通 state）の現行ランキング。集計・取得・旅の進捗は従来どおり（2027）\n *   'summary'     … 確定値の総数と内訳だけ（人物別の順位は作らない）。items に { label, emoji, count } を並べる（2025）\n *   'coming-soon' … 確定値がまだ無い年。暫定値・ダミーは出さない（2026）\n * 2026 年の確定値が決まったら、その行の kind を 'summary'（または 'archive' などの新しい種類）にして total・items を足すだけ。\n * 2025・2026 を表示しても、API の取得・2027 年の集計・旅の進捗には一切触れない（純データ。DOM にも three.js にも依存しない）。"
+},
+{
+"file": "js/interior/data/rankingyears.js",
+"now": "  }),\n  Object.freeze({\n    year: 2026, // 【Rank2026】\n    kind: 'summary',\n    total: 1531,\n    items: Object.freeze([\n      Object.freeze({ rank: 1, label: 'Sさん', emoji: '🐿️', count: 551 }),\n      Object.freeze({ rank: 2, label: 'Hさん', emoji: '🦆', count: 538 }),\n      Object.freeze({ rank: 3, label: 'Cさん', emoji: '🐵', count: 296 }),\n      Object.freeze({ label: 'その他', emoji: '', count: 146 }),\n    ]),\n    note: '確定値（上位 3 名とその他の合計）',\n  }),\n  Object.freeze({ year: 2027, kind: 'live' }),",
+"base": "  }),\n  Object.freeze({ year: 2026, kind: 'coming-soon' }),\n  Object.freeze({ year: 2027, kind: 'live' }),"
+},
+{
+"file": "js/interior/train.js",
+"now": "    const list = this.$holo.querySelector('[data-holo=\"list\"]');\n    // 【DemureBreaker】年度：選択中のボタンを強調。2025・2026（確定値）は API の state を使わない // 【Rank2026】\n    const Y = rankingYear(this.rankYear);",
+"base": "    const list = this.$holo.querySelector('[data-holo=\"list\"]');\n    // 【DemureBreaker】年度：選択中のボタンを強調。2025（確定値）・2026（COMING SOON）は API の state を使わない\n    const Y = rankingYear(this.rankYear);"
+},
+{
+"file": "js/interior/train.js",
+"now": "\n  /** 【DemureBreaker】2025・2026（確定値の総数と内訳）。【Rank2026】2026 は 1〜3 位の順位つき。値はすべて textContent（HTML として実行しない） */\n  _renderRankingArchive(Y, list) {",
+"base": "\n  /** 【DemureBreaker】2025（確定値の総数と内訳）・2026（COMING SOON）。値はすべて textContent（HTML として実行しない） */\n  _renderRankingArchive(Y, list) {"
+},
+{
+"file": "js/interior/train.js",
+"now": "      const max = Math.max(1, ...Y.items.map((i) => i.count));\n      const ranked = Y.items.some((i) => i.rank); // 【Rank2026】順位の列を出す年度\n      const total = el('li', 'is-total');",
+"base": "      const max = Math.max(1, ...Y.items.map((i) => i.count));\n      const total = el('li', 'is-total');"
+},
+{
+"file": "js/interior/train.js",
+"now": "        ...Y.items.map((i) => {\n          const li = el('li', ranked ? 'is-split is-ranked' : 'is-split'); // 【Rank2026】\n          const bar = el('span', 'bar');",
+"base": "        ...Y.items.map((i) => {\n          const li = el('li', 'is-split');\n          const bar = el('span', 'bar');"
+},
+{
+"file": "js/interior/train.js",
+"now": "          bar.append(w);\n          li.append(el('span', 'rk', i.rank ? String(i.rank) : ''), el('span', 'nm', i.emoji ? `${i.label}（${i.emoji}）` : i.label), bar, el('b', 'ct', i.count.toLocaleString('en-US')));\n          return li;",
+"base": "          bar.append(w);\n          li.append(el('span', 'rk', ''), el('span', 'nm', i.emoji ? `${i.label}（${i.emoji}）` : i.label), bar, el('b', 'ct', i.count.toLocaleString('en-US')));\n          return li;"
+},
+{
+"file": "css/style.css",
+"now": ".holo-panel__list li.is-split { grid-template-columns: 0 8.5em 1fr 3.4em; }\n.holo-panel__list li.is-split.is-ranked { grid-template-columns: 1.6em 6.5em 1fr 3.4em; } /* 【Rank2026】順位の列（幅は 2027 と同じ） */\n.holo-panel__list li.is-soon { display: block; padding: 26px 4px; text-align: center; font: 800 20px/1 var(--mono); letter-spacing: 0.18em; color: #f3d58c; }",
+"base": ".holo-panel__list li.is-split { grid-template-columns: 0 8.5em 1fr 3.4em; }\n.holo-panel__list li.is-soon { display: block; padding: 26px 4px; text-align: center; font: 800 20px/1 var(--mono); letter-spacing: 0.18em; color: #f3d58c; }"
+},
+{
+"file": "README.md",
+"now": "- データは表示と分離（`js/interior/data/dohentai.js`）。【v21】仮データは廃止し、DHT API（進捗と同じ GAS endpoint・同じ 1 回の通信、`js/progress.js` の `loadDhtApi()`）の `ranking[]` を表示。自動スライドと E のパネルは同じ共通 state（`sharedDohentai().last`）。失敗時は前回成功値（localStorage）→ それも無ければ「ランキングデータを取得できませんでした」。詳細は `REPORT.md`。\n- **年度の切り替え（E のパネル）**【Rank2026】：2025 = 確定値（TOTAL 1,205・C さん 601・その他の人 604）／2026 = 確定値（TOTAL 1,531・1 位 S さん 551・2 位 H さん 538・3 位 C さん 296・その他 146。4 位以下の内訳は公開しない）／2027 = API のライブ集計（全員）。2025・2026 は `js/interior/data/rankingyears.js` の固定データで、API・2027 の集計には依存しない。\n",
+"base": "- データは表示と分離（`js/interior/data/dohentai.js`）。【v21】仮データは廃止し、DHT API（進捗と同じ GAS endpoint・同じ 1 回の通信、`js/progress.js` の `loadDhtApi()`）の `ranking[]` を表示。自動スライドと E のパネルは同じ共通 state（`sharedDohentai().last`）。失敗時は前回成功値（localStorage）→ それも無ければ「ランキングデータを取得できませんでした」。詳細は `REPORT.md`。\n"
+}
+]

@@ -3,9 +3,9 @@
  * ---------------------------------------------------------------------------
  * 年度ごとの表示の種類：
  *   'live'        … API（data/dohentai.js の共通 state）の現行ランキング。集計・取得・旅の進捗は従来どおり（2027）
- *   'summary'     … 確定値の総数と内訳だけ（人物別の順位は作らない）。items に { label, emoji, count } を並べる（2025）
- *   'coming-soon' … 確定値がまだ無い年。暫定値・ダミーは出さない（2026）
- * 2026 年の確定値が決まったら、その行の kind を 'summary'（または 'archive' などの新しい種類）にして total・items を足すだけ。
+ *   'summary'     … 確定値の総数と内訳だけ。items に { label, emoji, count } を並べる（2025・2026）。rank があれば順位も出す（2026 の 1〜3 位）
+ *   'coming-soon' … 確定値がまだ無い年。暫定値・ダミーは出さない（いまは無し）
+ * 【Rank2026】2026 は 2027-01-01 に確定。4 位以下は「その他」の合計だけを公開する（名前・回数・順位の内訳はここにも書かない）。
  * 2025・2026 を表示しても、API の取得・2027 年の集計・旅の進捗には一切触れない（純データ。DOM にも three.js にも依存しない）。
  */
 export const RANKING_YEARS = Object.freeze([
@@ -19,7 +19,18 @@ export const RANKING_YEARS = Object.freeze([
     ]),
     note: '確定値（総数と内訳）',
   }),
-  Object.freeze({ year: 2026, kind: 'coming-soon' }),
+  Object.freeze({
+    year: 2026, // 【Rank2026】
+    kind: 'summary',
+    total: 1531,
+    items: Object.freeze([
+      Object.freeze({ rank: 1, label: 'Sさん', emoji: '🐿️', count: 551 }),
+      Object.freeze({ rank: 2, label: 'Hさん', emoji: '🦆', count: 538 }),
+      Object.freeze({ rank: 3, label: 'Cさん', emoji: '🐵', count: 296 }),
+      Object.freeze({ label: 'その他', emoji: '', count: 146 }),
+    ]),
+    note: '確定値（上位 3 名とその他の合計）',
+  }),
   Object.freeze({ year: 2027, kind: 'live' }),
 ]);
 

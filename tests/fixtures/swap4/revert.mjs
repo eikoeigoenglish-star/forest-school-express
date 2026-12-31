@@ -1,10 +1,12 @@
 // 【Swap4】A 3 本・Y 1 本の差し替え（2026-12-31）を戻す（= 202da27 の文字列へ）。
 //   replacements.json は python3 tools/build_phase_revert.py swap4 【Swap4 202da27 が作る。revertLunch の最初に呼ぶ
 import { readFileSync } from 'node:fs';
+import { revertRank2026 } from '../rank2026/revert.mjs'; // 【Rank2026】先に戻す
 export const SWAP4_NEW_FILES = JSON.parse(readFileSync(new URL('files.json', import.meta.url), 'utf8')).new;
 const R = JSON.parse(readFileSync(new URL('replacements.json', import.meta.url), 'utf8'));
 export function revertSwap4(s) {
   if (typeof s !== 'string') return s;
+  s = revertRank2026(s); // 【Rank2026】
   for (const r of R) if (s.includes(r.now)) s = s.split(r.now).join(r.base);
   return s;
 }

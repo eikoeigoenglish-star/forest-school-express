@@ -2758,6 +2758,7 @@ models/characters/*.glb   赤ちゃん猿・リス・アヒル・柴犬
 - **通常モード**：サイネージとして **10 秒ごと**に切り替え（FOREST SCHOOL EXPRESS / 車内案内 / News / DOHENTAI Ranking）。内容は `js/interior/data/signage.js`。
 - **E：調べる** → 像が「ド変態カウンター」に切り替わり、画面に情報 UI（各動物がリンさんへ「ド変態」と言った回数）。E / Esc で戻る。
 - データは表示と分離（`js/interior/data/dohentai.js`）。【v21】仮データは廃止し、DHT API（進捗と同じ GAS endpoint・同じ 1 回の通信、`js/progress.js` の `loadDhtApi()`）の `ranking[]` を表示。自動スライドと E のパネルは同じ共通 state（`sharedDohentai().last`）。失敗時は前回成功値（localStorage）→ それも無ければ「ランキングデータを取得できませんでした」。詳細は `REPORT.md`。
+- **年度の切り替え（E のパネル）**【Rank2026】：2025 = 確定値（TOTAL 1,205・C さん 601・その他の人 604）／2026 = 確定値（TOTAL 1,531・1 位 S さん 551・2 位 H さん 538・3 位 C さん 296・その他 146。4 位以下の内訳は公開しない）／2027 = API のライブ集計（全員）。2025・2026 は `js/interior/data/rankingyears.js` の固定データで、API・2027 の集計には依存しない。
 
 ### 21.4 車窓・照明の 4 時間帯（`js/interior/looks.js` の `ROOM_LOOKS`）
 

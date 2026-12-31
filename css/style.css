@@ -875,5 +875,6 @@ body.is-touch .board-hint { font-size: 12.5px; padding: 6px 11px 6px 9px; }
 .holo-panel__list li.is-total { grid-template-columns: 1fr auto; padding: 6px 4px 8px; border-bottom: 1px solid rgba(166, 243, 226, 0.25); font: 800 15px/1.2 var(--font); color: #f3d58c; }
 .holo-panel__list li.is-total .ct { font-size: 20px; }
 .holo-panel__list li.is-split { grid-template-columns: 0 8.5em 1fr 3.4em; }
+.holo-panel__list li.is-split.is-ranked { grid-template-columns: 1.6em 6.5em 1fr 3.4em; } /* 【Rank2026】順位の列（幅は 2027 と同じ） */
 .holo-panel__list li.is-soon { display: block; padding: 26px 4px; text-align: center; font: 800 20px/1 var(--mono); letter-spacing: 0.18em; color: #f3d58c; }
 body.is-touch .holo-panel__years button { min-height: 44px; }
