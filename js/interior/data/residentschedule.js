@@ -33,7 +33,7 @@ export const SCHEDULE_RESIDENTS = [
 
 export const RESIDENT_SCHEDULES = {
   train: {
-    source: { file: "data/residents/dht_express_resident_schedule_train_v5.tsv", sha256: "3ac6270c0438cbd15e9abe87237ec3ac371d9f0b99c335daa24b2262e1c08569", rows: 435 },
+    source: { file: "data/residents/dht_express_resident_schedule_train_v5.tsv", sha256: "01b010c937bb087f5641045d95e16b062cfb25f661f9a940b4c4acb43d8cb017", rows: 435 },
     rooms: ["Room1","Room2","Room3"],
     locations: ["Room1","Room2","Room3","Corridor","View Room","Dining & Lounge"],
     entries: [
@@ -304,7 +304,7 @@ export const RESIDENT_SCHEDULES = {
       {"id":"cat","start":750,"end":780,"location":"Room3","locked":false,"sleeping":true,"dialogue":null,"note":"睡眠【UATFix4】昼寝","row":266},
       {"id":"cat","start":780,"end":810,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"よく寝たわ。起きたらお昼なんて、ちょうどいい生活ね。","note":"【既存収録済み・本文変更禁止】昼食","row":267},
       {"id":"cat","start":810,"end":825,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"リン師匠は旅行先でも勉強しているらしいわ。私ならそんな時間があったらサウナに入るけど。","note":"昼食","row":268},
-      {"id":"cat","start":825,"end":840,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"私の中でドーミーのツートップは野乃京都七条と川崎ね。あの2棟はホテルに泊まること自体が旅の目的になるわ。","note":"【Dormy3】昼食・ドーミーインのツートップ","row":269},
+      {"id":"cat","start":825,"end":840,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"私の中でドーミーのツートップは野乃京都七条と川崎ね。あの2棟はホテルに泊まること自体が旅の目的になるわね。","note":"【Dormy3】昼食・ドーミーインのツートップ","row":269},
       {"id":"cat","start":840,"end":870,"location":"Room3","locked":false,"sleeping":false,"dialogue":"網走いんこは秀逸ね。まさか刑務所に収監されているなんて。あのセンス、大好きだわ。","note":"ドーミーイン","row":270},
       {"id":"cat","start":870,"end":900,"location":"Room3","locked":false,"sleeping":false,"dialogue":"夜鳴きそばって、夕食をしっかり食べた後でも入るのよね。不思議だわ。","note":"夜鳴きそば","row":271},
       {"id":"cat","start":900,"end":915,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"リン師匠、紫色って高貴な色なのよ。ありがたく召し上がってちょうだい。","note":"【新規イベント】Y・Mさんと紫の煙が出るカレーライスをリンさんにすすめる","row":272},
@@ -475,7 +475,7 @@ export const RESIDENT_SCHEDULES = {
     ],
   },
   ship: {
-    source: { file: "data/residents/dht_express_resident_schedule_ship_v5.tsv", sha256: "8c1ce34deebbfc9df55b47f35d0daf3675337860daa4abc63626e3c3575c6e54", rows: 436 },
+    source: { file: "data/residents/dht_express_resident_schedule_ship_v5.tsv", sha256: "bfbc5ac3acda095de4bcca6db085416a6ce5f81caf7438c736f751feaa4e0397", rows: 436 },
     rooms: ["Room1","Room2","Room3","Room4"],
     locations: ["Room1","Room2","Room3","Room4","Aft Observation Deck","View Room","Dining & Lounge"],
     entries: [
@@ -746,7 +746,7 @@ export const RESIDENT_SCHEDULES = {
       {"id":"cat","start":750,"end":780,"location":"Room3","locked":false,"sleeping":true,"dialogue":null,"note":"睡眠【UATFix4】昼寝","row":266},
       {"id":"cat","start":780,"end":810,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"よく寝たわ。起きたらお昼なんて、ちょうどいい生活ね。","note":"【既存収録済み・本文変更禁止】昼食","row":267},
       {"id":"cat","start":810,"end":825,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"リン師匠は旅行先でも勉強しているらしいわ。私ならそんな時間があったらサウナに入るけど。","note":"昼食","row":268},
-      {"id":"cat","start":825,"end":840,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"私の中でドーミーのツートップは野乃京都七条と川崎ね。あの2棟はホテルに泊まること自体が旅の目的になるわ。","note":"【Dormy3】昼食・ドーミーインのツートップ","row":269},
+      {"id":"cat","start":825,"end":840,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"私の中でドーミーのツートップは野乃京都七条と川崎ね。あの2棟はホテルに泊まること自体が旅の目的になるわね。","note":"【Dormy3】昼食・ドーミーインのツートップ","row":269},
       {"id":"cat","start":840,"end":870,"location":"Room3","locked":false,"sleeping":false,"dialogue":"網走いんこは秀逸ね。まさか刑務所に収監されているなんて。あのセンス、大好きだわ。","note":"ドーミーイン","row":270},
       {"id":"cat","start":870,"end":900,"location":"Room3","locked":false,"sleeping":false,"dialogue":"夜鳴きそばって、夕食をしっかり食べた後でも入るのよね。不思議だわ。","note":"夜鳴きそば","row":271},
       {"id":"cat","start":900,"end":915,"location":"Dining & Lounge","locked":false,"sleeping":false,"dialogue":"リン師匠、紫色って高貴な色なのよ。ありがたく召し上がってちょうだい。","note":"【新規イベント】Y・Mさんと紫の煙が出るカレーライスをリンさんにすすめる","row":272},
