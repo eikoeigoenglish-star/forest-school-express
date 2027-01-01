@@ -62,7 +62,7 @@ test('既存 16 本：前半 15 分に残る。境界の 1 分前まで既存、
 
 test('台帳：既存の会話は 1 件も減らず、ID・字幕・音声・状態は同じ。新規の ID は欠番・廃止番号を使わない', () => {
   const old = JSON.parse(revertBanter(read(REG).toString('utf8'))).dialogues;
-  assert.equal(reg.all.length, old.length + 16 + 7 + 6); // 【Lunch】+ 6 件（旧：+ 6 なし） // 【Talk400】+ 7 件（旧：+ 7 なし）
+  assert.equal(reg.all.length, old.length + 16 + 7 + 6 + 3); // 【Dormy3】+ 3 件（旧：+ 3 なし） // 【Lunch】+ 6 件（旧：+ 6 なし） // 【Talk400】+ 7 件（旧：+ 7 なし）
   for (const d of old) assert.deepEqual([reg.byId.get(d.id).text, reg.byId.get(d.id).voiceId, reg.byId.get(d.id).status], [...(SWAP4[d.id] ?? [d.text, d.voiceId]), d.status], d.id); // 【Swap4】差し替えた 4 件だけ新しい字幕・音声（旧：[d.text, d.voiceId, d.status]）
   for (const [, , , , conv] of NEW) {
     const [, who, n] = conv.match(/^fse\.(\w+)\.(\d+)$/);

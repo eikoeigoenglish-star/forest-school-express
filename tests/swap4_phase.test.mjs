@@ -7,6 +7,7 @@ import { getResidentState, SCHEDULE_SOURCES } from '../js/residentschedule.js';
 import { VoiceCatalog } from '../js/audio/voicecatalog.js';
 import { DialogueRegistry, DialogueCollection, CollectionStore, COLLECTION_STORAGE_KEY } from '../js/collection/dialoguecollection.js';
 import { revertSwap4 } from './fixtures/swap4/revert.mjs';
+import { revertDormy3 } from './fixtures/dormy3/revert.mjs'; // 【Dormy3】
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url));
 const json = (f) => JSON.parse(read(f).toString('utf8'));
@@ -35,6 +36,7 @@ test('4 件：字幕・音声・会話 ID が一致（列車・船の全分）�
 });
 
 test('ほかは変えない：会話 ID・件数・時間割・限定イベント・ほかの字幕と音声', () => {
+  const reg = new DialogueRegistry(JSON.parse(revertDormy3(read(REG).toString('utf8')))); // 【Dormy3】2027-01-01 の会話の追加を戻した 2026-12-31 の版どうしで比べる（旧：いまの台帳）
   const old = JSON.parse(revertSwap4(read(REG).toString('utf8'))).dialogues;
   assert.deepEqual(reg.all.map((d) => [d.id, d.status, d.usages]), old.map((d) => [d.id, d.status, d.usages]));
   const ids = SWAP.map((r) => r[0]).sort();
@@ -42,7 +44,7 @@ test('ほかは変えない：会話 ID・件数・時間割・限定イベン�
   assert.deepEqual(old.filter((d) => d.voiceId !== reg.byId.get(d.id).voiceId).map((d) => d.id).sort(), ids);
   for (const v of ['train', 'ship']) {
     const f = SCHEDULE_SOURCES[v].file;
-    const now = read(f).toString('utf8').split('\n').map((l) => l.split('\t'));
+    const now = revertDormy3(read(f).toString('utf8')).split('\n').map((l) => l.split('\t')); // 【Dormy3】（旧：read(f).toString('utf8')）
     const was = revertSwap4(read(f).toString('utf8')).split('\n').map((l) => l.split('\t'));
     assert.equal(now.length, was.length);
     assert.equal(now.filter((r, i) => r.join() !== was[i].join()).length, 4);
@@ -54,6 +56,6 @@ test('取得履歴：差し替えた 4 件も、取得済みのまま・達成�
   const heard = Object.fromEntries(reg.active.map((d) => [d.id, '2026-12-30T00:00:00.000Z']));
   const mem = new Map([[COLLECTION_STORAGE_KEY, JSON.stringify({ version: 1, heard })]]);
   const C = new DialogueCollection({ registry: reg, store: new CollectionStore({ storage: { getItem: (k) => mem.get(k) ?? null, setItem: (k, x) => mem.set(k, x) } }) });
-  assert.deepEqual([C.summary().got, C.summary().total], [406, 406]);
+  assert.deepEqual([C.summary().got, C.summary().total], [409, 409]); // 【Dormy3】+ 3 件（旧：406）
   for (const [, id, from] of SWAP) assert.ok(!C.recordState(getResidentState(id, from, 'train'), 'train').isNew);
 });

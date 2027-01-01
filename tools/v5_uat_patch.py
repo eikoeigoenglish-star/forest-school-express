@@ -215,6 +215,10 @@ for _rows, _end in (
     for _row in _rows:
         MODIFY[_row] = {**MODIFY.get(_row, {}), 'end': _end}
 
+# 【Dormy3】2027-01-01：A のドーミーインの新しい会話 3 本（通常会話 409 件）。既存の 30 分の会話 3 本を前半 15 分に短縮（後半は ADD 452〜454。451 は音声名で使用済み）
+for _row, _end in ((231, H(13, 45)), (246, H(20, 45)), (249, H(22, 15))):
+    MODIFY[_row] = {**MODIFY.get(_row, {}), 'end': _end}
+
 # 【Swap4】2026-12-31：A の 3 本・Y の 1 本の字幕と音声を差し替え（会話 ID・時間・場所は変えない。旧音声のファイルは残す）
 #   Y の新しい音声は u199 が使用済みのため u451（行番号ではなく、使っていない番号）
 #   prevVoice … 前回の再収録の音声（master の音声ではないもの）からの差し替え。会話 ID を引き継ぐため superseded_by を付ける
@@ -395,6 +399,16 @@ ADD = [
     {'row': 450, 'id': 'squirrel', 'start': H(12, 45), 'end': H(13, 0), 'location': 'Dining & Lounge',
      'text': 'リン師匠、カンボジアのスクンという町で有名なタランチュラの唐揚げです。感謝して召し上がってくださいね。',
      'note': '【Lunch】リンさんにタランチュラの唐揚げをすすめながら昼食', 'voice': 'S_1245_u450', 'voiceSource': 'rerecord_lunch'},
+    # 【Dormy3】2027-01-01：A の新しい会話（後半 15 分）。備考の「昼食」は料理の表示に使う（前半の会話と同じ料理を続ける）
+    {'row': 452, 'id': 'cat', 'start': H(13, 45), 'end': H(14, 0), 'location': 'Dining & Lounge',
+     'text': '私の中でドーミーのツートップは野乃京都七条と川崎ね。あの2棟はホテルに泊まること自体が旅の目的になるわ。',
+     'note': '【Dormy3】昼食・ドーミーインのツートップ', 'voice': 'A_1345_u452', 'voiceSource': 'rerecord_dormy3'},
+    {'row': 453, 'id': 'cat', 'start': H(20, 45), 'end': H(21, 0), 'location': 'View Room',
+     'text': 'ドーミー高松中央公園前の大浴場は庵治石を使っているのよ。石組みまで鑑賞したくなるわね。',
+     'note': '【Dormy3】夜景・大浴場の庵治石', 'voice': 'A_2045_u453', 'voiceSource': 'rerecord_dormy3'},
+    {'row': 454, 'id': 'cat', 'start': H(22, 15), 'end': H(22, 30), 'location': 'Room3',
+     'text': '豊橋ドーミーの夜鳴きそばの生麺は山本製粉なのよ。「ご麺なさい」と同じメーカーなの。',
+     'note': '【Dormy3】夜鳴きそばの生麺', 'voice': 'A_2215_u454', 'voiceSource': 'rerecord_dormy3'},
 ]
 
 # セリフの無い休憩（自分の部屋・sleeping）。運動を 14:00 へ移して空いた M 15:30–16:00
